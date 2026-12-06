@@ -2,6 +2,7 @@ import { isReviewOperationId, isReviewOutcome, type ReviewOutcome } from "../rev
 import { studyDayKey } from "../studyCalendar.js";
 import { isLearningReference, javaCollectionsRef, type LearningReference } from "./identity.js";
 import { exerciseFor } from "./lessons.js";
+import type { Exercise } from "./javaCollections.js";
 
 export type AttemptInput = { operationId: string; exerciseId: string; seed: number; answer: string };
 export type Evidence = "correct" | "incorrect" | "self-assessed" | "ungraded";
@@ -49,11 +50,15 @@ export const validReviewInput = (value: unknown): value is ReviewInput =>
 export function assess(input: AttemptInput, ref: LearningReference = javaCollectionsRef): Evidence {
   const question = exerciseFor(ref, input.exerciseId, input.seed);
   if (!question) throw new LearningError("Unknown exercise or seed for this lesson.", 400);
+  return assessExercise(question, input.answer);
+}
+
+export function assessExercise(question: Exercise, answer: string): Evidence {
   if (question.mode === "rubric") return "self-assessed";
   if (question.mode === "response") return "ungraded";
   // Tolerate platform newlines, surrounding blank space and line-end spaces, while preserving order.
   const normalize = (value: string) => value.replaceAll("\r\n", "\n").trim().split("\n").map((line) => line.trimEnd()).join("\n");
-  return normalize(input.answer) === question.expected ? "correct" : "incorrect";
+  return normalize(answer) === question.expected ? "correct" : "incorrect";
 }
 
 export function validLearningRecord(value: unknown): value is LearningRecord {

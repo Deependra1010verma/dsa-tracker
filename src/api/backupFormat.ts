@@ -1,6 +1,6 @@
 export const browserBackupBytes = 3_800_000;
 export const recoveryBackupBytes = 32_000_000;
-export const currentBackupVersion = 4;
+export const currentBackupVersion = 5;
 
 export const preferenceRules: Record<string, RegExp> = {
   "dsa-session-size": /^(short|balanced)$/,

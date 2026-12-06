@@ -40,7 +40,7 @@ The reference content, visualizations, scoring, planner, review and recovery pat
 
 ## Phase 3B implementation backlog
 
-The implemented sequence is **3B.1 → 3B.2 → 3B.4 → 3B.3 → 3B.5 → 3B.6**. Recovery preceded durable preference sync and the Java pilot so new private records had an exact restore path. The hosted release gate runs separately when authorized. Each batch starts from the prior acceptance evidence.
+The implemented sequence is **3B.1 → 3B.2 → 3B.4 → 3B.3 → 3B.5 → 3B.6 → 3B.7 → 3B.8 → 3B.9 → 3B.10 → 3B.11 → 3B.12 → 3B.13**. Recovery preceded durable preference sync and the Java pilot so new private records had an exact restore path. The hosted release gate runs separately when authorized. Each batch starts from the prior acceptance evidence.
 
 | Batch and dependencies | Scope | Measurable acceptance criteria |
 | --- | --- | --- |
@@ -72,9 +72,39 @@ The pilot uses one bounded Mongo document per installed lesson version. A submis
 
 The equality and hash-key lab adds `java-equality@1` beside `java-collections@1`. A two-entry content registry resolves exercise IDs and seeds against the parent lesson in both the assessment and restore paths. The existing compare-and-set write, scoped drafts, immutable note link, and recall schedule remain per lesson. A v4 snapshot can contain both records while preserving the previous Collections-only representation. Restore into a release that recognizes every included lesson. [Content contract](content-authoring.md) · [Verification ledger](phase-3b-progress.md)
 
+### Phase 3B.7 companion lab
+
+`java-ordering@1` adds another content pack to the existing registry. The comparator playground models a stable list sort with explicit key directions and a null policy. Generated Java expressions run against the same fixture in CI. The pack reuses lesson-scoped attempts, note links, review anchors and v4 snapshots without adding a data field. All three lesson identities round-trip together. Readers must recognize every lesson present in a snapshot. [Content authoring](content-authoring.md) · [Verification ledger](phase-3b-progress.md)
+
+### Phase 3B.8 companion lab
+
+`java-generics@1` adds prediction-first type checking, with verified positive and negative Java fixtures. It retains the current lesson-scoped record and recovery model. Browser classification comes from a finite content fixture. A development-only JDK verifier checks errors, warnings, outputs and exceptions for the full matrix. The application does not compile learner-provided code. [Content and verification](content-authoring.md)
+
+### Phase 3B.9 collection usage pack
+
+`java-views@1` and `java-iteration@1` register independent content, seeds and recall evidence. They reuse one prediction/reveal control with the generics lab, the Java 21 fixture runner, and the existing v4 backup model. The stored field layout remains compatible with prior snapshots. Restore requires a release that knows each lesson present in the file. [Coverage and restore evidence](phase-3b-progress.md)
+
+### Phase 3B.10 streams and collectors pack
+
+`java-streams@1` and `java-collectors@1` add two content packs with independent identity, seeds and recall context. Their playgrounds use bounded inputs and the shared prediction control. The JVM verifies every generated result outside the application. The existing attempt, note, schedule and v4 contracts apply to both. [Content and verification](content-authoring.md)
+
+### Phase 3B.11 parallel reductions and custom collectors pack
+
+`java-parallel@1` and `java-custom-collectors@1` reuse the existing lesson-scoped records, note links, deterministic grading and review anchors. Their playgrounds share a finite partition model. The JVM verifier compares defined results and checks observed behavior separately from API contracts. The v4 format is unchanged and a reader must recognize both new references to restore their evidence and notes. [Content and fixtures](content-authoring.md#parallel-reductions-and-custom-collectors)
+
+### Phase 3B.12 collection internals and concurrent handoffs
+
+`java-internals@1` and `java-concurrent-collections@1` add finite implementations of capacity, bucket, traversal and coordinated handoff models to the existing prediction and persistence paths. JDK-only fixtures check pinned internal layouts or require specific synchronization events. Production requires neither Java nor module access for these lessons. The v4 reader rejects unknown lesson references in evidence or notebook links before comparison or writes. [Content and verification](phase-3b-progress.md#3b12--collection-internals-and-concurrent-handoffs)
+
+### Phase 3B.13 integrated Collections interview
+
+The shared boundary is a versioned bank, selection settings, stable question IDs, an assessment document and a safe session view. Java-specific question curation and coverage rules live in the bank. The workspace reuses learning exercise grading for exact outputs and choices, draft namespaces for pending work, and lesson practice and review for follow-up. Original lesson attempts and DSA records retain their schemas and schedules. A future subject can adopt the contract when it has a second real bank. Keep subject-specific selection and evaluation rules explicit. [Authoring and verification](content-authoring.md#java-collections-interview-capstone)
+
+Each assessment is a single MongoDB document. An idempotent session ID protects creation. A revision and operation ID protect each confirmed answer and completion, and retain enough history to acknowledge a repeated write even after a newer edit. The server measures the deadline and freezes elapsed time at completion or the time limit. It computes result evidence once and exposes explanations through the completed view. A topic suggestion reads a miss in the latest completed session and links to existing lesson flows. The v5 backup validator recomputes selection and grades, validates replay links and preserves transactional compare-and-apply. [Recovery contract](data-reliability.md) · [Capstone evidence](phase-3b-progress.md#3b13--integrated-java-collections-interview-capstone)
+
 ## Recommended next expansion
 
-**3B.7 · Java ordering and comparators.** Build one companion lab from order, tie-breaking and comparator equality into TreeMap and TreeSet behavior. Include a prediction-first trace, a runnable broken and corrected key-ordering example, three deterministic variants, and exact recovery for all three lesson identities. Preserve Collections and Equality replay, and keep physical-device and spoken screen-reader verification in the test gate. Wider Java and other CareerOS domains remain in the backlog.
+**3C.1 Core Java foundations.** Ship Values, References and Method Calls plus Classes, Invariants and Records as independently versioned lessons. The bounded roadmap adds one API reliability pack and one runtime and concurrency pack before Spring Boot. A small content descriptor check can validate IDs, prerequisites, source links, question types and seeded fixture coverage for new packs. Keep existing versions readable and reuse the current lesson and interview renderers. [Exact scope and gates](phase-3b-progress.md#next-batch--3c1-core-java-foundations)
 
 ## Open Phase 3A limitations and resolution milestones
 

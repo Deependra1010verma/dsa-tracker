@@ -19,6 +19,8 @@ import { existsSync } from "fs";
 import { connectDb } from "./db.js";
 import mongoose from "mongoose";
 import { LearningModel } from "./learning/model.js";
+import { interviewRoutes, memoryInterviews } from "./interview/routes.js";
+import { InterviewError, type InterviewRecord } from "./interview/record.js";
 import { isLearningReference, type LearningReference } from "./learning/identity.js";
 import { LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
 import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem, StudyPreferenceModel } from "./models.js";
@@ -2264,12 +2266,14 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
   }
 }));
 
+app.use("/api/interviews", interviewRoutes(() => storageMode === "memory"));
+
 function memoryRows():Rows {
   return {topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
     activities:memoryActivities.map(a=>({_id:a._id,problem:a.problemId,topic:a.topicId,kind:a.kind,occurredAt:a.occurredAt})),
     notes:memoryGeneralNotes,archives:memoryArchives,
     preferences: memoryStudyPreferences ? [memoryStudyPreferences] : [],
-    learning: [...memoryLearning.values()]};
+    learning: [...memoryLearning.values()], interviews: [...memoryInterviews.values()]};
 }
 function applyMemoryBackup(add:Rows){
   const topics=[...memoryTopics,...add.topics as MemoryTopic[]];
@@ -2283,11 +2287,12 @@ function applyMemoryBackup(add:Rows){
   memoryProblems=nextProblems;memoryActivities=nextActivities;memoryGeneralNotes=nextNotes;memoryArchives.push(...add.archives);
   if (add.preferences[0]) memoryStudyPreferences = add.preferences[0] as StoredStudyPreferences;
   for (const entry of add.learning as LearningRecord[]) memoryLearning.set(entry._id, entry);
+  for (const entry of add.interviews as InterviewRecord[]) memoryInterviews.set(entry._id, entry);
 }
 const backupStore=():Store=>storageMode==="mongo"?"mongo":config.demo?"demo":"memory";
 const exportBackup: RequestHandler = asyncHandler(async (req, res) => {
   const version = req.query.version;
-  if (version !== undefined && version !== "1" && version !== "2" && version !== "3" && version !== "4") {
+  if (version !== undefined && version !== "1" && version !== "2" && version !== "3" && version !== "4" && version !== "5") {
     throw new BackupError("Unsupported backup export version.");
   }
   const devicePreferences = req.method === "POST" ? req.body?.devicePreferences : undefined;
@@ -2297,7 +2302,7 @@ const exportBackup: RequestHandler = asyncHandler(async (req, res) => {
   if (storageMode === "mongo") await replayActivity();
   const snapshot = storageMode === "mongo" ? await inSnapshot((session) => mongoRows(session)) : memoryRows();
   res.json(makeBackup(snapshot, backupStore(), {
-    version: version === "1" ? 1 : version === "2" ? 2 : version === "3" ? 3 : currentBackupVersion,
+    version: version === "1" ? 1 : version === "2" ? 2 : version === "3" ? 3 : version === "4" ? 4 : currentBackupVersion,
     devicePreferences,
   }));
 });
@@ -2349,7 +2354,7 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
-    if (err instanceof BackupError) { res.status(err.status).json({message:err.message});return; }
+    if (err instanceof BackupError || err instanceof InterviewError) { res.status(err.status).json({message:err.message});return; }
     const failure = err as { name?: string; status?: number; code?: number };
     if (failure.name === "VersionError" || failure.code === 11000) {
       res.status(409).json({ message: "The record changed. Refresh and try again." }); return;

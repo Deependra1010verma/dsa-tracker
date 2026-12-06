@@ -11,6 +11,9 @@ import {
 import { isLearningReference } from "./learning/identity.js";
 import { LearningModel } from "./learning/model.js";
 import { validLearningRecord } from "./learning/record.js";
+import { InterviewModel } from "./interview/model.js";
+import { capstoneRef } from "./interview/contract.js";
+import { sameStart, validInterviewRecord, type InterviewRecord } from "./interview/record.js";
 import { safeWebUrl } from "./webUrl.js";
 import { browserBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
 import { studyPreferencesId, validPreferenceVersion, validStudyPreferences } from "./studyPreferences.js";
@@ -25,6 +28,7 @@ const models = {
   archives: DeletedProblem,
   preferences: StudyPreferenceModel,
   learning: LearningModel,
+  interviews: InterviewModel,
 };
 export type Table = keyof typeof models;
 export const tables = Object.keys(models) as Table[];
@@ -185,9 +189,29 @@ function fields(row: Row, schema: Schema, store: Store) {
 function validateRows(rows: Rows, store: Store) {
   for (const table of tables) {
     if (!Array.isArray(rows[table])) reject("Missing table " + table);
+    if (table === "interviews") {
+      const identities = new Map<string, InterviewRecord>();
+      for (const row of rows.interviews) {
+        if (record(row) && row.content !== capstoneRef)
+          reject("Unsupported interview content version. Restore with a release that supports this assessment.");
+        if (!validInterviewRecord(row) || identities.has(row._id)) reject("Invalid or duplicate interview assessment.");
+        identities.set(row._id, row);
+      }
+      for (const interview of identities.values()) {
+        if (!interview.replayOf) continue;
+        const parent = identities.get(interview.replayOf);
+        if (!parent?.completion || parent.completion.at > interview.startedAt ||
+          !sameStart(interview, { id: interview._id, replay: parent._id, mode: parent.mode, seed: parent.seed, blind: parent.blind, minutes: parent.minutes }) ||
+          parent.questionIds.some((id, index) => id !== interview.questionIds[index]))
+          reject("Broken interview replay relationship.");
+      }
+      continue;
+    }
     if (table === "learning") {
       const identities = new Set<string>();
       for (const row of rows.learning) {
+        if (record(row) && typeof row._id === "string" && !isLearningReference(row._id))
+          reject("Unsupported learning lesson identity or version. Restore with a release that supports every lesson in this backup.");
         if (!validLearningRecord(row) || identities.has(row._id))
           reject("Invalid, duplicate or unsupported learning evidence.");
         identities.add(row._id);
@@ -211,8 +235,8 @@ function validateRows(rows: Rows, store: Store) {
       seen.add(id(row._id));
       fields(row, models[table].schema, store);
       if (table === "notes" && row.learningItem !== undefined && !isLearningReference(row.learningItem))
-        reject("Unsupported notebook lesson identity.");
-      const required: Record<Exclude<Table, "preferences" | "learning">, string[]> = {
+        reject("Unsupported notebook lesson identity or version. Restore with a release that supports every lesson in this backup.");
+      const required: Record<Exclude<Table, "preferences" | "learning" | "interviews">, string[]> = {
         topics: ["name", "slug"],
         problems: store === "mongo" ? ["title","topic"] : ["title", "topic", "platformUrl", "platformName"],
         notes: ["title"],
@@ -335,10 +359,13 @@ const tooLarge = () => new BackupError(
 );
 
 export function makeBackup(rows: Rows, store: Store, options: {
-  version?: 1 | 2 | 3 | 4; limit?: number; devicePreferences?: BackupPreferences;
+  version?: 1 | 2 | 3 | 4 | 5; limit?: number; devicePreferences?: BackupPreferences;
 } = {}) {
   const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
   validateRows(rows, store);
+  if (version < 5 && rows.interviews.length) {
+    throw new BackupError("Older versions cannot restore interview assessments. Export a version 5 backup.", 409);
+  }
   if (version === 1 && (
     rows.problems.some((row) => Object.hasOwn(row, "reviewOutcomes")) ||
     rows.archives.some((row) => Object.hasOwn(row.document, "reviewOutcomes"))
@@ -354,13 +381,14 @@ export function makeBackup(rows: Rows, store: Store, options: {
   if (version < 4 && (rows.learning.length || rows.notes.some((row) => row.learningItem !== undefined))) {
     throw new BackupError("Older versions cannot restore lesson evidence or notebook links. Export a version 4 backup.", 409);
   }
-  const { preferences, learning, ...legacyRows } = rows;
+  const { preferences, learning, interviews, ...legacyRows } = rows;
   const payload = {
     format: "dsa-workspace",
     version,
     store,
     exportedAt: new Date().toISOString(),
-    records: ejson.serialize(version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
+    records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews }
+      : version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
     ...(devicePreferences === undefined ? {} : { devicePreferences }),
   };
   const backup = version >= 2 ? { ...payload, checksum: checksum(payload) } : payload;
@@ -371,7 +399,7 @@ export function makeBackup(rows: Rows, store: Store, options: {
 
 export function decodeBackup(file: unknown, store: Store, limit = browserBackupBytes): Rows {
   if (!record(file) || file.format !== "dsa-workspace") reject("Expected a DSA workspace backup file.");
-  if (file.version !== 1 && file.version !== 2 && file.version !== 3 && file.version !== currentBackupVersion) reject("Unsupported backup version. Use a compatible application release.");
+  if (file.version !== 1 && file.version !== 2 && file.version !== 3 && file.version !== 4 && file.version !== currentBackupVersion) reject("Unsupported backup version. Use a compatible application release.");
   if (file.store !== store) reject("The backup uses a different storage type.");
   const allowed = ["format", "version", "store", "exportedAt", "records", "devicePreferences"];
   if (file.version >= 2) allowed.push("checksum");
@@ -381,7 +409,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if (file.devicePreferences !== undefined && !validBackupPreferences(file.devicePreferences)) reject("Invalid device preferences.");
   const version = file.version;
   const tableNames = tables.filter((table) =>
-    (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4));
+    (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4) && (table !== "interviews" || version >= 5));
   if (!record(file.records) || Object.keys(file.records).length !== tableNames.length ||
     Object.keys(file.records).some((key) => !tableNames.includes(key as Table))) reject("Unexpected backup tables.");
   checkShape(file.records);
@@ -392,6 +420,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     }
   }
   const rows = ejson.deserialize(file.records) as Rows;
+  if (version < 5) rows.interviews = [];
   if (version < 3) rows.preferences = [];
   if (version < 4) {
     rows.learning = [];

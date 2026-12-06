@@ -173,7 +173,7 @@ try {
   const download = page.waitForEvent("download");
   await dialog.getByText("Download workspace backup").click();
   const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
-  assert.equal(data.version, 4);
+  assert.equal(data.version, 5);
   assert.deepEqual(data.records.learning.find((entry) => entry._id === "java-collections@1"), savedV1);
   const equality = data.records.learning.find((entry) => entry._id === "java-equality@1");
   assert.equal(equality.attempts.length, 4);

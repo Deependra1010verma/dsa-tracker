@@ -351,7 +351,7 @@ test("complete workspace exports validate and preview without mutation",async()=
   const res=await request("/backup");const backup=await res.json();
   if(port && !(await (await import("mongoose")).default.connection.db!.command({hello:1})).setName){assert.equal(res.status,409);return;}
   assert.equal(res.status,200,JSON.stringify(backup).slice(0,150));
-  assert.equal(backup.version,4);
+  assert.equal(backup.version,5);
   assert.match(backup.checksum, /^[a-f0-9]{64}$/);
   const preview=await request("/backup/preview","POST",{backup});
   const info=await preview.json();assert.equal(preview.status,200,JSON.stringify(info).slice(0,100));
@@ -401,6 +401,7 @@ test("conflicting backup is read-only and a stale preview cannot authorize inser
   broken.version = 1;
   delete broken.records.preferences;
   delete broken.records.learning;
+  delete broken.records.interviews;
   assert.equal((await request("/backup/preview","POST",{backup:broken})).status,400);
   const future = await request("/backup/preview", "POST", { backup: { ...backup, version: 999 } });
   assert.equal(future.status, 400);
@@ -655,5 +656,274 @@ test("equality evidence and recall stay isolated from Collections v1", async () 
     const { LearningModel } = await import("../src/api/learning/model");
     assert.deepEqual(await LearningModel.collection.findOne({ _id: record._id }), record);
     assert.equal(await LearningModel.collection.countDocuments(), 2);
+  }
+});
+
+test("ordering accepts retries and isolates lesson recall and notes from earlier Java packs", async () => {
+  const ordering = "/learning/java-ordering@1";
+  const equality = "/learning/java-equality@1";
+  const collections = "/learning/java-collections@1";
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  const original = await Promise.all([read(collections), read(equality)]);
+  assert.equal(await read(ordering), null);
+  assert.equal((await request(ordering + "/attempt", "POST", {}, false)).status, 401);
+  const input = { operationId: randomUUID(), exerciseId: "transaction-order", seed: 2, answer: "T7 T8 T9" };
+  const send = (action: string, value: unknown) => request(ordering + "/" + action, "POST", value);
+  const attempts = await Promise.all([send("attempt", input), send("attempt", input)]);
+  assert.deepEqual(attempts.map((response) => response.status), [200, 200]);
+  assert.equal((await send("attempt", { ...input, answer: "T8 T9 T7" })).status, 409);
+  const before = await read(ordering);
+  assert.equal(before.attempts.length, 1);
+  assert.equal(before.attempts[0].evidence, "correct");
+  const review = { operationId: randomUUID(), attemptId: input.operationId, outcome: "independent" };
+  assert.equal((await send("review", { ...review, attemptId: original[1].attempts[0].operationId })).status, 409);
+  const reviews = await Promise.all([send("review", review), send("review", review)]);
+  assert.deepEqual(reviews.map((response) => response.status), [200, 200]);
+  const saved = await read(ordering);
+  assert.equal(saved.reviews.length, 1);
+  assert.equal(saved.reviews[0].attemptId, input.operationId);
+  assert.equal(saved.nextReviewAt, new Date(Date.parse(saved.reviews[0].at) + 7 * 86_400_000).toISOString());
+  assert.deepEqual(await Promise.all([read(collections), read(equality)]), original);
+  const { note } = await (await request("/general-notes", "POST", { title: "Comparator test", learningItem: saved._id })).json();
+  assert.equal(note.learningItem, "java-ordering@1");
+  if (port) {
+    const { LearningModel } = await import("../src/api/learning/model");
+    assert.deepEqual(await LearningModel.collection.findOne({ _id: saved._id }), saved);
+  }
+});
+
+test("generics reuses authenticated, idempotent attempt and recall storage", async () => {
+  const lesson = "/learning/java-generics@1";
+  const ordering = "/learning/java-ordering@1";
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  assert.equal((await request(lesson, "GET", undefined, false)).status, 401);
+  assert.equal(await read(lesson), null);
+  const prior = await read(ordering);
+  const input = { operationId: randomUUID(), exerciseId: "wildcard-variant", seed: 2, answer: "Compiles with warnings, then throws" };
+  const send = (path: string, action: string, payload: unknown) => request(path + "/" + action, "POST", payload);
+  assert.equal((await send(ordering, "attempt", input)).status, 400);
+  const attempts = await Promise.all([send(lesson, "attempt", input), send(lesson, "attempt", input)]);
+  assert.deepEqual(attempts.map(({ status }) => status), [200, 200]);
+  assert.equal((await send(lesson, "attempt", { ...input, answer: "Compilation fails" })).status, 409);
+  const practice = await read(lesson);
+  assert.equal(practice.attempts.length, 1);
+  assert.equal(practice.attempts[0].evidence, "correct");
+  const review = { operationId: randomUUID(), attemptId: input.operationId, outcome: "with-hint" };
+  assert.equal((await send(lesson, "review", { ...review, attemptId: prior.attempts[0].operationId })).status, 409);
+  const reviews = await Promise.all([send(lesson, "review", review), send(lesson, "review", review)]);
+  assert.deepEqual(reviews.map(({ status }) => status), [200, 200]);
+  const stored = await read(lesson);
+  assert.equal(stored.reviews.length, 1);
+  assert.equal(stored.nextReviewAttemptId, input.operationId);
+  assert.equal(stored.nextReviewAt, new Date(Date.parse(stored.reviews[0].at) + 3 * 86_400_000).toISOString());
+  assert.deepEqual(await read(ordering), prior);
+  const { note } = await (await request("/general-notes", "POST", { title: "Producer and consumer", learningItem: stored._id })).json();
+  assert.equal(note.learningItem, "java-generics@1");
+  if (port) {
+    const { LearningModel } = await import("../src/api/learning/model");
+    assert.deepEqual(await LearningModel.collection.findOne({ _id: stored._id }), stored);
+  }
+});
+
+test("copy and iteration lessons persist independently through retries and dated recall", async () => {
+  const earlier = "/learning/java-generics@1";
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  const prior = await read(earlier);
+  const savedIds: string[] = [];
+  for (const [ref, exerciseId, answer, outcome, interval] of [
+    ["java-views@1", "copy-variant", "Both summaries change", "with-hint", 3],
+    ["java-iteration@1", "iteration-variant", "IllegalStateException\n[expired]\n[active, queued]", "independent", 7],
+  ] as const) {
+    const route = "/learning/" + ref;
+    const send = (action: string, input: unknown) => request(route + "/" + action, "POST", input);
+    assert.equal((await request(route, "GET", undefined, false)).status, 401);
+    assert.equal(await read(route), null);
+    const operationId = randomUUID();
+    const input = { operationId, exerciseId, seed: 1, answer };
+    const retries = await Promise.all([send("attempt", input), send("attempt", input)]);
+    assert.deepEqual(retries.map(({ status }) => status), [200, 200]);
+    const stored = await read(route);
+    assert.equal(stored.attempts.length, 1);
+    assert.equal(stored.attempts[0].evidence, "correct");
+    assert.equal((await send("review", { operationId: randomUUID(), attemptId: prior.attempts[0].operationId, outcome })).status, 409);
+    const review = { operationId: randomUUID(), attemptId: operationId, outcome };
+    const confirmations = await Promise.all([send("review", review), send("review", review)]);
+    assert.deepEqual(confirmations.map(({ status }) => status), [200, 200]);
+    const reviewed = await read(route);
+    assert.equal(reviewed.reviews.length, 1);
+    assert.equal(reviewed.nextReviewAttemptId, operationId);
+    assert.equal(reviewed.nextReviewAt, new Date(Date.parse(reviewed.reviews[0].at) + interval * 86_400_000).toISOString());
+    const { note } = await (await request("/general-notes", "POST", { title: "Notes " + ref, learningItem: ref })).json();
+    assert.equal(note.learningItem, ref);
+    if (port) {
+      const { LearningModel } = await import("../src/api/learning/model");
+      assert.deepEqual(await LearningModel.collection.findOne({ _id: ref }), reviewed);
+    }
+    savedIds.push(operationId);
+  }
+  assert.equal(new Set(savedIds).size, 2);
+  assert.deepEqual(await read(earlier), prior);
+});
+
+test("stream and collector attempts, reviews and notes are independently retry-safe", async () => {
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  const prior = await read("/learning/java-iteration@1");
+  for (const [ref, exerciseId, answer, outcome, interval] of [
+    ["java-streams@1", "pipeline-variant", "first=api", "independent", 7],
+    ["java-collectors@1", "aggregation-variant", "Core=2 | Unassigned=1", "with-hint", 3],
+  ] as const) {
+    const path = "/learning/" + ref;
+    assert.equal((await request(path, "GET", undefined, false)).status, 401);
+    assert.equal(await read(path), null);
+    const input = { operationId: randomUUID(), exerciseId, seed: 1, answer };
+    const send = (action: string, body: unknown) => request(path + "/" + action, "POST", body);
+    const receipts = await Promise.all([send("attempt", input), send("attempt", input)]);
+    assert.deepEqual(receipts.map((response) => response.status), [200, 200]);
+    assert.equal((await send("attempt", { ...input, answer: "other" })).status, 409);
+    const records = await read(path);
+    assert.equal(records.attempts.length, 1);
+    assert.equal(records.attempts[0].evidence, "correct");
+    const review = { operationId: randomUUID(), attemptId: input.operationId, outcome };
+    assert.equal((await send("review", { ...review, attemptId: prior.attempts[0].operationId })).status, 409);
+    const reviewed = await Promise.all([send("review", review), send("review", review)]);
+    assert.deepEqual(reviewed.map((response) => response.status), [200, 200]);
+    const saved = await read(path);
+    assert.equal(saved.reviews.length, 1);
+    assert.equal(saved.nextReviewAttemptId, input.operationId);
+    assert.equal(saved.nextReviewAt, new Date(Date.parse(saved.reviews[0].at) + interval * 86_400_000).toISOString());
+    const { note } = await (await request("/general-notes", "POST", { title: "Review note for " + ref, learningItem: ref })).json();
+    assert.equal(note.learningItem, ref);
+    if (port) {
+      const { LearningModel } = await import("../src/api/learning/model");
+      assert.deepEqual(await LearningModel.collection.findOne({ _id: ref }), saved);
+    }
+  }
+  assert.deepEqual(await read("/learning/java-iteration@1"), prior);
+});
+
+test("reduction and custom collector records remain distinct through retries, notes and recall", async () => {
+  const earlier = "/learning/java-collectors@1";
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  const old = await read(earlier);
+  for (const [ref, exerciseId, seed, answer, outcome, days] of [
+    ["java-parallel@1", "reduction-variant", 0, "whole=-13\nsplit=1", "independent", 7],
+    ["java-custom-collectors@1", "lifecycle-variant", 1,
+      "whole count=4, cents=100, ids=A,B,A,C\nsplit count=4, cents=100, ids=A,B", "could-not-recall", 1],
+  ] as const) {
+    const path = "/learning/" + ref;
+    const send = (action: string, payload: unknown) => request(path + "/" + action, "POST", payload);
+    assert.equal((await request(path, "GET", undefined, false)).status, 401);
+    assert.equal(await read(path), null);
+    const operationId = randomUUID();
+    const attempt = { operationId, exerciseId, seed, answer };
+    const accepted = await Promise.all([send("attempt", attempt), send("attempt", attempt)]);
+    assert.deepEqual(accepted.map(({ status }) => status), [200, 200]);
+    assert.equal((await send("attempt", { ...attempt, answer: "wrong" })).status, 409);
+    assert.equal((await read(path)).attempts[0].evidence, "correct");
+    const recall = { operationId: randomUUID(), attemptId: operationId, outcome };
+    assert.equal((await send("review", { ...recall, attemptId: old.attempts[0].operationId })).status, 409);
+    const repeated = await Promise.all([send("review", recall), send("review", recall)]);
+    assert.deepEqual(repeated.map(({ status }) => status), [200, 200]);
+    const record = await read(path);
+    assert.equal(record.attempts.length, 1);
+    assert.equal(record.reviews.length, 1);
+    assert.equal(record.nextReviewAttemptId, operationId);
+    assert.equal(record.nextReviewAt, new Date(Date.parse(record.reviews[0].at) + days * 86_400_000).toISOString());
+    const { note } = await (await request("/general-notes", "POST", { title: "Split notes " + ref, learningItem: ref })).json();
+    assert.equal(note.learningItem, ref);
+    if (port) {
+      const { LearningModel } = await import("../src/api/learning/model");
+      assert.deepEqual(await LearningModel.collection.findOne({ _id: ref }), record);
+    }
+  }
+  assert.deepEqual(await read(earlier), old);
+});
+
+test("collection internals and concurrent handoffs persist retry-safe evidence and independent review anchors", async () => {
+  const parent = "/learning/java-collections@1";
+  const read = async (path: string) => (await (await request(path)).json()).record;
+  const previous = await read(parent);
+  for (const [ref, exerciseId, seed, answer, outcome, days] of [
+    ["java-internals@1", "list-operation-variant", 1, "4/7", "with-hint", 3],
+    ["java-concurrent-collections@1", "handoff-variant", 0, "offer B=false\ntake=A\npending=empty", "independent", 7],
+  ] as const) {
+    const path = "/learning/" + ref;
+    const send = (kind: string, input: unknown) => request(path + "/" + kind, "POST", input);
+    const attempt = { exerciseId, seed, answer, operationId: randomUUID() };
+    assert.equal((await request(path + "/attempt", "POST", attempt, false)).status, 401);
+    assert.equal(await read(path), null);
+    const submissions = await Promise.all([send("attempt", attempt), send("attempt", attempt)]);
+    assert.deepEqual(submissions.map(({ status }) => status), [200, 200]);
+    assert.equal((await send("attempt", { ...attempt, answer: "different payload" })).status, 409);
+    const recall = { attemptId: attempt.operationId, outcome, operationId: randomUUID() };
+    const reviews = await Promise.all([send("review", recall), send("review", recall)]);
+    assert.deepEqual(reviews.map(({ status }) => status), [200, 200]);
+    const stored = await read(path);
+    assert.equal(stored.attempts.length, 1);
+    assert.equal(stored.attempts[0].evidence, "correct");
+    assert.equal(stored.attempts[0].seed, seed);
+    assert.equal(stored.reviews.length, 1);
+    assert.equal(stored.reviews[0].outcome, outcome);
+    assert.equal(stored.nextReviewAttemptId, attempt.operationId);
+    assert.equal(stored.nextReviewAt, new Date(Date.parse(stored.reviews[0].at) + days * 86_400_000).toISOString());
+    if (port) {
+      const { LearningModel } = await import("../src/api/learning/model");
+      assert.deepEqual(await LearningModel.collection.findOne({ _id: ref }), stored);
+    }
+  }
+  assert.deepEqual(await read(parent), previous);
+});
+
+test("interview creation, concurrent saves, lost completion confirmation and exact replay are isolated", async () => {
+  const route = "/interviews";
+  const id = randomUUID();
+  const start = { id, mode: "advanced", blind: true, seed: 12, minutes: 0 };
+  assert.equal((await request(route, "POST", start, false)).status, 401);
+  const previous = await (await request("/learning/java-collections@1")).json();
+  const created = await Promise.all([request(route, "POST", start), request(route, "POST", start)]);
+  assert.deepEqual(created.map(({ status }) => status), [200, 200]);
+  const [first, retried] = await Promise.all(created.map((response) => response.json()));
+  const original = first.interview;
+  assert.equal(original.startedAt, retried.interview.startedAt);
+  assert.equal(original.questions.length, 12);
+  assert.equal(original.results, undefined);
+  assert.ok(original.questions.every((question: Record<string, unknown>) => !("title" in question || "topic" in question || "expected" in question)));
+  assert.equal((await request(route, "POST", { ...start, seed: 13 })).status, 409);
+  const { getQuestion } = await import("../src/api/interview/javaCollections");
+  const { id: questionId } = original.questions[0];
+  const question = getQuestion(questionId)!;
+  const firstWrong = question.options?.find((option) => option !== question.expected) ?? "wrong result";
+  const save = { operationId: randomUUID(), questionId, answer: firstWrong, revision: 0 };
+  const different = { ...save, operationId: randomUUID(), answer: question.expected };
+  const answerRoute = route + "/" + id + "/answer";
+  const completeRoute = route + "/" + id + "/complete";
+  const racing = await Promise.all([request(answerRoute, "POST", save), request(answerRoute, "POST", different)]);
+  assert.deepEqual(racing.map(({ status }) => status).sort(), [200, 409]);
+  const winner = racing[0].ok ? save : different;
+  assert.equal((await request(answerRoute, "POST", winner)).status, 200);
+  const wrongConfirmed = await request(answerRoute, "POST", { ...save, operationId: randomUUID(), revision: 1 });
+  assert.equal(wrongConfirmed.status, 200);
+  const finish = { operationId: randomUUID(), revision: 2 };
+  const completions = await Promise.all([request(completeRoute, "POST", finish), request(completeRoute, "POST", finish)]);
+  assert.deepEqual(completions.map(({ status }) => status), [200, 200]);
+  const [completed, duplicate] = await Promise.all(completions.map((response) => response.json()));
+  assert.deepEqual(completed.interview.results.completion, duplicate.interview.results.completion);
+  assert.equal(completed.interview.results.completion.evaluation[0].evidence, "incorrect");
+  assert.equal((await request(completeRoute, "POST", { ...finish, operationId: randomUUID() })).status, 409);
+  const recommendation = await request(route + "/recommendation");
+  assert.equal((await recommendation.json()).suggestion.topic, question.topic);
+  const replay = await request(route, "POST", { ...start, id: randomUUID(), replay: id });
+  assert.equal(replay.status, 200);
+  assert.deepEqual((await replay.json()).interview.questions, original.questions);
+  assert.deepEqual(await (await request("/learning/java-collections@1")).json(), previous);
+  assert.equal((await request(route + "/" + id, "GET", undefined, false)).status, 401);
+  if (port) {
+    const { InterviewModel } = await import("../src/api/interview/model");
+    const rows = await InterviewModel.find().lean();
+    assert.equal(rows.length, 2);
+    const persisted = rows.find(({ _id }) => _id === id)!;
+    assert.equal(persisted.writes.length, 2);
+    assert.equal(persisted.revision, 3);
+    assert.equal(persisted.completion?.operationId, finish.operationId);
   }
 });

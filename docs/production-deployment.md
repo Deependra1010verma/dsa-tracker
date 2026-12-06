@@ -101,9 +101,9 @@ The Phase 3A synthetic rehearsal forced a late unique-index failure while import
 
 ## Phase 3B.4 backup and recovery checklist
 
-- [ ] Before promotion, confirm the approved Preview targets a disposable database, with transaction-capable topology and privileges for snapshots, schema indexes and restore. Exercise a version 4 browser round trip near the 3.8 MB application limit in the actual hosted Preview. Include a synced study preference, a seeded Java attempt, a recall outcome and a linked note. The size rehearsal used the Vercel handler locally, and the Chrome workflow used the built app. Cloud routing, duration and payload behavior still need this check.
+- [ ] Before promotion, confirm the approved Preview targets a disposable database, with transaction-capable topology and privileges for snapshots, schema indexes and restore. Exercise a version 5 browser round trip near the 3.8 MB application limit in the actual hosted Preview. Include a synced study preference, a seeded Java attempt, a recall outcome, a linked note and a completed interview. The size rehearsal used the Vercel handler locally, and the Chrome workflow used the built app. Cloud routing, duration and payload behavior still need this check.
 - [ ] Verify the existing MongoDB role can create and write the new learning-evidence collection in authorized Preview. The pilot uses the current database and authentication configuration.
-- [ ] Keep the last compatible Phase 3A artifact before upgrading. For datasets that fit that schema, the dialog can export a compatible version 1 file. Recall outcomes, synced study settings and Java evidence can prevent that conversion. Keep a version 4 snapshot and use a compatible reader when those records are present.
+- [ ] Keep the last compatible Phase 3A artifact before upgrading. For datasets that fit that schema, the dialog can export a compatible version 1 file. Recall outcomes, synced study settings and Java evidence can prevent that conversion. Keep a version 5 snapshot and use a compatible reader when those records are present. A workspace containing any open or completed interview cannot export to versions 1–4.
 - [ ] Rehearse the commands below with a separately named database and explicitly supplied credentials. Pause application writes during an actual operator restore. Start with an empty isolated destination for exact-ID recovery and keep service routing unchanged until verification. The URI must point to a transaction-capable cluster. The database name comes from the explicit variable and must use letters, digits, underscores or hyphens.
 - [ ] Re-export the target and compare records, including occurrence IDs, note versions, attempt and recall outcomes, review dates and activity. A repeat preview should show zero additions. After an uncertain apply response, preview again before retrying. Resolve conflicts in a separate recovery database or retain the current deployment until the data is understood.
 - [ ] Keep and rehearse a separate provider or MongoDB infrastructure backup. Use it for very large datasets, unsupported schemas, or a point-in-time restore. Release approval remains separate from verification.
@@ -111,9 +111,9 @@ The Phase 3A synthetic rehearsal forced a late unique-index failure while import
 Use Node.js and the repository dependencies on an operator machine that can reach the selected database directly. Set `DSA_BACKUP_MONGODB_URI` and `DSA_BACKUP_DATABASE` in that shell without pasting credentials into command history. The command uses these explicit variables and has no fallback to the hosted application connection. The file is published only when complete, refuses overwrite, and requires a local filesystem that supports hard links.
 
 ```sh
-npm run workspace:backup -- export /safe/local/workspace-v4.json
-npm run workspace:backup -- preview /safe/local/workspace-v4.json
-npm run workspace:backup -- apply /safe/local/workspace-v4.json PREVIEW_TOKEN
+npm run workspace:backup -- export /safe/local/workspace-v5.json
+npm run workspace:backup -- preview /safe/local/workspace-v5.json
+npm run workspace:backup -- apply /safe/local/workspace-v5.json PREVIEW_TOKEN
 ```
 
 Set the variables to the intended **destination** before preview and apply. Use the token from the preview for that destination. Provide a new export filename when verifying the restore. The CLI bypasses Vercel HTTP entirely. It accepts up to 32 MB and uses the same database transaction as browser recovery. The verified large round trip used 8 MB. Optional plans or cloud services are unnecessary. [Format, limits and recovery semantics](data-reliability.md) · [Vercel Function limits](https://vercel.com/docs/functions/limitations)

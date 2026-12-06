@@ -1,6 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { javaCollectionsRef, javaEqualityRef, type LearningReference } from "../api/learning/identity";
+import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "../api/learning/identity";
 import { lessons } from "../api/learning/lessons";
+import { ComparatorPlayground } from "./ComparatorPlayground";
+import { CopyPlayground, IterationPlayground } from "./CollectionExperiment";
+import { ReductionPlayground, CollectorLifecyclePlayground } from "./SplitExperiments";
+import { AtomicUpdatePlayground, BucketPlayground, CapacityPlayground, ListCostPlayground, QueueHandoffPlayground } from "./CollectionMechanicsExperiments";
+import { StreamPlayground, CollectorPlayground } from "./StreamExperiments";
+import { TypeSafetyPlayground } from "./TypeSafetyPlayground";
 import { HashKeyExperiment } from "./HashKeyExperiment";
 import { maxAnswerLength, type AttemptInput, type LearningAttempt, type ReviewInput } from "../api/learning/record";
 import { isReviewOutcome, recallOutcomeLabels, type ReviewOutcome } from "../api/reviewOutcome";
@@ -44,6 +50,17 @@ function WorkedTrace({ example }: { example: typeof lessons[LearningReference]["
 function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPractice: () => void }) {
   const { content, workedCases } = lessons[lessonRef];
   const collections = lessonRef === javaCollectionsRef;
+  const equality = lessonRef === javaEqualityRef;
+  const ordering = lessonRef === javaOrderingRef;
+  const generics = lessonRef === javaGenericsRef;
+  const views = lessonRef === javaViewsRef;
+  const iteration = lessonRef === javaIterationRef;
+  const streams = lessonRef === javaStreamsRef;
+  const collectors = lessonRef === javaCollectorsRef;
+  const parallel = lessonRef === javaParallelRef;
+  const custom = lessonRef === javaCustomCollectorsRef;
+  const internals = lessonRef === javaInternalsRef;
+  const concurrent = lessonRef === javaConcurrentCollectionsRef;
   const [stage, setStage] = useState(0);
   const concept = content.stages[stage];
   const heading = useRef<HTMLHeadingElement>(null);
@@ -77,17 +94,82 @@ function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPrac
         <div><dt>Set</dt><dd>Value → membership</dd></div>
         <div><dt>Map</dt><dd>Key → value</dd></div>
       </dl>}
-      {stage === 0 && !collections && <dl className="java-contracts">
+      {stage === 0 && equality && <dl className="java-contracts">
         <div><dt>Reference check</dt><dd>left == right → same object?</dd></div>
         <div><dt>Logical check</dt><dd>left.equals(right) → same value?</dd></div>
       </dl>}
-      {stage === 1 && !collections && <dl className="java-contracts" aria-label="Collision lookup stages">
+      {stage === 1 && equality && <dl className="java-contracts" aria-label="Collision lookup stages">
         <div><dt>1. Hash the probe</dt><dd>Invoice 42 → hash 7</dd></div>
         <div><dt>2. Find candidates</dt><dd>Invoice 11 and Invoice 42 share hash 7</dd></div>
         <div><dt>3. Check equality</dt><dd>Invoice 42 matches only Invoice 42</dd></div>
       </dl>}
       {stage === 1 && workedCases.map((example) => <WorkedTrace key={example.title} example={example} />)}
-      {stage === 2 && !collections && <HashKeyExperiment />}
+      {stage === 2 && equality && <HashKeyExperiment />}
+      {stage === 1 && ordering && <>
+        <dl className="java-contracts" aria-label="Comparator chain decisions">
+          <div><dt>1. Compare the primary key</dt><dd>Higher score first</dd></div>
+          <div><dt>2. Break ties</dt><dd>Same score → compare names</dd></div>
+          <div><dt>3. Keep remaining ties</dt><dd>Same name → retain input order</dd></div>
+        </dl>
+        <ComparatorPlayground />
+      </>}
+      {stage === 2 && ordering && <dl className="java-contracts" aria-label="Results when two unequal rows compare as zero">
+        <div><dt>Stable list sort</dt><dd>Both jobs remain in input order</dd></div>
+        <div><dt>TreeSet.add</dt><dd>Second job is treated as a duplicate</dd></div>
+        <div><dt>TreeMap.put</dt><dd>Second value replaces the first</dd></div>
+      </dl>}
+      {stage === 1 && generics && <TypeSafetyPlayground />}
+      {stage === 2 && generics && <dl className="java-contracts" aria-label="Producer and consumer type flow">
+        <div><dt>Producer</dt><dd>List&lt;? extends T&gt; → read T</dd></div>
+        <div><dt>Transfer</dt><dd>One T connects both sides</dd></div>
+        <div><dt>Consumer</dt><dd>write T → List&lt;? super T&gt;</dd></div>
+      </dl>}
+      {stage === 0 && views && <dl className="java-contracts" aria-label="List storage and element ownership">
+        <div><dt>Backed view</dt><dd>Shared slots → shared objects</dd></div>
+        <div><dt>Shallow copy</dt><dd>Separate slots → shared objects</dd></div>
+        <div><dt>Independent data</dt><dd>Separate slots → immutable values or copied objects</dd></div>
+      </dl>}
+      {stage === 1 && views && <CopyPlayground />}
+      {stage === 0 && iteration && <dl className="java-contracts" aria-label="ListIterator movement from the cursor">
+        <div><dt>previous()</dt><dd>← expired</dd></div>
+        <div><dt>Cursor</dt><dd>expired | active</dd></div>
+        <div><dt>next()</dt><dd>active →</dd></div>
+      </dl>}
+      {stage === 1 && iteration && <IterationPlayground />}
+      {stage === 0 && streams && <dl className="java-contracts" aria-label="An ordered stream pipeline">
+        <div><dt>Source</dt><dd>List of event batches</dd></div>
+        <div><dt>Intermediate</dt><dd>filter → flatMap → sorted</dd></div>
+        <div><dt>Terminal</dt><dd>findFirst → an optional label</dd></div>
+      </dl>}
+      {stage === 1 && streams && <StreamPlayground />}
+      {stage === 0 && collectors && <dl className="java-contracts" aria-label="Collector flow">
+        <div><dt>Start and add</dt><dd>Supplier → accumulator</dd></div>
+        <div><dt>Merge if split</dt><dd>Combiner → one result state</dd></div>
+        <div><dt>Finish</dt><dd>Finisher → report</dd></div>
+      </dl>}
+      {stage === 1 && collectors && <CollectorPlayground />}
+      {stage === 0 && parallel && <dl className="java-contracts" aria-label="Parallel work compared with result order">
+        <div><dt>Split</dt><dd>One source → ordered ranges</dd></div>
+        <div><dt>Work independently</dt><dd>One subtotal per range</dd></div>
+        <div><dt>Merge</dt><dd>Equivalent total under a valid contract</dd></div>
+      </dl>}
+      {stage === 1 && parallel && <ReductionPlayground />}
+      {stage === 0 && custom && <dl className="java-contracts" aria-label="Custom collector lifecycle">
+        <div><dt>Supply and accumulate</dt><dd>Fresh buffers → partial reports</dd></div>
+        <div><dt>Combine</dt><dd>Merge counts, cents and ordered IDs</dd></div>
+        <div><dt>Finish</dt><dd>Copy IDs into the report</dd></div>
+      </dl>}
+      {stage === 1 && custom && <CollectorLifecyclePlayground />}
+      {stage === 0 && internals && <CapacityPlayground />}
+      {stage === 1 && internals && <BucketPlayground />}
+      {stage === 2 && internals && <ListCostPlayground />}
+      {stage === 0 && concurrent && <AtomicUpdatePlayground />}
+      {stage === 1 && concurrent && <dl className="java-contracts" aria-label="Three traversal contracts">
+        <div><dt>Locked traversal</dt><dd>Hold the wrapper lock through the scan</dd></div>
+        <div><dt>Snapshot iterator</dt><dd>Traverse references present at creation</dd></div>
+        <div><dt>Weakly consistent iterator</dt><dd>Traverse while updates can happen</dd></div>
+      </dl>}
+      {stage === 2 && concurrent && <QueueHandoffPlayground />}
       {stage === content.stages.length - 1 && <section className="java-recap"><h3>Interview recap</h3>
         <ul>{content.summary.map((item) => <li key={item}>{item}</li>)}</ul>
       </section>}
@@ -283,12 +365,26 @@ function Review({ lessonRef, learning, now, timeZone, onPractice }: {
   </article>;
 }
 
-export function JavaLearningView({ lessonRef, onOpenLesson, learning, section, setSection, notes, onCreateNote, onEditNote, short, now, timeZone }: {
+export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, learning, section, setSection, notes, onCreateNote, onEditNote, short, now, timeZone }: {
+  onOpenInterview: () => void;
   lessonRef: LearningReference; onOpenLesson: (ref: LearningReference) => void; learning: ReturnType<typeof useJavaLearning>; section: Section; setSection: (section: Section) => void; notes: GeneralNote[];
   onCreateNote: () => void; onEditNote: (note: GeneralNote) => void; short: boolean; now: Date; timeZone: string;
 }) {
   const { content, heading, description } = lessons[lessonRef];
-  const otherRef = lessonRef === javaCollectionsRef ? javaEqualityRef : javaCollectionsRef;
+  const companions = [
+    { ref: javaCollectionsRef, label: "Back to Java Collections" },
+    { ref: javaEqualityRef, label: "Open equality and hash-key lab" },
+    { ref: javaOrderingRef, label: "Open ordering and comparators lab" },
+    { ref: javaGenericsRef, label: "Open generics lab" },
+    { ref: javaViewsRef, label: "Open Collection Views and Copies lab" },
+    { ref: javaIterationRef, label: "Open Iteration and Mutation lab" },
+    { ref: javaStreamsRef, label: "Open Transforming Collections with Streams lab" },
+    { ref: javaCollectorsRef, label: "Open Aggregating with Collectors lab" },
+    { ref: javaParallelRef, label: "Open Parallel Execution and Safe Reductions lab" },
+    { ref: javaCustomCollectorsRef, label: "Open Custom Collectors and Split-and-Combine Testing lab" },
+    { ref: javaInternalsRef, label: "Open Collection Internals and Performance lab" },
+    { ref: javaConcurrentCollectionsRef, label: "Open Concurrent Collections and Work Handoffs lab" },
+  ] as const;
   const activePanel = useRef<HTMLDivElement>(null);
   const focusOnChange = useRef(false);
   function open(next: Section) { if (next !== section) { focusOnChange.current = true; setSection(next); } }
@@ -297,9 +393,10 @@ export function JavaLearningView({ lessonRef, onOpenLesson, learning, section, s
     <header className="java-learning-head">
       <div><p className="java-kicker">Java 21 · {lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
         <p>{description}</p>
-        <button type="button" className="secondary-btn" onClick={() => onOpenLesson(otherRef)}>
-          {lessonRef === javaCollectionsRef ? "Open equality and hash-key lab" : "Back to Java Collections"}
-        </button></div>
+        <div className="java-companion-links">{companions.filter(({ ref }) => ref !== lessonRef).map(({ ref, label }) =>
+          <button key={ref} type="button" className="secondary-btn" onClick={() => onOpenLesson(ref)}>{label}</button>)}</div>
+        <button type="button" className="secondary-btn" onClick={onOpenInterview}>Open Collections interview lab</button>
+      </div>
       <nav className="java-nav" aria-label="Java lesson sections">{sections.map((item) =>
         <button type="button" key={item} aria-current={item === section ? "page" : undefined} onClick={() => open(item)}>{item}</button>)}</nav>
     </header>

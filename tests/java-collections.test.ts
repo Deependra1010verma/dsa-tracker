@@ -10,7 +10,7 @@ const zone = "Asia/Kolkata";
 const days = (date: Date, n: number) => new Date(date.getTime() + n * 86_400_000).toISOString();
 const attempt = { operationId: randomUUID(), exerciseId: "contract", seed: 0, answer: "Set" } as const;
 function rows(): Rows {
-  return { topics: [], problems: [], activities: [], archives: [], notes: [], preferences: [], learning: [] };
+  return { topics: [], problems: [], activities: [], archives: [], notes: [], preferences: [], learning: [], interviews: [] };
 }
 // Produce a valid checksum so corrupt semantic content is exercised beyond file-integrity checks.
 function rehash(backup: Record<string, unknown>) {
@@ -81,7 +81,7 @@ test("version 4 backup rejects forged evidence, unsupported versions and lossy d
   const first = recordLearning(null, "attempt", attempt, now, zone);
   source.learning.push(recordLearning(first, "review", { attemptId: attempt.operationId, operationId: randomUUID(), outcome: "with-hint" }, now, zone));
   source.notes.push({ _id: "notebook-entry", title: "Collections rule", summary: "", content: "Order is a requirement", tags: [], importance: "Important", category: "Language & Syntax", learningItem: javaCollectionsRef });
-  const file = makeBackup(source, "memory");
+  const file = makeBackup(source, "memory", { version: 4 });
   assert.equal(file.version, 4);
   assert.deepEqual(decodeBackup(file, "memory"), source);
   assert.equal(compareBackup(source, decodeBackup(file, "memory")).report.skipped, 2);

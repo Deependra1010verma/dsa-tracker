@@ -5,11 +5,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { browserBackupBytes } from "../src/api/backupFormat";
-import { javaCollectionsRef, javaEqualityRef } from "../src/api/learning/identity";
+import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaIterationRef, javaViewsRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef } from "../src/api/learning/identity";
 import { recordLearning } from "../src/api/learning/record";
+import { startInterview, updateInterview } from "../src/api/interview/record";
+import { getQuestion } from "../src/api/interview/javaCollections";
 import { makeBackup, type Rows } from "../src/api/backup";
 import { once } from "node:events";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import mongoose from "mongoose";
 
@@ -253,7 +255,7 @@ test("exact-ID recovery into an empty replica and rollback of a late insert fail
     await call(source.base,sourceCookie,"/problems/"+problems[1]._id,undefined,"DELETE");
     const exported=await call(source.base,sourceCookie,"/backup");const backup=await exported.json();
     assert.equal(exported.status,200,JSON.stringify(backup).slice(0,160));
-    assert.equal(backup.version, 4);
+    assert.equal(backup.version, 5);
     const downgraded = await call(source.base, sourceCookie, "/backup?version=1");
     assert.equal(downgraded.status, 409);
     assert.match((await downgraded.json()).message, /cannot restore these recall outcomes/);
@@ -266,6 +268,7 @@ test("exact-ID recovery into an empty replica and rollback of a late insert fail
     legacy.version = 1;
     delete legacy.records.preferences;
     delete legacy.records.learning;
+    delete legacy.records.interviews;
     delete legacy.checksum;
     assert.equal((await call(destination.base, targetCookie, "/backup/preview", { backup: legacy })).status, 200);
     const invalid = structuredClone(legacy);
@@ -344,6 +347,13 @@ test("sparse legacy documents remain restorable without filling in fields on dis
   }finally{await target?.close();await host?.close();await conn.close();}
 });
 
+function canonicalJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalJson);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a === b ? 0 : 1)
+    .map(([key, nested]) => [key, canonicalJson(nested)]));
+}
+
 test("browser and direct recovery rehearse exact snapshots below, at and above 3.8 MB", { skip: !localPort }, async (t) => {
   const uri = "mongodb://127.0.0.1:" + localPort;
   const admin = await mongoose.createConnection(uri).asPromise();
@@ -354,7 +364,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
   const due = new Date("2025-01-04T10:00:00Z");
   const topicId = new mongoose.Types.ObjectId();
   const problemId = new mongoose.Types.ObjectId();
-  const noteIds = Array.from({ length: 8 }, () => new mongoose.Types.ObjectId());
+  const noteIds = Array.from({ length: 12 }, () => new mongoose.Types.ObjectId());
   const attemptId = randomUUID();
   const practice = recordLearning(null, "attempt",
     { operationId: attemptId, exerciseId: "seeded-counter", seed: 1, answer: "{save=3, view=2}" }, now, "Asia/Kolkata");
@@ -365,8 +375,80 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     { operationId: equalityAttemptId, exerciseId: "collision-invoices", seed: 2, answer: "null\n1" }, now, "Asia/Kolkata", javaEqualityRef);
   const equalityReview = recordLearning(equalityPractice, "review",
     { operationId: randomUUID(), attemptId: equalityAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const orderingAttemptId = randomUUID();
+  const orderingPractice = recordLearning(null, "attempt",
+    { operationId: orderingAttemptId, exerciseId: "transaction-order", seed: 1, answer: "T1 T3 T2" }, now, "Asia/Kolkata", javaOrderingRef);
+  const orderingReview = recordLearning(orderingPractice, "review",
+    { operationId: randomUUID(), attemptId: orderingAttemptId, outcome: "could-not-recall" }, due, "Asia/Kolkata");
+  const genericsAttemptId = randomUUID();
+  const genericsPractice = recordLearning(null, "attempt",
+    { operationId: genericsAttemptId, exerciseId: "wildcard-variant", seed: 2, answer: "Compiles with warnings, then throws" }, now, "Asia/Kolkata", javaGenericsRef);
+  const genericsReview = recordLearning(genericsPractice, "review",
+    { operationId: randomUUID(), attemptId: genericsAttemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const copiesAttemptId = randomUUID();
+  const copiesPractice = recordLearning(null, "attempt", {
+    operationId: copiesAttemptId, exerciseId: "copy-variant", seed: 1, answer: "Both summaries change",
+  }, now, "Asia/Kolkata", javaViewsRef);
+  const copiesReview = recordLearning(copiesPractice, "review",
+    { operationId: randomUUID(), attemptId: copiesAttemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const iterationAttemptId = randomUUID();
+  const iterationPractice = recordLearning(null, "attempt", {
+    operationId: iterationAttemptId, exerciseId: "iteration-variant", seed: 2,
+    answer: "completed\n[expired, active, queued]\n[expired, active, queued, retry]",
+  }, now, "Asia/Kolkata", javaIterationRef);
+  const iterationReview = recordLearning(iterationPractice, "review",
+    { operationId: randomUUID(), attemptId: iterationAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const streamAttemptId = randomUUID();
+  const streamPractice = recordLearning(null, "attempt", {
+    operationId: streamAttemptId, exerciseId: "pipeline-variant", seed: 1, answer: "first=api",
+  }, now, "Asia/Kolkata", javaStreamsRef);
+  const streamReview = recordLearning(streamPractice, "review",
+    { operationId: randomUUID(), attemptId: streamAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const collectorAttemptId = randomUUID();
+  const collectorPractice = recordLearning(null, "attempt", {
+    operationId: collectorAttemptId, exerciseId: "aggregation-variant", seed: 1, answer: "Core=2 | Unassigned=1",
+  }, now, "Asia/Kolkata", javaCollectorsRef);
+  const collectorReview = recordLearning(collectorPractice, "review",
+    { operationId: randomUUID(), attemptId: collectorAttemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const reductionAttemptId = randomUUID();
+  const reductionPractice = recordLearning(null, "attempt", {
+    operationId: reductionAttemptId, exerciseId: "reduction-variant", seed: 0, answer: "whole=-13\nsplit=1",
+  }, now, "Asia/Kolkata", javaParallelRef);
+  const reductionReview = recordLearning(reductionPractice, "review",
+    { operationId: randomUUID(), attemptId: reductionAttemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const lifecycleAttemptId = randomUUID();
+  const lifecyclePractice = recordLearning(null, "attempt", {
+    operationId: lifecycleAttemptId, exerciseId: "lifecycle-variant", seed: 1,
+    answer: "whole count=4, cents=100, ids=A,B,A,C\nsplit count=4, cents=100, ids=A,B",
+  }, now, "Asia/Kolkata", javaCustomCollectorsRef);
+  const lifecycleReview = recordLearning(lifecyclePractice, "review",
+    { operationId: randomUUID(), attemptId: lifecycleAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const internalsAttemptId = randomUUID();
+  const internalsPractice = recordLearning(null, "attempt", {
+    operationId: internalsAttemptId, exerciseId: "list-operation-variant", seed: 1, answer: "4/7",
+  }, now, "Asia/Kolkata", javaInternalsRef);
+  const internalsReview = recordLearning(internalsPractice, "review",
+    { operationId: randomUUID(), attemptId: internalsAttemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const handoffAttemptId = randomUUID();
+  const handoffPractice = recordLearning(null, "attempt", {
+    operationId: handoffAttemptId, exerciseId: "handoff-variant", seed: 0, answer: "offer B=false\ntake=A\npending=empty",
+  }, now, "Asia/Kolkata", javaConcurrentCollectionsRef);
+  const handoffReview = recordLearning(handoffPractice, "review",
+    { operationId: randomUUID(), attemptId: handoffAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const lessonRefs = [javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef,
+    javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef];
+  const interviewSettings = { mode: "practical" as const, seed: 33, blind: true, minutes: 25 };
+  const active = startInterview({ ...interviewSettings, id: randomUUID() }, now, []);
+  const firstQuestion = getQuestion(active.questionIds[0])!;
+  const inProgress = updateInterview(active, {
+    questionId: firstQuestion.id, answer: firstQuestion.expected!, revision: active.revision, operationId: randomUUID(),
+  }, now);
+  const finished = updateInterview(inProgress, { revision: inProgress.revision, operationId: randomUUID() }, due);
+  const replay = startInterview({ ...interviewSettings, id: randomUUID(), replay: finished._id }, due, [], finished);
   const rows: Rows = {
-    learning: [learning, equalityReview],
+    interviews: [finished, replay],
+    learning: [learning, equalityReview, orderingReview, genericsReview, copiesReview, iterationReview,
+      streamReview, collectorReview, reductionReview, lifecycleReview, internalsReview, handoffReview],
     topics: [{ _id: topicId, name: "Recovery graph", slug: "recovery-graph", problemSet: "set1" }],
     problems: [{
       _id: problemId, topic: topicId, title: "Graph occurrence", status: "solved", shortNote: "Note π", nextRevisionAt: due,
@@ -377,7 +459,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     }],
     activities: [{ _id: new mongoose.Types.ObjectId(), topic: topicId, problem: problemId, occurredAt: now, kind: "revision" }],
     preferences: [{ _id: "study", version: randomUUID(), weeklyGoal: 14, focus: "graph", sessionSize: "short", interviewDate: "2028-05-17" }],
-    notes: noteIds.map((_id, index) => ({ _id, title: "Recovery note", content: "", updatedAt: now, ...(index < 2 ? { learningItem: index === 0 ? javaCollectionsRef : javaEqualityRef } : {}) })),
+    notes: noteIds.map((_id, index) => ({ _id, title: "Recovery note", content: "", updatedAt: now, ...(lessonRefs[index] ? { learningItem: lessonRefs[index] } : {}) })),
     archives: [{
       _id: new mongoose.Types.ObjectId(), originalId: String(problemId), deletedAt: now,
       document: { _id: problemId, topic: topicId, title: "Archived occurrence", longNote: "Stored archive" },
@@ -387,7 +469,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
   const archived = new mongoose.Types.ObjectId();
   rows.archives[0].originalId = String(archived);
   rows.archives[0].document._id = archived;
-  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences" } as const;
+  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences", interviews: "interviewassessments" } as const;
 
   const cli = (database: string, ...args: string[]) =>
     exec(process.execPath, ["--import", "tsx", "scripts/workspace-backup.ts", ...args], {
@@ -419,7 +501,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       const contents = await readFile(file);
       assert.equal(contents.length, size);
       const snapshot = JSON.parse(contents.toString("utf8"));
-      assert.equal(snapshot.version, 4);
+      assert.equal(snapshot.version, 5);
       const source = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + sourceName, DSA_RESTORE_EMPTY: "1" });
       const target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + targetName, DSA_RESTORE_EMPTY: "1" });
       const request = (host: typeof source, cookie: string, route: string, body?: unknown) =>
@@ -430,6 +512,9 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
         const targetCookie = await signIn(target.base);
         const download = await request(source, sourceCookie, "/backup");
         if (size <= browserBackupBytes) {
+          const olderExport = await request(source, sourceCookie, "/backup?version=4");
+          assert.equal(olderExport.status, 409);
+          assert.match((await olderExport.json()).message, /cannot restore interview assessments/);
           assert.equal(download.status, 200);
           const file = await download.text();
           assert.equal(Buffer.byteLength(file), size);
@@ -437,8 +522,42 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           const preview = await request(target, targetCookie, "/backup/preview", { backup });
           assert.equal(preview.status, 200);
           const { token } = await preview.json();
-          const apply = await request(target, targetCookie, "/backup/apply", { backup, token });
-          assert.equal(apply.status, 200);
+          if (label === "below") {
+            async function rejectUnknownVersion(table: "learning" | "notes" | "interviews", field: string,
+              from: string, to: string, message: RegExp) {
+              const { checksum: _oldChecksum, ...payload } = structuredClone(backup);
+              // Replace a known @1 suffix with a same-length unsupported version to stay within the byte budget.
+              const linked = payload.records[table].find((row: Record<string, unknown>) => row[field] === from);
+              assert.ok(linked);
+              linked[field] = to;
+              const checksum = createHash("sha256").update(JSON.stringify(canonicalJson(payload))).digest("hex");
+              const bad = { ...payload, checksum };
+              const rejected = await request(target, targetCookie, "/backup/preview", { backup: bad });
+              assert.equal(rejected.status, 400);
+              assert.match((await rejected.json()).message, message);
+              const refused = await request(target, targetCookie, "/backup/apply", { backup: bad, token });
+              assert.equal(refused.status, 400);
+              assert.match((await refused.json()).message, message);
+            }
+            await rejectUnknownVersion("learning", "_id", javaInternalsRef, "java-internals@9", /Unsupported learning lesson identity or version/);
+            await rejectUnknownVersion("interviews", "content", finished.content, "java-collections-interview@9", /Unsupported interview content version/);
+            for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
+            const apply = await request(target, targetCookie, "/backup/apply", { backup, token });
+            assert.equal(apply.status, 200);
+            await rejectUnknownVersion("notes", "learningItem", javaInternalsRef, "java-internals@9", /Unsupported notebook lesson identity or version/);
+            const legacyBackup = makeBackup({ ...sourceRows, interviews: [] }, "mongo", { version: 4 });
+            const legacyPreview = await request(target, targetCookie, "/backup/preview", { backup: legacyBackup });
+            assert.equal(legacyPreview.status, 200);
+            const legacyPlan = await legacyPreview.json();
+            assert.equal(legacyPlan.report.added, 0);
+            assert.equal(legacyPlan.report.skipped, 29);
+            const legacyApply = await request(target, targetCookie, "/backup/apply", { backup: legacyBackup, token: legacyPlan.token });
+            assert.equal(legacyApply.status, 200);
+            assert.equal(await targetDb.collection("interviewassessments").countDocuments(), 2);
+          } else {
+            const apply = await request(target, targetCookie, "/backup/apply", { backup, token });
+            assert.equal(apply.status, 200);
+          }
         } else {
           assert.equal(download.status, 413);
           assert.match((await download.json()).message, /direct recovery command/);
@@ -452,12 +571,12 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           await assert.rejects(cli(targetName, "preview", corrupted), /checksum failed/);
           assert.equal(await targetDb.collection("topics").countDocuments(), 0);
           const { token } = JSON.parse((await cli(targetName, "preview", file)).stdout);
-          await targetDb.collection("generalnotes").createIndex({ uniqueFixture: 1 }, { unique: true });
+          await targetDb.collection("interviewassessments").createIndex({ uniqueFixture: 1 }, { unique: true });
           await assert.rejects(cli(targetName, "apply", file, token), /uniqueness constraint/);
           for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
-          await targetDb.collection("generalnotes").dropIndex("uniqueFixture_1");
+          await targetDb.collection("interviewassessments").dropIndex("uniqueFixture_1");
           const result = JSON.parse((await cli(targetName, "apply", file, token)).stdout);
-          assert.equal(result.report.added, 15);
+          assert.equal(result.report.added, 31);
           // Simulate losing the successful result and retry the original token.
           await assert.rejects(cli(targetName, "apply", file, token), /Preview the backup again/);
           const again = JSON.parse((await cli(targetName, "preview", file)).stdout);
@@ -470,6 +589,30 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
         assert.deepEqual((await restoredLearning.json()).record, learning);
         const restoredEquality = await request(target, targetCookie, "/learning/" + javaEqualityRef);
         assert.deepEqual((await restoredEquality.json()).record, equalityReview);
+        const restoredOrdering = await request(target, targetCookie, "/learning/" + javaOrderingRef);
+        assert.deepEqual((await restoredOrdering.json()).record, orderingReview);
+        const restoredGenerics = await request(target, targetCookie, "/learning/" + javaGenericsRef);
+        assert.deepEqual((await restoredGenerics.json()).record, genericsReview);
+        const restoredCopies = await request(target, targetCookie, "/learning/" + javaViewsRef);
+        assert.deepEqual((await restoredCopies.json()).record, copiesReview);
+        const restoredIteration = await request(target, targetCookie, "/learning/" + javaIterationRef);
+        assert.deepEqual((await restoredIteration.json()).record, iterationReview);
+        const restoredStreams = await request(target, targetCookie, "/learning/" + javaStreamsRef);
+        assert.deepEqual((await restoredStreams.json()).record, streamReview);
+        const restoredCollectors = await request(target, targetCookie, "/learning/" + javaCollectorsRef);
+        assert.deepEqual((await restoredCollectors.json()).record, collectorReview);
+        const restoredReductions = await request(target, targetCookie, "/learning/" + javaParallelRef);
+        assert.deepEqual((await restoredReductions.json()).record, reductionReview);
+        const restoredLifecycle = await request(target, targetCookie, "/learning/" + javaCustomCollectorsRef);
+        assert.deepEqual((await restoredLifecycle.json()).record, lifecycleReview);
+        const restoredInternals = await request(target, targetCookie, "/learning/" + javaInternalsRef);
+        assert.deepEqual((await restoredInternals.json()).record, internalsReview);
+        const restoredHandoffs = await request(target, targetCookie, "/learning/" + javaConcurrentCollectionsRef);
+        assert.deepEqual((await restoredHandoffs.json()).record, handoffReview);
+        const storedInterview = await request(target, targetCookie, "/interviews/" + finished._id);
+        assert.deepEqual((await storedInterview.json()).interview.results.completion, finished.completion);
+        const storedReplay = await request(target, targetCookie, "/interviews/" + replay._id);
+        assert.deepEqual((await storedReplay.json()).interview.questions.map((q: { id: string }) => q.id), replay.questionIds);
         const settings = await request(target, targetCookie, "/study-preferences");
         assert.deepEqual((await settings.json()).preferences, rows.preferences[0]);
         const recovered = path.join(directory, label + "-recovered.json");

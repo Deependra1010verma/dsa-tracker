@@ -24,6 +24,7 @@ type AppSidebarProps = {
   onFocusTopic: (topicId: string, nextStatus: Status | "all" | "revisit") => void;
   onOpenRevision: () => void;
   onOpenGeneralNotes: () => void;
+  javaActive: boolean;
   onOpenJava: () => void;
 };
 
@@ -43,10 +44,10 @@ export function AppSidebar({
   onFocusTopic,
   onOpenRevision,
   onOpenGeneralNotes,
+  javaActive,
   onOpenJava,
 }: AppSidebarProps) {
   const dialog = useDialog<HTMLElement>(isOpen, onClose);
-  const javaActive = selectedTopic === "java_collections" || selectedTopic === "java_equality";
   return (
     <>
       <header className="mobile-header">

@@ -353,7 +353,8 @@ try {
   await dialog.getByText("Download workspace backup").click();
   const backupPath=await(await backupDownload).path();
   const stored=JSON.parse(await fs.readFile(backupPath,"utf8"));
-  assert.equal(stored.version, 4);
+  assert.equal(stored.version, 5);
+  assert.deepEqual(stored.records.interviews, []);
   assert.match(stored.checksum, /^[a-f0-9]{64}$/);
   assert.equal(stored.devicePreferences["dsa-weekly-target"], undefined);
   assert.equal(stored.records.preferences[0].weeklyGoal, 10);
@@ -375,7 +376,7 @@ try {
   await dialog.getByRole("alert").filter({ hasText: "cannot restore these recall outcomes" }).waitFor();
   await backupInput.setInputFiles(file(await fs.readFile(backupPath)));
   await dialog.getByText("Restore preview",{exact:true}).waitFor();
-  await dialog.getByText("Version 4 · checksum verified", { exact: true }).waitFor();
+  await dialog.getByText("Version 5 · checksum verified", { exact: true }).waitFor();
   await dialog.getByRole("button",{name:"Confirm restore"}).click();
   await dialog.getByText(/Restore completed/).waitFor();
   await dialog.getByLabel("Close backup dialog").click();

@@ -95,7 +95,7 @@ export function BackupDialog({
       throw new Error("This backup is incomplete or invalid JSON. Select the original file.");
     }
     if (!data || data.format !== "dsa-workspace") throw new Error("Select a DSA workspace backup.");
-    if (data.version !== 1 && data.version !== 2 && data.version !== 3 && data.version !== currentBackupVersion) {
+    if (data.version !== 1 && data.version !== 2 && data.version !== 3 && data.version !== 4 && data.version !== currentBackupVersion) {
       throw new Error("Unsupported backup version. Use a compatible application release.");
     }
     if (data.devicePreferences !== undefined && !validBackupPreferences(data.devicePreferences)) {
@@ -177,6 +177,10 @@ export function BackupDialog({
           </button>
           <details>
             <summary>Restore with an older release</summary>
+            <p>Version 4 downloads require a workspace without interview assessments.</p>
+            <button disabled={Boolean(busy)} onClick={() => void task("Checking version 4 compatibility…", () => download(4))}>
+              Download version 4 backup
+            </button>
             <p>Version 3 downloads require a workspace without Java lesson evidence or links to lesson notes.</p>
             <button disabled={Boolean(busy)} onClick={() => void task("Checking version 3 compatibility…", () => download(3))}>
               Download version 3 backup
