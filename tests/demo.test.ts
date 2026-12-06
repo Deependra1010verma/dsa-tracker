@@ -39,6 +39,19 @@ test("an empty local dotenv gives a separate, populated demo session", async () 
         return response.json();
       };
       assert.equal((await get("/health")).storageMode, "memory");
+      assert.equal((await get("/study-preferences")).preferences, null);
+      const save = await fetch(base + "/api/study-preferences", {
+        method: "PUT", headers: { cookie, "content-type": "application/json" },
+        body: JSON.stringify({
+          expectedVersion: null,
+          values: { weeklyGoal: 5, sessionSize: "short", focus: "roadmap", interviewDate: "" },
+        }),
+      });
+      assert.equal(save.status, 200);
+      assert.equal((await get("/study-preferences")).preferences.weeklyGoal, 5);
+      const demoBackup = await get("/backup");
+      assert.equal(demoBackup.store, "demo");
+      assert.equal(demoBackup.records.preferences[0].weeklyGoal, 5);
       for (const set of ["set1", "set2", "set3"]) {
         assert.ok((await get("/stats?set=" + set)).stats.solvedProblems >= 4);
         const { activities } = await get("/activity?set=" + set);

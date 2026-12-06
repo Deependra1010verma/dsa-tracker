@@ -1,11 +1,12 @@
+import {localKey,legacyPreference} from "../utils/drafts";
 import { useMemo, useState } from "react";
 import type { ActivityRecord, Problem } from "../appTypes";
 import { addDays, startOfDay } from "../revision";
 import { toDateKey } from "../utils/activityUtils";
+import { normalizeStudyPattern, recommendPractice, selectStudySteps, type Recommendation } from "../utils/studyRecommendations";
 
-const weeklyTargets = [3, 5, 7, 10, 14, 21];
-const focusKey = "dsa-study-focus";
-const deadlineKey = "dsa-interview-date";
+import { weeklyTargets, studyPreferenceKeys, type StudyPreferences } from "../api/studyPreferences";
+import { studyPreferenceLabels, type useStudyPreferences } from "../hooks/useStudyPreferences";
 
 export function studyWeek(activities: ActivityRecord[], now: Date) {
   const today = startOfDay(now);
@@ -30,78 +31,48 @@ export function studyWeek(activities: ActivityRecord[], now: Date) {
   return { days, previous, total: days.reduce((n, d) => n + d.count, 0) };
 }
 
-function isGraphOrDp(problem: Problem) {
-  return /(?:^|-)(?:graphs?|dynamic-programming)$/.test(problem.topic.slug);
-}
-
-export function recommendPractice(problems: Problem[], activities: ActivityRecord[], now: Date, focus: string) {
-  const byTopic = new Map<string, Problem[]>();
-  for (const problem of problems) {
-    const group = byTopic.get(problem.topic.slug) ?? [];
-    group.push(problem);
-    byTopic.set(problem.topic.slug, group);
-  }
-  const requested = focus === "graphs-dp"
-    ? [...byTopic.values()].filter(([problem]) => isGraphOrDp(problem))
-    : focus === "roadmap" ? [] : [...byTopic.values()].filter(([problem]) => problem.topic.slug === focus);
-  const pool = requested.flat();
-  const focused = pool.some((problem) => problem.status === "unsolved");
-  const candidates = (focused ? pool : problems).filter((problem) => problem.status === "unsolved");
-
-  const recentSolves = new Map<string, number>();
-  const cutoff = addDays(startOfDay(now), -6);
-  const studied = new Set<string>();
-  for (const activity of activities) {
-    if (activity.kind !== "solved" || studied.has(activity.problem._id)) continue;
-    const date = new Date(activity.occurredAt);
-    if (!Number.isFinite(+date) || date < cutoff || date > now) continue;
-    studied.add(activity.problem._id);
-    recentSolves.set(activity.topic._id, (recentSolves.get(activity.topic._id) ?? 0) + 1);
-  }
-
-  const next = candidates.sort((a, b) =>
-    (focused ? (recentSolves.get(a.topic._id) ?? 0) - (recentSolves.get(b.topic._id) ?? 0) : 0) ||
-    a.topic.order - b.topic.order ||
-    (a.roadmapSectionOrder ?? 999) - (b.roadmapSectionOrder ?? 999) ||
-    (a.roadmapOrder ?? 999) - (b.roadmapOrder ?? 999) ||
-    a.title.localeCompare(b.title),
-  )[0];
-  return { next, focused, remaining: candidates.length };
-}
-
 function readPreference(key: string, fallback: string) {
-  try { return localStorage.getItem(key) ?? fallback; }
+  try { return localStorage.getItem(localKey(key)) ?? legacyPreference(key) ?? fallback; }
   catch { return fallback; }
 }
 
 function savePreference(key: string, value: string) {
-  try { localStorage.setItem(key, value); }
-  catch { /* The current session still keeps the setting. */ }
+  try { localStorage.setItem(localKey(key), value); return true; }
+  catch { return false; }
 }
 
 export function StudyPlan({
-  problems, activities, due, now, streak, onStudy, onRevision,
+  problems, activities, due, now, timeZone, streak, preferences, onStudy, onRevision,
 }: {
   problems: Problem[];
   activities: ActivityRecord[];
   streak: number;
-  due: Problem[];
+  due: Recommendation[];
+  preferences: ReturnType<typeof useStudyPreferences>;
+  timeZone: string;
   now: Date;
   onStudy: (p: Problem) => void;
   onRevision: () => void;
 }) {
-  const [target, setTarget] = useState(() => {
-    const stored = Number(readPreference("dsa-weekly-target", "7"));
-    return weeklyTargets.includes(stored) ? stored : 7;
-  });
-  const [focus, setFocus] = useState(() => readPreference(focusKey, "graphs-dp"));
-  const [deadline, setDeadline] = useState(() => readPreference(deadlineKey, ""));
+  const [preferenceError,setPreferenceError]=useState("");
+  function persist(key:string,value:string){setPreferenceError(savePreference(key,value)?"":"Browser storage unavailable. This setting applies for this visit.");}
+  const { weeklyGoal: target, focus, sessionSize, interviewDate: deadline } = preferences.values;
+  const [pattern, setPattern] = useState(() => readPreference("dsa-study-pattern", ""));
+  const settingsDisabled = !preferences.ready || preferences.saving || Boolean(preferences.draft);
   const week = useMemo(() => studyWeek(activities, now), [activities, now]);
-  const { next, focused, remaining } = useMemo(() => recommendPractice(problems, activities, now, focus), [problems, activities, now, focus]);
+  const { next, focused, remaining, blocked, patternMatched } = useMemo(
+    () => recommendPractice(problems, activities, { now, timeZone }, focus, pattern),
+    [problems, activities, now, timeZone, focus, pattern],
+  );
   const topics = useMemo(() => [...new Map(problems.map((problem) => [problem.topic.slug, problem.topic])).values()]
     .sort((a, b) => a.order - b.order), [problems]);
   const focusValue = topics.some((topic) => topic.slug === focus) || focus === "graphs-dp" ? focus : "roadmap";
+  const patterns = useMemo(() => {
+    const labels = problems.map((problem) => problem.pattern?.trim() ?? "").filter(Boolean).sort();
+    return [...new Map(labels.map((label) => [normalizeStudyPattern(label), label]))];
+  }, [problems]);
   const review = due[0];
+  const steps = selectStudySteps(review, next, sessionSize === "short");
   const planningDays = deadline ? Math.round((+new Date(deadline + "T00:00:00") - +startOfDay(now)) / 86_400_000) : NaN;
   const activeDays = week.days.filter((day) => day.count).length;
   return (
@@ -111,36 +82,38 @@ export function StudyPlan({
           <h2>Today’s study plan</h2>
           {due.length > 0 && <button className="queue-link" onClick={onRevision}>{due.length} due</button>}
         </div>
-        {review && <div className="plan-step">
-          <div>
-            <p className="overline">Due review</p>
-            <strong>{review.title}</strong>
-            <small>{review.topic.name}{review.confidence === "needs-practice" ? " · Needs practice" : ""}</small>
-          </div>
-          <button className="study-action" aria-label={"Review " + review.title} onClick={() => onStudy(review)}>Review <span aria-hidden="true">→</span></button>
-        </div>}
-        {next ? <div className="plan-step">
-          <div>
-            <p className="overline">New practice</p>
-            <strong>{next.title}</strong>
-            <small>{next.topic.name} · {next.difficulty}{next.pattern ? " · " + next.pattern : ""}</small>
-          </div>
-          <button className="study-action" aria-label={"Practice " + next.title} onClick={() => onStudy(next)}>Practice <span aria-hidden="true">→</span></button>
-        </div> : <p className="plan-empty">No unsolved exercises in this curriculum.</p>}
+        {steps.map(({ problem, reason, kind }) => {
+          const reviewing = kind === "review";
+          const label = reviewing ? "Review" : "Practice";
+          return (
+            <div key={kind} className="plan-step">
+              <div>
+                <p className="overline">{reviewing ? "Due review" : "New practice"}</p>
+                <strong>{problem.title}</strong>
+                <small>{problem.topic.name} · {reason}</small>
+              </div>
+              <button className="study-action" aria-label={label + " " + problem.title} onClick={() => onStudy(problem)}>
+                {label} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          );
+        })}
+        {next && sessionSize === "short" && review && <p className="plan-empty">Short session · start with the due review.</p>}
+        {!next && <p className="plan-empty">{blocked ? "Remaining exercises need prerequisite work." : "No new practice ready in this curriculum."}</p>}
         {!review && <p className="plan-empty">No reviews due today. <button className="queue-link" onClick={onRevision}>See upcoming reviews</button></p>}
       </article>
       <article className="week-plan">
         <div className="week-heading">
           <h2>Weekly practice</h2>
           <label>Goal{" "}
-            <select aria-label="Weekly practice goal" value={target} onChange={(event) => {
-              setTarget(+event.target.value);
-              savePreference("dsa-weekly-target", event.target.value);
-            }}>
+            <select aria-label="Weekly practice goal" value={target} disabled={settingsDisabled}
+              onChange={(event) => preferences.edit({ weeklyGoal: Number(event.target.value) })}>
               {weeklyTargets.map((n) => <option key={n}>{n}</option>)}
             </select>
           </label>
         </div>
+        {preferenceError&&<p role="alert">{preferenceError}</p>}
+        <StudyPreferenceStatus preferences={preferences} />
         <div className="week-total"><strong>{week.total}</strong><span> / {target} solves &amp; reviews</span></div>
         <div className="week-strip">
           {week.days.map((day) => (
@@ -155,27 +128,76 @@ export function StudyPlan({
         <details className="plan-settings">
           <summary>Study plan settings</summary>
           <label>Practice focus
-            <select aria-label="Practice focus" value={focusValue} onChange={(event) => {
-              setFocus(event.target.value);
-              savePreference(focusKey, event.target.value);
-            }}>
+            <select aria-label="Practice focus" value={focusValue} disabled={settingsDisabled}
+              onChange={(event) => preferences.edit({ focus: event.target.value })}>
               <option value="roadmap">Curriculum order</option>
               <option value="graphs-dp">Graphs and dynamic programming</option>
               {topics.map((topic) => <option value={topic.slug} key={topic.slug}>{topic.name}</option>)}
             </select>
           </label>
-          <label>Interview date
-            <input type="date" value={deadline} onChange={(event) => {
-              setDeadline(event.target.value);
-              savePreference(deadlineKey, event.target.value);
-            }} />
+          <label>Practice pattern
+            <select aria-label="Practice pattern" value={patterns.some(([key]) => key === pattern) ? pattern : ""}
+              onChange={(event) => {
+                setPattern(event.target.value);
+                persist("dsa-study-pattern", event.target.value);
+              }}>
+              <option value="">Any pattern</option>
+              {patterns.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+            </select>
           </label>
-          <p>{remaining} unsolved {focused ? "in this focus" : "in this curriculum"}. {focused
-            ? "New practice favors the focus topic with fewer recent solves."
-            : "New practice follows curriculum order."} {Number.isFinite(planningDays) &&
+          <label>Session size<select aria-label="Session size" value={sessionSize} disabled={settingsDisabled} onChange={(event) => preferences.edit({ sessionSize: event.target.value as StudyPreferences["sessionSize"] })}><option value="balanced">Review and new practice</option><option value="short">One priority for a short session</option></select></label>
+          <label>Interview date
+            <input type="date" value={deadline} disabled={settingsDisabled}
+              onChange={(event) => preferences.edit({ interviewDate: event.target.value })} />
+          </label>
+          <p>{remaining} ready {patternMatched ? "for this pattern" : focused ? "in this focus" : "in this curriculum"}. {pattern && !patternMatched && "No eligible exercise in the selected pattern. Showing other practice. "} {Number.isFinite(planningDays) &&
             (planningDays > 0 ? `${planningDays} calendar days until your interview.` : planningDays === 0 ? "Interview today." : "Interview date has passed.")}</p>
         </details>
       </article>
     </section>
+  );
+}
+
+function StudyPreferenceStatus({ preferences }: {
+  preferences: ReturnType<typeof useStudyPreferences>;
+}) {
+  const { draft, legacyConflict, conflict, values } = preferences;
+  const changes = draft?.changes ?? legacyConflict;
+  if (!changes && !preferences.saving && !preferences.notice && !preferences.error && !preferences.readError) return null;
+  return (
+    <div className="study-preference-status">
+      {preferences.saving && <p role="status">Saving study settings…</p>}
+      {preferences.notice && <p role="status">{preferences.notice}</p>}
+      {preferences.error && <p role="alert">{preferences.error}</p>}
+      {preferences.readError && <p role="alert">{preferences.readError} <button type="button" onClick={() => void preferences.refresh()}>Reload study settings</button></p>}
+      {changes && !preferences.saving && (
+        <div>
+          {legacyConflict && <p>{preferences.hasSyncedSettings
+            ? "This device has earlier settings. The workspace is using the synced settings."
+            : "This device has earlier settings. Choose whether to import them into this workspace."}</p>}
+          {conflict && <p>Review your pending edits against the latest study settings.</p>}
+          <ul aria-label="Study settings to review">
+            {studyPreferenceKeys.filter((key) => Object.hasOwn(changes, key)).map((key) => (
+              <li key={key}>{studyPreferenceLabels[key]} · {changes[key] || "None"} (workspace · {values[key] || "None"})</li>
+            ))}
+          </ul>
+          <div className="study-preference-actions">
+            {legacyConflict ? (
+              <>
+                <button className="secondary-btn" type="button" onClick={preferences.adoptLegacy}>Use this device’s settings</button>
+                <button className="secondary-btn" type="button" onClick={preferences.dismissLegacy}>{preferences.hasSyncedSettings ? "Keep synced settings" : "Keep defaults"}</button>
+              </>
+            ) : (
+              <>
+                {conflict
+                  ? <button className="secondary-btn" type="button" onClick={preferences.applyToLatest}>Apply my edits to latest settings</button>
+                  : <button className="secondary-btn" type="button" onClick={preferences.retry}>Retry study settings save</button>}
+                <button className="secondary-btn" type="button" onClick={preferences.discard}>Discard pending study settings</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

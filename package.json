@@ -16,7 +16,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.api.json",
     "lint": "oxlint --deny-warnings src api scripts tests vite.config.ts",
     "audit:catalog": "node --import tsx scripts/audit-catalog.ts",
-    "test:e2e": "npm run build && node tests/workflows.mjs"
+    "test:e2e": "npm run build && node tests/workflows.mjs",
+    "workspace:backup": "node --import tsx scripts/workspace-backup.ts",
+    "verify:java": "node --import tsx scripts/verify-java-collections.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

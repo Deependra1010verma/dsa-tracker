@@ -1,0 +1,321 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { javaCollectionsRef, javaEqualityRef, type LearningReference } from "../api/learning/identity";
+import { lessons } from "../api/learning/lessons";
+import { HashKeyExperiment } from "./HashKeyExperiment";
+import { maxAnswerLength, type AttemptInput, type LearningAttempt, type ReviewInput } from "../api/learning/record";
+import { isReviewOutcome, recallOutcomeLabels, type ReviewOutcome } from "../api/reviewOutcome";
+import { studyDayKey } from "../api/studyCalendar";
+import type { GeneralNote } from "../api/types";
+import type { useJavaLearning } from "../hooks/useJavaLearning";
+import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
+import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
+
+export type Section = "Learn" | "Practice" | "Notes" | "Review";
+const sections: Section[] = ["Learn", "Practice", "Notes", "Review"];
+const evidenceLabel = { correct: "Correct", incorrect: "Incorrect", "self-assessed": "Self-assessed", ungraded: "Ungraded response" } as const;
+const displayTime = (at: string) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+function WorkedTrace({ example }: { example: typeof lessons[LearningReference]["workedCases"][number] }) {
+  const [step, setStep] = useState(0);
+  const [description, entries] = example.steps[step];
+  return <figure className="java-trace">
+    <figcaption><h3>{example.title}</h3><p>{example.brief}</p></figcaption>
+    <div className="java-trace-stage" aria-live="polite" aria-atomic="true">
+      <div><span className="java-kicker">Step {step + 1} / {example.steps.length}</span><p>{description}</p></div>
+      <div className="java-state">
+        <span>{example.stateLabel}</span>
+        {entries.length ? <ol>{entries.map((entry) => <li key={entry}>{entry}</li>)}</ol> : <p>Empty</p>}
+      </div>
+    </div>
+    <div className="java-actions">
+      <button className="secondary-btn" type="button" aria-label={"Previous step in " + example.title} aria-disabled={step === 0}
+        onClick={() => setStep(Math.max(0, step - 1))}>Previous</button>
+      <button className="secondary-btn" type="button" aria-label={"Next step in " + example.title} aria-disabled={step === example.steps.length - 1}
+        onClick={() => setStep(Math.min(example.steps.length - 1, step + 1))}>Next step</button>
+    </div>
+    <details className="java-details">
+      <summary>Java 21 source and verified output</summary>
+      <SyntaxCodeBlock language="java" code={example.source} />
+      <pre className="java-output">{example.output}</pre>
+    </details>
+  </figure>;
+}
+
+function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPractice: () => void }) {
+  const { content, workedCases } = lessons[lessonRef];
+  const collections = lessonRef === javaCollectionsRef;
+  const [stage, setStage] = useState(0);
+  const concept = content.stages[stage];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const stageChanged = useRef(false);
+  useEffect(() => { if (stageChanged.current) heading.current?.focus(); }, [stage]);
+  function openStage(next: number) { stageChanged.current = true; setStage(next); }
+  return <div className="java-lesson-grid">
+    <aside className="java-lesson-rail" aria-label="Lesson sequence">
+      <h2>Lesson sequence</h2>
+      <ol>{content.stages.map(({ title }, index) => <li key={title}>
+        <button type="button" aria-current={index === stage ? "step" : undefined} onClick={() => openStage(index)}>{title}</button>
+      </li>)}</ol>
+      <details className="java-details"><summary>Prerequisites and objectives</summary>
+        <p>{content.prerequisites}</p><ul>{content.objectives.map((item) => <li key={item}>{item}</li>)}</ul>
+      </details>
+      <details className="java-details"><summary>Sources and version</summary>
+        <p>Content v{content.version} · {content.license} · Examples checked on Java {content.javaRelease}</p>
+        <ul>{content.sources.map(([name, url]) => <li key={name}><a href={url}>{name}</a></li>)}</ul>
+      </details>
+    </aside>
+    <article className="java-panel" aria-labelledby="java-stage-heading">
+      <p className="java-kicker">Part {stage + 1} of {content.stages.length}</p>
+      <h2 id="java-stage-heading" tabIndex={-1} ref={heading}>{concept.title}</h2>
+      <p>{concept.intro}</p>
+      <div className="java-concept-pair">
+        <section><h3>In practice</h3><p>{concept.example}</p></section>
+        <section><h3>Trade-offs</h3><p>{concept.tradeoff}</p></section>
+      </div>
+      {stage === 0 && collections && <dl className="java-contracts">
+        <div><dt>List</dt><dd>Index → value</dd></div>
+        <div><dt>Set</dt><dd>Value → membership</dd></div>
+        <div><dt>Map</dt><dd>Key → value</dd></div>
+      </dl>}
+      {stage === 0 && !collections && <dl className="java-contracts">
+        <div><dt>Reference check</dt><dd>left == right → same object?</dd></div>
+        <div><dt>Logical check</dt><dd>left.equals(right) → same value?</dd></div>
+      </dl>}
+      {stage === 1 && !collections && <dl className="java-contracts" aria-label="Collision lookup stages">
+        <div><dt>1. Hash the probe</dt><dd>Invoice 42 → hash 7</dd></div>
+        <div><dt>2. Find candidates</dt><dd>Invoice 11 and Invoice 42 share hash 7</dd></div>
+        <div><dt>3. Check equality</dt><dd>Invoice 42 matches only Invoice 42</dd></div>
+      </dl>}
+      {stage === 1 && workedCases.map((example) => <WorkedTrace key={example.title} example={example} />)}
+      {stage === 2 && !collections && <HashKeyExperiment />}
+      {stage === content.stages.length - 1 && <section className="java-recap"><h3>Interview recap</h3>
+        <ul>{content.summary.map((item) => <li key={item}>{item}</li>)}</ul>
+      </section>}
+      <div className="java-actions java-continue">
+        {stage < content.stages.length - 1
+          ? <button className="primary-btn" type="button" onClick={() => openStage(stage + 1)}>Continue lesson</button>
+          : <button className="primary-btn" type="button" onClick={onPractice}>Start practice</button>}
+      </div>
+    </article>
+  </div>;
+}
+
+function AttemptForm({ lessonRef, id, seed, learning }: {
+  lessonRef: LearningReference; id: string; seed: number; learning: ReturnType<typeof useJavaLearning>;
+}) {
+  const question = lessons[lessonRef].exercise(id, seed)!;
+  const solutionSource = question.solutionSource ?? (id === "remove-bug" ? question.source : undefined);
+  const slot = draftSlot("learning:" + lessonRef + ":" + id + ":" + seed);
+  const [draft, setDraft] = useState(() => readLocal<{ answer: string; operationId?: string }>(slot) ?? { answer: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [local, setLocal] = useState(true);
+  const [confirmed, setConfirmed] = useState<LearningAttempt>();
+  const naming = useId();
+  const saved = confirmed ?? learning.record?.attempts.slice().reverse().find((attempt) => attempt.exerciseId === id && attempt.seed === seed);
+  const pending = draft.operationId && draft.operationId !== saved?.operationId;
+  useEffect(() => {
+    if (draft.operationId && learning.record?.attempts.some((attempt) => attempt.operationId === draft.operationId)) {
+      writeLocal(slot);
+      setDraft({ answer: "" });
+      setError("");
+    }
+  }, [draft.operationId, learning.record, slot]);
+  const saveDraft = (answer: string) => { setLocal(writeLocal(slot, { answer })); setDraft({ answer }); };
+  async function submit() {
+    if (busy || !draft.answer.trim()) return;
+    const input: AttemptInput = { operationId: draft.operationId ?? crypto.randomUUID(), exerciseId: id, seed, answer: draft.answer };
+    setLocal(writeLocal(slot, input));
+    setDraft(input);
+    setError("");
+    setBusy(true);
+    try {
+      const record = await learning.submit("attempt", input);
+      setConfirmed(record.attempts.find((item) => item.operationId === input.operationId));
+      writeLocal(slot);
+      setDraft({ answer: "" });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this attempt."); }
+    finally { setBusy(false); }
+  }
+  return <div className="java-exercise">
+    <p className="java-kicker">{question.mode === "response" ? "Ungraded" : question.mode === "rubric" ? "Self-assessment" : "Objective check"}</p>
+    <h2>{question.title}</h2>
+    <p>{question.prompt}</p>
+    {question.followUps && (question.mode === "rubric"
+      ? <ul>{question.followUps.map((item) => <li key={item}>{item}</li>)}</ul>
+      : <ol className="java-followups">{question.followUps.map((item, index) =>
+        <li key={item}><details><summary>Follow-up {index + 1}</summary><p>{item}</p></details></li>)}</ol>)}
+    {question.source && id !== "remove-bug" && <SyntaxCodeBlock code={question.source} language="java" />}
+    <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+      {question.options
+        ? <fieldset disabled={busy || Boolean(pending)} className="java-options"><legend>{question.mode === "rubric" ? "Your assessment" : "Choose an answer"}</legend>
+            {question.options.map((option) => <label key={option}><input type="radio" name={naming} value={option}
+              checked={draft.answer === option} onChange={() => saveDraft(option)} />{option}</label>)}
+          </fieldset>
+        : <div className="java-answer"><label htmlFor={naming}>{question.mode === "output" ? "Predicted output" : "Your interview response"}</label>
+            <textarea id={naming} rows={question.mode === "output" ? 4 : 6} spellCheck={question.mode !== "output"}
+              maxLength={maxAnswerLength} value={draft.answer} onChange={(event) => saveDraft(event.target.value)}
+              readOnly={busy || Boolean(pending)} />
+          </div>}
+      <div className="java-actions">
+        <button className="primary-btn" disabled={busy || !draft.answer.trim()} type="submit">
+          {busy ? "Saving…" : pending ? "Retry attempt save" : question.mode === "response" ? "Save response" : question.mode === "rubric" ? "Save self-assessment" : "Check answer"}
+        </button>
+        {pending && !busy && <button type="button" className="ghost-btn" onClick={() => {
+          saveDraft(draft.answer); setError("");
+        }}>Edit as a new attempt</button>}
+      </div>
+      <div role="status" className="java-save-status">
+        {busy ? "Awaiting server confirmation." : pending ? local ? "Attempt unconfirmed. This browser kept a recovery draft." : "Attempt unconfirmed. Keep this page open to retry." : draft.answer && (local ? "Draft on this device." : "Draft held in this page only.")}
+      </div>
+      {error && <p role="alert" className="java-error">{error}</p>}
+    </form>
+    {saved && <section className="java-evidence" role="status">
+      <h3>{draft.answer ? "Previous result · " + evidenceLabel[saved.evidence] : evidenceLabel[saved.evidence] + " · Saved attempt"}</h3>
+      <p>{question.explanation ?? (saved.evidence === "ungraded" ? "You can compare this response with the interview rubric." : "This is your own assessment against the rubric.")}</p>
+      {solutionSource && <details className="java-details"><summary>Verified fix on Java 21</summary><SyntaxCodeBlock language="java" code={solutionSource} /></details>}
+    </section>}
+  </div>;
+}
+
+function Practice({ lessonRef, learning, short }: {
+  lessonRef: LearningReference; learning: ReturnType<typeof useJavaLearning>; short: boolean;
+}) {
+  const { content, exercise, exerciseIds, seededExercise } = lessons[lessonRef];
+  const idBase = useId();
+  const [id, setId] = useState(exerciseIds[0]);
+  const [seed, setSeed] = useState(0);
+  return <div className="java-lesson-grid">
+    <aside className="java-lesson-rail" aria-label="Practice navigation">
+      <h2>Practice</h2>
+      <p>{short ? "Short session: try one question and read its feedback." : "Work through the questions, then try the interview follow-ups."}</p>
+      <label htmlFor={idBase + "-exercise"}>Exercise</label><select id={idBase + "-exercise"} value={id} onChange={(event) => {
+        const next = exerciseIds.find((entry) => entry === event.target.value);
+        if (next) setId(next);
+      }}>{exerciseIds.map((entry) => <option key={entry} value={entry}>{exercise(entry, 0)!.title}</option>)}</select>
+      {id === seededExercise && <><label htmlFor={idBase + "-seed"}>Exercise seed</label><select id={idBase + "-seed"} value={seed} onChange={(event) => setSeed(Number(event.target.value))}>
+        {[0, 1, 2].map((item) => <option key={item} value={item}>Variant {item + 1} · Seed {item}</option>)}
+      </select></>}
+      {learning.record?.attempts.length ? <details className="java-details">
+        <summary>Saved attempts ({learning.record.attempts.length})</summary>
+        <ul className="java-history">{learning.record.attempts.slice().reverse().map((attempt) => <li key={attempt.operationId}>
+          <details><summary>{exercise(attempt.exerciseId, attempt.seed)!.title} · {evidenceLabel[attempt.evidence]}</summary>
+            <p>{displayTime(attempt.at)} · v{content.version} · Seed {attempt.seed}</p>
+            <pre className="java-output">{attempt.answer}</pre>
+            <button className="secondary-btn" type="button" onClick={() => { setId(attempt.exerciseId); setSeed(attempt.seed); }}>Open same variant</button>
+          </details>
+        </li>)}</ul>
+      </details> : null}
+    </aside>
+    <article className="java-panel"><AttemptForm lessonRef={lessonRef} key={id + ":" + (id === seededExercise ? seed : 0)} id={id} seed={id === seededExercise ? seed : 0} learning={learning} /></article>
+  </div>;
+}
+
+function Review({ lessonRef, learning, now, timeZone, onPractice }: {
+  lessonRef: LearningReference; learning: ReturnType<typeof useJavaLearning>; now: Date; timeZone: string; onPractice: () => void;
+}) {
+  const outcomeId = useId();
+  const slot = draftSlot("learning:" + lessonRef + ":review");
+  const { content, exercise } = lessons[lessonRef];
+  const [pending, setPending] = useState(() => readLocal<ReviewInput>(slot));
+  const [outcome, setOutcome] = useState<ReviewOutcome | "">("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [local, setLocal] = useState(true);
+  const record = learning.record;
+  const anchor = record?.attempts.find((attempt) => attempt.operationId === record.nextReviewAttemptId);
+  const question = anchor && exercise(anchor.exerciseId, anchor.seed);
+  const last = record?.reviews.at(-1);
+  const reviewedToday = last && studyDayKey(new Date(last.at), timeZone) === studyDayKey(now, timeZone);
+  useEffect(() => {
+    if (pending && record?.reviews.some((entry) => entry.operationId === pending.operationId)) {
+      writeLocal(slot); setPending(undefined); setOutcome(""); setError("");
+    }
+  }, [pending, record, slot]);
+  async function submit() {
+    const input = pending ?? (anchor && outcome && !reviewedToday ? {
+      operationId: crypto.randomUUID(), attemptId: anchor.operationId, outcome,
+    } : undefined);
+    if (busy || !input) return;
+    setLocal(writeLocal(slot, input)); setPending(input); setBusy(true); setError("");
+    try { await learning.submit("review", input); writeLocal(slot); setPending(undefined); setOutcome(""); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this review."); }
+    finally { setBusy(false); }
+  }
+  return <article className="java-panel java-review">
+    <p className="java-kicker">Retrieval practice</p><h2>Review {content.title}</h2>
+    {record === undefined && !learning.error && <p role="status">Loading saved evidence…</p>}
+    {record !== undefined && !anchor && !pending && <><p>Complete an objective exercise or a self-assessment to schedule a review.</p>
+      <button className="primary-btn" type="button" onClick={onPractice}>Go to practice</button></>}
+    {record?.nextReviewAt && <p>{new Date(record.nextReviewAt) <= now ? "Due since " : "Next review "} <time dateTime={record.nextReviewAt}>{displayTime(record.nextReviewAt)}</time></p>}
+    {question && <div className="java-recap">
+      <h3>Recall prompt</h3>
+      <p>{question.recallPrompt}</p>
+      <p>Explain your answer, its cost and one case where your choice changes.</p>
+      <details className="java-details"><summary>Show a hint</summary><p>Name the required operations first. Think about what determines identity and what must happen to iteration order.</p></details>
+      <details className="java-details"><summary>Check your reasoning</summary><p>{question.recallAnswer}</p></details>
+    </div>}
+    {(pending || (anchor && !reviewedToday)) && <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+      <label htmlFor={outcomeId}>Recall outcome</label><select id={outcomeId} value={pending?.outcome ?? outcome} disabled={busy || Boolean(pending)}
+        onChange={(event) => setOutcome(isReviewOutcome(event.target.value) ? event.target.value : "")}>
+        <option value="">Choose an outcome</option>
+        {Object.entries(recallOutcomeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      <div className="java-actions">
+        <button className="primary-btn" disabled={busy || !(pending || outcome)} type="submit">
+          {busy ? "Saving review…" : pending ? "Retry review save" : record?.nextReviewAt && new Date(record.nextReviewAt) > now ? "Record early review" : "Record review"}
+        </button>
+        {pending && !busy && <button className="ghost-btn" type="button" onClick={() => {
+          writeLocal(slot); setPending(undefined); setError("");
+        }}>Clear pending review</button>}
+      </div>
+      <p className="java-save-status" role="status">{busy ? "Awaiting server confirmation." : pending && (local ? "Review unconfirmed. This browser kept a recovery draft." : "Review unconfirmed. Keep this page open to retry.")}</p>
+      {error && <p role="alert" className="java-error">{error}</p>}
+    </form>}
+    {last && <p className="java-evidence" role="status">Review saved · {recallOutcomeLabels[last.outcome]} · <time dateTime={last.at}>{displayTime(last.at)}</time></p>}
+    {reviewedToday && <p>A review is already recorded for this study day.</p>}
+    <details className="java-details"><summary>How the review date is chosen</summary>
+      <p>Objective misses and self-assessed practice suggest a review in one day. A correct answer suggests three days. A new attempt can bring the date forward. A recorded recall outcome sets the next review in one, three or seven days, from could not recall to independent recall.</p>
+    </details>
+    {!!record?.reviews.length && <details className="java-details"><summary>Saved reviews ({record.reviews.length})</summary>
+      <ul>{record.reviews.slice().reverse().map((review) => <li key={review.operationId}>{recallOutcomeLabels[review.outcome]} · {displayTime(review.at)}</li>)}</ul>
+    </details>}
+  </article>;
+}
+
+export function JavaLearningView({ lessonRef, onOpenLesson, learning, section, setSection, notes, onCreateNote, onEditNote, short, now, timeZone }: {
+  lessonRef: LearningReference; onOpenLesson: (ref: LearningReference) => void; learning: ReturnType<typeof useJavaLearning>; section: Section; setSection: (section: Section) => void; notes: GeneralNote[];
+  onCreateNote: () => void; onEditNote: (note: GeneralNote) => void; short: boolean; now: Date; timeZone: string;
+}) {
+  const { content, heading, description } = lessons[lessonRef];
+  const otherRef = lessonRef === javaCollectionsRef ? javaEqualityRef : javaCollectionsRef;
+  const activePanel = useRef<HTMLDivElement>(null);
+  const focusOnChange = useRef(false);
+  function open(next: Section) { if (next !== section) { focusOnChange.current = true; setSection(next); } }
+  useEffect(() => { if (focusOnChange.current) activePanel.current?.focus(); }, [section]);
+  return <section className="java-learning" aria-label={content.title + (lessonRef === javaCollectionsRef ? " learning path" : " learning lab")}>
+    <header className="java-learning-head">
+      <div><p className="java-kicker">Java 21 · {lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
+        <p>{description}</p>
+        <button type="button" className="secondary-btn" onClick={() => onOpenLesson(otherRef)}>
+          {lessonRef === javaCollectionsRef ? "Open equality and hash-key lab" : "Back to Java Collections"}
+        </button></div>
+      <nav className="java-nav" aria-label="Java lesson sections">{sections.map((item) =>
+        <button type="button" key={item} aria-current={item === section ? "page" : undefined} onClick={() => open(item)}>{item}</button>)}</nav>
+    </header>
+    {learning.error && <div className="banner error" role="alert">{learning.error} <button onClick={() => void learning.reload()}>Retry loading evidence</button></div>}
+    <div ref={activePanel} tabIndex={-1} role="region" aria-label={section + " " + content.title} className="java-active-section">
+      {section === "Learn" && <Learn lessonRef={lessonRef} onPractice={() => open("Practice")} />}
+      {section === "Practice" && <Practice lessonRef={lessonRef} learning={learning} short={short} />}
+      {section === "Review" && <Review lessonRef={lessonRef} learning={learning} now={now} timeZone={timeZone} onPractice={() => open("Practice")} />}
+      {section === "Notes" && <article className="java-panel java-review">
+        <h2>{content.title} notes</h2>
+        <p>Record a trade-off, an interview follow-up, or a bug you want to remember. These notes also appear in Study notes.</p>
+        <button className="primary-btn" type="button" onClick={onCreateNote}>New lesson note</button>
+        {notes.length ? <ul className="java-history">{notes.map((note) => <li key={note._id}>
+          <button type="button" className="secondary-btn" onClick={() => onEditNote(note)}>{note.title}</button>
+        </li>)}</ul> : <p>No lesson notes yet.</p>}
+      </article>}
+    </div>
+  </section>;
+}

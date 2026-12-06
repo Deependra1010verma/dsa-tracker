@@ -2,9 +2,11 @@ import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { AuthView } from "./components/AuthView";
 import { api, clearAuthToken } from "./utils/storageUtils";
 
+import { setDraftScope } from "./utils/drafts";
 const Workspace = lazy(() => import("./Workspace"));
 type Session = {
   authenticated: boolean;
+  draftScope?: string;
   isConfigured: boolean;
   demo: boolean;
   temporary: boolean;
@@ -20,7 +22,7 @@ export default function App() {
     clearAuthToken();
     api<Session>("/api/auth/status")
       .then((data) => {
-        if (current) setSession(data);
+        if (current) { setDraftScope(data.draftScope ?? "",data.demo); setSession(data); }
       })
       .catch(() => {
         if (current)
@@ -44,10 +46,11 @@ export default function App() {
     setBusy(true);
     setError("");
     try {
-      await api(session.demo ? "/api/auth/demo" : "/api/auth/login", {
+      const login = await api<{draftScope: string}>(session.demo ? "/api/auth/demo" : "/api/auth/login", {
         method: "POST",
         body: session.demo ? undefined : JSON.stringify(form),
       });
+      setDraftScope(login.draftScope,session.demo);
       setForm({ username: "", password: "" });
       setSession({ ...session, authenticated: true });
     } catch (err) {

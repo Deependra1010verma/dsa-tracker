@@ -24,6 +24,7 @@ type AppSidebarProps = {
   onFocusTopic: (topicId: string, nextStatus: Status | "all" | "revisit") => void;
   onOpenRevision: () => void;
   onOpenGeneralNotes: () => void;
+  onOpenJava: () => void;
 };
 
 export function AppSidebar({
@@ -42,8 +43,10 @@ export function AppSidebar({
   onFocusTopic,
   onOpenRevision,
   onOpenGeneralNotes,
+  onOpenJava,
 }: AppSidebarProps) {
   const dialog = useDialog<HTMLElement>(isOpen, onClose);
+  const javaActive = selectedTopic === "java_collections" || selectedTopic === "java_equality";
   return (
     <>
       <header className="mobile-header">
@@ -117,6 +120,12 @@ export function AppSidebar({
           <span className="topic-count">
             {generalNotesCount}
           </span>
+        </button>
+
+        <button type="button" className={`topic-card ${javaActive ? "active" : ""}`}
+          aria-current={javaActive ? "page" : undefined} onClick={onOpenJava}>
+          <div className="topic-copy"><span className="topic-name">Java Collections</span>
+            <span className="topic-subtitle">Learning path</span></div>
         </button>
 
         <p className="nav-label">Topics</p>

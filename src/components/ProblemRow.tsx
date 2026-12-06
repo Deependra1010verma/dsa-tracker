@@ -1,4 +1,5 @@
 import { safeWebUrl } from "../api/webUrl";
+import { interviewFocus } from "../utils/interviewFocus";
 import { memo } from "react";
 import type { Problem, RevisionState, Status } from "../appTypes";
 import { formatRating, hasNoteContent } from "../utils/problemUtils";
@@ -29,9 +30,9 @@ export const ProblemRow = memo(function ProblemRow({
   onOpenStudy,
   onToggleStatus,
   onOpenEdit,
-  onTogglePin,
   onDelete,
 }: ProblemRowProps) {
+  const focus = interviewFocus(problem);
   const hasNote = hasNoteContent(problem);
 
   function nextStatusCycle(current: Status): Status {
@@ -122,29 +123,8 @@ export const ProblemRow = memo(function ProblemRow({
           )}
         </button>
       </td>
-      <td className="revision-col">
-        <button
-          className={`table-star-btn ${problem.isPinned ? "active" : ""}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onTogglePin(problem);
-          }}
-          aria-pressed={problem.isPinned} title="Toggle bookmark"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill={problem.isPinned ? "#eab308" : "none"}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-        </button>
-      </td>
+      <td className="interview-col">{focus.length ? <details><summary>{focus[0].label}</summary>
+        {focus.map(f=><p key={f.label}><strong>{f.label}</strong> · {f.reason}</p>)}<small>Editorial study guidance</small></details> : "Unclassified"}</td>
       <td className="difficulty-col">
         <span className={`difficulty-pill difficulty-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
       </td>

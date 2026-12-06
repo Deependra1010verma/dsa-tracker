@@ -1,6 +1,7 @@
 import { useDialog } from "../hooks/useDialog";
 import { useState, useMemo, useEffect } from "react";
 import type { GeneralNote, CodeSnippetItem, MistakeItem } from "../api/types";
+import { StudyMarkdown } from "./StudyMarkdown";
 import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
 
 export type ViewMode = "cards" | "code" | "mistakes";
@@ -67,7 +68,7 @@ export function GeneralNotesView({
         (s) => (s.name || s.title || "").toLowerCase().includes(query) || s.code.toLowerCase().includes(query)
       );
 
-      return matchCategory && matchTag && (matchTitle || matchSummary || matchCategoryText || matchTags || matchSnippets);
+      return matchCategory && matchTag && (note.content?.toLowerCase().includes(query) || note.keyTakeaways?.some(t=>t.toLowerCase().includes(query)) || matchTitle || matchSummary || matchCategoryText || matchTags || matchSnippets);
     });
   }, [notes, search, selectedCategory, selectedTag]);
 
@@ -532,7 +533,7 @@ function CenteredInspectModal({
             <section className="vmodal-section">
               <h4 className="vmodal-section-title">📜 Detailed Breakdown</h4>
               <div className="vmodal-content-box" style={{ whiteSpace: 'pre-wrap' }}>
-                {note.content}
+                <StudyMarkdown text={note.content}/>
               </div>
             </section>
           ) : null}

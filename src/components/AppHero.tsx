@@ -2,22 +2,25 @@ import { ThemeSwitch } from "./ThemeSwitch";
 
 type Props = {
   heading: string;
+  showProblemActions?: boolean;
   editMode: boolean;
   exportingData: boolean;
   onAdd: () => void;
   onToggleEditMode: () => void;
   onRefresh: () => void;
   onExport: () => void;
+  onBackup: () => void;
   onLogout: () => void;
 };
 export function AppHero({
   heading,
+  showProblemActions = true,
   editMode,
   exportingData,
   onAdd,
   onToggleEditMode,
   onRefresh,
-  onExport,
+  onExport,onBackup,
   onLogout,
 }: Props) {
   return (
@@ -31,19 +34,20 @@ export function AppHero({
         <details className="workspace-menu">
           <summary aria-label="Workspace actions">•••</summary>
           <div>
-            <button onClick={onToggleEditMode}>
+            {showProblemActions && <button onClick={onToggleEditMode}>
               {editMode ? "Finish editing" : "Edit problem list"}
-            </button>
+            </button>}
             <button onClick={onRefresh}>Refresh data</button>
-            <button onClick={onExport} disabled={exportingData}>
+            {showProblemActions && <button onClick={onExport} disabled={exportingData}>
               {exportingData ? "Exporting…" : "Export set as JSON"}
-            </button>
+            </button>}
+            <button onClick={onBackup}>Backup and restore</button>
             <button onClick={onLogout}>Sign out</button>
           </div>
         </details>
-        <button className="primary-btn" onClick={onAdd}>
+        {showProblemActions && <button className="primary-btn" onClick={onAdd}>
           + Add problem
-        </button>
+        </button>}
       </div>
     </header>
   );

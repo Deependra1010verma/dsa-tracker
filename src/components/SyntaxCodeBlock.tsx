@@ -11,7 +11,7 @@ export function SyntaxCodeBlock({ code, language = "cpp" }: SyntaxCodeBlockProps
   }, [code]);
 
   return (
-    <pre className="syntax-code-pre">
+    <pre className="syntax-code-pre" tabIndex={language === "java" ? 0 : undefined}>
       <code data-language={language}>{highlightedTokens}</code>
     </pre>
   );

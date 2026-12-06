@@ -277,6 +277,12 @@ export function pruneLocalActivities(activities: ActivityRecord[], maxAgeMs = 24
   });
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30_000); // 30s timeout
@@ -316,12 +322,12 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
         window.dispatchEvent(new CustomEvent("dsa-unauthorized"));
       }
       const error = await response.json().catch(() => ({ message: "Unauthorized access" }));
-      throw new Error(error.message || "Unauthorized access");
+      throw new ApiError(error.message || "Unauthorized access", response.status);
     }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: "Request failed" }));
-      throw new Error(error.message || "Request failed");
+      throw new ApiError(error.message || "Request failed", response.status);
     }
 
     return response.json();

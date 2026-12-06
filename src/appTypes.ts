@@ -1,4 +1,6 @@
 import type { PatternFamilyItem, Prerequisite, RecallConfidence } from "./api/types";
+import type { RecordedReviewOutcome } from "./api/reviewOutcome";
+import type { StudyEvidence } from "./api/studyEvidence";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type Status = "unsolved" | "solved" | "revisit" | "skipped";
@@ -18,6 +20,11 @@ export type Topic = {
 };
 
 export type Problem = {
+  studyEvidence?: StudyEvidence;
+  reviewOutcomes?: RecordedReviewOutcome[];
+  __v?:number;
+  studyVersions?:{at:string;fields:Partial<Pick<ProblemFormState,"shortNote"|"longNote"|"codeSnippet"|"codeSnippetLang"|"pattern"|"mistakeReason"|"mistakeTrigger"|"mistakeFix"|"invariant"|"compareBruteForce"|"compareOptimized"|"compareWhyBetter">>}[];
+  attempts?: import("./api/attempt").Attempt[];
   _id: string;
   title: string;
   platformName: string;
@@ -205,7 +212,7 @@ export type PersistedViewState = {
   drawerMode?: "edit" | "notes";
 };
 
-export type WorkspaceSaveState = "idle" | "dirty" | "saving" | "saved" | "error";
+export type WorkspaceSaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "offline" | "conflict";
 
 export type SavedProblemProgress = {
   status?: Status;

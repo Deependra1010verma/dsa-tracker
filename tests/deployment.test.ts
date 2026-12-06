@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { fork } from "node:child_process";
+import { execFile, fork } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
+import { browserBackupBytes } from "../src/api/backupFormat";
+import { javaCollectionsRef, javaEqualityRef } from "../src/api/learning/identity";
+import { recordLearning } from "../src/api/learning/record";
+import { makeBackup, type Rows } from "../src/api/backup";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -156,6 +164,8 @@ test("production cold starts preserve legacy records and Preview uses a separate
     ],
     activities: [{ _id: new mongoose.Types.ObjectId(), topic, problem, kind: "solved", occurredAt: when }],
     generalnotes: [{ _id: new mongoose.Types.ObjectId(), title: "Personal note", content: "Edited content" }],
+    studypreferences: [{ _id: "study", version: randomUUID(), weeklyGoal: 14, focus: "graph", sessionSize: "short", interviewDate: "" }],
+    learningevidences: [recordLearning(null, "attempt", { operationId: randomUUID(), exerciseId: "contract", seed: 0, answer: "Set" }, when, "Asia/Kolkata")],
     deletedproblems: [{ _id: new mongoose.Types.ObjectId(), originalId: String(new mongoose.Types.ObjectId()), document: { topic: { _id: topic, slug: "foundation" }, title: "Reverse Integer" } }],
   };
   try {
@@ -174,6 +184,10 @@ test("production cold starts preserve legacy records and Preview uses a separate
         const list = await fetch(host.base + "/problems?set=set1&search=Palindrome%20Number", { headers: { cookie } });
         assert.equal(list.status, 200);
         assert.ok((await list.json()).problems.some((row: { _id: string }) => row._id === String(problem)));
+        const privateSettings = await (await fetch(host.base + "/study-preferences", { headers: { cookie } })).json();
+        assert.deepEqual(privateSettings.preferences, records.studypreferences[0]);
+        const lesson = await (await fetch(host.base + "/learning/" + javaCollectionsRef, { headers: { cookie } })).json();
+        assert.deepEqual(lesson.record, records.learningevidences[0]);
         const topics = await (await fetch(host.base + "/topics?set=set1", { headers: { cookie } })).json();
         assert.ok(topics.topics.some((row: { _id: string; solvedCount: number }) => row._id === String(topic) && row.solvedCount === 1));
         for (const [name, rows] of Object.entries(records))
@@ -198,6 +212,9 @@ test("production cold starts preserve legacy records and Preview uses a separate
       assert.equal((await fetch(preview.base + "/health")).status, 200);
       assert.equal((await fetch(preview.base + "/auth/demo", { method: "POST" })).status, 404);
       assert.equal((await fetch(preview.base + "/auth/check", { headers: { cookie } })).status, 401);
+      const previewCookie = await signIn(preview.base);
+      assert.equal((await (await fetch(preview.base + "/study-preferences", { headers: { cookie: previewCookie } })).json()).preferences, null);
+      assert.equal((await (await fetch(preview.base + "/learning/" + javaCollectionsRef, { headers: { cookie: previewCookie } })).json()).record, null);
       const previewConn = await mongoose.createConnection(settings.PREVIEW_MONGODB_URI).asPromise();
       try {
         assert.ok(await previewConn.db!.collection("problems").countDocuments() > 900);
@@ -208,4 +225,263 @@ test("production cold starts preserve legacy records and Preview uses a separate
       } finally { await previewConn.close(); }
     } finally { await preview.close(); }
   } finally { await conn.close(); }
+});
+
+test("exact-ID recovery into an empty replica and rollback of a late insert failure",{skip:!localPort},async t=>{
+  const prefix="mongodb://127.0.0.1:"+localPort+"/rehearsal_"+randomUUID().replaceAll("-","");
+  const source=await startFunction({VERCEL_ENV:"preview",PREVIEW_MONGODB_URI:prefix+"_source"});
+  const destination=await startFunction({VERCEL_ENV:"preview",PREVIEW_MONGODB_URI:prefix+"_restore",DSA_RESTORE_EMPTY:"1"});
+  let connection;
+  try{
+    connection=await mongoose.createConnection(prefix+"_restore").asPromise();
+    if(!(await connection.db!.command({hello:1})).setName){t.skip("Rehearsal needs a disposable replica set");return;}
+    const sourceCookie=await signIn(source.base),targetCookie=await signIn(destination.base);
+    const call=(base:string,cookie:string,path:string,body?:unknown,method=body?"POST":"GET")=>fetch(base+path,{method,headers:{cookie,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+    const {problems}=await(await call(source.base,sourceCookie,"/problems?set=set3&brief=1")).json();
+    const path="/problems/"+problems[0]._id;
+    const { problem: scheduled } = await (await call(source.base,sourceCookie,path,{status:"solved",longNote:"restore me",isPinned:true},"PATCH")).json();
+    const graded = {
+      operationId: randomUUID(), outcome: "with-hint",
+      expectedRevisionCount: scheduled.revisionCount,
+      expectedLastRevisionAt: scheduled.lastRevisionAt,
+    };
+    const review = await call(source.base, sourceCookie, path + "/revision", graded);
+    assert.equal(review.status, 200);
+    const { problem: reviewed } = await review.json();
+    assert.ok((await call(source.base,sourceCookie,path+"/attempts",{id:randomUUID(),startedAt:"2024-03-01T08:00:00Z",finishedAt:"2024-03-01T08:24:00Z",outcome:"Solved independently",hints:0,lesson:"Trace ties"})).ok);
+    await call(source.base,sourceCookie,"/general-notes",{title:"restore rehearsal",content:"exact content"});
+    await call(source.base,sourceCookie,"/problems/"+problems[1]._id,undefined,"DELETE");
+    const exported=await call(source.base,sourceCookie,"/backup");const backup=await exported.json();
+    assert.equal(exported.status,200,JSON.stringify(backup).slice(0,160));
+    assert.equal(backup.version, 4);
+    const downgraded = await call(source.base, sourceCookie, "/backup?version=1");
+    assert.equal(downgraded.status, 409);
+    assert.match((await downgraded.json()).message, /cannot restore these recall outcomes/);
+    async function preview(){const r=await call(destination.base,targetCookie,"/backup/preview",{backup});const data=await r.json();assert.ok(r.ok,JSON.stringify(data));return data;}
+    assert.equal(backup.records.problems.find((p:{_id:{$oid:string}})=>p._id.$oid===problems[0]._id).attempts[0].lesson,"Trace ties");
+    const gradedRow = backup.records.problems.find((p: { _id: { $oid: string } }) => p._id.$oid === scheduled._id);
+    const record = gradedRow.reviewOutcomes[0];
+    const legacy = structuredClone(backup);
+    // Previously emitted v1 files can contain grades. A valid-looking duplicate must still fail schema validation.
+    legacy.version = 1;
+    delete legacy.records.preferences;
+    delete legacy.records.learning;
+    delete legacy.checksum;
+    assert.equal((await call(destination.base, targetCookie, "/backup/preview", { backup: legacy })).status, 200);
+    const invalid = structuredClone(legacy);
+    invalid.records.problems.find((p: { _id: { $oid: string } }) => p._id.$oid === scheduled._id).reviewOutcomes.push(record);
+    assert.equal((await call(destination.base, targetCookie, "/backup/preview", { backup: invalid })).status, 400);
+    const dry=await preview();assert.ok(dry.report.added>938);
+    const apply=()=>call(destination.base,targetCookie,"/backup/apply",{backup,token:dry.token});
+    // A disposable destination index rejects the notes insert after earlier collections were written.
+    await connection.db!.collection("generalnotes").createIndex({failureFixture:1},{unique:true,name:"rehearsal_failure"});
+    assert.equal((await apply()).status,409);
+    assert.equal(await connection.db!.collection("topics").countDocuments(),0);
+    assert.equal(await connection.db!.collection("problems").countDocuments(),0);
+    await connection.db!.collection("generalnotes").dropIndex("rehearsal_failure");
+    const success=await apply();assert.equal(success.status,200,await success.text());
+    assert.deepEqual((await(await call(destination.base,targetCookie,"/backup")).json()).records,backup.records);
+    const restoredReview = await call(destination.base, targetCookie, path + "/revision", graded);
+    assert.equal(restoredReview.status, 200);
+    const { problem: restored } = await restoredReview.json();
+    assert.equal(restored._id, scheduled._id);
+    assert.equal(restored.revisionCount, reviewed.revisionCount);
+    assert.deepEqual(restored.reviewOutcomes, reviewed.reviewOutcomes);
+    assert.equal(await connection.db!.collection("activities").countDocuments({
+      problem: new mongoose.Types.ObjectId(restored._id), kind: "revision",
+    }), 1);
+    assert.equal((await preview()).report.added,0);
+  }finally{await connection?.close();await source.close();await destination.close();}
+});
+
+test("sparse legacy documents remain restorable without filling in fields on disk",{skip:!localPort},async t=>{
+  const uri="mongodb://127.0.0.1:"+localPort+"/legacy_restore_"+randomUUID().replaceAll("-","");
+  const conn=await mongoose.createConnection(uri).asPromise();
+  let host, target;
+  try{
+    if(!(await conn.db!.command({hello:1})).setName){t.skip("Snapshot needs a replica set");return;}
+    const topic=new mongoose.Types.ObjectId(),problem=new mongoose.Types.ObjectId(),note=new mongoose.Types.ObjectId();
+    await conn.collection("topics").insertOne({_id:topic,name:"Legacy",slug:"legacy"});
+    await conn.collection("problems").insertOne({_id:problem,topic,title:"Legacy exercise",longNote:"Preserve exact spacing  \n",status:"solved",revisionCount:3,lastRevisionAt:new Date("2024-09-01T09:00:00Z")});
+    await conn.collection("generalnotes").insertOne({_id:note,title:"Legacy note",content:"Old text"});
+    host=await startFunction({VERCEL_ENV:"preview",PREVIEW_MONGODB_URI:uri,DSA_RESTORE_EMPTY:"1"});
+    const headers={cookie:await signIn(host.base)};
+    const result=await fetch(host.base+"/backup?version=1",{headers});const backup=await result.json();
+    assert.equal(result.status,200,JSON.stringify(backup).slice(0,120));
+    assert.equal(backup.version, 1);
+    assert.equal(Object.hasOwn(backup, "checksum"), false);
+    assert.equal(backup.records.problems[0].longNote,"Preserve exact spacing  \n");assert.equal(Object.hasOwn(backup.records.problems[0],"tags"),false);
+    assert.equal(backup.records.problems[0].revisionCount, 3);
+    assert.equal(Object.hasOwn(backup.records.problems[0], "reviewOutcomes"), false);
+    target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "_target", DSA_RESTORE_EMPTY: "1" });
+    const restoreHeaders = { cookie: await signIn(target.base), "content-type": "application/json" };
+    const dryRun = await fetch(target.base + "/backup/preview", {
+      method: "POST", headers: restoreHeaders,
+      body: JSON.stringify({ backup }),
+    });
+    assert.equal(dryRun.status, 200);
+    const previous = await (await fetch(host.base + "/backup?version=2", { headers })).json();
+    assert.equal(previous.version, 2);
+    assert.equal(Object.hasOwn(previous.records, "preferences"), false);
+    const previousPreview = await fetch(target.base + "/backup/preview", {
+      method: "POST", headers: restoreHeaders, body: JSON.stringify({ backup: previous }),
+    });
+    assert.equal(previousPreview.status, 200);
+    const { token } = await dryRun.json();
+    const restore = await fetch(target.base + "/backup/apply", {
+      method: "POST", headers: restoreHeaders, body: JSON.stringify({ backup, token }),
+    });
+    assert.equal(restore.status, 200);
+    const { problem: legacy } = await (await fetch(target.base + "/problems/" + problem, { headers: restoreHeaders })).json();
+    assert.equal(legacy._id, String(problem));
+    assert.equal(legacy.revisionCount, 3);
+    assert.equal(Object.hasOwn(legacy, "reviewOutcomes"), false);
+    const {notes}=await(await fetch(host.base+"/general-notes",{headers})).json();
+    assert.deepEqual(notes[0].tags,[]);assert.equal(notes[0].content,"Old text");
+    const {problems}=await(await fetch(host.base+"/problems?brief=1&set=set1",{headers})).json();
+    assert.deepEqual(problems[0].tags,[]);assert.equal(problems[0].status,"solved");
+    assert.equal(Object.hasOwn((await conn.collection("problems").findOne({_id:problem}))!,"tags"),false);
+  }finally{await target?.close();await host?.close();await conn.close();}
+});
+
+test("browser and direct recovery rehearse exact snapshots below, at and above 3.8 MB", { skip: !localPort }, async (t) => {
+  const uri = "mongodb://127.0.0.1:" + localPort;
+  const admin = await mongoose.createConnection(uri).asPromise();
+  let directory: string | undefined;
+  const exec = promisify(execFile);
+  const prefix = "backup_budget_" + randomUUID().replaceAll("-", "");
+  const now = new Date("2025-01-01T10:00:00Z");
+  const due = new Date("2025-01-04T10:00:00Z");
+  const topicId = new mongoose.Types.ObjectId();
+  const problemId = new mongoose.Types.ObjectId();
+  const noteIds = Array.from({ length: 8 }, () => new mongoose.Types.ObjectId());
+  const attemptId = randomUUID();
+  const practice = recordLearning(null, "attempt",
+    { operationId: attemptId, exerciseId: "seeded-counter", seed: 1, answer: "{save=3, view=2}" }, now, "Asia/Kolkata");
+  const learning = recordLearning(practice, "review",
+    { operationId: randomUUID(), attemptId, outcome: "with-hint" }, due, "Asia/Kolkata");
+  const equalityAttemptId = randomUUID();
+  const equalityPractice = recordLearning(null, "attempt",
+    { operationId: equalityAttemptId, exerciseId: "collision-invoices", seed: 2, answer: "null\n1" }, now, "Asia/Kolkata", javaEqualityRef);
+  const equalityReview = recordLearning(equalityPractice, "review",
+    { operationId: randomUUID(), attemptId: equalityAttemptId, outcome: "independent" }, due, "Asia/Kolkata");
+  const rows: Rows = {
+    learning: [learning, equalityReview],
+    topics: [{ _id: topicId, name: "Recovery graph", slug: "recovery-graph", problemSet: "set1" }],
+    problems: [{
+      _id: problemId, topic: topicId, title: "Graph occurrence", status: "solved", shortNote: "Note π", nextRevisionAt: due,
+      revisionCount: 2, lastRevisionAt: now,
+      attempts: [{ id: randomUUID(), startedAt: "2025-01-01T09:00:00Z", finishedAt: "2025-01-01T09:30:00Z",
+        outcome: "Solved with hints", hints: 1, lesson: "Review the graph invariant" }],
+      reviewOutcomes: [{ operationId: randomUUID(), outcome: "with-hint", reviewedAt: now }],
+    }],
+    activities: [{ _id: new mongoose.Types.ObjectId(), topic: topicId, problem: problemId, occurredAt: now, kind: "revision" }],
+    preferences: [{ _id: "study", version: randomUUID(), weeklyGoal: 14, focus: "graph", sessionSize: "short", interviewDate: "2028-05-17" }],
+    notes: noteIds.map((_id, index) => ({ _id, title: "Recovery note", content: "", updatedAt: now, ...(index < 2 ? { learningItem: index === 0 ? javaCollectionsRef : javaEqualityRef } : {}) })),
+    archives: [{
+      _id: new mongoose.Types.ObjectId(), originalId: String(problemId), deletedAt: now,
+      document: { _id: problemId, topic: topicId, title: "Archived occurrence", longNote: "Stored archive" },
+    }],
+  };
+  // The archive belongs to a different original occurrence.
+  const archived = new mongoose.Types.ObjectId();
+  rows.archives[0].originalId = String(archived);
+  rows.archives[0].document._id = archived;
+  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences" } as const;
+
+  const cli = (database: string, ...args: string[]) =>
+    exec(process.execPath, ["--import", "tsx", "scripts/workspace-backup.ts", ...args], {
+      env: { PATH: process.env.PATH, DSA_BACKUP_MONGODB_URI: uri, DSA_BACKUP_DATABASE: database },
+    });
+
+  try {
+    if (!(await admin.db!.command({ hello: 1 })).setName) { t.skip("Rehearsal needs a disposable replica set"); return; }
+    directory = await mkdtemp(path.join(tmpdir(), "dsa-backup-rehearsal-"));
+    for (const [label, size] of [["below", browserBackupBytes - 1], ["at", browserBackupBytes], ["above", 8_000_000]] as const) {
+      const sourceName = prefix + "_" + label + "_source";
+      const targetName = prefix + "_" + label + "_target";
+      const sourceDb = admin.getClient().db(sourceName);
+      const targetDb = admin.getClient().db(targetName);
+      const fixture = rows.notes.map((note) => ({ ...note }));
+      const baseSize = Buffer.byteLength(JSON.stringify(makeBackup(rows, "mongo")));
+      const filler = size - baseSize;
+      for (let i = 0; i < fixture.length; i++) {
+        const bytes = Math.floor(filler / fixture.length) + Number(i < filler % fixture.length);
+        fixture[i].content = ("graph practice note ".repeat(Math.ceil(bytes / 20))).slice(0, bytes);
+        assert.equal(Buffer.byteLength(fixture[i].content), bytes);
+      }
+      const sourceRows = { ...rows, notes: fixture };
+      for (const table of Object.keys(collections) as (keyof Rows)[]) {
+        await sourceDb.collection(collections[table]).insertMany(sourceRows[table]);
+      }
+      const file = path.join(directory, label + ".json");
+      await cli(sourceName, "export", file);
+      const contents = await readFile(file);
+      assert.equal(contents.length, size);
+      const snapshot = JSON.parse(contents.toString("utf8"));
+      assert.equal(snapshot.version, 4);
+      const source = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + sourceName, DSA_RESTORE_EMPTY: "1" });
+      const target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + targetName, DSA_RESTORE_EMPTY: "1" });
+      const request = (host: typeof source, cookie: string, route: string, body?: unknown) =>
+        fetch(host.base + route, { method: body === undefined ? "GET" : "POST", headers: { cookie, "content-type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body) });
+      try {
+        const sourceCookie = await signIn(source.base);
+        const targetCookie = await signIn(target.base);
+        const download = await request(source, sourceCookie, "/backup");
+        if (size <= browserBackupBytes) {
+          assert.equal(download.status, 200);
+          const file = await download.text();
+          assert.equal(Buffer.byteLength(file), size);
+          const backup = JSON.parse(file);
+          const preview = await request(target, targetCookie, "/backup/preview", { backup });
+          assert.equal(preview.status, 200);
+          const { token } = await preview.json();
+          const apply = await request(target, targetCookie, "/backup/apply", { backup, token });
+          assert.equal(apply.status, 200);
+        } else {
+          assert.equal(download.status, 413);
+          assert.match((await download.json()).message, /direct recovery command/);
+          const truncated = path.join(directory, "truncated.json");
+          await writeFile(truncated, contents.subarray(0, -10));
+          await assert.rejects(cli(targetName, "preview", truncated), /incomplete or invalid JSON/);
+          const corrupted = path.join(directory, "corrupted.json");
+          const changed = structuredClone(snapshot);
+          changed.records.notes[0].title = "Changed after export";
+          await writeFile(corrupted, JSON.stringify(changed));
+          await assert.rejects(cli(targetName, "preview", corrupted), /checksum failed/);
+          assert.equal(await targetDb.collection("topics").countDocuments(), 0);
+          const { token } = JSON.parse((await cli(targetName, "preview", file)).stdout);
+          await targetDb.collection("generalnotes").createIndex({ uniqueFixture: 1 }, { unique: true });
+          await assert.rejects(cli(targetName, "apply", file, token), /uniqueness constraint/);
+          for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
+          await targetDb.collection("generalnotes").dropIndex("uniqueFixture_1");
+          const result = JSON.parse((await cli(targetName, "apply", file, token)).stdout);
+          assert.equal(result.report.added, 15);
+          // Simulate losing the successful result and retry the original token.
+          await assert.rejects(cli(targetName, "apply", file, token), /Preview the backup again/);
+          const again = JSON.parse((await cli(targetName, "preview", file)).stdout);
+          assert.equal(again.report.added, 0);
+          assert.equal(again.report.skipped, result.report.added);
+          const repeated = JSON.parse((await cli(targetName, "apply", file, again.token)).stdout);
+          assert.equal(repeated.report.added, 0);
+        }
+        const restoredLearning = await request(target, targetCookie, "/learning/" + javaCollectionsRef);
+        assert.deepEqual((await restoredLearning.json()).record, learning);
+        const restoredEquality = await request(target, targetCookie, "/learning/" + javaEqualityRef);
+        assert.deepEqual((await restoredEquality.json()).record, equalityReview);
+        const settings = await request(target, targetCookie, "/study-preferences");
+        assert.deepEqual((await settings.json()).preferences, rows.preferences[0]);
+        const recovered = path.join(directory, label + "-recovered.json");
+        await cli(targetName, "export", recovered);
+        assert.deepEqual(JSON.parse(await readFile(recovered, "utf8")).records, snapshot.records);
+      } finally {
+        await target.close();
+        await source.close();
+      }
+    }
+  } finally {
+    await admin.close();
+    if (directory) await rm(directory, { recursive: true });
+  }
 });

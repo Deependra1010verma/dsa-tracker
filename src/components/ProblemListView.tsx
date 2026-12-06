@@ -1,3 +1,4 @@
+import { focusLabels } from "../utils/interviewFocus";
 import { Fragment, type Dispatch, type SetStateAction } from "react";
 import type { Difficulty, Problem, RatingFilterOption, RevisionState, SortByOption, Status } from "../appTypes";
 import { SectionBlock } from "./SectionBlock";
@@ -20,6 +21,7 @@ export type ProblemTopicGroup = {
 };
 
 type ProblemListViewProps = {
+  focusFilter:string; setFocusFilter:(s:string)=>void;
   search: string;
   sortByFilter: SortByOption;
   difficultyFilter: Difficulty | "all";
@@ -55,7 +57,7 @@ type ProblemListViewProps = {
 };
 
 export function ProblemListView({
-  search,
+  search,focusFilter,setFocusFilter,
   sortByFilter,
   difficultyFilter,
   ratingFilter,
@@ -122,6 +124,7 @@ export function ProblemListView({
           <option value="5-7">5-7 ⭐ (Medium)</option>
         </select>
 
+        <select aria-label="Interview focus" value={focusFilter} onChange={e=>setFocusFilter(e.target.value)}><option value="">All interview focus</option>{[...focusLabels,"Unclassified"].map(f=><option key={f}>{f}</option>)}</select>
         <button className="ghost-btn" onClick={onQuickAdd}>
           Quick add
         </button>
@@ -150,7 +153,7 @@ export function ProblemListView({
                   <th style={{ width: "120px" }}>Importance</th>
                   <th style={{ width: "100px" }}>Workspace</th>
                   <th style={{ width: "80px" }}>Notes</th>
-                  <th style={{ width: "90px" }}>Bookmark</th>
+                  <th style={{ width: "150px" }}>Interview focus</th>
                   <th style={{ width: "120px" }}>Difficulty</th>
                   <th style={{ width: "200px" }}>Study flags</th>
                   {editMode ? <th style={{ width: "90px" }}>Actions</th> : null}

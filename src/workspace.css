@@ -103,6 +103,11 @@ button:disabled { cursor: default; opacity: .6; }
 .week-strip [data-active=true] i {background:var(--accent);}
 .week-strip [data-today=true] i {border-color:var(--accent);}
 .week-plan small,.demo-notice {font-size:12px;color:var(--muted);}
+.study-preference-status { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.study-preference-status p { margin:8px 0; }
+.study-preference-status ul { padding-inline-start:18px; margin:8px 0; }
+.study-preference-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.study-preference-actions button { max-width:100%; white-space:normal; }
 .stats-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
 .app-shell .stat-card {display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;padding:12px 14px;border-radius:8px;gap:3px 8px;}
 .stat-card span {color:var(--muted);font-size:12px;}
@@ -187,3 +192,134 @@ button:disabled { cursor: default; opacity: .6; }
 .coverage-card button {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--line);padding:9px 0;background:transparent;color:var(--text);text-align:left;}
 .coverage-card button span {font-size:12px;color:var(--muted);}
 .topic-header-content .topic-stats-badge {font-variant-numeric:tabular-nums;}
+
+.notebook { max-width: min(52rem, 96vw); }
+.notebook .gnote-modal-form { display:grid; gap:1rem; }
+.notebook label,.notebook fieldset { display:grid; gap:.35rem; }
+.notebook details > label,.notebook fieldset { margin:.65rem 0; }
+.notebook textarea,.notebook input,.notebook select { width:100%; box-sizing:border-box; padding:.65rem; color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:6px; }
+.notebook-page { font: .95rem/1.65 ui-monospace,monospace; resize:vertical; }
+.notebook-tools { display:flex; gap:.5rem; flex-wrap:wrap; }
+.notebook button:not(.primary-btn),.practice-strip button,.workspace-outline button { font:inherit; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:6px; padding:.4rem .65rem; cursor:pointer; }
+.study-markdown { overflow-wrap:anywhere; line-height:1.6; }
+.study-markdown pre { overflow-x:auto; max-width:100%; }
+.practice-strip,.workspace-outline { margin:.8rem 0; }
+.practice-strip { padding:1rem; border-block:1px solid var(--line); }
+.practice-strip .notebook-tools { align-items:center; justify-content:space-between; }
+.attempt-fields { display:flex; gap:.75rem; flex-wrap:wrap; align-items:end; border:0; padding:.75rem 0 0; }
+.attempt-fields label { display:grid; gap:.25rem; }
+.practice-focus { position:fixed; inset:0; overflow:auto; z-index:100; padding:clamp(.8rem,3vw,3rem); background:var(--bg,#181b21); }
+.archive-row { display:flex; gap:.5rem; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:.5rem 0; }
+.interview-col summary { cursor:pointer; font-weight:600; }
+.interview-col p { min-width:12rem; font-size:.8rem; white-space:normal; }
+.notebook summary { cursor:pointer; padding:.45rem 0; }
+.notebook .gnote-modal-footer { position:sticky; bottom:0; background:var(--panel); align-items:center; gap:.75rem; }
+.practice-strip pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:12rem; overflow:auto; }
+.app-shell .practice-focus { z-index:150; background:var(--bg); }
+[data-theme="light"] .app-shell .prerequisite-item { background:var(--panel); border-color:var(--line); }
+[data-theme="light"] .app-shell .prerequisite-item .platform-badge,
+[data-theme="light"] .app-shell .prerequisite-item .link-btn { background:var(--tint); color:var(--accent); border-color:var(--line); }
+fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
+
+.review-outcomes {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+.review-outcome-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.review-outcome-choice { display: grid; gap: 4px; min-width: 0; }
+.review-outcome-form select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.review-outcomes [role="status"]:empty { display: none; }
+.review-outcomes summary { cursor: pointer; }
+
+.java-learning { display: grid; gap: 20px; min-width: 0; }
+.java-learning-head { padding: clamp(18px, 3vw, 34px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 20px; }
+.java-learning-head h2 { margin: 6px 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.07; letter-spacing: -.045em; font-weight: 680; }
+.java-learning p, .java-learning li, .java-due p { font-size: 14px; line-height: 1.65; }
+.java-learning p { margin: 6px 0 12px; }
+.java-learning-head > div > p:last-child, .java-lesson-rail p, .java-review > p { color: var(--muted); }
+.java-kicker, .java-learning p.java-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.java-nav { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.java-nav button, .java-lesson-rail ol button {
+  padding: 8px 13px; background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 7px; text-align: left;
+}
+.java-nav button[aria-current], .java-lesson-rail ol button[aria-current] { background: var(--tint); color: var(--text); border-color: var(--line); font-weight: 650; }
+.java-nav button:hover, .java-lesson-rail ol button:hover { color: var(--text); border-color: var(--line); }
+.java-lesson-grid { display: grid; grid-template-columns: minmax(180px, 228px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.java-panel, .java-lesson-rail, .java-due { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: clamp(15px, 2.3vw, 27px); min-width: 0; }
+.java-panel > p, .java-panel section > p, .java-exercise > p { max-width: 73ch; }
+.java-panel h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.18; letter-spacing: -.03em; margin: 7px 0 14px; }
+.java-learning h3, .java-lesson-rail h2 { font-size: 15px; letter-spacing: -.01em; line-height: 1.35; margin: 0 0 8px; }
+.java-lesson-rail ol { margin: 8px 0 12px; padding-left: 19px; }
+.java-lesson-rail ol li::marker { color: var(--muted); }
+.java-lesson-rail ol button { width: 100%; font-size: 13px; }
+.java-learning ul { padding-left: 19px; }
+.java-details { margin-top: 12px; min-width: 0; }
+.java-details summary, .java-followups summary { color: var(--text); font-size: 13px; font-weight: 650; padding: 7px 0; }
+.java-details a { color: var(--accent); overflow-wrap: anywhere; }
+.java-concept-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin: 21px 0; }
+.java-concept-pair section { border-top: 1px solid var(--line); padding: 12px 0 0; }
+.java-concept-pair p { color: var(--muted); }
+.java-contracts { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 8px; margin: 16px 0; }
+.java-contracts div, .java-recap, .java-evidence { border: 1px solid var(--line); border-radius: 8px; padding: 13px; background: var(--panel-2); }
+.java-contracts dt, .java-state > span { font-size: 13px; font-weight: 650; margin-bottom: 5px; }
+.java-contracts dd, .java-state ol, .java-output { margin: 0; font: 13px/1.6 ui-monospace, monospace; }
+.java-trace { border-top: 1px solid var(--line); padding: 16px 0 0; margin: 18px 0 0; }
+.java-trace-stage { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 12px; align-items: stretch; }
+.java-trace-stage > div { background: var(--panel-2); padding: 12px; border: 1px solid var(--line); border-radius: 7px; }
+.java-state ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 7px 0 0; }
+.java-state li { background: var(--tint); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+.java-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 12px 0 0; }
+.java-continue { margin-top: 20px; }
+.java-learning button[aria-disabled="true"] { opacity: .6; cursor: default; }
+.java-learning label { font-size: 14px; font-weight: 600; display: grid; gap: 6px; margin: 10px 0; }
+.java-learning select, .java-learning textarea { width: 100%; min-width: 0; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
+.java-learning select { max-width: 100%; }
+.java-learning textarea { resize: vertical; font: 14px/1.5 ui-monospace, monospace; }
+.java-options { min-width: 0; border: 0; padding: 0; margin: 16px 0 0; }
+.java-options legend { font-size: 13px; font-weight: 650; }
+.java-options label { display:flex; gap: 10px; align-items: center; font-weight: 500; background: var(--panel-2); border: 1px solid var(--line); padding: 9px 12px; border-radius: 6px; }
+.java-options input { accent-color: var(--accent); flex: 0 0 auto; }
+.java-answer { margin-top: 16px; }
+.java-save-status { color: var(--muted); min-height: 1.5em; margin-top: 6px; font-size: 13px; }
+.java-error { color: var(--text); border-left: 3px solid #d97774; padding-left: 9px; }
+.java-evidence { margin-top: 11px; }
+.java-output { padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.java-history { overflow-wrap: anywhere; }
+.java-review label { max-width: 340px; }
+.java-review .java-recap { margin: 16px 0; }
+.java-due { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+.java-due p { margin: 3px 0 0; color: var(--muted); }
+@media (max-width: 790px) {
+  .java-lesson-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .java-lesson-rail ol { margin: 4px 0; }
+}
+@media (max-width: 490px) {
+  .java-learning { gap: 12px; }
+  .java-concept-pair, .java-trace-stage { grid-template-columns: 1fr; gap: 8px; }
+  .java-learning button, .java-learning select, .java-options label { min-height: 40px; }
+}
+
+.hash-experiment { border: 1px solid var(--line); border-radius: 9px; padding: clamp(12px, 2vw, 20px); background: var(--bg); }
+.hash-experiment > select { max-width: 22rem; }
+.hash-experiment-diagram { margin-top: 16px; }
+.hash-experiment-diagram p { margin-bottom: 3px; }
+.hash-experiment-status { color: var(--muted); margin-top: 8px; font-size: 13px; line-height: 1.55; }
+.hash-experiment h4 { margin: 0; font-size: 15px; }
+.java-learning .java-model-note { margin-top: 12px; color: var(--muted); font-size: 13px; }

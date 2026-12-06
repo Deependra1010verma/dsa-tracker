@@ -39,10 +39,16 @@ Open the Vite URL, normally `http://localhost:5173`. Vite proxies to the API lis
 
 - **Overview** suggests a due review and a new exercise. Choose Graphs and DP, a topic, or curriculum order under Study plan settings. An optional interview date shows calendar days and remaining exercises. The weekly card shows a target, last week’s total, and the current streak. Weekly sessions count solves and completed reviews. The broader activity streak also includes revisit marks.
 - **Problem library** groups exercises by topic and roadmap section. Search titles, patterns, short notes, platforms or tags. Use the stat cards to filter by status or bookmark.
-- **Problem workspace** holds code, recall prompts, mistakes and notes. Record whether you solved independently, needed hints, or need more practice. Low confidence raises review priority. Study edits autosave after a short pause. Pending edits are recoverable in the same browser tab. The full editor supports metadata and problem creation.
+- **Problem workspace** holds code, recall prompts, mistakes and notes. Record whether you solved independently, needed hints, or need more practice. Low confidence raises review priority. Study edits autosave after a short pause. Eligible drafts can be recovered after reopening the same browser profile. Conflicting edits retain a local copy. The full editor supports metadata and problem creation.
 - **Revision** offers three review cadences, a due queue, snoozing, a heatmap and analytics. The default intervals are 1, 3, 7, 14, 30 and 60 days. Changing the preset recalculates active schedules across the workspace.
-- **Study notes** stores independent reference notes, snippets and common mistakes.
+- **Study notes** supports Markdown, highlighted fenced code, a solution outline, optional structured snippets and mistakes, autosave, Markdown export and five earlier versions.
 - **Workspace actions** includes list editing, refresh, JSON export and sign-out. Export includes the selected set, its activity history, shared notes and the device’s legacy progress recovery data. Protect exports as personal data.
+
+## Practice and recovery
+
+Open a problem workspace to start a timed attempt, practice on its external platform, record the outcome, and save lessons or code. Bookmarks live in the workspace. Expand the library’s **Interview focus** classification to inspect its editorial rationale. Under **Study plan settings**, choose one priority for a short session or keep both review and new practice.
+
+Open **Workspace actions → Backup and restore** for a versioned all-set backup, a dry run with conflict counts, or archived record recovery. The existing single-set JSON export remains available. Mongo workspace snapshots require transaction support. For exact restoration into a fresh database, follow the empty-destination procedure in the [deployment runbook](docs/production-deployment.md). Browser drafts can be evicted. Finish saving before moving devices.
 
 ## Verify
 
@@ -70,4 +76,4 @@ Express serves the API and built site from `dist/web`. Railway uses this entry p
 
 A push to the connected Vercel Production Branch can deploy with the existing `MONGODB_URI`, username and password if the project exposes Vercel's system environment variables. No new production secret or manual database migration is required. Sign in once after upgrading. A branch Preview needs its own `PREVIEW_MONGODB_URI` and preview-scoped login pair. [GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Environment inventory, release checklist and rollback steps](docs/production-deployment.md)
 
-The [independent audit](docs/independent-audit.md) and [curriculum audit](docs/curriculum-audit.md) cover the latest findings. The earlier [engineering audit](docs/engineering-audit.md) contains the baseline, verification evidence and known limits. The project uses the [MIT License](LICENSE).
+The [Phase 3A audit](docs/phase-3a-audit.md), [reliability guide](docs/data-reliability.md) and [CareerOS architecture](docs/careeros-architecture.md) cover the current implementation. The [independent audit](docs/independent-audit.md) and [curriculum audit](docs/curriculum-audit.md) cover the latest findings. The earlier [engineering audit](docs/engineering-audit.md) contains the baseline, verification evidence and known limits. The project uses the [MIT License](LICENSE).

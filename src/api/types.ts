@@ -93,6 +93,11 @@ export type MistakeItem = {
 };
 
 export type GeneralNote = {
+  learningItem?: string;
+  __v?: number;
+  creationHash?: string;
+  deletedAt?: Date;
+  history?: Array<{at: string | Date; fields: Partial<GeneralNote>}>;
   _id: string;
   title: string;
   category: GeneralNoteCategory;

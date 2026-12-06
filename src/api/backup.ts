@@ -1,0 +1,505 @@
+import mongoose, { type ClientSession, type Schema } from "mongoose";
+import { createHash } from "node:crypto";
+import {
+  Activity,
+  DeletedProblem,
+  GeneralNoteModelExport,
+  Problem,
+  Topic,
+  StudyPreferenceModel,
+} from "./models.js";
+import { isLearningReference } from "./learning/identity.js";
+import { LearningModel } from "./learning/model.js";
+import { validLearningRecord } from "./learning/record.js";
+import { safeWebUrl } from "./webUrl.js";
+import { browserBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
+import { studyPreferencesId, validPreferenceVersion, validStudyPreferences } from "./studyPreferences.js";
+import { validAttempt } from "./attempt.js";
+import { isReviewOperationId, isReviewOutcome } from "./reviewOutcome.js";
+
+const models = {
+  topics: Topic,
+  problems: Problem,
+  activities: Activity,
+  notes: GeneralNoteModelExport,
+  archives: DeletedProblem,
+  preferences: StudyPreferenceModel,
+  learning: LearningModel,
+};
+export type Table = keyof typeof models;
+export const tables = Object.keys(models) as Table[];
+type Row = Record<string, any>;
+export type Rows = Record<Table, Row[]>;
+export type Store = "mongo" | "demo" | "memory";
+const ejson = mongoose.mongo.BSON.EJSON;
+
+export class BackupError extends Error {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
+    super(message);
+  }
+}
+function reject(message: string): never {
+  throw new BackupError(message);
+}
+function record(x: unknown): x is Row {
+  return !!x && typeof x === "object" && !Array.isArray(x);
+}
+const id = (value: unknown) => String(value);
+const dates = new Set([
+  "createdAt",
+  "updatedAt",
+  "deletedAt",
+  "occurredAt",
+  "solvedAt",
+  "revisitAt",
+  "lastRevisionAt",
+  "nextRevisionAt",
+  "revisionCompletedAt",
+]);
+function checkShape(value: unknown, depth = 0) {
+  if (depth > 16) reject("Backup nesting exceeds the limit.");
+  if (Array.isArray(value)) {
+    if (value.length > 15000) reject("Too many records.");
+    for (const item of value) checkShape(item, depth + 1);
+    return;
+  }
+  if (!record(value)) return;
+  for (const [key, item] of Object.entries(value)) {
+    if (key === "$oid" || key === "$date") {
+      if (
+        Object.keys(value).length !== 1 ||
+        typeof item !== "string" ||
+        (key === "$oid"
+          ? !/^[0-9a-f]{24}$/.test(item)
+          : !Number.isFinite(Date.parse(item)))
+      )
+        reject("Invalid typed value.");
+    } else if (
+      key.startsWith("$") ||
+      key.includes(".") ||
+      ["__proto__", "prototype", "constructor"].includes(key)
+    )
+      reject("Invalid backup field.");
+    checkShape(item, depth + 1);
+  }
+}
+function identifier(v: unknown, store: Store) {
+  return store === "mongo"
+    ? v instanceof mongoose.Types.ObjectId
+    : typeof v === "string" && v.length > 0 && v.length <= 512;
+}
+function fields(row: Row, schema: Schema, store: Store) {
+  for (const [key, value] of Object.entries(row)) {
+    const field = schema.path(key) as any;
+    if (!field) reject("Unknown field in backup: " + key);
+    if (value == null) continue; // legacy optional fields may be explicit nulls
+    if (key === "platformUrl" && value !== "" && !safeWebUrl(value))
+      reject("Invalid platform URL.");
+    if (key === "pendingActivity" && (!Array.isArray(value) || value.length))
+      reject("Unprojected activity in backup.");
+    if (key === "studyVersions") {
+      const keys = [
+        "shortNote",
+        "longNote",
+        "codeSnippet",
+        "mistakeLog",
+        "mistakeTrigger",
+        "mistakeReason",
+        "mistakeFix",
+        "compareBruteForce",
+        "compareOptimized",
+        "compareWhyBetter",
+        "pattern",
+        "codeSnippetLang",
+        "invariant",
+      ];
+      if (
+        !Array.isArray(value) ||
+        value.length > 5 ||
+        !value.every(
+          (h) =>
+            record(h) &&
+            h.at instanceof Date &&
+            record(h.fields) &&
+            Object.entries(h.fields).every(
+              ([k, v]) => keys.includes(k) && typeof v === "string",
+            ),
+        )
+      )
+        reject("Invalid problem note history.");
+    }
+    if (
+      key === "attempts" &&
+      (!Array.isArray(value) ||
+        !value.every(validAttempt) ||
+        new Set(value.map((a) => a.id)).size !== value.length)
+    )
+      reject("Invalid attempts.");
+    if (key === "reviewOutcomes" &&
+      (!Array.isArray(value) ||
+        !value.every((entry) =>
+          record(entry) && isReviewOperationId(entry.operationId) &&
+          isReviewOutcome(entry.outcome) && entry.reviewedAt instanceof Date &&
+          Number.isFinite(+entry.reviewedAt),
+        ) ||
+        new Set(value.map((entry) => entry.operationId)).size !== value.length)) {
+      reject("Invalid review outcomes.");
+    }
+    if (field.instance === "Array") {
+      if (!Array.isArray(value)) reject("Expected an array for " + key);
+      if (field.schema)
+        for (const item of value) {
+          if (!record(item)) reject("Invalid nested record.");
+          fields(item, field.schema, store);
+        }
+      else if (
+        field.caster?.instance === "String" &&
+        !value.every((v) => typeof v === "string")
+      )
+        reject("Invalid text list.");
+    } else if (field.instance === "ObjectId" && !identifier(value, store))
+      reject("Invalid identity for " + key);
+    else if (
+      field.instance === "String" &&
+      (typeof value !== "string" ||
+        (field.enumValues?.length && !field.enumValues.includes(value)))
+    )
+      reject("Invalid text for " + key);
+    else if (
+      field.instance === "Number" &&
+      (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
+    )
+      reject("Invalid number for " + key);
+    else if (field.instance === "Boolean" && typeof value !== "boolean")
+      reject("Invalid flag for " + key);
+    else if (
+      (field.instance === "Date" || dates.has(key)) &&
+      (!(value instanceof Date) || !Number.isFinite(+value))
+    )
+      reject("Invalid timestamp for " + key);
+  }
+}
+function validateRows(rows: Rows, store: Store) {
+  for (const table of tables) {
+    if (!Array.isArray(rows[table])) reject("Missing table " + table);
+    if (table === "learning") {
+      const identities = new Set<string>();
+      for (const row of rows.learning) {
+        if (!validLearningRecord(row) || identities.has(row._id))
+          reject("Invalid, duplicate or unsupported learning evidence.");
+        identities.add(row._id);
+      }
+      continue;
+    }
+    if (table === "preferences") {
+      if (rows.preferences.length > 1) reject("Expected one set of study preferences at most.");
+      for (const row of rows.preferences) {
+        if (!record(row)) reject("Invalid synced study preferences.");
+        const { _id, version, ...values } = row;
+        if (_id !== studyPreferencesId || !validPreferenceVersion(version) || !validStudyPreferences(values))
+          reject("Invalid synced study preferences.");
+      }
+      continue;
+    }
+    const seen = new Set<string>();
+    for (const row of rows[table]) {
+      if (!record(row) || !identifier(row._id, store) || seen.has(id(row._id)))
+        reject("Missing or duplicate identity in " + table);
+      seen.add(id(row._id));
+      fields(row, models[table].schema, store);
+      if (table === "notes" && row.learningItem !== undefined && !isLearningReference(row.learningItem))
+        reject("Unsupported notebook lesson identity.");
+      const required: Record<Exclude<Table, "preferences" | "learning">, string[]> = {
+        topics: ["name", "slug"],
+        problems: store === "mongo" ? ["title","topic"] : ["title", "topic", "platformUrl", "platformName"],
+        notes: ["title"],
+        activities: ["topic", "problem", "occurredAt", "kind"],
+        archives: ["originalId", "document"],
+      };
+      for (const key of required[table])
+        if (row[key] == null || row[key] === "")
+          reject(
+            "Incomplete " +
+              table +
+              " record: " +
+              key +
+              ". Preserve this dataset with a database backup.",
+          );
+      if (
+        table === "problems" && store !== "mongo" &&
+        (!Array.isArray(row.tags) || !row.status || !row.difficulty)
+      )
+        reject(
+          "Unsupported incomplete problem. Use a database snapshot for legacy recovery.",
+        );
+      if (
+        table === "notes" &&
+        store !== "mongo" &&
+        (!Array.isArray(row.tags) ||
+          !row.category ||
+          !row.importance ||
+          typeof row.summary !== "string" ||
+          typeof row.content !== "string")
+      )
+        reject("Incomplete note.");
+      if (
+        table === "topics" &&
+        row.problemSet &&
+        !["set1", "set2", "set3"].includes(row.problemSet)
+      )
+        reject("Invalid curriculum.");
+      if (
+        table === "topics" &&
+        (typeof row.slug !== "string" || typeof row.name !== "string")
+      )
+        reject("Missing topic fields.");
+      if (table === "activities" && (!row.occurredAt || !row.kind))
+        reject("Incomplete activity.");
+      if (table === "notes" && row.history) {
+        if (!Array.isArray(row.history) || row.history.length > 5)
+          reject("Invalid history.");
+        for (const h of row.history) {
+          if (
+            !record(h) ||
+            !record(h.fields) ||
+            !Number.isFinite(new Date(h.at).getTime()) ||
+            Object.keys(h.fields).some(
+              (k) =>
+                ![
+                  "title",
+                  "category",
+                  "summary",
+                  "content",
+                  "keyTakeaways",
+                  "mistakesToAvoid",
+                  "codeSnippets",
+                  "tags",
+                  "importance",
+                  "isPinned",
+                ].includes(k),
+            )
+          )
+            reject("Invalid note version.");
+          fields(h.fields, models.notes.schema, store);
+        }
+      }
+      if (table === "archives") {
+        if (typeof row.originalId !== "string" || !record(row.document))
+          reject("Invalid archive.");
+        const doc = { ...row.document };
+        if (
+          record(doc.topic) &&
+          !(doc.topic instanceof mongoose.Types.ObjectId)
+        ) {
+          fields(doc.topic, models.topics.schema, store);
+          doc.topic = doc.topic._id;
+        }
+        fields(doc, models.problems.schema, store);
+        if (doc._id && id(doc._id) !== row.originalId)
+          reject("Archive identity mismatch.");
+      }
+    }
+  }
+  const topics = new Set(rows.topics.map((r) => id(r._id))),
+    live = new Set(rows.problems.map((r) => id(r._id)));
+  const parents = new Set([...live, ...rows.archives.map((r) => r.originalId)]);
+  if (new Set(rows.topics.map((r) => r.slug)).size !== topics.size)
+    reject("Duplicate topic slug.");
+  if (
+    rows.problems.some((p) => !topics.has(id(p.topic))) ||
+    rows.activities.some(
+      (a) => !parents.has(id(a.problem)) || !topics.has(id(a.topic)),
+    )
+  )
+    reject("Broken backup relationship.");
+}
+function stable(value: any): any {
+  if (Array.isArray(value)) return value.map(stable);
+  if (record(value))
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((k) => [k, stable(value[k])]),
+    );
+  return value;
+}
+const checksum = (value: unknown) =>
+  createHash("sha256").update(JSON.stringify(stable(value))).digest("hex");
+const digest = (data: unknown) => checksum(ejson.serialize(data));
+const tooLarge = () => new BackupError(
+  "Backup exceeds this transfer limit. For larger MongoDB workspaces, use the direct recovery command in the deployment checklist.",
+  413,
+);
+
+export function makeBackup(rows: Rows, store: Store, options: {
+  version?: 1 | 2 | 3 | 4; limit?: number; devicePreferences?: BackupPreferences;
+} = {}) {
+  const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
+  validateRows(rows, store);
+  if (version === 1 && (
+    rows.problems.some((row) => Object.hasOwn(row, "reviewOutcomes")) ||
+    rows.archives.some((row) => Object.hasOwn(row.document, "reviewOutcomes"))
+  )) {
+    throw new BackupError(
+      "Phase 3A cannot restore these recall outcomes. Keep a current backup and restore with the current release.",
+      409,
+    );
+  }
+  if (version < 3 && rows.preferences.length) {
+    throw new BackupError("Older versions cannot restore synced study settings. Export a current backup.", 409);
+  }
+  if (version < 4 && (rows.learning.length || rows.notes.some((row) => row.learningItem !== undefined))) {
+    throw new BackupError("Older versions cannot restore lesson evidence or notebook links. Export a version 4 backup.", 409);
+  }
+  const { preferences, learning, ...legacyRows } = rows;
+  const payload = {
+    format: "dsa-workspace",
+    version,
+    store,
+    exportedAt: new Date().toISOString(),
+    records: ejson.serialize(version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
+    ...(devicePreferences === undefined ? {} : { devicePreferences }),
+  };
+  const backup = version >= 2 ? { ...payload, checksum: checksum(payload) } : payload;
+  // Match the reader's limits and validate the exact portable representation.
+  decodeBackup(backup, store, limit);
+  return backup;
+}
+
+export function decodeBackup(file: unknown, store: Store, limit = browserBackupBytes): Rows {
+  if (!record(file) || file.format !== "dsa-workspace") reject("Expected a DSA workspace backup file.");
+  if (file.version !== 1 && file.version !== 2 && file.version !== 3 && file.version !== currentBackupVersion) reject("Unsupported backup version. Use a compatible application release.");
+  if (file.store !== store) reject("The backup uses a different storage type.");
+  const allowed = ["format", "version", "store", "exportedAt", "records", "devicePreferences"];
+  if (file.version >= 2) allowed.push("checksum");
+  if (Object.keys(file).some((key) => !allowed.includes(key))) reject("Unexpected backup metadata.");
+  if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge();
+  if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
+  if (file.devicePreferences !== undefined && !validBackupPreferences(file.devicePreferences)) reject("Invalid device preferences.");
+  const version = file.version;
+  const tableNames = tables.filter((table) =>
+    (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4));
+  if (!record(file.records) || Object.keys(file.records).length !== tableNames.length ||
+    Object.keys(file.records).some((key) => !tableNames.includes(key as Table))) reject("Unexpected backup tables.");
+  checkShape(file.records);
+  if (file.version >= 2) {
+    const { checksum: expected, ...payload } = file;
+    if (typeof expected !== "string" || expected !== checksum(payload)) {
+      reject("Backup checksum failed. Select the original file or create another backup.");
+    }
+  }
+  const rows = ejson.deserialize(file.records) as Rows;
+  if (version < 3) rows.preferences = [];
+  if (version < 4) {
+    rows.learning = [];
+    if (Array.isArray(rows.notes) && rows.notes.some((row) => record(row) && Object.hasOwn(row, "learningItem")))
+      reject("Notebook links require a version 4 backup.");
+  }
+  validateRows(rows, store);
+  return rows;
+}
+
+export function compareBackup(current: Rows, incoming: Rows, destination?: string) {
+  const additions = {} as Rows;
+  const conflicts: Array<{ table: Table; id: string }> = [];
+  let skipped = 0;
+  const slugs = new Map(current.topics.map((r) => [r.slug, id(r._id)]));
+  const archived = new Set(current.archives.map((r) => r.originalId));
+  const live = new Set(current.problems.map((r) => id(r._id)));
+  for (const table of tables) {
+    additions[table] = [];
+    const existing = new Map(current[table].map((r) => [id(r._id), r]));
+    for (const row of incoming[table]) {
+      const previous = existing.get(id(row._id));
+      if (previous && digest(previous) === digest(row)) {
+        skipped++;
+        continue;
+      }
+      if (
+        previous ||
+        (table === "topics" && slugs.has(row.slug)) ||
+        (table === "problems" && archived.has(id(row._id))) ||
+        (table === "archives" && live.has(row.originalId))
+      )
+        conflicts.push({ table, id: id(row._id) });
+      else additions[table].push(row);
+    }
+  }
+  const counts = Object.fromEntries(
+    tables.map((t) => [t, additions[t].length]),
+  );
+  const report = {
+    added: Object.values(counts).reduce((a, b) => a + b, 0),
+    updated: 0,
+    skipped,
+    conflicts: conflicts.slice(0, 100),
+    conflictCount: conflicts.length,
+    counts,
+  };
+  return { additions, report, token: digest([destination, report, incoming, current]) };
+}
+export async function mongoRows(session: ClientSession, limit = browserBackupBytes): Promise<Rows> {
+  const result = {} as Rows;
+  let bytes = 0;
+  for (const table of tables) {
+    result[table] = [];
+    for await (const row of models[table].collection.find({}, { session, sort: { _id: 1 } })) {
+      bytes += Buffer.byteLength(ejson.stringify(row));
+      if (bytes > limit) throw tooLarge();
+      result[table].push(row);
+    }
+  }
+  return result;
+}
+
+export function requireMatchingPreview(
+  plan: ReturnType<typeof compareBackup>,
+  token: unknown,
+) {
+  if (plan.token !== token || plan.report.conflictCount) {
+    throw new BackupError("Restore conflict. Preview the backup again. No records imported.", 409);
+  }
+}
+
+export async function planMongoRestore(incoming: Rows, limit: number, applyToken?: string) {
+  const { hosts, srvHost } = mongoose.connection.getClient().options;
+  const destination = JSON.stringify([mongoose.connection.name, srvHost ?? hosts.map(String).sort()]);
+  return inSnapshot(async (session) => {
+    const plan = compareBackup(await mongoRows(session, limit), incoming, destination);
+    if (applyToken !== undefined) {
+      requireMatchingPreview(plan, applyToken);
+      await insertBackup(plan.additions, session);
+    }
+    return { report: plan.report, token: plan.token };
+  });
+}
+
+export async function inSnapshot<T>(work: (s: ClientSession) => Promise<T>) {
+  const hello = await mongoose.connection.db!.command({ hello: 1 });
+  if (!hello.setName && hello.msg !== "isdbgrid")
+    throw new BackupError(
+      "A transaction-capable MongoDB deployment is required for consistent workspace backups. The set export remains available.",
+      409,
+    );
+  // Finish cold-start collection/index initialization before acquiring snapshot locks.
+  await Promise.all(Object.values(models).map(model=>model.init()));
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(() => work(session), {
+      readConcern: { level: "snapshot" },
+      writeConcern: { w: "majority" },
+      readPreference: "primary",
+      maxCommitTimeMS: 8000,
+    });
+  } finally {
+    await session.endSession();
+  }
+}
+export async function insertBackup(additions: Rows, session: ClientSession) {
+  for (const table of tables)
+    if (additions[table].length)
+      await models[table].collection.insertMany(additions[table], { session });
+}

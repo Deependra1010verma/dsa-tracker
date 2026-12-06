@@ -1,7 +1,13 @@
 import type { ProblemFormState } from "../appTypes";
 
 // Only fields editable in the study workspace are recovered after navigating away.
+import { draftSlot, readLocal, writeLocal } from "./drafts";
 const fields = [
+  "pattern",
+  "compareBruteForce",
+  "compareOptimized",
+  "compareWhyBetter",
+  "invariant",
   "shortNote",
   "longNote",
   "codeSnippet",
@@ -12,27 +18,15 @@ const fields = [
   "prerequisites",
 ] as const;
 type Draft = Partial<Pick<ProblemFormState, (typeof fields)[number]>>;
-const memory = new Map<string, Draft>();
-const key = (id: string) => "dsa-workspace-draft:" + id;
-
-export function readDraft(id: string): Draft {
-  if (memory.has(id)) return memory.get(id)!;
-  try {
-    return JSON.parse(sessionStorage.getItem(key(id)) || "{}") ?? {};
-  } catch {
-    return {};
-  }
+type Entry = { changes: Draft; base: Draft };
+const slot = (id: string) => draftSlot("problem:" + id);
+const entry = (id: string) =>
+  readLocal<Entry>(slot(id)) ?? { changes: {}, base: {} };
+export function readDraft(id: string) {
+  return entry(id).changes;
 }
-
-function writeDraft(id: string, value: Draft) {
-  memory.set(id, value);
-  try {
-    if (Object.keys(value).length)
-      sessionStorage.setItem(key(id), JSON.stringify(value));
-    else sessionStorage.removeItem(key(id));
-  } catch {
-    /* Keep the in-memory draft for this visit. */
-  }
+export function draftBase(id: string) {
+  return entry(id).base;
 }
 
 export function rememberChanges(
@@ -41,10 +35,13 @@ export function rememberChanges(
   after: ProblemFormState,
 ) {
   const changed = fields.filter((field) => before[field] !== after[field]);
-  writeDraft(id, {
-    ...readDraft(id),
-    ...Object.fromEntries(changed.map((field) => [field, after[field]])),
-  });
+  const current = entry(id);
+  for (const field of changed) {
+    if (!(field in current.base))
+      Object.assign(current.base, { [field]: before[field] });
+    Object.assign(current.changes, { [field]: after[field] });
+  }
+  return writeLocal(slot(id), current);
 }
 
 export function acknowledgeDraft(id: string, submitted: Draft) {
@@ -56,5 +53,27 @@ export function acknowledgeDraft(id: string, submitted: Draft) {
     )
       delete current[field];
   }
-  writeDraft(id, current);
+  const base = entry(id).base;
+  for (const field of fields) {
+    if (!(field in current)) delete base[field];
+    else if (field in submitted)
+      Object.assign(base, { [field]: submitted[field] });
+  }
+  writeLocal(
+    slot(id),
+    Object.keys(current).length ? { changes: current, base } : undefined,
+  );
+}
+
+export function rebaseDraft(
+  id: string,
+  problem: import("../appTypes").Problem,
+) {
+  const current = entry(id);
+  for (const field of fields)
+    if (field in current.changes)
+      Object.assign(current.base, {
+        [field]: problem[field] ?? (field === "prerequisites" ? [] : ""),
+      });
+  writeLocal(slot(id), current);
 }

@@ -59,7 +59,7 @@ export function ProblemDrawer({
         {error && <p role="alert" className="banner error">{error}</p>}
         {mode === "edit" ? (
           <>
-            <div className="drawer-body">
+            <fieldset disabled={saving} className="drawer-body">
               {activeProblem && activeRevisionState ? (
                 <div className={`revision-summary ${activeRevisionState.isOverdue ? "overdue" : activeRevisionState.isDue ? "due" : ""}`}>
                   <div>
@@ -327,7 +327,7 @@ export function ProblemDrawer({
                 />
                 Pin
               </label>
-            </div>
+            </fieldset>
 
             <div className="drawer-footer">
               <button className="secondary-btn" onClick={onClose}>
@@ -340,7 +340,7 @@ export function ProblemDrawer({
           </>
         ) : (
           <>
-            <div className="drawer-body notes-body">
+            <fieldset disabled={saving} className="drawer-body notes-body">
               <div className="notes-head">
                 <button
                   className="link-btn"
@@ -450,9 +450,9 @@ export function ProblemDrawer({
               </div>
 
               {activeProblem ? (
-                <p className="muted">Saved: {activeProblem.title}</p>
+                <p className="muted">Editing {activeProblem.title}</p>
               ) : null}
-            </div>
+            </fieldset>
 
             <div className="drawer-footer">
               <button className="secondary-btn" onClick={onClose}>

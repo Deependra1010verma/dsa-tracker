@@ -4,7 +4,8 @@ import { topicSeeds, problemSeeds } from "../src/api/seed";
 import { topicSeeds2, problemSeeds2 } from "../src/api/seed2";
 import { topicSeeds3, problemSeeds3 } from "../src/api/seed3";
 import { safeWebUrl } from "../src/api/webUrl";
-import { recommendPractice, studyWeek } from "../src/components/StudyPlan";
+import { studyWeek } from "../src/components/StudyPlan";
+import { recommendPractice } from "../src/utils/studyRecommendations";
 import { buildActivityInsights } from "../src/utils/activityUtils";
 import {
   deriveRevisionState,
@@ -97,10 +98,10 @@ test("the daily plan balances Graphs and DP by recent solves and preserves roadm
   const graph = candidate("graph", "graph", 12, 1);
   const lateGraph = candidate("advanced graph", "graph", 12, 6);
   const dp = candidate("dp", "dynamic-programming", 18, 1);
-  const now = new Date("2025-01-06T22:00:00+05:30");
+  const clock = { now: new Date("2025-01-06T22:00:00+05:30"), timeZone: "Asia/Kolkata" };
   const problems = [lateGraph, dp, graph, foundation];
   const recentGraph = { kind: "solved", occurredAt: "2025-01-05T15:00:00+05:30", problem: { _id: "earlier" }, topic: { _id: "graph" } } as ActivityRecord;
-  assert.equal(recommendPractice(problems, [], now, "graphs-dp").next?._id, graph._id);
-  assert.equal(recommendPractice(problems, [recentGraph], now, "graphs-dp").next?._id, dp._id);
-  assert.equal(recommendPractice(problems, [], now, "roadmap").next?._id, foundation._id);
+  assert.equal(recommendPractice(problems, [], clock, "graphs-dp").next?.problem._id, graph._id);
+  assert.equal(recommendPractice(problems, [recentGraph], clock, "graphs-dp").next?.problem._id, dp._id);
+  assert.equal(recommendPractice(problems, [], clock, "roadmap").next?.problem._id, foundation._id);
 });

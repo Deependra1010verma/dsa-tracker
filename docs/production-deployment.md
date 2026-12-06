@@ -1,6 +1,6 @@
 # Phase 2 environment audit and Vercel deployment checklist
 
-[The independent release checklist](independent-audit.md) records the latest release findings.
+The [Phase 3A release audit](phase-3a-audit.md) records the latest local verification and hosted sign-off requirements.
 
 ## Automatic Production deployment
 
@@ -84,3 +84,36 @@ Lint, type checks, the Vercel build and the local browser workflow passed. The d
 Chrome signed in and reloaded over loopback HTTPS using the Vercel handler and disposable MongoDB. It accepted the hosted cookie and returned to the sign-in screen on logout. Chrome opened the Vite demo with an empty dotenv file and rendered the populated weekly plan, revision queue, heatmap, analytics and study notes. It also verified the dedicated demo launcher, reload and sign-out. A build with synthetic server and `VITE_*` values omitted both markers from browser assets. The normal production-build browser workflow also passed.
 
 The live Vercel project settings, hosted deployment routing and production data remain outside the local verification. No production credentials were needed.
+
+## Phase 3A release and recovery additions
+
+Production continues to use the existing Mongo URI, login aliases and signing configuration. Preview requires its separate binding. No new Production credential or environment variable is required. The new optional fields, sparse pending-event index and note history are additive. Startup reconciles outstanding activity intents. The existing GitHub integration remains compatible subject to the actual Vercel settings. Local tests exercised the function contract and isolated storage.
+
+- [ ] Before a release, close or save older editors and export any legacy device-only recovery data. Keep a separate infrastructure snapshot. Have a known deployment ID and a compatible rollback version available.
+- [ ] Check Preview's database topology with its operator. A replica set or sharded deployment with transaction support is required for full workspace snapshot/restore and problem unarchiving. Ordinary progress writes also work on standalone MongoDB. Confirm index creation, transaction privileges, function duration, and response size on an approved Preview. [MongoDB deployment considerations](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) · [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+- [ ] In an authorized isolated Preview, exercise solve, review, note editing in two tabs, timer and retry, backup preview, archive and restore. Verify exact IDs, study dates and activity after a cold start.
+- [ ] For a real recovery rehearsal, provision a new empty database. Point a **separate local private instance or disposable Preview** at it with its own credentials and optionally set `DSA_RESTORE_EMPTY=1` to suppress startup seeding there. This option has no effect on Vercel Production. Sign in, preview the v1 file, confirm zero conflicts, apply and compare the re-exported records. Remove the recovery flag and restart on that same disposable database. Verify historical notes, review dates, bookmarks, attempts, archives and all three sets.
+- [ ] Check the real workspace's backup size against the app limit before relying on it. Rehearse your provider's infrastructure restore independently. If an application backup or rollback is incompatible with a historical schema, retain the source and restore to a separate database before investigating.
+- [ ] Obtain explicit approval for Preview, then separately for production promotion. Confirm the actual Vercel environment and production data baseline through the previously documented rollout. Keep rollback and monitoring available. Rolling back the code alone does not restore data.
+
+The Phase 3A synthetic rehearsal forced a late unique-index failure while importing multiple collections. The destination kept zero topics and problems. The retry succeeded and all five restored collections compared equal to the source, including BSON identities and timestamps. Hosted smoke tests and the provider-level recovery procedure remain operator release gates.
+
+
+## Phase 3B.4 backup and recovery checklist
+
+- [ ] Before promotion, confirm the approved Preview targets a disposable database, with transaction-capable topology and privileges for snapshots, schema indexes and restore. Exercise a version 4 browser round trip near the 3.8 MB application limit in the actual hosted Preview. Include a synced study preference, a seeded Java attempt, a recall outcome and a linked note. The size rehearsal used the Vercel handler locally, and the Chrome workflow used the built app. Cloud routing, duration and payload behavior still need this check.
+- [ ] Verify the existing MongoDB role can create and write the new learning-evidence collection in authorized Preview. The pilot uses the current database and authentication configuration.
+- [ ] Keep the last compatible Phase 3A artifact before upgrading. For datasets that fit that schema, the dialog can export a compatible version 1 file. Recall outcomes, synced study settings and Java evidence can prevent that conversion. Keep a version 4 snapshot and use a compatible reader when those records are present.
+- [ ] Rehearse the commands below with a separately named database and explicitly supplied credentials. Pause application writes during an actual operator restore. Start with an empty isolated destination for exact-ID recovery and keep service routing unchanged until verification. The URI must point to a transaction-capable cluster. The database name comes from the explicit variable and must use letters, digits, underscores or hyphens.
+- [ ] Re-export the target and compare records, including occurrence IDs, note versions, attempt and recall outcomes, review dates and activity. A repeat preview should show zero additions. After an uncertain apply response, preview again before retrying. Resolve conflicts in a separate recovery database or retain the current deployment until the data is understood.
+- [ ] Keep and rehearse a separate provider or MongoDB infrastructure backup. Use it for very large datasets, unsupported schemas, or a point-in-time restore. Release approval remains separate from verification.
+
+Use Node.js and the repository dependencies on an operator machine that can reach the selected database directly. Set `DSA_BACKUP_MONGODB_URI` and `DSA_BACKUP_DATABASE` in that shell without pasting credentials into command history. The command uses these explicit variables and has no fallback to the hosted application connection. The file is published only when complete, refuses overwrite, and requires a local filesystem that supports hard links.
+
+```sh
+npm run workspace:backup -- export /safe/local/workspace-v4.json
+npm run workspace:backup -- preview /safe/local/workspace-v4.json
+npm run workspace:backup -- apply /safe/local/workspace-v4.json PREVIEW_TOKEN
+```
+
+Set the variables to the intended **destination** before preview and apply. Use the token from the preview for that destination. Provide a new export filename when verifying the restore. The CLI bypasses Vercel HTTP entirely. It accepts up to 32 MB and uses the same database transaction as browser recovery. The verified large round trip used 8 MB. Optional plans or cloud services are unnecessary. [Format, limits and recovery semantics](data-reliability.md) · [Vercel Function limits](https://vercel.com/docs/functions/limitations)

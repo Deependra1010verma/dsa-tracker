@@ -1,5 +1,7 @@
+import { studyPreferencesId, validPreferenceVersion, validStudyPreference, type StoredStudyPreferences } from "./studyPreferences.js";
 import mongoose from "mongoose";
 import { topicSeeds } from "./seed.js";
+import { recallOutcomeLabels } from "./reviewOutcome.js";
 
 const topicSchema = new mongoose.Schema(
   {
@@ -36,6 +38,24 @@ const problemSchema = new mongoose.Schema(
       enum: ["unsolved", "solved", "revisit", "skipped"],
       default: "unsolved",
     },
+    creationHash: String,
+    studyVersions: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    attempts: { type: [{ _id: false, id: String, startedAt: String, finishedAt: String, outcome: String, hints: Number, lesson: String }], default: undefined },
+    reviewOutcomes: {
+      type: [{
+        _id: false,
+        operationId: { type: String, required: true },
+        outcome: { type: String, enum: Object.keys(recallOutcomeLabels), required: true },
+        reviewedAt: { type: Date, required: true },
+      }],
+      default: undefined,
+    },
+    pendingActivity: { type: [{
+      topic: { type: mongoose.Schema.Types.ObjectId, required: true },
+      kind: { type: String, enum: ["solved", "revision", "revisit"], required: true },
+      occurredAt: { type: Date, required: true },
+      timeZone: { type: String, required: true },
+    }], default: undefined },
     shortNote: { type: String, default: "" },
     longNote: { type: String, default: "" },
     codeSnippet: { type: String, default: "" },
@@ -91,6 +111,7 @@ const problemSchema = new mongoose.Schema(
   { timestamps: true, optimisticConcurrency: true }
 );
 
+problemSchema.index({ "pendingActivity._id": 1 }, { sparse: true });
 problemSchema.index({ title: "text", shortNote: "text", longNote: "text", platformName: "text" });
 // Compound index for the most common list query: filter by set+topic, sort by roadmap order.
 problemSchema.index({ problemSet: 1, topic: 1, roadmapSectionOrder: 1, roadmapOrder: 1 });
@@ -118,6 +139,10 @@ activitySchema.index({ topic: 1, occurredAt: -1 });
 
 const generalNoteSchema = new mongoose.Schema(
   {
+    learningItem: String,
+    creationHash: String,
+    history: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    deletedAt: Date,
     title: { type: String, required: true },
     category: {
       type: String,
@@ -158,7 +183,7 @@ const generalNoteSchema = new mongoose.Schema(
     },
     isPinned: { type: Boolean, default: false, index: true },
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 generalNoteSchema.index({ title: "text", summary: "text", content: "text", tags: "text" });
@@ -184,6 +209,18 @@ const deletedProblemSchema = new mongoose.Schema(
 export const DeletedProblem =
   (mongoose.models.DeletedProblem as mongoose.Model<any>) ||
   mongoose.model("DeletedProblem", deletedProblemSchema);
+
+const studyPreferenceSchema = new mongoose.Schema<StoredStudyPreferences>({
+  _id: { type: String, enum: [studyPreferencesId], required: true },
+  version: { type: String, required: true, validate: validPreferenceVersion },
+  weeklyGoal: { type: Number, required: true, validate: (value: number) => validStudyPreference("weeklyGoal", value) },
+  focus: { type: String, required: true, validate: (value: string) => validStudyPreference("focus", value) },
+  sessionSize: { type: String, required: true, enum: ["balanced", "short"] },
+  interviewDate: { type: String, default: "", validate: (value: string) => validStudyPreference("interviewDate", value) },
+}, { versionKey: false });
+
+export const StudyPreferenceModel = (mongoose.models.StudyPreference as mongoose.Model<StoredStudyPreferences>) ||
+  mongoose.model("StudyPreference", studyPreferenceSchema);
 
 export { topicSeeds };
 

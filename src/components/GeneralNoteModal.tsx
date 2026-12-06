@@ -1,409 +1,454 @@
+import { useEffect, useRef, useState } from "react";
+import type { GeneralNote } from "../api/types";
 import { useDialog } from "../hooks/useDialog";
-import React, { useState, useEffect } from "react";
-import type { GeneralNote, GeneralNoteCategory, GeneralNoteImportance, CodeSnippetItem, MistakeItem } from "../api/types";
+import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
+import { api } from "../utils/storageUtils";
+import { solutionTemplate, StudyMarkdown } from "./StudyMarkdown";
 
-type GeneralNoteModalProps = {
-  isOpen: boolean;
-  note: GeneralNote | null;
-  onClose: () => void;
-  onSave: (noteData: Partial<GeneralNote>) => Promise<void>;
+type Draft = {
+  fields: Partial<GeneralNote>;
+  id: string;
+  version?: number;
+  existing: boolean;
 };
+const identity = () => crypto.randomUUID().replaceAll("-", "").slice(0, 24);
+const categories = [
+  "Algorithmic Patterns",
+  "Data Structures",
+  "Mistakes & Anti-Patterns",
+  "Interview Strategy",
+  "Language & Syntax",
+  "System Design",
+] as const;
 
-export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteModalProps) {
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<GeneralNoteCategory>("Algorithmic Patterns");
-  const [importance, setImportance] = useState<GeneralNoteImportance>("Important");
-  const [summary, setSummary] = useState("");
-  const [content, setContent] = useState("");
-  const [tagsInput, setTagsInput] = useState("");
-  const [isPinned, setIsPinned] = useState(false);
-  const [keyTakeaways, setKeyTakeaways] = useState<string[]>([""]);
-  const [mistakesToAvoid, setMistakesToAvoid] = useState<MistakeItem[]>([]);
-  const [codeSnippets, setCodeSnippets] = useState<CodeSnippetItem[]>([]);
-  const [saving, setSaving] = useState(false);
+export function GeneralNoteModal({
+  note,
+  learningItem,
+  onClose,
+  onSaved,
+}: {
+  note: GeneralNote | null;
+  learningItem?: string;
+  onClose: () => void;
+  onSaved: (note: GeneralNote) => void;
+}) {
+  const slot = draftSlot("note:" + (note?._id ?? (learningItem ? "new:" + learningItem : "new")));
+  const [recovered] = useState(() => readLocal<Draft>(slot));
+  const [draft, setDraft] = useState<Draft>(
+    () =>
+      recovered ?? {
+        fields: note ?? {
+          title: "",
+          content: "",
+          category: learningItem ? "Language & Syntax" : "Algorithmic Patterns",
+          ...(learningItem ? { learningItem } : {}),
+          tags: [],
+        },
+        id: note?._id ?? identity(),
+        version: note?.__v ?? 0,
+        existing: !!note,
+      },
+  );
+  const live = useRef(draft);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [state, status] = useState(recovered ? "Recovered draft" : "Ready");
   const [error, setError] = useState("");
-  const [isDirty, setIsDirty] = useState(false);
-
-  // snapshot of state when modal opened — used for dirty detection
-  const snapshotRef = React.useRef("");
-
-  useEffect(() => {
-    if (note) {
-      setTitle(note.title || "");
-      setCategory(note.category || "Algorithmic Patterns");
-      setImportance(note.importance || "Important");
-      setSummary(note.summary || "");
-      setContent(note.content || "");
-      setTagsInput(note.tags ? note.tags.join(", ") : "");
-      setIsPinned(Boolean(note.isPinned));
-      setKeyTakeaways(note.keyTakeaways && note.keyTakeaways.length > 0 ? note.keyTakeaways : [""]);
-      setMistakesToAvoid(note.mistakesToAvoid || []);
-      setCodeSnippets(note.codeSnippets || []);
-    } else {
-      // Reset form
-      setTitle("");
-      setCategory("Algorithmic Patterns");
-      setImportance("Important");
-      setSummary("");
-      setContent("");
-      setTagsInput("");
-      setIsPinned(false);
-      setKeyTakeaways([""]);
-      setMistakesToAvoid([]);
-      setCodeSnippets([]);
-    }
+  const [preview, setPreview] = useState(false);
+  const [history, setHistory] = useState<GeneralNote["history"]>();
+  const [writable, setWritable] = useState(true);
+  const fields = draft.fields;
+  const update = (next: Draft) => {
+    live.current = next;
+    setDraft(next);
+    setWritable(writeLocal(slot, next));
     setError("");
-    setIsDirty(false);
-    // Save a snapshot right after setting state
-    snapshotRef.current = JSON.stringify({
-        title: note?.title ?? "",
-        category: note?.category ?? "Algorithmic Patterns",
-        importance: note?.importance ?? "Important",
-        summary: note?.summary ?? "",
-        content: note?.content ?? "",
-        tagsInput: note?.tags ? note.tags.join(", ") : "",
-        isPinned: Boolean(note?.isPinned),
-        keyTakeaways: note?.keyTakeaways && note.keyTakeaways.length > 0 ? note.keyTakeaways : [""],
-        mistakesToAvoid: note?.mistakesToAvoid ?? [],
-        codeSnippets: note?.codeSnippets ?? [],
-      });
-  }, [note, isOpen]);
-
-  // Track dirty state whenever any field changes
-  useEffect(() => {
-    const current = JSON.stringify({ title, category, importance, summary, content, tagsInput, isPinned, keyTakeaways, mistakesToAvoid, codeSnippets });
-    setIsDirty(current !== snapshotRef.current);
-  }, [title, category, importance, summary, content, tagsInput, isPinned, keyTakeaways, mistakesToAvoid, codeSnippets]);
-
-  const handleClose = () => {
-    if (isDirty && !saving) {
-      if (!window.confirm("You have unsaved changes. Are you sure you want to close? Your changes will be lost.")) {
+    status("Unsaved changes");
+  };
+  function edit(patch: Partial<GeneralNote>) {
+    update({ ...live.current, fields: { ...live.current.fields, ...patch } });
+  }
+  async function save(close = false) {
+    const submitted = live.current;
+    if (busy.current || !submitted.fields.title?.trim()) return;
+    busy.current = true;
+    status("Saving…");
+    setError("");
+    try {
+      const { note: saved } = await api<{ note: GeneralNote }>(
+        submitted.existing
+          ? "/api/general-notes/" + submitted.id
+          : "/api/general-notes",
+        {
+          method: submitted.existing ? "PATCH" : "POST",
+          body: JSON.stringify({
+            ...submitted.fields,
+            ...(submitted.existing
+              ? { expectedVersion: submitted.version }
+              : { clientId: submitted.id }),
+          }),
+        },
+      );
+      onSaved(saved);
+      if (!mounted.current) {
+        const pending = readLocal<Draft>(slot);
+        if (JSON.stringify(pending) === JSON.stringify(submitted))
+          writeLocal(slot);
         return;
       }
-    }
-    onClose();
-  };
-
-  const dialog = useDialog<HTMLDivElement>(isOpen, handleClose);
-  if (!isOpen) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      setError("Please provide a note title");
-      return;
-    }
-
-    try {
-      setSaving(true);
-      setError("");
-
-      const tags = tagsInput
-        .split(",")
-        .map((t) => t.trim().replace(/^#/, ""))
-        .filter(Boolean);
-
-      const cleanedTakeaways = keyTakeaways.map((t) => t.trim()).filter(Boolean);
-      const cleanedMistakes = mistakesToAvoid
-        .map((m) => ({
-          mistake: (m.mistake || m.whatWentWrong || "").trim(),
-          whyBad: m.whyBad?.trim() || m.whyItFailed?.trim() || "",
-          correctFix: m.correctFix?.trim() || "",
-        }))
-        .filter((m) => Boolean(m.mistake));
-
-      const cleanedSnippets = codeSnippets
-        .map((s) => ({
-          title: s.title?.trim() || "",
-          language: s.language?.trim() || "cpp",
-          code: s.code || "",
-          explanation: s.explanation?.trim() || "",
-        }))
-        .filter((s) => Boolean(s.code.trim()));
-
-      await onSave({
-        title: title.trim(),
-        category,
-        importance,
-        summary: summary.trim(),
-        content: content.trim(),
-        tags,
-        isPinned,
-        keyTakeaways: cleanedTakeaways,
-        mistakesToAvoid: cleanedMistakes,
-        codeSnippets: cleanedSnippets,
-      });
-
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save note");
+      const changed = live.current !== submitted;
+      const next = {
+        ...live.current,
+        fields: { ...live.current.fields, updatedAt: saved.updatedAt },
+        id: saved._id,
+        version: saved.__v ?? 0,
+        existing: true,
+      };
+      live.current = next;
+      setDraft(next);
+      if (changed) {
+        setWritable(writeLocal(slot, next));
+        status("Unsaved changes");
+      } else {
+        writeLocal(slot);
+        status(
+          "Saved · " +
+            new Date(saved.updatedAt ?? Date.now()).toLocaleTimeString(),
+        );
+        if (close) onClose();
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Save failed";
+      setError(msg);
+      status(
+        !navigator.onLine
+          ? "Offline · draft retained"
+          : msg.toLowerCase().includes("conflict")
+            ? "Conflict · draft retained"
+            : "Save failed",
+      );
     } finally {
-      setSaving(false);
+      busy.current = false;
     }
-  };
-
-  // Helper arrays update
-  const addTakeaway = () => setKeyTakeaways([...keyTakeaways, ""]);
-  const updateTakeaway = (idx: number, val: string) => {
-    const copy = [...keyTakeaways];
-    copy[idx] = val;
-    setKeyTakeaways(copy);
-  };
-  const removeTakeaway = (idx: number) => {
-    setKeyTakeaways(keyTakeaways.filter((_, i) => i !== idx));
-  };
-
-  const addMistake = () => {
-    setMistakesToAvoid([...mistakesToAvoid, { mistake: "", whyBad: "", correctFix: "" }]);
-  };
-  const updateMistake = (idx: number, field: keyof MistakeItem, val: string) => {
-    const copy = [...mistakesToAvoid];
-    copy[idx] = { ...copy[idx], [field]: val };
-    setMistakesToAvoid(copy);
-  };
-  const removeMistake = (idx: number) => {
-    setMistakesToAvoid(mistakesToAvoid.filter((_, i) => i !== idx));
-  };
-
-  const addSnippet = () => {
-    setCodeSnippets([...codeSnippets, { title: "", language: "cpp", code: "", explanation: "" }]);
-  };
-  const updateSnippet = (idx: number, field: keyof CodeSnippetItem, val: string) => {
-    const copy = [...codeSnippets];
-    copy[idx] = { ...copy[idx], [field]: val };
-    setCodeSnippets(copy);
-  };
-  const removeSnippet = (idx: number) => {
-    setCodeSnippets(codeSnippets.filter((_, i) => i !== idx));
-  };
-
+  }
+  useEffect(() => {
+    if (
+      !["Recovered draft", "Unsaved changes"].includes(state) ||
+      !fields.title?.trim()
+    )
+      return;
+    const t = window.setTimeout(() => void save(), 1500);
+    return () => clearTimeout(t);
+  }, [state, draft]);
+  const dialog = useDialog<HTMLDivElement>(true, onClose);
+  function download() {
+    const a = document.createElement("a"),
+      url = URL.createObjectURL(
+        new Blob([markdown()], { type: "text/markdown" }),
+      );
+    a.href = url;
+    a.download = (fields.title || "study-note") + ".md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function markdown() {
+    return [
+      "# " + (fields.title || "Study note"),
+      fields.summary,
+      fields.content,
+      ...(fields.keyTakeaways ?? []).map((t) => "- " + t),
+      ...(fields.mistakesToAvoid ?? []).map((m) =>
+        [m.mistake || m.whatWentWrong, m.whyBad || m.whyItFailed, m.correctFix]
+          .filter(Boolean)
+          .join("\n"),
+      ),
+      ...(fields.codeSnippets ?? []).map((s) =>
+        [s.title, "```" + (s.language || "cpp"), s.code, "```", s.explanation]
+          .filter(Boolean)
+          .join("\n"),
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
   return (
-    <div className="gnote-modal-backdrop" onClick={handleClose}>
-      <div ref={dialog} role="dialog" aria-modal="true" aria-label="Study note editor" className="gnote-modal-dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="gnote-modal-header">
-          <h3>{note ? "✏️ Edit General Note" : "📓 Create General Note"}</h3>
-          <button type="button" aria-label="Close note editor" className="gnote-modal-close" onClick={handleClose}>
-            ✕
+    <div className="gnote-modal-backdrop">
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Study note editor"
+        className="gnote-modal-dialog notebook"
+      >
+        <header className="gnote-modal-header">
+          <h3>{draft.existing ? "Edit study note" : "New study note"}</h3>
+          <button aria-label="Close note editor" onClick={onClose}>
+            ×
           </button>
-        </div>
-
-        {error ? <div role="alert" className="gnote-modal-error">{error}</div> : null}
-
-        <form onSubmit={handleSubmit} className="gnote-modal-form">
-          <div className="form-group">
-            <label htmlFor="note-title">Note Title *</label>
+        </header>
+        <div
+          className="gnote-modal-form"
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+              e.preventDefault();
+              void save();
+            }
+          }}
+        >
+          {draft.existing && fields.updatedAt && (
+            <small>
+              Last persisted {new Date(fields.updatedAt).toLocaleString()}
+            </small>
+          )}
+          <label>
+            Note Title *
             <input
-              type="text"
               className="gnote-form-input"
-              placeholder="e.g., Sliding Window Pattern Invariants"
-              id="note-title" value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
+              value={fields.title ?? ""}
+              onChange={(e) => edit({ title: e.target.value })}
             />
+          </label>
+          <div className="notebook-tools">
+            <button aria-pressed={preview} onClick={() => setPreview(!preview)}>
+              {preview ? "Write" : "Preview Markdown"}
+            </button>
+            <button
+              onClick={() =>
+                edit({
+                  content: (fields.content ?? "") + "\n" + solutionTemplate,
+                })
+              }
+            >
+              Insert solution outline
+            </button>
+            <button
+              onClick={() =>
+                edit({ content: (fields.content ?? "") + "\n```cpp\n\n```\n" })
+              }
+            >
+              Insert code
+            </button>
           </div>
-
-          <div className="form-row-2">
-            <div className="form-group">
-              <label>Category</label>
-              <select
-                className="gnote-form-select"
-                aria-label="Note category" value={category}
-                onChange={(e) => setCategory(e.target.value as GeneralNoteCategory)}
-              >
-                <option value="Algorithmic Patterns">Algorithmic Patterns</option>
-                <option value="Data Structures">Data Structures</option>
-                <option value="Mistakes & Anti-Patterns">Mistakes & Anti-Patterns</option>
-                <option value="Interview Strategy">Interview Strategy</option>
-                <option value="Language & Syntax">Language & Syntax</option>
-                <option value="System Design">System Design</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>Importance Level</label>
-              <select
-                className="gnote-form-select"
-                aria-label="Note importance" value={importance}
-                onChange={(e) => setImportance(e.target.value as GeneralNoteImportance)}
-              >
-                <option value="Essential">Essential ⭐</option>
-                <option value="Important">Important 🔥</option>
-                <option value="Good to Know">Good to Know 💡</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="note-summary">Quick Summary / One-Line Takeaway</label>
-            <input
-              type="text"
-              className="gnote-form-input"
-              placeholder="e.g., Converts O(N^2) dynamic search into linear O(N) by reusing overlapping window sums."
-              id="note-summary" value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="note-content">Detailed Notes / Explanation</label>
-            <textarea
-              className="gnote-form-textarea"
-              placeholder="Write core principles, contracts, time/space complexity analysis..."
-              rows={6}
-              id="note-content" value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-          </div>
-
-          {/* Key Findings List Section */}
-          <div className="form-section-block">
-            <div className="section-block-head">
-              <label>💡 Key Findings & Rules</label>
-              <button type="button" className="add-subitem-btn" onClick={addTakeaway}>
-                + Add Rule
-              </button>
-            </div>
-            {keyTakeaways.map((takeaway, idx) => (
-              <div key={idx} className="subitem-row">
-                <input
-                  type="text"
-                  className="gnote-form-input"
-                  placeholder={`Finding #${idx + 1}`}
-                  value={takeaway}
-                  onChange={(e) => updateTakeaway(idx, e.target.value)}
-                />
-                <button type="button" className="remove-subitem-btn" onClick={() => removeTakeaway(idx)}>
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
-
-          {/* Mistakes To Avoid Section */}
-          <div className="form-section-block">
-            <div className="section-block-head">
-              <label>🛑 Mistakes To Avoid ("What NOT To Do")</label>
-              <button type="button" className="add-subitem-btn warning-btn" onClick={addMistake}>
-                + Add Mistake Log
-              </button>
-            </div>
-            {mistakesToAvoid.map((item, idx) => (
-              <div key={idx} className="subitem-card-box mistake-card-box">
-                <div className="subitem-card-head">
-                  <span>Mistake #{idx + 1}</span>
-                  <button type="button" className="remove-subitem-btn" onClick={() => removeMistake(idx)}>
-                    ✕ Remove
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  className="gnote-form-input"
-                  placeholder="What mistake/pitfall happens? (e.g. Using low = mid causing infinite loop)"
-                  value={item.mistake}
-                  onChange={(e) => updateMistake(idx, "mistake", e.target.value)}
-                />
-                <input
-                  type="text"
-                  className="gnote-form-input"
-                  placeholder="Why is it bad? (e.g. low doesn't advance when low+1==high)"
-                  value={item.whyBad}
-                  onChange={(e) => updateMistake(idx, "whyBad", e.target.value)}
-                />
-                <input
-                  type="text"
-                  className="gnote-form-input"
-                  placeholder="What is the correct fix? (e.g. Use right-biased mid formula)"
-                  value={item.correctFix}
-                  onChange={(e) => updateMistake(idx, "correctFix", e.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Code Snippets Section */}
-          <div className="form-section-block">
-            <div className="section-block-head">
-              <label>💻 Code Snippets & Standard Templates</label>
-              <button type="button" className="add-subitem-btn snippet-btn" onClick={addSnippet}>
-                + Add Code Snippet
-              </button>
-            </div>
-            {codeSnippets.map((item, idx) => (
-              <div key={idx} className="subitem-card-box snippet-card-box">
-                <div className="subitem-card-head">
-                  <span>Snippet #{idx + 1}</span>
-                  <button type="button" className="remove-subitem-btn" onClick={() => removeSnippet(idx)}>
-                    ✕ Remove
-                  </button>
-                </div>
-                <div className="form-row-2">
-                  <input
-                    type="text"
-                    className="gnote-form-input"
-                    placeholder="Snippet Title (e.g. C++ Dynamic Sliding Window)"
-                    value={item.title}
-                    onChange={(e) => updateSnippet(idx, "title", e.target.value)}
-                  />
-                  <select
-                    className="gnote-form-select"
-                    value={item.language || "cpp"}
-                    onChange={(e) => updateSnippet(idx, "language", e.target.value)}
-                  >
-                    <option value="cpp">C++</option>
-                    <option value="java">Java</option>
-                    <option value="python">Python</option>
-                    <option value="javascript">JavaScript / TS</option>
-                    <option value="go">Go</option>
-                    <option value="sql">SQL</option>
-                    <option value="text">Pseudocode / Text</option>
-                  </select>
-                </div>
-                <textarea
-                  className="gnote-form-textarea code-textarea"
-                  rows={5}
-                  placeholder="Paste snippet code here..."
-                  value={item.code}
-                  onChange={(e) => updateSnippet(idx, "code", e.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Tags and Pinned */}
-          <div className="form-row-2">
-            <div className="form-group">
-              <label>Tags (comma separated)</label>
-              <input
-                type="text"
-                className="gnote-form-input"
-                placeholder="Sliding Window, C++, O(N), Corner Cases"
-                value={tagsInput}
-                onChange={(e) => setTagsInput(e.target.value)}
+          {preview ? (
+            <StudyMarkdown text={fields.content ?? ""} />
+          ) : (
+            <label>
+              Markdown
+              <textarea
+                aria-label="Markdown"
+                className="gnote-form-textarea notebook-page"
+                rows={11}
+                placeholder="Record the idea, an edge case, or a solution…"
+                value={fields.content ?? ""}
+                onChange={(e) => edit({ content: e.target.value })}
               />
-            </div>
-
-            <div className="form-group checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={isPinned}
-                  onChange={(e) => setIsPinned(e.target.checked)}
-                />
-                <span>📌 Pin Note to Top</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Form Actions */}
-          <div className="gnote-modal-footer">
-            <button type="button" className="secondary-btn" onClick={handleClose} disabled={saving}>
-              Cancel
+            </label>
+          )}
+          <details>
+            <summary>Organization and structured notes</summary>
+            <label>
+              Summary
+              <input
+                value={fields.summary ?? ""}
+                onChange={(e) => edit({ summary: e.target.value })}
+              />
+            </label>
+            <label>
+              Category
+              <select
+                value={fields.category}
+                onChange={(e) =>
+                  edit({ category: e.target.value as GeneralNote["category"] })
+                }
+              >
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Importance
+              <select
+                value={fields.importance ?? "Important"}
+                onChange={(e) =>
+                  edit({
+                    importance: e.target.value as GeneralNote["importance"],
+                  })
+                }
+              >
+                {["Essential", "Important", "Good to Know"].map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Tags, separated by commas
+              <input
+                value={(fields.tags ?? []).join(",")}
+                onChange={(e) => edit({ tags: e.target.value.split(",") })}
+              />
+            </label>
+            <label>
+              Key findings, one per line
+              <textarea
+                value={(fields.keyTakeaways ?? []).join("\n")}
+                onChange={(e) =>
+                  edit({ keyTakeaways: e.target.value.split("\n") })
+                }
+              />
+            </label>
+            {(fields.codeSnippets ?? []).map((s, i) => (
+              <fieldset key={i}>
+                <legend>Snippet {i + 1}</legend>
+                {(["title", "language", "code", "explanation"] as const).map(
+                  (k) => (
+                    <label key={k}>
+                      {k}
+                      <textarea
+                        value={s[k] ?? ""}
+                        onChange={(e) =>
+                          edit({
+                            codeSnippets: fields.codeSnippets?.map((v, n) =>
+                              n === i ? { ...v, [k]: e.target.value } : v,
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  ),
+                )}
+              </fieldset>
+            ))}
+            <button
+              onClick={() =>
+                edit({
+                  codeSnippets: [
+                    ...(fields.codeSnippets ?? []),
+                    { language: "cpp", code: "" },
+                  ],
+                })
+              }
+            >
+              Add snippet
             </button>
-            <button type="submit" className="primary-btn" disabled={saving}>
-              {saving ? "Saving Note..." : note ? "Save Changes" : "Create Note"}
+            {(fields.mistakesToAvoid ?? []).map((m, i) => (
+              <fieldset key={i}>
+                <legend>Mistake {i + 1}</legend>
+                {(["mistake", "whyBad", "correctFix"] as const).map((k) => (
+                  <label key={k}>
+                    {k}
+                    <textarea
+                      value={m[k] ?? ""}
+                      onChange={(e) =>
+                        edit({
+                          mistakesToAvoid: fields.mistakesToAvoid?.map(
+                            (v, n) =>
+                              n === i ? { ...v, [k]: e.target.value } : v,
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <button
+              onClick={() =>
+                edit({
+                  mistakesToAvoid: [
+                    ...(fields.mistakesToAvoid ?? []),
+                    { mistake: "" },
+                  ],
+                })
+              }
+            >
+              Add mistake
             </button>
+          </details>
+          <div className="notebook-tools">
+            <button onClick={download}>Export Markdown</button>
+            <button
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(markdown())
+                  .catch(() =>
+                    setError("Copy unavailable. Use Export Markdown."),
+                  )
+              }
+            >
+              Copy
+            </button>
+            {draft.existing && (
+              <button
+                onClick={async () => {
+                  try {
+                    setHistory(
+                      (
+                        await api<Pick<GeneralNote, "history">>(
+                          "/api/general-notes/" + draft.id + "/history",
+                        )
+                      ).history ?? [],
+                    );
+                  } catch {
+                    setError("Could not load history.");
+                  }
+                }}
+              >
+                Version history
+              </button>
+            )}
           </div>
-        </form>
+          {history && (
+            <div>
+              {history.length === 0
+                ? "No earlier versions."
+                : history.map((h, i) => (
+                    <button key={i} onClick={() => edit(h.fields)}>
+                      Use version from {new Date(h.at).toLocaleString()}
+                    </button>
+                  ))}
+            </div>
+          )}
+          {error && (
+            <div role="alert">
+              {error}{" "}
+              <button
+                onClick={() => {
+                  update({
+                    id: identity(),
+                    existing: false,
+                    version: 0,
+                    fields: {
+                      ...fields,
+                      title: (fields.title ?? "") + " (copy)",
+                    },
+                  });
+                }}
+              >
+                Save as a new copy
+              </button>
+            </div>
+          )}
+          <footer className="gnote-modal-footer">
+            <span role="status">
+              {state}
+              {!writable ? " · browser storage unavailable" : ""}
+            </span>
+            <button
+              className="primary-btn"
+              disabled={state === "Saving…" || !fields.title?.trim()}
+              onClick={() => void save(true)}
+            >
+              {draft.existing ? "Save Changes" : "Create Note"}
+            </button>
+          </footer>
+        </div>
       </div>
     </div>
   );

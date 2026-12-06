@@ -1,3 +1,11 @@
+import { preferenceValues, sameStudyPreferences, studyPreferencesId, validPreferenceVersion, validStudyPreferences,
+  type StoredStudyPreferences } from "./studyPreferences.js";
+import { validAttempt, type Attempt } from "./attempt.js";
+import { isReviewOperationId, isReviewOutcome, type RecordedReviewOutcome } from "./reviewOutcome.js";
+import { summarizeStudyEvidence } from "./studyEvidence.js";
+import { BackupError, makeBackup, decodeBackup, compareBackup, inSnapshot, mongoRows,
+  planMongoRestore, requireMatchingPreview, type Rows, type Store } from "./backup.js";
+import { browserBackupBytes, currentBackupVersion, validBackupPreferences } from "./backupFormat.js";
 import { config } from "./config.js";
 import { pathToFileURL } from "node:url";
 import express, { type RequestHandler } from "express";
@@ -10,7 +18,10 @@ import crypto from "crypto";
 import { existsSync } from "fs";
 import { connectDb } from "./db.js";
 import mongoose from "mongoose";
-import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem } from "./models.js";
+import { LearningModel } from "./learning/model.js";
+import { isLearningReference, type LearningReference } from "./learning/identity.js";
+import { LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
+import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem, StudyPreferenceModel } from "./models.js";
 import { problemSeeds } from "./seed.js";
 import { problemSeeds2, topicSeeds2 } from "./seed2.js";
 import { problemSeeds3, topicSeeds3 } from "./seed3.js";
@@ -294,10 +305,6 @@ const clientDist = path.resolve(process.cwd(), "dist/web");
 let storageMode: "mongo" | "memory" = "mongo";
 let databaseReady = false;
 let databaseInitPromise: Promise<void> | null = null;
-// Cache of topic IDs keyed by problemSet — populated during initializeStorage.
-// Used by the activity route to avoid an extra DB round-trip on every request.
-const topicIdsBySet = new Map<string, string[]>();
-
 app.disable("x-powered-by");
 app.use((_req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
@@ -305,6 +312,7 @@ app.use((_req, res, next) => {
   res.set("X-Frame-Options", "DENY");
   next();
 });
+app.use("/api/backup", express.json({ limit: "4mb" }));
 app.use(express.json({ limit: "2mb" }));
 registerAuth(app, async () => {
   await ensureStorage();
@@ -344,22 +352,13 @@ async function initializeStorage() {
     storageMode = "mongo";
 
     // Reference notes are starter content. Editing a title or deleting a note should survive a restart.
-    if (!(await Topic.exists({})) && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
-    await ensureSeedTopics();
-    // ensureSeedProblems depends on topics being present, so it runs after.
-    await ensureSeedProblems();
-
-    // Populate the in-memory topicIdsBySet cache so the activity route
-    // doesn't need an extra DB round-trip on every request.
-    const allTopics = await Topic.find({}, { _id: 1, problemSet: 1 }).lean();
-    topicIdsBySet.clear();
-    for (const t of allTopics) {
-      const set = String(t.problemSet || "set1");
-      const bucket = topicIdsBySet.get(set) ?? [];
-      bucket.push(String(t._id));
-      topicIdsBySet.set(set, bucket);
+    const recoveryTarget = !config.hosted || config.mongoVariable === "PREVIEW_MONGODB_URI";
+    if (!(recoveryTarget && process.env.DSA_RESTORE_EMPTY === "1")) {
+      if (!(await Topic.exists({})) && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
+      await ensureSeedTopics();
+      await ensureSeedProblems();
     }
-
+    await replayActivity();
     databaseReady = true;
     console.log("Database ready (mongo)");
   } catch {
@@ -541,6 +540,11 @@ type MemoryTopic = {
 };
 
 type MemoryProblem = {
+  reviewOutcomes?: RecordedReviewOutcome<Date>[];
+  studyVersions?: {at:Date; fields: Record<string,string>}[];
+  creationHash?:string;
+  __v?:number;
+  attempts?: Attempt[];
   _id: string;
   problemKey: string;
   isSeeded: boolean;
@@ -665,6 +669,7 @@ function seedProblemToMemoryProblem(seed: (typeof allProblemSeeds)[number]): Mem
 }
 
 let memoryProblems: MemoryProblem[] = allProblemSeeds.map(seedProblemToMemoryProblem);
+const memoryArchives: Rows["archives"] = [];
 let memoryActivities: MemoryActivity[] = [];
 
 for (const problem of memoryProblems) {
@@ -716,6 +721,11 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
     difficulty: problem.difficulty,
     status: problem.status,
     hasNotes,
+    studyVersions:brief?undefined:problem.studyVersions,
+    attempts: brief ? undefined : problem.attempts,
+    reviewOutcomes: brief ? undefined : problem.reviewOutcomes,
+    studyEvidence: brief ? summarizeStudyEvidence(problem, new Date()) : undefined,
+    __v: brief ? undefined : problem.__v ?? 0,
     shortNote: problem.shortNote,
     longNote: brief ? undefined : problem.longNote,
     codeSnippet: brief ? undefined : problem.codeSnippet,
@@ -1006,6 +1016,23 @@ async function recordMongoActivity(
   return id;
 }
 
+// The event intent commits in the same document write as the state transition.
+function queueActivity(problem: any, kind: ActivityKind, occurredAt: Date, timeZone?: string) {
+  const zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!problem.pendingActivity) problem.pendingActivity = [];
+  problem.pendingActivity.push({ topic: problem.topic, kind, occurredAt, timeZone: zone });
+}
+
+async function replayActivity(problemId?: unknown) {
+  const filter = { "pendingActivity._id": { $exists: true }, ...(problemId ? { _id: problemId } : {}) };
+  for await (const row of Problem.find(filter).select("pendingActivity").lean().cursor()) {
+    for (const event of row.pendingActivity ?? []) {
+      await recordMongoActivity({ _id: row._id, topic: event.topic }, event.kind, event.occurredAt, event.timeZone);
+      await Problem.updateOne({ _id: row._id }, { $pull: { pendingActivity: { _id: event._id } } }, { timestamps: false });
+    }
+  }
+}
+
 app.get(
   "/api/topics",
   asyncHandler(async (req, res) => {
@@ -1127,7 +1154,7 @@ app.get(
       // The note content fields are deleted from the response before sending — they are
       // fetched purely to compute the boolean flag and never reach the client.
       query.select(
-        "problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating confidence revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt tags priority isPinned updatedAt"
+        "problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating confidence revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt tags priority isPinned updatedAt reviewOutcomes attempts.id attempts.outcome attempts.finishedAt prerequisites.title prerequisites.platformUrl prerequisites.kind"
       );
     }
 
@@ -1143,10 +1170,17 @@ app.get(
     const responseProblems = problems.map((problem: any) => {
       const response = {
         ...problem,
+        tags:problem.tags??[],status:problem.status??"unsolved",difficulty:problem.difficulty??"Easy",
+        platformName:problem.platformName??"",platformUrl:problem.platformUrl??"",shortNote:problem.shortNote??"",
+        revisionCount:problem.revisionCount??0,
         hasNotes: hasUserProblemNotes(problem),
       };
 
       if (brief) {
+        response.studyEvidence = summarizeStudyEvidence(problem, new Date());
+        delete response.reviewOutcomes;
+        delete response.attempts;
+        delete response.prerequisites;
         // Strip heavy text fields — they were fetched only to compute hasNotes above.
         delete response.longNote;
         delete response.codeSnippet;
@@ -1226,17 +1260,13 @@ app.get(
       return;
     }
 
+    await replayActivity();
     const filter: Record<string, unknown> = {};
     if (topic) {
       filter.topic = topic;
     }
     if (problemSet) {
-      // Use the in-memory cache populated at startup — avoids an extra DB round-trip.
-      // Fall back to a live query only if the cache is empty (e.g. test/edge-case).
-      const cachedIds = topicIdsBySet.get(problemSet);
-      const topicIds = cachedIds && cachedIds.length > 0
-        ? cachedIds
-        : await Topic.find(curriculumFilter(problemSet)).distinct("_id").then((ids) => ids.map(String));
+      const topicIds = (await Topic.find(curriculumFilter(problemSet)).distinct("_id")).map(String);
       filter.topic = { $in: topic ? topicIds.filter(id => id === topic) : topicIds };
     }
 
@@ -1354,6 +1384,19 @@ app.get(
 app.post(
   "/api/problems",
   asyncHandler(async (req, res) => {
+    const clientId=req.body.clientId;
+    if(clientId!==undefined && (typeof clientId!=="string"||!/^[a-f0-9]{24}$/.test(clientId))){res.status(400).json({message:"Invalid problem identity."});return;}
+    const creationHash=clientId?crypto.createHash("sha256").update(JSON.stringify(req.body)).digest("hex"):undefined;
+    if(clientId){
+      const existing=storageMode==="mongo"?await Problem.findById(clientId).populate("topic"):memoryProblems.find(p=>p._id===clientId);
+      if(existing){
+        if(existing.creationHash!==creationHash){res.status(409).json({message:"This creation request already saved a different version. Reopen the saved problem."});return;}
+        if(storageMode==="mongo")await replayActivity(clientId);
+        res.json({problem:storageMode==="mongo"?existing:toMemoryProblemResponse(existing)});return;
+      }
+      const archived=storageMode==="mongo"?await DeletedProblem.exists({originalId:clientId}):memoryArchives.some(a=>a.originalId===clientId);
+      if(archived){res.status(409).json({message:"This problem was archived."});return;}
+    }
     const {
       title,
       topicId,
@@ -1392,7 +1435,8 @@ app.post(
       const now = new Date();
       const isSolvedLike = isRevisionActiveStatus(status);
       const problem: MemoryProblem = {
-        _id: crypto.randomUUID(),
+        _id: clientId ?? crypto.randomUUID(),
+        creationHash,
         problemKey: problemKeyForSeed(topic.slug, title),
         isSeeded: false,
         title,
@@ -1451,7 +1495,8 @@ app.post(
 
     const parentTopic = await Topic.findById(topicId).select("problemSet").lean<{ problemSet: string }>();
     if (!parentTopic) { res.status(400).json({ message: "Topic not found" }); return; }
-    const created = await Problem.create({
+    const created = new Problem({
+      ...(clientId ? {_id:clientId,creationHash}:{}),
       title,
       topic: topicId,
       // The parent topic owns the curriculum.
@@ -1487,18 +1532,48 @@ app.post(
       nextRevisionAt: isSolvedLike ? addDays(now, req.body.srsIntervals?.[0] ?? revisionIntervalsDays[0] ?? 1) : undefined,
     });
 
-    if (created.solvedAt) {
-      await recordMongoActivity(created, "solved", created.solvedAt, res.locals.studyTimeZone);
-    }
-    if (created.revisitAt) {
-      await recordMongoActivity(created, "revisit", created.revisitAt, res.locals.studyTimeZone);
-    }
+    if (solvedAt) queueActivity(created, "solved", solvedAt, res.locals.studyTimeZone);
+    if (revisitAt) queueActivity(created, "revisit", revisitAt, res.locals.studyTimeZone);
+    await created.save();
+    if (solvedAt || revisitAt) await replayActivity(created._id);
 
     const populated = await created.populate("topic");
     res.status(201).json({ problem: populated });
   })
 );
 
+app.post("/api/problems/:id/attempts", asyncHandler(async (req,res) => {
+  const a: Attempt = req.body;
+  if (!validAttempt(a)) {res.status(400).json({message:"Invalid attempt."});return;}
+  const attempt = {id:a.id,startedAt:a.startedAt,finishedAt:a.finishedAt,outcome:a.outcome,hints:a.hints,lesson:a.lesson};
+  const problem = storageMode==="memory" ? memoryProblems.find(p=>p._id===req.params.id) : await Problem.findById(req.params.id);
+  if (!problem) {res.status(404).json({message:"Problem not found"});return;}
+  const previous = problem.attempts?.find((v:Attempt)=>v.id===a.id);
+  if (previous) {
+    if (Object.keys(attempt).some(k => previous[k] !== attempt[k as keyof Attempt])) {res.status(409).json({message:"Attempt already recorded with different details."});return;}
+  } else {
+    if (!problem.attempts) problem.attempts=[];
+    problem.attempts.push(attempt);
+    if (storageMode==="mongo") await problem.save(); else problem.updatedAt=new Date();
+  }
+  res.json({ attempt, studyEvidence: summarizeStudyEvidence(problem, new Date()) });
+}));
+function rememberStudyVersion(problem:any,next:Record<string,unknown>) {
+  const keys=[...problemNoteFields,"pattern","codeSnippetLang","invariant"];
+  if(!keys.some(k=>typeof next[k]==="string" && next[k] !== (problem[k]??""))) return;
+  const fields=Object.fromEntries(keys.map(k=>[k,problem[k]??(k==="codeSnippetLang"?"cpp":"")]));
+  problem.studyVersions=[...(problem.studyVersions??[]),{at:problem.updatedAt??new Date(),fields}].slice(-5);
+}
+function staleProblem(problem: any, body: Record<string, any>) {
+  if (body.expectedVersion !== undefined && body.expectedVersion !== (problem.__v??0)) return true;
+  if (body.expectedUpdatedAt && new Date(problem.updatedAt).toISOString() !== body.expectedUpdatedAt) return true;
+  const editable = [...problemNoteFields, "prerequisites", "pattern", "invariant", "codeSnippetLang"];
+  return Object.entries(body.expectedFields ?? {}).some(([field, base]) => {
+    if (!editable.includes(field)) return true;
+    const current = problem[field] ?? (field === "prerequisites" ? [] : "");
+    return JSON.stringify(current) !== JSON.stringify(base) && JSON.stringify(current) !== JSON.stringify(body[field]);
+  });
+}
 app.patch(
   "/api/problems/:id",
   asyncHandler(async (req, res) => {
@@ -1511,6 +1586,7 @@ app.patch(
 
       const problem = memoryProblems[problemIndex];
       const next = req.body ?? {};
+      if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
       const previousStatus = problem.status;
       const now = new Date();
 
@@ -1518,6 +1594,7 @@ app.patch(
       const nextTopic = memoryTopicsById.get(nextTopicId);
       if (!nextTopic) { res.status(400).json({ message: "Topic not found" }); return; }
 
+      rememberStudyVersion(problem,next);
       Object.assign(problem, {
         title: next.title ?? problem.title,
         topic: nextTopic,
@@ -1565,6 +1642,7 @@ app.patch(
         appendMemoryActivity(problem, "revisit", problem.revisitAt ?? now, res.locals.studyTimeZone);
       }
 
+      problem.__v = (problem.__v??0)+1;
       memoryProblems[problemIndex] = problem;
       res.json({ problem: toMemoryProblemResponse(problem) });
       return;
@@ -1577,6 +1655,7 @@ app.patch(
     }
 
     const next = req.body ?? {};
+      if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
     const previousStatus = problem.status;
     const now = new Date();
 
@@ -1591,7 +1670,8 @@ app.patch(
       }
     }
 
-    Object.assign(problem, {
+    rememberStudyVersion(problem,next);
+      Object.assign(problem, {
       title: next.title ?? problem.title,
       topic: next.topicId ?? problem.topic,
       roadmapSection: next.roadmapSection ?? problem.roadmapSection,
@@ -1630,16 +1710,12 @@ app.patch(
       problem.revisitAt = toValidDate(next.revisitAt) ?? now;
     }
 
-    // Save BEFORE recording activity so an orphan activity is never written
-    // when problem.save() fails (e.g. validation error or Mongo write conflict).
+    if (problem.status !== previousStatus && isRevisionActiveStatus(problem.status)) {
+      const occurredAt = problem.status === "solved" ? problem.solvedAt : problem.revisitAt;
+      queueActivity(problem, problem.status, occurredAt ?? now, res.locals.studyTimeZone);
+    }
     await problem.save();
-
-    if (problem.status === "solved" && previousStatus !== "solved") {
-      await recordMongoActivity(problem, "solved", problem.solvedAt ?? now, res.locals.studyTimeZone);
-    }
-    if (problem.status === "revisit" && previousStatus !== "revisit") {
-      await recordMongoActivity(problem, "revisit", problem.revisitAt ?? now, res.locals.studyTimeZone);
-    }
+    if (problem.pendingActivity?.length) await replayActivity(problem._id);
 
     const populated = await problem.populate("topic");
     res.json({ problem: populated });
@@ -1661,32 +1737,50 @@ app.post(
         ? (rawIntervals as number[])
         : undefined;
 
-    if (storageMode === "memory") {
-      const problemIndex = memoryProblems.findIndex((entry) => entry._id === req.params.id);
-      if (problemIndex === -1) {
-        res.status(404).json({ message: "Problem not found" });
-        return;
-      }
-
-      const problem = memoryProblems[problemIndex];
-
-      if (!canCompleteRevisionToday(problem, now, res.locals.studyTimeZone)) {
-        res.status(409).json({ message: "Revision already completed for this problem today or schedule is inactive." });
-        return;
-      }
-
-      advanceRevisionSchedule(problem, now, srsIntervals);
-
-      problem.updatedAt = new Date();
-      appendMemoryActivity(problem, "revision", now, res.locals.studyTimeZone);
-      memoryProblems[problemIndex] = problem;
-      res.json({ problem: toMemoryProblemResponse(problem) });
+    const { outcome, operationId, expectedRevisionCount, expectedLastRevisionAt } = req.body ?? {};
+    const graded = outcome !== undefined || operationId !== undefined;
+    if (graded && (!isReviewOutcome(outcome) || !isReviewOperationId(operationId) ||
+      !Number.isSafeInteger(expectedRevisionCount) || expectedRevisionCount < 0 ||
+      (expectedLastRevisionAt !== null &&
+        (typeof expectedLastRevisionAt !== "string" || !toValidDate(expectedLastRevisionAt))))) {
+      res.status(400).json({ message: "Invalid recall outcome or review identity." });
       return;
     }
 
-    const problem = await Problem.findById(req.params.id);
+    const inMemory = storageMode === "memory";
+    const problem = inMemory
+      ? memoryProblems.find((entry) => entry._id === req.params.id)
+      : await Problem.findById(req.params.id);
+
     if (!problem) {
       res.status(404).json({ message: "Problem not found" });
+      return;
+    }
+
+    const findOutcome = (record: { reviewOutcomes?: RecordedReviewOutcome<Date>[] }) =>
+      graded ? record.reviewOutcomes?.find((entry) => entry.operationId === operationId) : undefined;
+
+    const sendConfirmedReview = async (record: typeof problem) => {
+      if (inMemory) {
+        res.json({ problem: toMemoryProblemResponse(record) });
+        return;
+      }
+      await replayActivity(record._id);
+      res.json({ problem: await record.populate("topic") });
+    };
+
+    const previous = findOutcome(problem);
+    if (previous) {
+      if (previous.outcome === outcome) await sendConfirmedReview(problem);
+      else res.status(409).json({ message: "This review already has a different recall outcome." });
+      return;
+    }
+
+    const lastReviewedAt = toValidDate(problem.lastRevisionAt)?.toISOString() ?? null;
+    const expectedAnchor = toValidDate(expectedLastRevisionAt)?.toISOString() ?? null;
+    if (graded && ((problem.revisionCount ?? 0) !== expectedRevisionCount ||
+      lastReviewedAt !== expectedAnchor)) {
+      res.status(409).json({ message: "This review changed. Reopen the problem before recording a new outcome." });
       return;
     }
 
@@ -1696,11 +1790,32 @@ app.post(
     }
 
     advanceRevisionSchedule(problem, now, srsIntervals);
+    if (graded) {
+      if (!problem.reviewOutcomes) problem.reviewOutcomes = [];
+      problem.reviewOutcomes.push({ operationId, outcome, reviewedAt: now });
+    }
 
-    await problem.save();
-    await recordMongoActivity(problem, "revision", now, res.locals.studyTimeZone);
-    const populated = await problem.populate("topic");
-    res.json({ problem: populated });
+    if (inMemory) {
+      problem.updatedAt = now;
+      appendMemoryActivity(problem, "revision", now, res.locals.studyTimeZone);
+      problem.__v = (problem.__v ?? 0) + 1;
+      await sendConfirmedReview(problem);
+      return;
+    }
+
+    // The outcome, schedule and activity intent commit together on the problem.
+    queueActivity(problem, "revision", now, res.locals.studyTimeZone);
+    try {
+      await problem.save();
+    } catch (error) {
+      if (!(graded && error instanceof mongoose.Error.VersionError)) throw error;
+      // An identical in-flight retry can lose the version race after the first write commits.
+      const current = await Problem.findById(problem._id);
+      if (!current || findOutcome(current)?.outcome !== outcome) throw error;
+      await sendConfirmedReview(current);
+      return;
+    }
+    await sendConfirmedReview(problem);
   })
 );
 
@@ -1731,7 +1846,11 @@ app.post(
         const stage = Math.max(problem.revisionStage ?? 0, 0);
         if (stage >= srsIntervals.length) continue; // already complete
         const nextIntervalDays = srsIntervals[stage] ?? srsIntervals[srsIntervals.length - 1];
-        problem.nextRevisionAt = addDays(lastRev, nextIntervalDays);
+        if (problem.revisionCompletedAt || !problem.nextRevisionAt) continue;
+        const nextDate=addDays(lastRev,nextIntervalDays);
+        if (+problem.nextRevisionAt===+nextDate)continue;
+        problem.__v=(problem.__v??0)+1;
+        problem.nextRevisionAt = nextDate;
         problem.updatedAt = new Date();
         count++;
       }
@@ -1754,6 +1873,7 @@ app.post(
         if (!lastRev) return null;
         const nextIntervalDays = srsIntervals[stage] ?? srsIntervals[srsIntervals.length - 1];
         const newNextRevisionAt = addDays(lastRev, nextIntervalDays);
+        if (+problem.nextRevisionAt===+newNextRevisionAt)return null;
         return {
           updateOne: {
             filter: { _id: problem._id, lastRevisionAt: problem.lastRevisionAt, nextRevisionAt: problem.nextRevisionAt },
@@ -1764,6 +1884,7 @@ app.post(
       .filter(Boolean);
 
     const result = writes.length ? await Problem.bulkWrite(writes as Parameters<typeof Problem.bulkWrite>[0]) : null;
+    if (result && result.matchedCount!==writes.length){res.status(409).json({message:"Some schedules changed during the update. Retry to finish applying the preset."});return;}
     res.json({ rescheduled: result?.modifiedCount ?? 0 });
   })
 );
@@ -1781,10 +1902,12 @@ app.post(
         return;
       }
 
+      if (req.body.expectedNextRevisionAt && req.body.expectedNextRevisionAt !== toValidDate(problem.nextRevisionAt)?.toISOString()) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
       if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
       const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
+      problem.__v=(problem.__v??0)+1;
       problem.nextRevisionAt = addDays(base, days);
       problem.updatedAt = new Date();
       res.json({ problem: toMemoryProblemResponse(problem) });
@@ -1797,7 +1920,8 @@ app.post(
       return;
     }
 
-    if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
+    if (req.body.expectedNextRevisionAt && req.body.expectedNextRevisionAt !== toValidDate(problem.nextRevisionAt)?.toISOString()) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
+      if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
       const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
@@ -1818,12 +1942,14 @@ app.delete(
         return;
       }
 
-      memoryActivities = memoryActivities.filter((entry) => entry.problemId !== req.params.id);
+      const removed = memoryProblems.find(p=>p._id===req.params.id)!;
+      memoryArchives.push({_id:crypto.randomUUID(), originalId:removed._id, deletedAt:new Date(), document:{...removed,topic:removed.topic._id}});
       memoryProblems = nextProblems;
       res.json({ message: "Problem deleted" });
       return;
     }
 
+    await replayActivity(req.params.id);
     const toDelete = await Problem.findById(req.params.id).populate("topic").lean<{ _id: unknown; __v?: number | null }>();
     if (!toDelete) {
       res.status(404).json({ message: "Problem not found" });
@@ -1831,18 +1957,19 @@ app.delete(
     }
 
     // Archive full problem document before deletion — allows manual recovery.
-    await DeletedProblem.create({
+    const archiveId=new mongoose.Types.ObjectId(crypto.createHash("sha256").update(JSON.stringify(toDelete)).digest().subarray(0,12));
+    await DeletedProblem.updateOne({_id:archiveId},{$setOnInsert:{
         originalId: String(req.params.id),
         deletedAt: new Date(),
         document: toDelete,
-      });
+      }},{upsert:true});
     const version = toDelete.__v === undefined ? { $exists: false } : toDelete.__v;
-    const deleted = await Problem.deleteOne({ _id: toDelete._id, __v: version });
+    const deleted = await Problem.deleteOne({ _id: toDelete._id, __v: version, "pendingActivity.0":{$exists:false} });
     if (!deleted.deletedCount) {
       res.status(409).json({ message: "The problem changed. Refresh before deleting it." });
       return;
     }
-    await Activity.deleteMany({ problem: req.params.id });
+    // Keep activity for exact-ID restoration. List reads omit archived parents.
 
     res.json({ message: "Problem deleted" });
   })
@@ -1856,7 +1983,7 @@ app.get(
     const tag = normalizeSearch(req.query.tag);
 
     if (storageMode === "memory") {
-      let filtered = memoryGeneralNotes.slice();
+      let filtered = memoryGeneralNotes.filter(n => !n.deletedAt).map(({history: _history,...note}) => note);
       if (category && category !== "all") {
         filtered = filtered.filter((n) => n.category === category);
       }
@@ -1888,7 +2015,7 @@ app.get(
       filter.$text = { $search: search };
     }
 
-    const notes = await GeneralNoteModelExport.find(filter).sort({ isPinned: -1, updatedAt: -1 }).lean();
+    const notes = await GeneralNoteModelExport.find({ ...filter, deletedAt: null }).select("-history").sort({ isPinned: -1, updatedAt: -1 });
     res.json({ notes });
   })
 );
@@ -1902,9 +2029,29 @@ app.post(
       return;
     }
 
+    if (body.learningItem !== undefined && !isLearningReference(body.learningItem)) {
+      res.status(400).json({ message: "Unknown lesson identity." }); return;
+    }
+    const clientId = body.clientId;
+    if (clientId !== undefined && (typeof clientId !== "string" || !/^[a-f0-9]{24}$/.test(clientId))) {
+      res.status(400).json({message:"Invalid note identity."}); return;
+    }
+    const acknowledgeCreation = (existing: GeneralNote) => {
+      if (existing.deletedAt || (existing.__v ?? 0) > 0 || existing.creationHash !== noteCreationHash(body))
+        res.status(409).json({ message: "This note identity is already used. Save a copy." });
+      else res.json({ note: existing });
+    };
+    if (clientId) {
+      const existing = storageMode === "memory" ? memoryGeneralNotes.find(n => n._id === clientId) :
+        await GeneralNoteModelExport.findById(clientId).select("-history").lean<GeneralNote>();
+      if (existing) { acknowledgeCreation(existing); return; }
+    }
+
     if (storageMode === "memory") {
       const newNote: GeneralNote = {
-        _id: `note:${Date.now()}`,
+        _id: clientId ?? crypto.randomUUID(),
+        creationHash: clientId ? noteCreationHash(body) : undefined,
+        ...(body.learningItem ? { learningItem: body.learningItem } : {}),
         title: body.title,
         category: body.category || "Algorithmic Patterns",
         summary: body.summary || "",
@@ -1926,6 +2073,8 @@ app.post(
     // Build document from whitelisted fields only — do NOT pass raw body to create()
     // to prevent mass assignment (e.g. client setting arbitrary _id or timestamps).
     const note = await GeneralNoteModelExport.create({
+      ...(clientId ? { _id:clientId, creationHash:noteCreationHash(body) } : {}),
+      ...(body.learningItem ? { learningItem: body.learningItem } : {}),
       title: body.title,
       category: body.category || "Algorithmic Patterns",
       summary: body.summary || "",
@@ -1936,99 +2085,243 @@ app.post(
       tags: Array.isArray(body.tags) ? body.tags : [],
       importance: body.importance || "Important",
       isPinned: Boolean(body.isPinned),
+    }).catch(async (error: unknown) => {
+      if (!clientId || (error as { code?: number }).code !== 11000) throw error;
+      const existing = await GeneralNoteModelExport.findById(clientId).select("-history").lean<GeneralNote>();
+      if (!existing) throw error;
+      acknowledgeCreation(existing);
+      return null;
     });
-    res.json({ note });
+    if (note) res.json({ note });
   })
 );
 
-app.patch(
-  "/api/general-notes/:id",
-  asyncHandler(async (req, res) => {
-    const { id } = req.params;
-    const body = req.body;
+const noteFields = ["title","category","summary","content","keyTakeaways","mistakesToAvoid","codeSnippets","tags","importance","isPinned"] as const;
+function noteCreationHash(body: GeneralNote) { return crypto.createHash("sha256").update(JSON.stringify({ ...noteSnapshot(body), learningItem: body.learningItem })).digest("hex"); }
+function noteSnapshot(note: GeneralNote) {
+  return Object.fromEntries(noteFields.map(field => [field, note[field]]));
+}
+app.get("/api/general-notes/:id/history", asyncHandler(async (req,res) => {
+  const note = storageMode === "memory" ? memoryGeneralNotes.find(n => n._id === req.params.id) :
+    await GeneralNoteModelExport.findById(req.params.id).select("history").lean<GeneralNote>();
+  if (!note) { res.status(404).json({message:"Note not found"}); return; }
+  res.json({history: note.history ?? []});
+}));
+app.patch("/api/general-notes/:id", asyncHandler(async (req,res) => {
+  const memory = storageMode === "memory";
+  const note = memory ? memoryGeneralNotes.find(n => n._id === req.params.id) :
+    await GeneralNoteModelExport.findById(req.params.id);
+  if (!note || note.deletedAt) { res.status(404).json({message:"Note not found"}); return; }
+  const patch = Object.fromEntries(noteFields.filter(k => k in req.body).map(k => [k, req.body[k]]));
+  if (!Object.keys(patch).length) { res.status(400).json({message:"No editable fields."}); return; }
+  if (req.body.expectedVersion !== undefined && req.body.expectedVersion !== (note.__v ?? 0)) {
+    res.status(409).json({message:"Edit conflict. Save a copy or compare the server version."}); return;
+  }
+  const old = memory ? note : note.toObject();
+  const history = [...(old.history ?? []), {at: old.updatedAt ?? new Date(), fields:noteSnapshot(old)}].slice(-5);
+  Object.assign(note,patch,{history});
+  if (memory) { note.__v = (note.__v ?? 0) + 1; note.updatedAt = new Date(); }
+  else await note.save();
+  const {history: _history,...result} = memory ? note : note.toObject();
+  res.json({note:result});
+}));
+app.delete("/api/general-notes/:id", asyncHandler(async (req,res) => {
+  const note = storageMode === "memory" ? memoryGeneralNotes.find(n => n._id === req.params.id) :
+    await GeneralNoteModelExport.findById(req.params.id);
+  if (!note || note.deletedAt) { res.status(404).json({message:"Note not found"}); return; }
+  note.deletedAt = new Date();
+  if (storageMode === "mongo") await note.save();
+  res.json({message:"Note archived"});
+}));
 
-    // Shared whitelist — both memory and Mongo mode use the same allowed fields
-    // to prevent accidental overwrites of _id, createdAt, or other internal fields.
-    const ALLOWED_NOTE_FIELDS = [
-      "title", "category", "summary", "content", "keyTakeaways",
-      "mistakesToAvoid", "codeSnippets", "tags", "importance", "isPinned",
-    ] as const;
+app.get("/api/archives",asyncHandler(async (_req,res)=>{
+  const notes=storageMode==="mongo"?await GeneralNoteModelExport.find({deletedAt:{$ne:null}}).select("title deletedAt").lean():memoryGeneralNotes.filter(n=>n.deletedAt);
+  const problems=storageMode==="mongo"?await DeletedProblem.find().select("originalId deletedAt document.title").sort({deletedAt:-1}).lean():memoryArchives;
+  res.json({records:[...notes.map(n=>({id:n._id,title:n.title,at:n.deletedAt,type:"note"})),...problems.map(a=>({id:a._id,title:a.document.title,at:a.deletedAt,type:"problem"}))]});
+}));
+app.post("/api/archives/:type/:id/restore",asyncHandler(async(req,res)=>{
+  const {id,type}=req.params;
+  if(type==="note"){
+    const note=storageMode==="mongo"?await GeneralNoteModelExport.findById(id):memoryGeneralNotes.find(n=>n._id===id);
+    if(!note?.deletedAt){res.status(404).json({message:"Archived note unavailable."});return;}
+    note.deletedAt=undefined;
+    if(storageMode==="mongo")await note.save();else note.__v=(note.__v??0)+1;
+  }else if(type==="problem"){
+    if(storageMode==="mongo")await inSnapshot(async session=>{
+      const archive=await DeletedProblem.findById(id).session(session).lean<any>();
+      if(!archive?.document?._id)throw new BackupError("Archive lacks the original document identity.",409);
+      const doc={...archive.document,topic:archive.document.topic?._id??archive.document.topic};
+      if(!await Topic.exists({_id:doc.topic}).session(session))throw new BackupError("Original topic unavailable.",409);
+      await Problem.collection.insertOne(doc,{session});await DeletedProblem.deleteOne({_id:id},{session});
+    });
+    else{
+      const idx=memoryArchives.findIndex(a=>a._id===id);const doc=memoryArchives[idx]?.document;
+      if(!doc||memoryProblems.some(p=>p._id===doc._id))throw new BackupError("Problem already exists or archive is unavailable.",409);
+      memoryProblems.push({...doc,topic:memoryTopicsById.get(doc.topic)});memoryArchives.splice(idx,1);
+    }
+  }else{res.sendStatus(404);return;}
+  res.json({restored:true});
+}));
+let memoryStudyPreferences: StoredStudyPreferences | null = null;
 
-    if (storageMode === "memory") {
-      const idx = memoryGeneralNotes.findIndex((n) => n._id === id);
-      if (idx === -1) {
-        res.status(404).json({ message: "Note not found" });
-        return;
+function loadStudyPreferences(): Promise<StoredStudyPreferences | null> {
+  return storageMode === "mongo"
+    ? StudyPreferenceModel.findById(studyPreferencesId).lean().exec()
+    : Promise.resolve(memoryStudyPreferences);
+}
+
+app.get("/api/study-preferences", asyncHandler(async (_req, res) => {
+  res.json({ preferences: await loadStudyPreferences() });
+}));
+
+app.put("/api/study-preferences", asyncHandler(async (req, res) => {
+  const { expectedVersion, values } = req.body ?? {};
+  if (!(expectedVersion === null || validPreferenceVersion(expectedVersion)) || !validStudyPreferences(values)) {
+    res.status(400).json({ message: "Invalid study preferences or revision." });
+    return;
+  }
+  const current = await loadStudyPreferences();
+  if (current && sameStudyPreferences(current, values)) {
+    res.json({ preferences: current });
+    return;
+  }
+  const conflict = () => res.status(409).json({ message: "Study settings changed on another device. Review the latest values." });
+  if ((current?.version ?? null) !== expectedVersion) { conflict(); return; }
+
+  const next = { ...preferenceValues(values), _id: studyPreferencesId, version: crypto.randomUUID() } as const;
+  if (storageMode === "memory") {
+    if ((memoryStudyPreferences?.version ?? null) === expectedVersion)
+      memoryStudyPreferences = next;
+    if (memoryStudyPreferences && sameStudyPreferences(memoryStudyPreferences, values))
+      res.json({ preferences: memoryStudyPreferences });
+    else conflict();
+    return;
+  }
+
+  const saved = current
+    ? await StudyPreferenceModel.findOneAndUpdate(
+      { _id: studyPreferencesId, version: expectedVersion }, { $set: { ...preferenceValues(next), version: next.version } }, { new: true, runValidators: true },
+    ).lean()
+    : await StudyPreferenceModel.create(next).catch((error: unknown) => {
+      if ((error as { code?: number }).code === 11000) return null;
+      throw error;
+    });
+  if (saved) { res.json({ preferences: saved }); return; }
+  const latest = await loadStudyPreferences();
+  if (latest && sameStudyPreferences(latest, values)) res.json({ preferences: latest });
+  else conflict();
+}));
+
+const memoryLearning = new Map<LearningReference, LearningRecord>();
+const learningRecord = (ref: LearningReference) =>
+  storageMode === "memory" ? memoryLearning.get(ref) ?? null : LearningModel.findById(ref).lean();
+
+app.get("/api/learning/:ref", asyncHandler(async (req, res) => {
+  const ref = req.params.ref;
+  if (!isLearningReference(ref)) { res.status(404).json({ message: "Unknown lesson version." }); return; }
+  if (req.query.summary === "1") {
+    const summary = storageMode === "memory" ? memoryLearning.get(ref)
+      : await LearningModel.findById(ref).select("nextReviewAt version").lean();
+    res.json({ summary: summary ? { nextReviewAt: summary.nextReviewAt, version: summary.version } : null });
+    return;
+  }
+  res.json({ record: await learningRecord(ref) });
+}));
+app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
+  const { ref, action } = req.params;
+  if (!isLearningReference(ref) || (action !== "attempt" && action !== "review")) {
+    res.status(404).json({ message: "Unknown lesson action or version." }); return;
+  }
+  const input: unknown = req.body;
+  if (action === "attempt" ? !validAttemptInput(input, ref) : !validReviewInput(input)) {
+    res.status(400).json({ message: "Check the exercise answer or review selection." }); return;
+  }
+  const now = new Date();
+  try {
+    for (let retry = 0; retry < 6; retry++) {
+      const current = storageMode === "memory" ? memoryLearning.get(ref) ?? null : await learningRecord(ref);
+      const next = recordLearning(current, action, input as Parameters<typeof recordLearning>[2], now, res.locals.studyTimeZone, ref);
+      if (next === current) { res.json({ record: current }); return; }
+      if (storageMode === "memory") {
+        memoryLearning.set(ref, next);
+        res.json({ record: next }); return;
       }
-      // Apply only whitelisted fields — same contract as Mongo mode.
-      const safeUpdate: Record<string, unknown> = {};
-      for (const field of ALLOWED_NOTE_FIELDS) {
-        if (Object.prototype.hasOwnProperty.call(body, field)) {
-          safeUpdate[field] = body[field];
-        }
-      }
-      if (Object.keys(safeUpdate).length === 0) {
-        res.status(400).json({ message: "No valid fields to update" });
-        return;
-      }
-      const updated = {
-        ...memoryGeneralNotes[idx],
-        ...safeUpdate,
-        updatedAt: new Date(),
-      };
-      memoryGeneralNotes[idx] = updated;
-      res.json({ note: updated });
-      return;
+      const saved = current
+        ? await LearningModel.findOneAndUpdate({ _id: ref, version: current.version }, {
+          $set: { version: next.version, attempts: next.attempts, reviews: next.reviews, nextReviewAt: next.nextReviewAt,
+            nextReviewAttemptId: next.nextReviewAttemptId },
+        }, { new: true }).lean()
+        : await LearningModel.create(next).catch((error: unknown) => {
+          if ((error as { code?: number }).code === 11000) return null;
+          throw error;
+        });
+      if (saved) { res.json({ record: saved }); return; }
     }
+    throw new LearningError("Study evidence changed in another session. Retry the same submission.", 409);
+  } catch (error) {
+    if (!(error instanceof LearningError)) throw error;
+    res.status(error.status).json({ message: error.message });
+  }
+}));
 
-    // Whitelist fields to prevent accidental overwrites from partial or malformed bodies.
-    // Only fields explicitly present in the request body are updated.
-    const safeUpdate: Record<string, unknown> = {};
-    for (const field of ALLOWED_NOTE_FIELDS) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) {
-        safeUpdate[field] = body[field];
-      }
-    }
-    if (Object.keys(safeUpdate).length === 0) {
-      res.status(400).json({ message: "No valid fields to update" });
-      return;
-    }
-
-    const updated = await GeneralNoteModelExport.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true }).lean();
-    if (!updated) {
-      res.status(404).json({ message: "Note not found" });
-      return;
-    }
-    res.json({ note: updated });
-  })
-);
-
-app.delete(
-  "/api/general-notes/:id",
-  asyncHandler(async (req, res) => {
-    const { id } = req.params;
-
-    if (storageMode === "memory") {
-      const before = memoryGeneralNotes.length;
-      memoryGeneralNotes = memoryGeneralNotes.filter((n) => n._id !== id);
-      if (memoryGeneralNotes.length === before) {
-        // Note didn't exist — return 404 to match Mongo mode behaviour.
-        res.status(404).json({ message: "Note not found" });
-        return;
-      }
-      res.json({ message: "Note deleted" });
-      return;
-    }
-
-    const deleted = await GeneralNoteModelExport.findByIdAndDelete(id);
-    if (!deleted) {
-      res.status(404).json({ message: "Note not found" });
-      return;
-    }
-    res.json({ message: "Note deleted" });
-  })
-);
-
+function memoryRows():Rows {
+  return {topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
+    activities:memoryActivities.map(a=>({_id:a._id,problem:a.problemId,topic:a.topicId,kind:a.kind,occurredAt:a.occurredAt})),
+    notes:memoryGeneralNotes,archives:memoryArchives,
+    preferences: memoryStudyPreferences ? [memoryStudyPreferences] : [],
+    learning: [...memoryLearning.values()]};
+}
+function applyMemoryBackup(add:Rows){
+  const topics=[...memoryTopics,...add.topics as MemoryTopic[]];
+  const byId=new Map(topics.map(t=>[t._id,t]));
+  const problems=add.problems.map(p=>({...p,topic:byId.get(p.topic)!} as MemoryProblem));
+  const activities=add.activities.map(a=>({_id:a._id,problemId:a.problem,topicId:a.topic,kind:a.kind,occurredAt:a.occurredAt}));
+  // All validation and allocation completes before synchronously publishing the staged additions.
+  const nextProblems=[...memoryProblems,...problems],nextActivities=[...memoryActivities,...activities];
+  const nextNotes=[...memoryGeneralNotes,...add.notes as GeneralNote[]];
+  for(const t of add.topics as MemoryTopic[]){memoryTopics.push(t);memoryTopicsById.set(t._id,t);memoryTopicsBySlug.set(t.slug,t);}
+  memoryProblems=nextProblems;memoryActivities=nextActivities;memoryGeneralNotes=nextNotes;memoryArchives.push(...add.archives);
+  if (add.preferences[0]) memoryStudyPreferences = add.preferences[0] as StoredStudyPreferences;
+  for (const entry of add.learning as LearningRecord[]) memoryLearning.set(entry._id, entry);
+}
+const backupStore=():Store=>storageMode==="mongo"?"mongo":config.demo?"demo":"memory";
+const exportBackup: RequestHandler = asyncHandler(async (req, res) => {
+  const version = req.query.version;
+  if (version !== undefined && version !== "1" && version !== "2" && version !== "3" && version !== "4") {
+    throw new BackupError("Unsupported backup export version.");
+  }
+  const devicePreferences = req.method === "POST" ? req.body?.devicePreferences : undefined;
+  if (devicePreferences !== undefined && !validBackupPreferences(devicePreferences)) {
+    throw new BackupError("Invalid device preferences.");
+  }
+  if (storageMode === "mongo") await replayActivity();
+  const snapshot = storageMode === "mongo" ? await inSnapshot((session) => mongoRows(session)) : memoryRows();
+  res.json(makeBackup(snapshot, backupStore(), {
+    version: version === "1" ? 1 : version === "2" ? 2 : version === "3" ? 3 : currentBackupVersion,
+    devicePreferences,
+  }));
+});
+app.get("/api/backup", exportBackup);
+app.post("/api/backup/export", exportBackup);
+app.post("/api/backup/:action", asyncHandler(async (req, res) => {
+  const action = req.params.action;
+  if (action !== "preview" && action !== "apply") { res.sendStatus(404); return; }
+  const incoming = decodeBackup(req.body?.backup, backupStore());
+  const token = req.body?.token;
+  if (action === "apply" && (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token))) {
+    throw new BackupError("Restore requires a valid preview token.", 409);
+  }
+  if (storageMode === "mongo") {
+    res.json(await planMongoRestore(incoming, browserBackupBytes, action === "apply" ? token : undefined));
+    return;
+  }
+  const plan = compareBackup(memoryRows(), incoming);
+  if (action === "apply") {
+    requireMatchingPreview(plan, token);
+    applyMemoryBackup(plan.additions);
+  }
+  res.json({ report: plan.report, token: plan.token });
+}));
 app.get("/api/health", async (_req, res) => {
   await ensureStorage();
   const ready = databaseReady && (storageMode === "memory" || mongoose.connection.readyState === 1);
@@ -2056,6 +2349,7 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
+    if (err instanceof BackupError) { res.status(err.status).json({message:err.message});return; }
     const failure = err as { name?: string; status?: number; code?: number };
     if (failure.name === "VersionError" || failure.code === 11000) {
       res.status(409).json({ message: "The record changed. Refresh and try again." }); return;
@@ -2070,7 +2364,7 @@ app.use(
       res.status(503).json({ message: "Workspace storage is temporarily unavailable. Try again." });
       return;
     }
-    console.error("Workspace API request failed");
+    console.error("Workspace API request failed",failure.name??"Error", typeof failure.code==="number"?failure.code:"");
     res.status(500).json({ message: "Could not complete the request. Try again." });
   }
 );

@@ -21,6 +21,8 @@ const key = crypto
   .update(JSON.stringify(["dsa-session-v3", deployment, username, password]))
   .digest();
 
+const draftScope = crypto.createHash("sha256").update(JSON.stringify([deployment, demo ? "demo" : "private", username, config.mongoUri.replace(/.*@/, "").split("?")[0]])).digest("hex");
+
 function signature(payload: string) {
   return crypto.createHmac("sha256", key).update(payload).digest("base64url");
 }
@@ -54,7 +56,7 @@ function startSession(res: Response) {
       ...cookieOptions,
       maxAge: lifetime,
     })
-    .json({ success: true });
+    .json({ success: true, draftScope });
 }
 
 export function registerAuth(app: Express, storageReady: () => Promise<boolean>) {
@@ -86,6 +88,7 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       demo,
       temporary,
       authenticated: authenticated(req),
+      draftScope: authenticated(req) ? draftScope : undefined,
     });
   });
   app.post("/api/auth/demo", async (_req, res) => {

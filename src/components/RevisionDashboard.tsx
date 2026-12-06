@@ -62,7 +62,8 @@ function RevisionCard({
   onOpenLink: (problem: Problem) => void;
 }) {
   const { problem, state } = item;
-  const isChecked = state.isComplete || completingRevisionIds.has(problem._id);
+  const isSaving = completingRevisionIds.has(problem._id);
+  const isChecked = state.isComplete;
   const className = tone === "due" ? `revision-card ${state.isOverdue ? "overdue" : "due"}` : "revision-card upcoming";
 
   return (
@@ -73,9 +74,9 @@ function RevisionCard({
           event.stopPropagation();
           onCompleteRevision(problem);
         }}
-        aria-label="Mark revision complete"
+        aria-label={isSaving ? "Saving revision" : "Mark revision complete"}
         title="Mark done"
-        disabled={completingRevisionIds.has(problem._id)}
+        disabled={isSaving}
       >
         {isChecked ? "✓" : ""}
       </button>

@@ -1,8 +1,18 @@
-import { readDraft, rememberChanges, acknowledgeDraft } from "./utils/workspaceDraft";
+import { useStudyPreferences } from "./hooks/useStudyPreferences";
+import { rankDueReviews } from "./utils/studyRecommendations";
+import type { StudyEvidence } from "./api/studyEvidence";
+import {draftSlot,readLocal,writeLocal,localKey} from "./utils/drafts";
+import { BackupDialog } from "./components/BackupDialog";
+import { interviewFocus } from "./utils/interviewFocus";
+import { readDraft, rebaseDraft, draftBase, rememberChanges, acknowledgeDraft } from "./utils/workspaceDraft";
 import { safeWebUrl } from "./api/webUrl";
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { GeneralNote, RecallConfidence } from "./api/types";
+import type { ReviewOutcomeSubmission } from "./api/reviewOutcome";
 import { GeneralNotesView } from "./components/GeneralNotesView";
+import type { Section as JavaSection } from "./components/JavaLearningView";
+import { useJavaLearning } from "./hooks/useJavaLearning";
+import { javaCollectionsRef, javaEqualityRef, type LearningReference } from "./api/learning/identity";
 import { GeneralNoteModal } from "./components/GeneralNoteModal";
 import { SRS_PRESETS, type SrsPresetKey } from "./revision";
 
@@ -65,6 +75,8 @@ import { ProblemListView, type ProblemTopicGroup } from "./components/ProblemLis
 import { RevisionDashboard } from "./components/RevisionDashboard";
 import { useProblemKeyboardNavigation } from "./hooks/useProblemKeyboardNavigation";
 
+const JavaLearningView = lazy(() => import("./components/JavaLearningView").then(({ JavaLearningView }) => ({ default: JavaLearningView })));
+
 const emptyForm: ProblemFormState = {
   title: "",
   topicId: "",
@@ -94,7 +106,10 @@ const emptyForm: ProblemFormState = {
 };
 
 export default function Workspace({ onLogout, temporary, demo }: { onLogout: () => void; temporary: boolean; demo: boolean }) {
+  const studyPreferences = useStudyPreferences();
+  const [javaSection, setJavaSection] = useState<JavaSection>("Learn");
   const persistedViewState = useMemo(() => readPersistedViewState(), []);
+  const [backupOpen,setBackupOpen]=useState(false);
   const [exportingData, setExportingData] = useState(false);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [problems, setProblems] = useState<Problem[]>([]);
@@ -105,15 +120,25 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [statusFilter, setStatusFilter] = useState<Status | "all" | "revisit">(persistedViewState.statusFilter ?? "all");
   const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | "all">(persistedViewState.difficultyFilter ?? "all");
   const [ratingFilter, setRatingFilter] = useState<RatingFilterOption>(persistedViewState.ratingFilter ?? "all");
+  const [focusFilter,setFocusFilter]=useState("");
   const [sortByFilter, setSortByFilter] = useState<SortByOption>("optimal");
   const [selectedTopic, setSelectedTopic] = useState<string>(persistedViewState.selectedTopic ?? "all");
+  const equalityActive = selectedTopic === "java_equality";
+  const collectionsActive = selectedTopic === "java_collections";
+  const javaActive = collectionsActive || equalityActive;
+  const lessonRef = equalityActive ? javaEqualityRef : javaCollectionsRef;
+  const collectionsLearning = useJavaLearning(javaCollectionsRef, collectionsActive);
+  const equalityLearning = useJavaLearning(javaEqualityRef, equalityActive);
+  const javaLearning = equalityActive ? equalityLearning : collectionsLearning;
   const [selectedProblemSet, setSelectedProblemSet] = useState<string>(persistedViewState.selectedProblemSet ?? "set1");
   const currentSetRef = useRef(selectedProblemSet);
   const [drawerOpen, setDrawerOpen] = useState(Boolean(persistedViewState.activeProblemId && persistedViewState.drawerOpen));
   const [activeProblem, setActiveProblem] = useState<Problem | null>(null);
+  const [comparison,setComparison]=useState<Problem|null>(null);
   const [previewNoteProblem, setPreviewNoteProblem] = useState<Problem | null>(null);
   const [generalNotes, setGeneralNotes] = useState<GeneralNote[]>([]);
   const [generalNoteModalOpen, setGeneralNoteModalOpen] = useState(false);
+  const [noteLearningItem, setNoteLearningItem] = useState<string>();
   const [editingGeneralNote, setEditingGeneralNote] = useState<GeneralNote | null>(null);
 
   const loadGeneralNotes = useCallback(async () => {
@@ -124,14 +149,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     void loadGeneralNotes().catch(err => setError(err instanceof Error ? err.message : "Could not load notes."));
   }, [loadGeneralNotes]);
 
-  const handleSaveGeneralNote = useCallback(async (data: Partial<GeneralNote>) => {
-    const { note } = await api<{ note: GeneralNote }>(editingGeneralNote ? `/api/general-notes/${editingGeneralNote._id}` : "/api/general-notes", {
-      method: editingGeneralNote ? "PATCH" : "POST", body: JSON.stringify(data),
-    });
-    setGeneralNotes(prev => editingGeneralNote ? prev.map(n => n._id === note._id ? note : n) : [note, ...prev]);
-  }, [editingGeneralNote]);
-
   const handleDeleteGeneralNote = async (noteId: string) => {
+    if (!window.confirm("Archive this study note? A workspace backup includes archived notes.")) return;
     try {
       await api(`/api/general-notes/${noteId}`, { method: "DELETE" });
       setGeneralNotes((prev) => prev.filter((n) => n._id !== noteId));
@@ -170,6 +189,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [drawerMode, setDrawerMode] = useState<"edit" | "notes">(persistedViewState.drawerMode ?? "notes");
   const [editMode, setEditMode] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(() => new Set());
+  type DrawerDraft = {form:ProblemFormState; version?:string; revision?:number; clientId:string};
+  const drawerIdentity=useRef("");
+  const drawerRevision=useRef<number|undefined>(undefined);
+  const drawerVersion=useRef<string|undefined>(undefined);
+  const drawerSlot=(id?:string)=>draftSlot("drawer:"+(id??"new:"+currentSetRef.current));
   const [form, setForm] = useState<ProblemFormState>(emptyForm);
   const viewVersion = useRef(0);
   const savesInFlight = useRef(new Set<string>());
@@ -190,7 +214,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [revisionDifficulty, setRevisionDifficulty] = useState<Difficulty | "all">("all");
   const [srsPresetKey, setSrsPresetKey] = useState<SrsPresetKey>(() => {
     if (typeof window === "undefined") return "standard";
-    const saved = localStorage.getItem("dsa_srs_preset");
+    const saved = localStorage.getItem(localKey("dsa_srs_preset")) ?? (!demo ? localStorage.getItem("dsa_srs_preset") : null);
     if (saved && saved in SRS_PRESETS) return saved as SrsPresetKey;
     return "standard";
   });
@@ -206,7 +230,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     try {
       await api("/api/problems/reschedule-all", { method: "POST", body: JSON.stringify({ srsIntervals: SRS_PRESETS[newKey].intervals }) });
       setSrsPresetKey(newKey);
-      localStorage.setItem("dsa_srs_preset", newKey);
+      localStorage.setItem(localKey("dsa_srs_preset"), newKey);
       await loadData({ silent: true });
     } catch (err) { setError(err instanceof Error ? err.message : "Could not update the review schedule."); }
     finally { setRescheduling(false); }
@@ -484,6 +508,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             return problem;
           }
 
+          if (Date.parse(problem.updatedAt) > Date.parse(updatedProblem.updatedAt) || (problem.__v ?? 0) > (updatedProblem.__v ?? Infinity)) return problem;
           const saved = getSavedProgressForProblem(updatedProblem);
           if (!saved) {
             return updatedProblem;
@@ -494,6 +519,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         })
       )
     );
+  }, []);
+
+  const updateStudyEvidence = useCallback((problemId: string, studyEvidence: StudyEvidence) => {
+    setProblems((current) => current.map((problem) =>
+      problem._id === problemId ? { ...problem, studyEvidence } : problem));
+    setNow(Date.now());
   }, []);
 
   const appendProblem = useCallback((updatedProblem: Problem) => {
@@ -534,9 +565,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   }, []);
 
   const hydrateProblemDetails = useCallback(async (problem: Problem) => {
-    if (problem.longNote !== undefined && problem.codeSnippet !== undefined) {
-      return problem;
-    }
+    // Reopen from the server so attempt history and edits from other tabs are current.
 
     const response = await api<{ problem: Problem }>(`/api/problems/${problem._id}`);
     upsertProblem(response.problem);
@@ -574,17 +603,24 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       isPinned: problem.isPinned,
       ...draft,
     });
+    setLastSavedAt(null);
     setWorkspaceSaveState("idle");
   }, []);
 
   const openDetails = useCallback(async (problem: Problem, edit: boolean) => {
     const version = ++viewVersion.current;
-    setDetailLoading(true); setError(""); setPreviewNoteProblem(null); setDrawerOpen(false); setActiveProblem(null);
+    setComparison(null);setDetailLoading(true); setError(""); setPreviewNoteProblem(null); setDrawerOpen(false); setActiveProblem(null);
     try {
       const detail = await hydrateProblemDetails(problem);
       if (version !== viewVersion.current) return;
       setActiveProblem(detail); syncFormFromProblem(detail);
-      if (edit) { setDrawerMode("edit"); setDrawerOpen(true); }
+      if (edit) {
+        const recovered=readLocal<DrawerDraft>(drawerSlot(detail._id));
+        drawerVersion.current=recovered?.version??detail.updatedAt;
+        drawerRevision.current=recovered?.revision??detail.__v;
+        if(recovered)setForm(recovered.form);
+        setDrawerMode("edit");setDrawerOpen(true);
+      }
       window.scrollTo({ top: 0 });
     } catch (err) {
       if (version === viewVersion.current) setError(err instanceof Error ? err.message : "Could not open problem.");
@@ -722,9 +758,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           .toLowerCase()
           .includes(needle);
 
-      return matchesTopic && matchesStatus && matchesDifficulty && matchesRating && matchesSearch;
+      const focus = focusFilter ? interviewFocus(problem) : [];
+      const matchesFocus = !focusFilter || (focusFilter==="Unclassified" ? !focus.length : focus.some(f=>f.label===focusFilter));
+      return matchesFocus && matchesTopic && matchesStatus && matchesDifficulty && matchesRating && matchesSearch;
     });
-  }, [deferredSearch, difficultyFilter, problemCategoryMap, problems, ratingFilter, selectedTopic, statusFilter]);
+  }, [focusFilter, deferredSearch, difficultyFilter, problemCategoryMap, problems, ratingFilter, selectedTopic, statusFilter]);
 
   const sortedFilteredProblems = useMemo(() => {
     return [...filteredProblems].sort((left, right) => {
@@ -872,23 +910,13 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     );
   }, [activities, nowDate]);
 
-  // Due lane: problems that are due/overdue, excluding any already revised today
-  const dueRevisionProblems = useMemo(() => {
-    return [...revisionProblems]
-      .map((problem) => ({ problem, state: revisionStateMap.get(problem._id) ?? getRevisionState(problem, nowDate) }))
-      .filter(({ state, problem }) => (state.isDue || state.isOverdue) && !revisedTodayIds.has(problem._id))
-      .sort((left, right) => {
-        const leftMeta = getRevisionQueueMeta(left.problem, left.state);
-        const rightMeta = getRevisionQueueMeta(right.problem, right.state);
-        if (rightMeta.score !== leftMeta.score) {
-          return rightMeta.score - leftMeta.score;
-        }
-
-        const leftTime = left.state.dueDate?.getTime() ?? Number.POSITIVE_INFINITY;
-        const rightTime = right.state.dueDate?.getTime() ?? Number.POSITIVE_INFINITY;
-        return leftTime - rightTime;
-      });
-  }, [nowDate, revisedTodayIds, revisionProblems, revisionStateMap]);
+  const studyTimeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+  const dueRevisionProblems = useMemo(() => rankDueReviews(
+    revisionProblems.filter((problem) => !revisedTodayIds.has(problem._id)).map((problem) => ({
+      problem, state: revisionStateMap.get(problem._id) ?? getRevisionState(problem, nowDate),
+    })),
+    { now: nowDate, timeZone: studyTimeZone },
+  ), [nowDate, revisedTodayIds, revisionProblems, revisionStateMap, studyTimeZone]);
 
   // Problems NOT yet due but coming up — excludes anything already revised today
   const sidebarRevisionProblems = useMemo(() => {
@@ -994,7 +1022,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     viewVersion.current++; setDetailLoading(false); setError("");
     setActiveProblem(null);
     setDrawerMode("edit");
-    setForm({
+    const recovered=readLocal<DrawerDraft>(drawerSlot());
+    drawerIdentity.current=recovered?.clientId??crypto.randomUUID().replaceAll("-","").slice(0,24);
+    setForm(recovered?.form??{
       ...emptyForm,
       topicId: topicId ?? selectedTopicData?._id ?? topics[0]?._id ?? "",
       roadmapSection: selectedTopicData?.name ?? "",
@@ -1019,6 +1049,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     if (savesInFlight.current.has(saveId)) return;
     savesInFlight.current.add(saveId);
     const draft = activeProblem ? readDraft(activeProblem._id) : {};
+    const submittedDrawerSlot=drawerOpen?drawerSlot(activeProblem?._id):undefined;
+    const clearSubmittedDrawer=()=>{if(submittedDrawerSlot && JSON.stringify(readLocal<DrawerDraft>(submittedDrawerSlot)?.form)===JSON.stringify(form))writeLocal(submittedDrawerSlot);};
     try {
       setSaving(true);
       setWorkspaceSaveState("saving");
@@ -1059,9 +1091,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         const response = await api<{ problem: Problem }>(`/api/problems/${activeProblem._id}`, {
           method: "PATCH",
           body: JSON.stringify(!drawerOpen ? {
-            ...draft, ...(Object.keys(draft).some(key => key.startsWith("mistake")) ? { mistakeLog: payload.mistakeLog } : {})
-          } : payload),
+            expectedFields: draftBase(activeProblem._id), ...draft, ...(Object.keys(draft).some(key => key.startsWith("mistake")) ? { mistakeLog: payload.mistakeLog } : {})
+          } : { ...payload, expectedVersion:drawerRevision.current, expectedUpdatedAt: drawerVersion.current ?? activeProblem.updatedAt }),
         });
+        clearSubmittedDrawer();
         acknowledgeDraft(activeProblem._id, draft);
         upsertProblem(response.problem);
         if (version !== viewVersion.current) return;
@@ -1072,10 +1105,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       } else {
         const response = await api<{ problem: Problem }>("/api/problems", {
           method: "POST",
-          body: JSON.stringify(payload),
+          body: JSON.stringify({...payload,clientId:drawerIdentity.current}),
         });
-        appendProblem(response.problem);
+        clearSubmittedDrawer();
         if (version !== viewVersion.current) return;
+        appendProblem(response.problem);
         setActiveProblem(response.problem);
         syncFormFromProblem(response.problem);
       }
@@ -1084,15 +1118,15 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       if (!options?.keepWorkspaceOpen) {
         void loadData({ silent: true });
       }
-      setWorkspaceSaveState("saved");
+      setWorkspaceSaveState(activeProblem && Object.keys(readDraft(activeProblem._id)).length ? "dirty" : "saved");
       setLastSavedAt(new Date());
     } catch (err) {
       if (version !== viewVersion.current) return;
       setError(err instanceof Error ? err.message : "Could not save problem");
-      setWorkspaceSaveState("error");
+      setWorkspaceSaveState(!navigator.onLine ? "offline" : err instanceof Error && /conflict|record changed/i.test(err.message) ? "conflict" : "error");
     } finally {
       savesInFlight.current.delete(saveId);
-      setSaving(false);
+      setSaving(savesInFlight.current.size>0);
     }
   }, [activeProblem, activeSrsPreset.intervals, appendProblem, drawerOpen, form, loadData, setError, setSaving, setDrawerOpen, setActiveProblem, setForm, syncFormFromProblem, upsertProblem]);
 
@@ -1116,7 +1150,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     const baselineReason = activeProblem.mistakeReason ?? splitMistakeLog(activeProblem.mistakeLog).reason;
     const baselineFix = activeProblem.mistakeFix ?? splitMistakeLog(activeProblem.mistakeLog).fix;
 
-    const hasWorkspaceChanges =
+    const hasWorkspaceChanges = Object.keys(readDraft(activeProblem._id)).length > 0 ||
       form.pattern !== (activeProblem.pattern ?? "") ||
       form.compareOptimized !== (activeProblem.compareOptimized ?? "") ||
       form.compareWhyBetter !== (activeProblem.compareWhyBetter ?? "") ||
@@ -1129,8 +1163,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       form.mistakeFix !== baselineFix ||
       JSON.stringify(form.prerequisites) !== JSON.stringify(activeProblem.prerequisites ?? []);
 
-    if (!hasWorkspaceChanges || workspaceSaveState === "error") {
-      setWorkspaceSaveState((current) => (current === "saving" || current === "error" || current === "saved" ? current : "idle"));
+    if (!hasWorkspaceChanges || ["error","conflict","offline"].includes(workspaceSaveState)) {
+      setWorkspaceSaveState((current) => (current === "saving" || ["error","conflict","offline","saved"].includes(current) ? current : "idle"));
       if (workspaceSaveTimerRef.current !== null) {
         window.clearTimeout(workspaceSaveTimerRef.current);
         workspaceSaveTimerRef.current = null;
@@ -1260,18 +1294,31 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     openProblemLink,
   });
 
-  const completeRevision = useCallback(async (problem: Problem) => {
-    if (pendingMutations.current.has(problem._id)) return;
+  const completeRevision = useCallback(async (problem: Problem, submission?: ReviewOutcomeSubmission) => {
+    if (pendingMutations.current.has(problem._id)) return false;
     setCompletingRevisionIds(prev => new Set(prev).add(problem._id));
-    const saved = await commitProgress(problem, `/api/problems/${problem._id}/revision`, "POST", { srsIntervals: activeSrsPreset.intervals });
-    if (saved) appendActivityRecord("revision", saved, saved.topic, new Date(saved.lastRevisionAt || saved.updatedAt));
-    setCompletingRevisionIds(prev => { const next = new Set(prev); next.delete(problem._id); return next; });
+    try {
+      const saved = await commitProgress(problem, `/api/problems/${problem._id}/revision`, "POST", {
+        srsIntervals: activeSrsPreset.intervals,
+        ...submission,
+      });
+      if (!saved) return false;
+      const recorded = submission && saved.reviewOutcomes?.find((entry) => entry.operationId === submission.operationId);
+      if (submission && recorded?.outcome !== submission.outcome) {
+        setError("The server did not confirm this recall outcome.");
+        return false;
+      }
+      appendActivityRecord("revision", saved, saved.topic, new Date(recorded?.reviewedAt || saved.lastRevisionAt || saved.updatedAt));
+      return true;
+    } finally {
+      setCompletingRevisionIds(prev => { const next = new Set(prev); next.delete(problem._id); return next; });
+    }
   }, [activeSrsPreset.intervals, appendActivityRecord, commitProgress]);
 
   const snoozeRevision = useCallback(async (problem: Problem, days = 1) => {
     if (pendingMutations.current.has(problem._id)) return;
     setSnoozingRevisionIds(prev => new Set(prev).add(problem._id));
-    await commitProgress(problem, `/api/problems/${problem._id}/snooze`, "POST", { days });
+    await commitProgress(problem, `/api/problems/${problem._id}/snooze`, "POST", { days, expectedNextRevisionAt:problem.nextRevisionAt });
     setSnoozingRevisionIds(prev => { const next = new Set(prev); next.delete(problem._id); return next; });
   }, [commitProgress]);
 
@@ -1326,6 +1373,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           setStatusFilter("revisit");
           setMobileSidebarOpen(false);
         }}
+        onOpenJava={() => { setJavaSection("Learn"); focusTopicList("java_collections", "all"); }}
         onOpenGeneralNotes={() => {
           focusTopicList("general_notes", "all");
           setStatusFilter("all");
@@ -1334,13 +1382,17 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       />
 
       <main className="content" id="workspace-content" tabIndex={-1}>
-        <AppHero
-          heading={selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
+        {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{void collectionsLearning.reload();void equalityLearning.reload();void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));}}/>}
+        <AppHero showProblemActions={!javaActive} onBackup={()=>setBackupOpen(true)}
+          heading={equalityActive ? "Equality and hash keys" : collectionsActive ? "Java Collections" : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
           editMode={editMode}
           exportingData={exportingData}
           onAdd={() => openAddDrawer()}
           onToggleEditMode={() => setEditMode((value) => !value)}
-          onRefresh={() => void loadData()}
+          onRefresh={() => {
+            if (javaActive) { void javaLearning.reload(); void loadGeneralNotes().catch(e => setError(e.message)); }
+            else void loadData();
+          }}
           onExport={() => void handleExportData()}
           onLogout={onLogout}
         />
@@ -1349,12 +1401,36 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         {temporary && <p className="demo-notice">{demo ? "Demo workspace with sample progress" : "Temporary practice workspace"} · Changes last until the server restarts.</p>}
         {error && <div role="alert" className="banner error">{error} <button onClick={() => { void loadData(); void loadGeneralNotes().catch(err => setError(err.message)); }}>Retry</button></div>}
 
-        {!loading && !error && selectedTopic === "all" && !activeProblem && <StudyPlan streak={activityInsights.currentStreak} problems={problems} activities={activities} now={nowDate}
-          due={dueRevisionProblems.map(item => item.problem)} onStudy={openStudyView} onRevision={() => focusTopicList("revision", "revisit")} />}
-        {selectedTopic === "general_notes" ? (
+        {!loading && !error && selectedTopic === "all" && !activeProblem && <StudyPlan preferences={studyPreferences} streak={activityInsights.currentStreak} problems={problems} activities={activities} now={nowDate}
+          due={dueRevisionProblems} timeZone={studyTimeZone} onStudy={openStudyView} onRevision={() => focusTopicList("revision", "revisit")} />}
+        {!loading && selectedTopic === "all" && !activeProblem && [
+          { topic: "java_collections", title: "Java Collections", study: collectionsLearning },
+          { topic: "java_equality", title: "Equality and hash keys", study: equalityLearning },
+        ].map(({ topic, title, study }) => {
+          const dueAt = study.summary?.nextReviewAt;
+          return !study.error && dueAt && new Date(dueAt) <= nowDate ? (
+            <section key={topic} className="java-due" aria-label={title + " review due"}>
+              <div><strong>{title} review is due</strong><p>Revisit the reasoning from your saved practice.</p></div>
+              <button className="secondary-btn" onClick={() => { setJavaSection("Review"); focusTopicList(topic, "all"); }}>Open {title === "Java Collections" ? "Java" : "equality"} review</button>
+            </section>
+          ) : null;
+        })}
+        {javaActive ? <Suspense fallback={<p role="status">Opening Java lesson…</p>}><JavaLearningView
+          key={lessonRef} lessonRef={lessonRef}
+          onOpenLesson={(ref: LearningReference) => {
+            setJavaSection("Learn");
+            focusTopicList(ref === javaEqualityRef ? "java_equality" : "java_collections", "all");
+          }}
+          learning={javaLearning} section={javaSection} setSection={setJavaSection}
+          notes={generalNotes.filter((note) => note.learningItem === lessonRef)}
+          onCreateNote={() => { setNoteLearningItem(lessonRef); setEditingGeneralNote(null); setGeneralNoteModalOpen(true); }}
+          onEditNote={(note) => { setEditingGeneralNote(note); setGeneralNoteModalOpen(true); }}
+          short={studyPreferences.values.sessionSize === "short"} now={nowDate} timeZone={studyTimeZone}
+        /></Suspense> : selectedTopic === "general_notes" ? (
           <GeneralNotesView
             notes={generalNotes}
             onOpenCreate={() => {
+              setNoteLearningItem(undefined);
               setEditingGeneralNote(null);
               setGeneralNoteModalOpen(true);
             }}
@@ -1519,13 +1595,31 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         ) : null}
 
         {activeProblem && !drawerOpen ? (
-          <ProblemWorkspaceView
+          <ProblemWorkspaceView key={activeProblem._id} onStatus={status=>void updateStatus(activeProblem,status)}
+            comparison={comparison?._id===activeProblem._id?comparison:null}
+            draftFields={Object.keys(readDraft(activeProblem._id))}
+            onChooseVersion={keepDraft=>{
+              if(!comparison || comparison._id!==activeProblem._id)return;
+              if(!keepDraft && !confirm("Discard this local draft and use the displayed server version?"))return;
+              if(keepDraft)rebaseDraft(comparison._id,comparison);
+              else acknowledgeDraft(comparison._id,readDraft(comparison._id));
+              setActiveProblem(comparison);syncFormFromProblem(comparison);
+              skipWorkspaceAutosaveRef.current=true;setWorkspaceSaveState(keepDraft?"dirty":"idle");
+              setComparison(null);setError("");
+            }}
+            onResolve={async()=>{
+              const version=viewVersion.current;
+              try {const {problem}=await api<{problem:Problem}>("/api/problems/"+activeProblem._id);
+                if(version===viewVersion.current)setComparison(problem);
+              }catch(e){setError(e instanceof Error?e.message:"Could not reload problem.");}
+            }}
+            onBookmark={()=>void togglePin(activeProblem)}
             activeProblem={activeProblem}
             activeRevisionState={activeRevisionState}
             form={form}
             setForm={update => {
               const next = typeof update === "function" ? update(form) : update;
-              rememberChanges(activeProblem._id, form, next);
+              if (!rememberChanges(activeProblem._id, form, next)) setError("Browser storage is unavailable. Keep this page open until the server confirms the save.");
               setWorkspaceSaveState("dirty"); setForm(next);
             }}
             workspaceSaveState={workspaceSaveState}
@@ -1539,14 +1633,15 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             onOpenStudyView={openStudyView}
             onBackToList={() => { viewVersion.current++; setActiveProblem(null); }}
             onOpenProblemLink={openProblemLink}
-            onCompleteRevision={(prob) => void completeRevision(prob)}
+            onCompleteRevision={completeRevision}
+            onStudyEvidence={updateStudyEvidence}
             onConfidenceChange={updateConfidence}
             onOpenEditDrawer={openEditDrawer}
             onSaveProblem={() => void saveProblem()}
           />
         ) : selectedTopic !== "revision" ? (
           <>
-            <ProblemListView
+            <ProblemListView focusFilter={focusFilter} setFocusFilter={setFocusFilter}
               search={search}
               sortByFilter={sortByFilter}
               difficultyFilter={difficultyFilter}
@@ -1592,7 +1687,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         activeProblem={activeProblem}
         activeRevisionState={activeRevisionState}
         form={form}
-        setForm={setForm}
+        setForm={update=>{
+          const next=typeof update==="function"?update(form):update;
+          if(!writeLocal(drawerSlot(activeProblem?._id),{form:next,version:drawerVersion.current,revision:drawerRevision.current,clientId:drawerIdentity.current}))setError("Browser storage unavailable. Keep the editor open until saved.");
+          setForm(next);
+        }}
         saving={saving}
         topics={topics}
         error={error}
@@ -1611,12 +1710,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         />
       ) : null}
 
-      <GeneralNoteModal
-        isOpen={generalNoteModalOpen}
+      {generalNoteModalOpen && <GeneralNoteModal key={editingGeneralNote?._id ?? noteLearningItem ?? "new"}
         note={editingGeneralNote}
+        learningItem={noteLearningItem}
         onClose={() => setGeneralNoteModalOpen(false)}
-        onSave={handleSaveGeneralNote}
-      />
+        onSaved={note => setGeneralNotes(prev => [note, ...prev.filter(n => n._id !== note._id)])}
+      />}
     </div>
   );
 
