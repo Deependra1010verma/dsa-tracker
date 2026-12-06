@@ -1,4 +1,7 @@
-type AppHeroProps = {
+import { ThemeSwitch } from "./ThemeSwitch";
+
+type Props = {
+  heading: string;
   editMode: boolean;
   exportingData: boolean;
   onAdd: () => void;
@@ -7,8 +10,8 @@ type AppHeroProps = {
   onExport: () => void;
   onLogout: () => void;
 };
-
 export function AppHero({
+  heading,
   editMode,
   exportingData,
   onAdd,
@@ -16,32 +19,32 @@ export function AppHero({
   onRefresh,
   onExport,
   onLogout,
-}: AppHeroProps) {
+}: Props) {
   return (
-    <section className="hero">
+    <header className="workspace-head">
       <div>
-        <p className="eyebrow">DSA Tracker</p>
-        <h2>Track problems. Add notes.</h2>
-        <p className="hero-copy">Simple and clean.</p>
+        <p className="overline">Practice workspace</p>
+        <h1>{heading}</h1>
       </div>
-
-      <div className="hero-actions">
+      <div className="head-actions">
+        <ThemeSwitch />
+        <details className="workspace-menu">
+          <summary aria-label="Workspace actions">•••</summary>
+          <div>
+            <button onClick={onToggleEditMode}>
+              {editMode ? "Finish editing" : "Edit problem list"}
+            </button>
+            <button onClick={onRefresh}>Refresh data</button>
+            <button onClick={onExport} disabled={exportingData}>
+              {exportingData ? "Exporting…" : "Export set as JSON"}
+            </button>
+            <button onClick={onLogout}>Sign out</button>
+          </div>
+        </details>
         <button className="primary-btn" onClick={onAdd}>
-          Add
-        </button>
-        <button className={`secondary-btn ${editMode ? "active" : ""}`} onClick={onToggleEditMode}>
-          {editMode ? "Edit on" : "Edit off"}
-        </button>
-        <button className="secondary-btn" onClick={onRefresh}>
-          Refresh
-        </button>
-        <button className="ghost-btn" onClick={onExport} disabled={exportingData} title="Download full backup as JSON">
-          {exportingData ? "Exporting..." : "⬇ Export"}
-        </button>
-        <button className="ghost-btn" onClick={onLogout}>
-          Logout
+          + Add problem
         </button>
       </div>
-    </section>
+    </header>
   );
 }

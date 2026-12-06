@@ -65,7 +65,7 @@ export function ActivityInsightsPanel({
     >();
 
     for (const item of selectedDay.items) {
-      const titleKey = item.problemTitle.trim().toLowerCase();
+      const titleKey = item.problemId;
       const existing = grouped.get(titleKey);
       if (existing) {
         if (!existing.kinds.includes(item.kind)) {

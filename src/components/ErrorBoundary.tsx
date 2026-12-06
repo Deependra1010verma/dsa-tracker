@@ -14,7 +14,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack: string }) {
-    console.error("[ErrorBoundary] Uncaught error:", error, info.componentStack);
+    if (import.meta.env.DEV) console.error("Workspace render failed", error.name, info.componentStack);
   }
 
   render() {
@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="error-boundary-icon">⚠️</div>
             <h2>Something went wrong</h2>
             <p className="error-boundary-msg">
-              {this.state.error?.message ?? "An unexpected error occurred."}
+              Reload the workspace or try opening it again.
             </p>
             <div className="error-boundary-actions">
               <button
@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 Try to recover
               </button>
             </div>
-            {this.state.error?.stack ? (
+            {import.meta.env.DEV && this.state.error?.stack ? (
               <details className="error-boundary-stack">
                 <summary>Stack trace</summary>
                 <pre>{this.state.error.stack}</pre>

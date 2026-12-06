@@ -1,3 +1,4 @@
+import { useDialog } from "../hooks/useDialog";
 import type { Difficulty, Problem, ProblemFormState, RevisionState, Status, Topic } from "../appTypes";
 import { ProblemPrerequisitesSection } from "./PrerequisitesSections";
 import { EditableCodeBlock } from "./EditableCodeBlock";
@@ -10,6 +11,7 @@ export type ProblemDrawerProps = {
   form: ProblemFormState;
   setForm: React.Dispatch<React.SetStateAction<ProblemFormState>>;
   saving: boolean;
+  error: string;
   topics: Topic[];
   onClose: () => void;
   onSave: () => void;
@@ -24,11 +26,13 @@ export function ProblemDrawer({
   form,
   setForm,
   saving,
+  error,
   topics,
   onClose,
   onSave,
   onOpenLink,
 }: ProblemDrawerProps) {
+  const dialog = useDialog<HTMLElement>(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
@@ -36,7 +40,7 @@ export function ProblemDrawer({
       className={`drawer-backdrop ${mode === "notes" ? "notes-backdrop" : ""}`}
       onClick={onClose}
     >
-      <aside
+      <aside ref={dialog} role="dialog" aria-modal="true" aria-label={activeProblem ? "Edit problem" : "Add problem"}
         className={`drawer ${mode === "notes" ? "notes-drawer" : ""}`}
         onClick={(event) => event.stopPropagation()}
       >
@@ -52,6 +56,7 @@ export function ProblemDrawer({
           </button>
         </div>
 
+        {error && <p role="alert" className="banner error">{error}</p>}
         {mode === "edit" ? (
           <>
             <div className="drawer-body">
@@ -341,7 +346,7 @@ export function ProblemDrawer({
                   className="link-btn"
                   onClick={() => {
                     if (activeProblem?.platformUrl) {
-                      window.open(activeProblem.platformUrl, "_blank", "noopener,noreferrer");
+                      onOpenLink(activeProblem);
                     }
                   }}
                 >

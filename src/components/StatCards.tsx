@@ -19,7 +19,7 @@ export function StatCard({
     return (
       <button
         className={`stat-card stat-card-btn${isActive ? " stat-card-active" : ""}`}
-        onClick={onClick}
+        aria-pressed={isActive} onClick={onClick}
         title={isActive ? `Showing ${label.toLowerCase()} problems` : `Filter by ${label.toLowerCase()}`}
       >
         <span>{label}</span>

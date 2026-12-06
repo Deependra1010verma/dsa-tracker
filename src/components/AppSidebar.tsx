@@ -1,3 +1,4 @@
+import { useDialog } from "../hooks/useDialog";
 import { topicSubCategories } from "../data/categories";
 import type { Status, Topic } from "../appTypes";
 
@@ -42,6 +43,7 @@ export function AppSidebar({
   onOpenRevision,
   onOpenGeneralNotes,
 }: AppSidebarProps) {
+  const dialog = useDialog<HTMLElement>(isOpen, onClose);
   return (
     <>
       <header className="mobile-header">
@@ -65,7 +67,7 @@ export function AppSidebar({
 
       {isOpen ? <div className="sidebar-backdrop" onClick={onClose} /> : null}
 
-      <aside className={`sidebar ${isOpen ? "open" : ""}`}>
+      <aside ref={dialog} role={isOpen ? "dialog" : undefined} aria-modal={isOpen || undefined} aria-label="Workspace navigation" className={`sidebar ${isOpen ? "open" : ""}`}>
         <div className="sidebar-header-mobile">
           <span className="sidebar-mobile-title">Topics</span>
           <button className="close-btn" onClick={onClose} aria-label="Close menu">
@@ -76,26 +78,20 @@ export function AppSidebar({
           </button>
         </div>
 
-        <div className="brand">
-          <div className="brand-mark">DSA</div>
-          <div>
-            <h1>Tracker</h1>
-            <p>Problems and notes.</p>
-          </div>
-        </div>
-
+        <div className="wordmark"><img src="/favicon.svg" alt="" />DSA Tracker</div>
+        <p className="nav-label">Curriculum</p>
         <div className="problem-set-picker">
-          <select value={selectedProblemSet} onChange={(event) => onProblemSetChange(event.target.value)}>
-            <option value="set1">Main List (Set 1)</option>
-            <option value="set2">Problem Set 2</option>
-            <option value="set3">Problem Set 3</option>
+          <select aria-label="Curriculum" value={selectedProblemSet} onChange={(event) => onProblemSetChange(event.target.value)}>
+            <option value="set1">Core roadmap · Set 1</option>
+            <option value="set2">Topic drills · Set 2</option>
+            <option value="set3">Mixed practice · Set 3</option>
           </select>
         </div>
 
         <button className={`topic-card all-topics ${selectedTopic === "all" ? "active" : ""}`} onClick={() => onFocusTopic("all", "all")}>
           <div>
-            <span className="topic-name">All Topics</span>
-            <span className="topic-subtitle">{problemCount} records</span>
+            <span className="topic-name">Study overview</span>
+
           </div>
           <span className="topic-count">{problemCount}</span>
         </button>
@@ -112,18 +108,18 @@ export function AppSidebar({
         <button
           className={`topic-card ${selectedTopic === "general_notes" ? "active" : ""}`}
           onClick={onOpenGeneralNotes}
-          style={{ borderLeft: selectedTopic === "general_notes" ? "3px solid #38bdf8" : undefined }}
         >
           <div className="topic-dot" style={{ background: "#38bdf8" }} />
           <div className="topic-copy">
-            <span className="topic-name">📓 General Notes</span>
-            <span className="topic-subtitle">Findings & Cheat-sheets</span>
+            <span className="topic-name">Study notes</span>
+            <span className="topic-subtitle">Personal reference</span>
           </div>
-          <span className="topic-count" style={{ background: "rgba(56, 189, 248, 0.18)", color: "#38bdf8" }}>
+          <span className="topic-count">
             {generalNotesCount}
           </span>
         </button>
 
+        <p className="nav-label">Topics</p>
         <div className="topic-list">
           {topics.map((topic) => {
             const active = selectedTopic === topic._id;
@@ -142,7 +138,7 @@ export function AppSidebar({
                   </div>
                   <span className="topic-count">{liveStats.total}</span>
                 </button>
-                {subCategories.length > 0 ? (
+                {active && subCategories.length > 0 ? (
                   <div className="topic-subcategory-list" aria-label={`${topic.name} subtopics`}>
                     {subCategories.map((sub) => (
                       <div key={sub.id} className="topic-subcategory-item">

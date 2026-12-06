@@ -16,17 +16,6 @@ export const APP_VIEW_STATE_KEY = "dsa-tracker-view-state";
 export const LOCAL_PROGRESS_STORAGE_KEY = "dsa-tracker-local-user-progress";
 export const LOCAL_ACTIVITY_STORAGE_PREFIX = "dsa-tracker-activity-history";
 
-export function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(AUTH_TOKEN_KEY) || window.localStorage.getItem(AUTH_TOKEN_KEY);
-}
-
-export function setAuthToken(token: string) {
-  if (typeof window === "undefined") return;
-  window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-  window.localStorage.setItem(AUTH_TOKEN_KEY, token);
-}
-
 export function clearAuthToken() {
   if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
@@ -99,7 +88,7 @@ export function saveLocalProgressForProblem(problem: Problem, updates: Partial<S
 }
 
 export function getSavedProgressForProblem(problem: Problem, progress = readLocalProgress()) {
-  return progress[problem._id] ?? progress[problem.title] ?? null;
+  return progress[problem._id] ?? null;
 }
 
 export function applySavedProgress(problem: Problem, saved: SavedProblemProgress | null): Problem {
@@ -310,21 +299,18 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     signal = controller.signal;
   }
 
-  const token = getAuthToken();
-  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-
   try {
     const response = await fetch(path, {
       ...init,
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders,
-        ...(init?.headers ?? {}),
+        "X-Study-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ...init?.headers,
       },
       signal,
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && path !== "/api/auth/login") {
       clearAuthToken();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("dsa-unauthorized"));

@@ -1,3 +1,4 @@
+import { useDialog } from "../hooks/useDialog";
 import React, { useState, useEffect } from "react";
 import type { GeneralNote, GeneralNoteCategory, GeneralNoteImportance, CodeSnippetItem, MistakeItem } from "../api/types";
 
@@ -54,8 +55,7 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
     setError("");
     setIsDirty(false);
     // Save a snapshot right after setting state
-    setTimeout(() => {
-      snapshotRef.current = JSON.stringify({
+    snapshotRef.current = JSON.stringify({
         title: note?.title ?? "",
         category: note?.category ?? "Algorithmic Patterns",
         importance: note?.importance ?? "Important",
@@ -67,7 +67,6 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
         mistakesToAvoid: note?.mistakesToAvoid ?? [],
         codeSnippets: note?.codeSnippets ?? [],
       });
-    }, 0);
   }, [note, isOpen]);
 
   // Track dirty state whenever any field changes
@@ -85,6 +84,7 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
     onClose();
   };
 
+  const dialog = useDialog<HTMLDivElement>(isOpen, handleClose);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -179,24 +179,24 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
 
   return (
     <div className="gnote-modal-backdrop" onClick={handleClose}>
-      <div className="gnote-modal-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label="Study note editor" className="gnote-modal-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="gnote-modal-header">
           <h3>{note ? "✏️ Edit General Note" : "📓 Create General Note"}</h3>
-          <button type="button" className="gnote-modal-close" onClick={handleClose}>
+          <button type="button" aria-label="Close note editor" className="gnote-modal-close" onClick={handleClose}>
             ✕
           </button>
         </div>
 
-        {error ? <div className="gnote-modal-error">{error}</div> : null}
+        {error ? <div role="alert" className="gnote-modal-error">{error}</div> : null}
 
         <form onSubmit={handleSubmit} className="gnote-modal-form">
           <div className="form-group">
-            <label>Note Title *</label>
+            <label htmlFor="note-title">Note Title *</label>
             <input
               type="text"
               className="gnote-form-input"
               placeholder="e.g., Sliding Window Pattern Invariants"
-              value={title}
+              id="note-title" value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
             />
@@ -207,7 +207,7 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
               <label>Category</label>
               <select
                 className="gnote-form-select"
-                value={category}
+                aria-label="Note category" value={category}
                 onChange={(e) => setCategory(e.target.value as GeneralNoteCategory)}
               >
                 <option value="Algorithmic Patterns">Algorithmic Patterns</option>
@@ -223,7 +223,7 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
               <label>Importance Level</label>
               <select
                 className="gnote-form-select"
-                value={importance}
+                aria-label="Note importance" value={importance}
                 onChange={(e) => setImportance(e.target.value as GeneralNoteImportance)}
               >
                 <option value="Essential">Essential ⭐</option>
@@ -234,23 +234,23 @@ export function GeneralNoteModal({ isOpen, note, onClose, onSave }: GeneralNoteM
           </div>
 
           <div className="form-group">
-            <label>Quick Summary / One-Line Takeaway</label>
+            <label htmlFor="note-summary">Quick Summary / One-Line Takeaway</label>
             <input
               type="text"
               className="gnote-form-input"
               placeholder="e.g., Converts O(N^2) dynamic search into linear O(N) by reusing overlapping window sums."
-              value={summary}
+              id="note-summary" value={summary}
               onChange={(e) => setSummary(e.target.value)}
             />
           </div>
 
           <div className="form-group">
-            <label>Detailed Notes / Explanation</label>
+            <label htmlFor="note-content">Detailed Notes / Explanation</label>
             <textarea
               className="gnote-form-textarea"
               placeholder="Write core principles, contracts, time/space complexity analysis..."
               rows={6}
-              value={content}
+              id="note-content" value={content}
               onChange={(e) => setContent(e.target.value)}
             />
           </div>

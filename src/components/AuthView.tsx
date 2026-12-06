@@ -1,80 +1,132 @@
 import type { FormEvent } from "react";
+import { ThemeSwitch } from "./ThemeSwitch";
 
-type AuthViewProps = {
+type Props = {
   loginConfigured: boolean;
-  loginForm: {
-    username: string;
-    password: string;
-  };
+  demo: boolean;
+  unavailable: boolean;
+  busy: boolean;
+  loginForm: { username: string; password: string };
   loginError: string;
   onLogin: (event: FormEvent<HTMLFormElement>) => void;
+  onRetry: () => void;
   onLoginFormChange: (form: { username: string; password: string }) => void;
 };
 
 export function AuthView({
   loginConfigured,
+  demo,
+  unavailable,
+  busy,
   loginForm,
   loginError,
   onLogin,
+  onRetry,
   onLoginFormChange,
-}: AuthViewProps) {
+}: Props) {
   return (
-    <main className="auth-shell">
-      <section className="auth-hero">
-        <div className="brand auth-brand">
-          <div className="brand-mark">DSA</div>
-          <div>
-            <h1>Tracker</h1>
-            <p>Private DSA practice board with a simple login gate.</p>
+    <main className="login-page">
+      <header>
+        <span className="wordmark">
+          <img src="/favicon.svg" alt="" />
+          DSA Tracker
+        </span>
+        <ThemeSwitch />
+      </header>
+      <div className="login-layout">
+        <section className="login-intro">
+          <p className="overline">Interview preparation</p>
+          <h1>
+            Your practice,
+            <br />
+            in focus.
+          </h1>
+          <p>
+            Work through a topic, keep the reasoning behind each solution, and
+            return when it’s time to revise.
+          </p>
+          <div aria-hidden="true" className="binary-diagram">
+            {[[8], [4, 12], [2, 6, 10, 14]].map((row, i) => (
+              <div key={i}>
+                {row.map((n) => (
+                  <span
+                    key={n}
+                    className={[8, 4, 6].includes(n) ? "visited" : ""}
+                  >
+                    {n}
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
-        </div>
-
-        <div className="auth-copy">
-          <p className="eyebrow">Welcome back</p>
-          <h2>Log in.</h2>
-          <p className="hero-copy">Use your `.env` values.</p>
-          {!loginConfigured ? (
-            <div className="banner error">
-              Set <code>USERNAME</code> and <code>PASSWORD</code> in your <code>.env</code> file to enable sign in.
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="auth-card">
-        <p className="panel-label">Secure access</p>
-        <h3>Sign in</h3>
-        <p className="auth-note">Local login only.</p>
-
-        <form className="auth-form" onSubmit={onLogin}>
-          <label>
-            Username
-            <input
-              value={loginForm.username}
-              onChange={(event) => onLoginFormChange({ ...loginForm, username: event.target.value })}
-              autoComplete="username"
-              placeholder="name@example.com"
-            />
-          </label>
-
-          <label>
-            Password
-            <input
-              type="password"
-              value={loginForm.password}
-              onChange={(event) => onLoginFormChange({ ...loginForm, password: event.target.value })}
-              autoComplete="current-password"
-              placeholder="Password"
-            />
-          </label>
-
-          {loginError ? <div className="banner error">{loginError}</div> : null}
-
-          <button className="primary-btn auth-submit" type="submit">
-            Enter Tracker
-          </button>
-        </form>
-      </section>
+        </section>
+        <section className="login-form-panel">
+          <h2>{demo ? "Demo workspace" : "Sign in"}</h2>
+          <p>
+            {demo
+              ? "Try sample problems, study notes, and scheduled reviews. Your changes last until the local server restarts."
+              : "Continue to your private study workspace."}
+          </p>
+          <form className="auth-form" onSubmit={onLogin}>
+            {!demo && (
+              <>
+                <label>
+                  Username
+                  <input
+                    required
+                    autoComplete="username"
+                    value={loginForm.username}
+                    onChange={(e) =>
+                      onLoginFormChange({
+                        ...loginForm,
+                        username: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Password
+                  <input
+                    required
+                    type="password"
+                    autoComplete="current-password"
+                    value={loginForm.password}
+                    onChange={(e) =>
+                      onLoginFormChange({
+                        ...loginForm,
+                        password: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+              </>
+            )}
+            {loginError && (
+              <div role="alert" className="banner error">
+                {loginError}
+              </div>
+            )}
+            {!unavailable && !demo && !loginConfigured && (
+              <p role="status">
+                Set LOGIN_USERNAME and LOGIN_PASSWORD on the server to enable
+                sign-in.
+              </p>
+            )}
+            {unavailable ? (
+              <button className="primary-btn" type="button" onClick={onRetry}>
+                Retry connection
+              </button>
+            ) : (
+              <button
+                className="primary-btn"
+                disabled={busy || (!demo && !loginConfigured)}
+              >
+                {busy ? "Opening…" : demo ? "Open Demo Workspace" : "Sign in →"}
+              </button>
+            )}
+          </form>
+        </section>
+      </div>
     </main>
   );
 }

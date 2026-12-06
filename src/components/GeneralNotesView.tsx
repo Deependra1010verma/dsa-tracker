@@ -1,3 +1,4 @@
+import { useDialog } from "../hooks/useDialog";
 import { useState, useMemo, useEffect } from "react";
 import type { GeneralNote, CodeSnippetItem, MistakeItem } from "../api/types";
 import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
@@ -26,6 +27,7 @@ export function GeneralNotesView({
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [inspectingNote, setInspectingNote] = useState<GeneralNote | null>(null);
+  const [copyError, setCopyError] = useState("");
   const [copiedSnippetId, setCopiedSnippetId] = useState<string | null>(null);
 
   // Category list
@@ -102,8 +104,10 @@ export function GeneralNotesView({
     return list;
   }, [filteredNotes]);
 
-  const handleCopyCode = (id: string, code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopyCode = async (id: string, code: string) => {
+    try { await navigator.clipboard.writeText(code); }
+    catch { setCopyError("Clipboard unavailable. Select the code and copy it manually."); return; }
+    setCopyError("");
     setCopiedSnippetId(id);
     setTimeout(() => setCopiedSnippetId(null), 2000);
   };
@@ -120,16 +124,10 @@ export function GeneralNotesView({
 
   return (
     <div className={`vnotes-hub ${isFocusMode ? "focus-active" : ""}`}>
-      {/* Visual Hero Header */}
+      {copyError && <p role="alert" className="banner error">{copyError}</p>}
       <section className="vnotes-hero">
         <div className="vnotes-hero-left">
-          <div className="vnotes-hero-badge">
-            <span className="sparkle">✨</span> Visual Developer Hub
-          </div>
-          <h2>Visual Knowledge & Cheat-Sheets</h2>
-          <p className="vnotes-hero-subtitle">
-            High-density pattern cards, code boilerplates, and side-by-side anti-pattern mistake matrices.
-          </p>
+          <h2>Reference library</h2>
         </div>
         <div className="vnotes-hero-actions">
           <button className="primary-btn vnotes-create-btn" onClick={onOpenCreate}>
@@ -150,7 +148,7 @@ export function GeneralNotesView({
             onClick={() => setViewMode("cards")}
           >
             <span className="tab-icon">🎴</span>
-            <span>Visual Cards</span>
+            <span>Notes</span>
             <span className="tab-count-pill">{notes.length}</span>
           </button>
 
@@ -168,7 +166,7 @@ export function GeneralNotesView({
             onClick={() => setViewMode("mistakes")}
           >
             <span className="tab-icon">🚫</span>
-            <span>Mistake Matrix</span>
+            <span>Mistakes</span>
             <span className="tab-count-pill">{allMistakes.length}</span>
           </button>
         </div>
@@ -180,7 +178,7 @@ export function GeneralNotesView({
           </svg>
           <input
             type="text"
-            className="vnotes-search-input"
+            aria-label="Search study notes" className="vnotes-search-input"
             placeholder="Search notes, tags, snippets..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -345,7 +343,7 @@ export function GeneralNotesView({
             </div>
           ) : (
             <div className="matrix-grid">
-              {allMistakes.map(({ noteTitle, category, mistake }, index) => (
+              {allMistakes.map(({ noteTitle, mistake }, index) => (
                 <div key={`mistake-${index}`} className="matrix-split-card">
                   <div className="matrix-card-head">
                     <div className="matrix-title-group">
@@ -462,7 +460,7 @@ function CompactNoteCard({
             ) : null}
           </div>
         ) : <div />}
-        <span className="vcard-inspect-link">Inspect Note →</span>
+        <button className="vcard-inspect-link" onClick={e => { e.stopPropagation(); onInspect(); }}>Read note →</button>
       </div>
     </div>
   );
@@ -486,6 +484,7 @@ function CenteredInspectModal({
   copiedSnippetId: string | null;
   getCategoryIcon: (cat: string) => string;
 }) {
+  const dialog = useDialog<HTMLElement>(true, onClose);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -496,7 +495,7 @@ function CenteredInspectModal({
 
   return (
     <div className="vmodal-backdrop" onClick={onClose}>
-      <aside className="vmodal-panel" onClick={(e) => e.stopPropagation()}>
+      <aside ref={dialog} role="dialog" aria-modal="true" aria-label={note.title} className="vmodal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="vmodal-header">
           <div className="vmodal-head-meta">
             <span className="vmodal-cat">

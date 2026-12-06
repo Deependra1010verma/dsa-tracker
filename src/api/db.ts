@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { config } from "./config.js";
 
 type MongooseCache = {
   conn: typeof mongoose | null;
@@ -39,7 +40,7 @@ export async function connectDb(mongoUri: string) {
     // kills the request with a silent 504. Use 8s on Vercel so the app can
     // return a clean 503 before the executor terminates the function.
     // On Railway (long-running process) we keep the generous 30s.
-    const isVercel = Boolean(process.env.VERCEL);
+    const isVercel = config.vercel;
     const serverSelectionTimeoutMS = isVercel ? 8000 : 30000;
     const connectTimeoutMS = isVercel ? 8000 : 30000;
     const socketTimeoutMS = isVercel ? 15000 : 45000;

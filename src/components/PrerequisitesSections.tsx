@@ -1,3 +1,4 @@
+import { safeWebUrl } from "../api/webUrl";
 import { memo } from "react";
 import type { PatternFamilyItem, Prerequisite } from "../api/types";
 import { SectionBadge } from "./StatCards";
@@ -67,7 +68,7 @@ export const ProblemPrerequisitesSection = memo(function ProblemPrerequisitesSec
               <div className="prerequisite-actions">
                 {req.platformUrl ? (
                   <a
-                    href={req.platformUrl}
+                    href={safeWebUrl(req.platformUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="link-btn primary"
@@ -137,7 +138,7 @@ export const PatternFamilySection = memo(function PatternFamilySection({
             <div className="prerequisite-actions">
               {item.platformUrl ? (
                 <a
-                  href={item.platformUrl}
+                  href={safeWebUrl(item.platformUrl)}
                   target="_blank"
                   rel="noreferrer"
                   className="link-btn primary"

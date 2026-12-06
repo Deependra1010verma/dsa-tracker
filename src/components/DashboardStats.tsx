@@ -12,9 +12,7 @@ export type DashboardStatsValue = {
 
 type DashboardStatsProps = {
   selectedTopic: string;
-  stats: DashboardStatsValue | null;
   visibleStats: DashboardStatsValue | null;
-  progress: number;
   visibleProgress: number;
   statusFilter: Status | "all" | "revisit";
   setStatusFilter: Dispatch<SetStateAction<Status | "all" | "revisit">>;
@@ -22,9 +20,7 @@ type DashboardStatsProps = {
 
 export function DashboardStats({
   selectedTopic,
-  stats,
   visibleStats,
-  progress,
   visibleProgress,
   statusFilter,
   setStatusFilter,
@@ -35,7 +31,7 @@ export function DashboardStats({
         <StatCard
           label="Total"
           value={visibleStats?.totalProblems ?? 0}
-          hint={selectedTopic === "all" ? "All records" : "Topic records"}
+          hint={selectedTopic === "all" ? "In this curriculum" : "In this topic"}
           onClick={() => setStatusFilter("all")}
           isActive={statusFilter === "all"}
         />
@@ -47,9 +43,9 @@ export function DashboardStats({
           isActive={statusFilter === "solved"}
         />
         <StatCard
-          label="Revisit"
+          label="Bookmarked"
           value={visibleStats?.revisitProblems ?? 0}
-          hint={selectedTopic === "all" ? "Starred for revisit" : "Topic starred"}
+          hint={selectedTopic === "all" ? "Starred problems" : "Topic starred"}
           onClick={() => setStatusFilter((prev) => (prev === "revisit" ? "all" : "revisit"))}
           isActive={statusFilter === "revisit"}
         />
@@ -62,22 +58,6 @@ export function DashboardStats({
         />
       </section>
 
-      {selectedTopic === "all" ? (
-        <section className="progress-panel">
-          <div>
-            <p className="panel-label">Overall progress</p>
-            <h3>{progress}% solved</h3>
-          </div>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-          <div className="progress-meta">
-            <span>{stats?.solvedProblems ?? 0} solved</span>
-            <span>{stats?.revisitProblems ?? 0} revisit</span>
-            <span>{stats?.unsolvedProblems ?? 0} unsolved</span>
-          </div>
-        </section>
-      ) : null}
     </>
   );
 }

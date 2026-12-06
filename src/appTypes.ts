@@ -1,4 +1,4 @@
-import type { PatternFamilyItem, Prerequisite } from "./api/types";
+import type { PatternFamilyItem, Prerequisite, RecallConfidence } from "./api/types";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type Status = "unsolved" | "solved" | "revisit" | "skipped";
@@ -36,6 +36,7 @@ export type Problem = {
   prerequisites?: Prerequisite[];
   patternFamily?: PatternFamilyItem[];
   rating?: number;
+  confidence?: RecallConfidence | null;
   shortNote: string;
   longNote?: string;
   codeSnippet?: string;

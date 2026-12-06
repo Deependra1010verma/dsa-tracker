@@ -12,7 +12,7 @@ export function SyntaxCodeBlock({ code, language = "cpp" }: SyntaxCodeBlockProps
 
   return (
     <pre className="syntax-code-pre">
-      <code>{highlightedTokens}</code>
+      <code data-language={language}>{highlightedTokens}</code>
     </pre>
   );
 }

@@ -110,7 +110,7 @@ export function getRevisionQueueMeta(problem: Problem, state: RevisionState): Re
   let label = "Later";
 
   if (state.isOverdue) {
-    score += 1000 - Math.min(Math.abs(daysAway), 30);
+    score += 1000 + Math.min(Math.abs(daysAway), 30) * 3;
     label = "Overdue";
   } else if (state.isDue) {
     score += daysAway === 0 ? 900 : 850;
@@ -125,131 +125,19 @@ export function getRevisionQueueMeta(problem: Problem, state: RevisionState): Re
     score += 200 - Math.min(daysAway, 30);
   }
 
-  score += Math.max(problem.priority, 0) * 8;
-  score += problem.isPinned ? 30 : 0;
-  score += Math.max(problem.rating ?? 0, 0) * 3;
-  score += Math.max(state.stage, 0) * 10;
+  score += problem.confidence === "needs-practice" ? 36 : problem.confidence === "with-hints" ? 12 : 0;
+  score += problem.status === "revisit" ? 8 : 0;
+  score += problem.isPinned ? 4 : 0;
 
   return { score, label };
 }
 
 export function getProblemCategories(problem: Problem): string[] {
-  const cats: string[] = [];
-
-  if (problem.tags) {
-    for (const tag of problem.tags) {
-      const normalized = tag.trim().toLowerCase();
-      if (normalized === "must do" || normalized === "must-do" || normalized === "mustdo" || normalized === "⭐") {
-        if (!cats.includes("Must Do")) cats.push("Must Do");
-      }
-      if (normalized === "faang" || normalized === "faang favorite" || normalized === "faang-favorite" || normalized === "🔥") {
-        if (!cats.includes("FAANG Favorite")) cats.push("FAANG Favorite");
-      }
-      if (normalized === "service" || normalized === "service company" || normalized === "service-company-favorite" || normalized === "🟢") {
-        if (!cats.includes("Service Company Favorite")) cats.push("Service Company Favorite");
-      }
-      if (normalized === "gem" || normalized === "hidden gem" || normalized === "hidden-gem" || normalized === "💎") {
-        if (!cats.includes("Hidden Gem")) cats.push("Hidden Gem");
-      }
-      if (normalized === "revision" || normalized === "revision question" || normalized === "revision-question" || normalized === "🚀") {
-        if (!cats.includes("Revision Question")) cats.push("Revision Question");
-      }
-      if (normalized === "pattern" || normalized === "pattern builder" || normalized === "pattern-builder" || normalized === "🧠") {
-        if (!cats.includes("Pattern Builder")) cats.push("Pattern Builder");
-      }
-    }
-  }
-
-  const titleLower = problem.title.toLowerCase();
-  const patternLower = (problem.pattern || "").toLowerCase();
-  const topicLower = (problem.topic?.name || "").toLowerCase();
-  const difficulty = problem.difficulty;
-  const rating = problem.rating ?? 0;
-
-  // 1. Pattern Builder
-  if (
-    titleLower.includes("implement") ||
-    titleLower.includes("design") ||
-    titleLower.includes("basic") ||
-    titleLower.includes("structure") ||
-    patternLower.includes("basics") ||
-    patternLower.includes("template") ||
-    titleLower.includes("trie") ||
-    patternLower.includes("trie")
-  ) {
-    if (!cats.includes("Pattern Builder")) cats.push("Pattern Builder");
-  }
-
-  // 2. Must Do
-  if (
-    rating >= 9 ||
-    titleLower.includes("two sum") ||
-    titleLower.includes("palindrome") ||
-    titleLower.includes("reverse integer") ||
-    titleLower.includes("climbing stairs") ||
-    titleLower.includes("lru cache") ||
-    titleLower.includes("merge k sorted")
-  ) {
-    if (!cats.includes("Must Do")) cats.push("Must Do");
-  }
-
-  // 3. FAANG Favorite
-  if (
-    (difficulty === "Medium" || difficulty === "Hard") &&
-    (topicLower.includes("tree") ||
-      topicLower.includes("graph") ||
-      topicLower.includes("dynamic programming") ||
-      topicLower.includes("backtracking") ||
-      topicLower.includes("trie") ||
-      topicLower.includes("segment") ||
-      topicLower.includes("sliding window") ||
-      rating >= 9)
-  ) {
-    if (!cats.includes("FAANG Favorite")) cats.push("FAANG Favorite");
-  }
-
-  // 4. Service Company Favorite
-  if (
-    (difficulty === "Easy" || difficulty === "Medium") &&
-    (topicLower.includes("foundation") ||
-      topicLower.includes("array") ||
-      topicLower.includes("string") ||
-      topicLower.includes("hash") ||
-      topicLower.includes("math"))
-  ) {
-    if (rating <= 8) {
-      if (!cats.includes("Service Company Favorite")) cats.push("Service Company Favorite");
-    }
-  }
-
-  // 5. Hidden Gem
-  if (
-    (rating === 8 || rating === 9) &&
-    !cats.includes("Must Do") &&
-    (titleLower.includes("stream") ||
-      titleLower.includes("map") ||
-      titleLower.includes("sum") ||
-      titleLower.includes("prefix") ||
-      titleLower.includes("suffix"))
-  ) {
-    if (!cats.includes("Hidden Gem")) cats.push("Hidden Gem");
-  }
-
-  // 6. Revision Question
-  if (rating >= 9 && (difficulty === "Medium" || difficulty === "Hard")) {
-    if (!cats.includes("Revision Question")) cats.push("Revision Question");
-  }
-
-  // Fallback so every problem has at least one tag
-  if (cats.length === 0) {
-    if (difficulty === "Easy") {
-      cats.push("Service Company Favorite");
-    } else {
-      cats.push("Pattern Builder");
-    }
-  }
-
-  return cats;
+  const labels = [];
+  if (problem.pattern) labels.push("Pattern Builder");
+  if (problem.isPinned) labels.push("Bookmarked");
+  if (problem.status === "revisit") labels.push("Revision Question");
+  return labels;
 }
 
 export function hasNoteContent(problem: Problem | null | undefined): boolean {

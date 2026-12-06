@@ -1,6 +1,11 @@
-import "dotenv/config";
+import { config } from "./config.js";
+import { pathToFileURL } from "node:url";
 import express, { type RequestHandler } from "express";
 import path from "path";
+import { registerAuth } from "./auth.js";
+import { studyDayKey, studyDaySearchWindow, validStudyTimeZone } from "./studyCalendar.js";
+import { demoNotes, demoPractice } from "./demo.js";
+import { validateWrite, literalSearch } from "./validation.js";
 import crypto from "crypto";
 import { existsSync } from "fs";
 import { connectDb } from "./db.js";
@@ -9,7 +14,7 @@ import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedPr
 import { problemSeeds } from "./seed.js";
 import { problemSeeds2, topicSeeds2 } from "./seed2.js";
 import { problemSeeds3, topicSeeds3 } from "./seed3.js";
-import type { ActivityKind, ProblemStatus, GeneralNote, GeneralNoteCategory, GeneralNoteImportance } from "./types.js";
+import type { ActivityKind, ProblemStatus, GeneralNote, RecallConfidence } from "./types.js";
 import { addDays, advanceRevisionSchedule, baseRevisionAnchor, clearRevisionSchedule, initializeRevisionSchedule, revisionIntervalsDays, toValidDate } from "./revision.js";
 
 
@@ -23,6 +28,8 @@ const allProblemSeeds = [
   ...problemSeeds2.map(p => ({ ...p, problemSet: "set2" })),
   ...problemSeeds3.map(p => ({ ...p, problemSet: "set3" }))
 ];
+
+const seedsByKey = new Map(allProblemSeeds.map(seed => [problemKeyForSeed(seed.topicSlug, seed.title), seed]));
 
 export const generalNoteSeeds: Array<Omit<GeneralNote, "_id" | "createdAt" | "updatedAt">> = [
   {
@@ -283,81 +290,25 @@ Mark a node as visited **IMMEDIATELY when pushing it into the queue**, NOT when 
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
-const mongoUri = process.env.MONGODB_URI || "";
 const clientDist = path.resolve(process.cwd(), "dist/web");
 let storageMode: "mongo" | "memory" = "mongo";
 let databaseReady = false;
-let databaseError = "";
 let databaseInitPromise: Promise<void> | null = null;
 // Cache of topic IDs keyed by problemSet — populated during initializeStorage.
 // Used by the activity route to avoid an extra DB round-trip on every request.
 const topicIdsBySet = new Map<string, string[]>();
 
-function getServerAuthCredentials() {
-  const username = (process.env.USERNAME || process.env.LOGIN_USERNAME || "").trim();
-  const password = process.env.PASSWORD || process.env.LOGIN_PASSWORD || "";
-  return { username, password, isConfigured: Boolean(username && password) };
-}
-
-const AUTH_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || "dsa-tracker-hmac-secret-key-2026";
-
-function generateAuthToken(username: string): string {
-  const timestamp = Date.now();
-  const payload = `${username}:${timestamp}`;
-  const signature = crypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("hex");
-  return Buffer.from(`${payload}:${signature}`).toString("base64url");
-}
-
-function verifyAuthToken(token: string): boolean {
-  if (!token) return false;
-  try {
-    const decoded = Buffer.from(token, "base64url").toString("utf-8");
-    const lastColonIdx = decoded.lastIndexOf(":");
-    if (lastColonIdx === -1) return false;
-    const payload = decoded.substring(0, lastColonIdx);
-    const signature = decoded.substring(lastColonIdx + 1);
-
-    const expectedSig = crypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("hex");
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
-      return false;
-    }
-
-    const firstColonIdx = payload.indexOf(":");
-    if (firstColonIdx === -1) return false;
-    const username = payload.substring(0, firstColonIdx);
-    const { username: configUser, isConfigured } = getServerAuthCredentials();
-    if (isConfigured && username !== configUser) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-app.use(express.json({ limit: "2mb" }));
-
-app.use((req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "SAMEORIGIN");
-  res.setHeader("X-XSS-Protection", "1; mode=block");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-
-  const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Auth-Token");
-
-  if (req.method === "OPTIONS") {
-    res.sendStatus(204);
-    return;
-  }
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.set("X-Frame-Options", "DENY");
   next();
+});
+app.use(express.json({ limit: "2mb" }));
+registerAuth(app, async () => {
+  await ensureStorage();
+  return databaseReady;
 });
 
 const asyncHandler = (handler: RequestHandler): RequestHandler => {
@@ -366,33 +317,25 @@ const asyncHandler = (handler: RequestHandler): RequestHandler => {
   };
 };
 
-function getMongoUri(): string {
-  return (process.env.MONGODB_URI || "").trim();
-}
-
-async function dropLegacyTopicIndexes() {
-  try {
-    await Topic.collection.dropIndex("name_1");
-  } catch {
-    // Index may already be dropped or not exist
-  }
-}
-
 async function initializeStorage() {
-  const currentMongoUri = getMongoUri();
+  if (config.hosted && !config.configured) {
+    databaseReady = false;
+    console.error("Hosted storage requires a configured workspace login.");
+    return;
+  }
+  const currentMongoUri = config.mongoUri;
   if (!currentMongoUri) {
-    if (process.env.NODE_ENV === "production") {
-      storageMode = "memory";
+    if (config.hosted) {
+      storageMode = "mongo";
       databaseReady = false;
-      databaseError = "MONGODB_URI is required in production for permanent storage.";
-      console.error(databaseError);
+      console.error(`Hosted storage requires ${config.mongoVariable}.`);
       return;
     }
 
+    if (config.demo) seedLocalDemo(new Date());
     storageMode = "memory";
     databaseReady = true;
-    databaseError = "No MONGODB_URI provided, using in-memory fallback";
-    console.warn(databaseError);
+    console.warn("No MONGODB_URI provided, using in-memory storage.");
     return;
   }
 
@@ -400,15 +343,16 @@ async function initializeStorage() {
     await connectDb(currentMongoUri);
     storageMode = "mongo";
 
-    await dropLegacyTopicIndexes();
-    // ensureSeedTopics and ensureSeedGeneralNotes are independent — run in parallel.
-    await Promise.all([ensureSeedTopics(), ensureSeedGeneralNotes()]);
+    // Reference notes are starter content. Editing a title or deleting a note should survive a restart.
+    if (!(await Topic.exists({})) && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
+    await ensureSeedTopics();
     // ensureSeedProblems depends on topics being present, so it runs after.
     await ensureSeedProblems();
 
     // Populate the in-memory topicIdsBySet cache so the activity route
     // doesn't need an extra DB round-trip on every request.
     const allTopics = await Topic.find({}, { _id: 1, problemSet: 1 }).lean();
+    topicIdsBySet.clear();
     for (const t of allTopics) {
       const set = String(t.problemSet || "set1");
       const bucket = topicIdsBySet.get(set) ?? [];
@@ -416,98 +360,23 @@ async function initializeStorage() {
       topicIdsBySet.set(set, bucket);
     }
 
-    const problemCount = await Problem.countDocuments();
-    if (problemCount === 0) {
-      console.log("Database is empty. Initializing revision & activities...");
-      await backfillRevisionSchedules();
-      await ensureActivityHistory();
-      console.log("Database seeding completed.");
-    } else {
-      await Problem.updateMany(
-        { $or: [{ problemSet: { $exists: false } }, { problemSet: null }] },
-        { $set: { problemSet: "set1" } }
-      );
-      await Topic.updateMany(
-        { $or: [{ problemSet: { $exists: false } }, { problemSet: null }] },
-        { $set: { problemSet: "set1" } }
-      );
-    }
-
     databaseReady = true;
-    databaseError = "";
     console.log("Database ready (mongo)");
-  } catch (error) {
-    databaseError = error instanceof Error ? error.message : String(error);
-    const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL) || Boolean(process.env.RAILWAY_ENVIRONMENT);
-    if (isProduction) {
-      // In production, DO NOT fall back to memory mode — every write would be
-      // silently lost on the next cold start. Return 503 instead so the problem
-      // is visible and can be fixed (check MONGODB_URI env var).
-      storageMode = "mongo";
-      databaseReady = false;
-      console.error("MongoDB connection failed in production — serving 503 until reconnected:", databaseError);
-    } else {
-      // In development, memory fallback is convenient for offline work.
-      storageMode = "memory";
-      databaseReady = true;
-      console.warn("MongoDB connection failed; falling back to in-memory mode:", databaseError);
-    }
-  } finally {
-    // Always clear the promise after init completes (success or failure) so
-    // reconnectIfNeeded() can issue a fresh attempt if the connection drops later.
-    databaseInitPromise = null;
+  } catch {
+    databaseReady = false;
+    storageMode = "mongo";
+    console.error("Configured storage is unavailable.");
   }
 }
 
-// Re-runs a lightweight reconnect when the Mongoose connection drops after the
-// initial startup (e.g. Atlas idle timeout on free-tier M0 clusters).
-// Seed & backfill are skipped on reconnect — only the DB connection is restored.
-// A shared promise prevents multiple concurrent requests from each firing their
-// own reconnect attempt simultaneously.
-let reconnectPromise: Promise<void> | null = null;
-
-async function reconnectIfNeeded() {
-  const mongoUri = getMongoUri();
-  if (!mongoUri || storageMode !== "mongo") return;
-
-  // Share a single in-flight reconnect across concurrent requests.
-  if (reconnectPromise) {
-    return reconnectPromise;
+// Retry full initialization after an interrupted seed or a dropped connection.
+function ensureStorage() {
+  if (databaseReady && (storageMode === "memory" || mongoose.connection.readyState === 1)) return;
+  if (!databaseInitPromise) {
+    databaseInitPromise = initializeStorage().finally(() => { databaseInitPromise = null; });
   }
-
-  reconnectPromise = (async () => {
-    try {
-      await connectDb(mongoUri);
-
-      // Refresh the topicIdsBySet cache so the activity route's filter
-      // continues to work correctly after a reconnect.
-      const allTopics = await Topic.find({}, { _id: 1, problemSet: 1 }).lean();
-      topicIdsBySet.clear();
-      for (const t of allTopics) {
-        const set = String(t.problemSet || "set1");
-        const bucket = topicIdsBySet.get(set) ?? [];
-        bucket.push(String(t._id));
-        topicIdsBySet.set(set, bucket);
-      }
-
-      databaseReady = true;
-      databaseError = "";
-      console.log("MongoDB reconnected successfully.");
-    } catch (error) {
-      // Keep databaseReady = false so the middleware returns 503 rather than
-      // letting individual DB operations fail with cryptic 500 errors.
-      databaseReady = false;
-      databaseError = error instanceof Error ? error.message : String(error);
-      console.warn("MongoDB reconnect attempt failed:", databaseError);
-    } finally {
-      reconnectPromise = null;
-    }
-  })();
-
-  return reconnectPromise;
+  return databaseInitPromise;
 }
-
-databaseInitPromise = initializeStorage();
 
 app.use(
   "/api",
@@ -517,36 +386,11 @@ app.use(
       return;
     }
 
-    // Wait for first-time initialization to complete.
-    if (databaseInitPromise) {
-      await databaseInitPromise;
-    }
-
-    if (!databaseReady && storageMode === "memory") {
-      databaseReady = true;
-    }
-
-    // If we were connected to Mongo but the connection was dropped (e.g. Atlas
-    // idle timeout), try to reconnect before returning 500/503 to the client.
-    // We check the live readyState rather than databaseReady to avoid a race
-    // where multiple simultaneous requests all flip databaseReady=false.
-    if (storageMode === "mongo") {
-      const readyState = mongoose.connection.readyState;
-      // 0 = disconnected, 3 = disconnecting
-      if (readyState === 0 || readyState === 3) {
-        if (databaseReady) {
-          // First request to detect the drop — log once.
-          console.warn("MongoDB connection lost — attempting reconnect...");
-          databaseReady = false;
-        }
-        await reconnectIfNeeded();
-      }
-    }
+    await ensureStorage();
 
     if (!databaseReady) {
       res.status(503).json({
-        message: "Storage is not ready. Please check MONGODB_URI.",
-        error: databaseError,
+        message: "Storage is unavailable. Check the database configuration for this environment.",
       });
       return;
     }
@@ -555,66 +399,19 @@ app.use(
   })
 );
 
-// Auth endpoints
-app.get("/api/auth/status", (_req, res) => {
-  const { isConfigured, username } = getServerAuthCredentials();
-  res.json({ isConfigured, usernameConfigured: Boolean(username) });
-});
-
-app.post("/api/auth/login", (req, res) => {
-  const { username, password } = req.body ?? {};
-  const creds = getServerAuthCredentials();
-
-  if (!creds.isConfigured) {
-    const token = generateAuthToken(username || "user");
-    res.json({ success: true, token, username: username || "user" });
+app.use("/api", validateWrite, (req, res, next) => {
+  const timeZone = req.get("x-study-time-zone");
+  if (timeZone && !validStudyTimeZone(timeZone)) {
+    res.status(400).json({ message: "Invalid study time zone." });
     return;
   }
-
-  const inputUser = typeof username === "string" ? username.trim() : "";
-  const inputPass = typeof password === "string" ? password : "";
-
-  if (inputUser === creds.username && inputPass === creds.password) {
-    const token = generateAuthToken(creds.username);
-    res.json({ success: true, token, username: creds.username });
-  } else {
-    setTimeout(() => {
-      res.status(401).json({ message: "Invalid username or password" });
-    }, 400);
-  }
+  res.locals.studyTimeZone = timeZone;
+  next();
 });
 
-app.get("/api/auth/check", (req, res) => {
-  const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : (req.headers["x-auth-token"] as string) || "";
-  const isValid = verifyAuthToken(token);
-  if (isValid) {
-    res.json({ valid: true });
-  } else {
-    res.status(401).json({ valid: false, message: "Invalid or expired token" });
-  }
-});
-
-// Protected route middleware
-app.use("/api", (req, res, next) => {
-  if (req.path.startsWith("/auth/") || req.path === "/health") {
-    return next();
-  }
-
-  const creds = getServerAuthCredentials();
-  if (!creds.isConfigured) {
-    return next();
-  }
-
-  const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : (req.headers["x-auth-token"] as string) || "";
-
-  if (verifyAuthToken(token)) {
-    return next();
-  }
-
-  res.status(401).json({ message: "Authentication required. Please log in." });
-});
+function curriculumFilter(problemSet: string) {
+  return problemSet === "set1" ? { problemSet: { $in: ["set1", null] } } : { problemSet };
+}
 
 function normalizeSearch(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -641,15 +438,11 @@ function coerceDate(value: unknown) {
   return Number.isNaN(date.getTime()) ? new Date() : date;
 }
 
-function startRevisionSchedule(problem: any, anchorOverride?: Date) {
-  initializeRevisionSchedule(problem, anchorOverride);
-}
-
 function isRevisionActiveStatus(status: unknown): status is "solved" | "revisit" {
   return status === "solved" || status === "revisit";
 }
 
-function syncRevisionScheduleForStatus(problem: any, previousStatus: unknown, now: Date) {
+function syncRevisionScheduleForStatus(problem: any, previousStatus: unknown, now: Date, intervals?: number[]) {
   const statusChangedToRevisit = problem.status === "revisit" && previousStatus !== "revisit";
   const statusChangedToUnscheduled = !isRevisionActiveStatus(problem.status);
   const statusChangedFromUnscheduled = isRevisionActiveStatus(problem.status) && !isRevisionActiveStatus(previousStatus);
@@ -663,12 +456,20 @@ function syncRevisionScheduleForStatus(problem: any, previousStatus: unknown, no
   }
 
   if (statusChangedToRevisit) {
-    startRevisionSchedule(problem, now);
+    if (hasExistingSchedule) {
+      if (problem.revisionCompletedAt) {
+        problem.revisionStage = 0;
+        problem.revisionCompletedAt = undefined;
+      }
+      problem.nextRevisionAt = now;
+    } else {
+      initializeRevisionSchedule(problem, now, intervals);
+    }
     return;
   }
 
   if (statusChangedFromUnscheduled || !hasExistingSchedule) {
-    startRevisionSchedule(problem, now);
+    initializeRevisionSchedule(problem, now, intervals);
     return;
   }
 
@@ -702,25 +503,12 @@ function applyRevisionProgressPatch(problem: any, next: Record<string, unknown>)
   patchDateField(problem, next, "revisionCompletedAt");
 }
 
-// Use local-time date strings (YYYY-MM-DD) so the "same day" check matches what
-// the frontend computes via toDateKey(). Using UTC would create a mismatch for
-// users in UTC+N timezones (e.g. IST at 00:00-05:29 is still "yesterday" in UTC).
-function isSameLocalDay(left: Date, right: Date) {
-  const toLocalDateKey = (d: Date) => {
-    const year = d.getFullYear();
-    const month = `${d.getMonth() + 1}`.padStart(2, "0");
-    const day = `${d.getDate()}`.padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-  return toLocalDateKey(left) === toLocalDateKey(right);
-}
-
 function canCompleteRevisionToday(problem: {
   status?: unknown;
   revisionCount?: number;
   revisionCompletedAt?: unknown;
   lastRevisionAt?: unknown;
-}) {
+}, now: Date, timeZone?: string) {
   if (!isRevisionActiveStatus(problem.status)) {
     return false;
   }
@@ -738,58 +526,7 @@ function canCompleteRevisionToday(problem: {
     return true;
   }
 
-  return !isSameLocalDay(lastRevisionAt, new Date());
-}
-
-function seededProblemScore(problem: {
-  status?: string;
-  shortNote?: string;
-  longNote?: string;
-  codeSnippet?: string;
-  mistakeLog?: string;
-  mistakeTrigger?: string;
-  mistakeReason?: string;
-  mistakeFix?: string;
-  invariant?: string;
-  compareBruteForce?: string;
-  compareOptimized?: string;
-  compareWhyBetter?: string;
-  revisionCount?: number;
-  revisionStage?: number;
-  tags?: string[];
-  solvedAt?: Date | null;
-  revisitAt?: Date | null;
-  lastRevisionAt?: Date | null;
-  nextRevisionAt?: Date | null;
-  updatedAt?: Date | null;
-}) {
-  return [
-    problem.status && problem.status !== "unsolved" ? 10 : 0,
-    problem.shortNote ? 3 : 0,
-    problem.longNote ? 4 : 0,
-    problem.codeSnippet ? 2 : 0,
-    problem.mistakeLog ? 4 : 0,
-    problem.mistakeTrigger ? 2 : 0,
-    problem.mistakeReason ? 2 : 0,
-    problem.mistakeFix ? 2 : 0,
-    problem.invariant ? 4 : 0,
-    problem.compareBruteForce ? 3 : 0,
-    problem.compareOptimized ? 3 : 0,
-    problem.compareWhyBetter ? 3 : 0,
-    (problem.tags?.length ?? 0) > 0 ? 2 : 0,
-    Math.min(problem.revisionCount ?? 0, 10),
-    Math.min(problem.revisionStage ?? 0, 6),
-    problem.solvedAt ? 3 : 0,
-    problem.revisitAt ? 2 : 0,
-    problem.lastRevisionAt ? 2 : 0,
-    problem.nextRevisionAt ? 2 : 0,
-    // Normalize updatedAt to a bounded [0, 2] contribution.
-    // We measure recency relative to a fixed baseline (2024-01-01) and cap at 2 years out.
-    // This prevents the tiebreaker from growing unboundedly each year.
-    problem.updatedAt
-      ? Math.min((problem.updatedAt.getTime() - 1_704_067_200_000) / (2 * 365.25 * 24 * 3600 * 1000), 2)
-      : 0,
-  ].reduce((sum, value) => sum + value, 0);
+  return studyDayKey(lastRevisionAt, timeZone) !== studyDayKey(now, timeZone);
 }
 
 type MemoryTopic = {
@@ -832,6 +569,7 @@ type MemoryProblem = {
   patternFamily?: Array<{ title: string; platformName?: string; platformUrl?: string; note?: string }>;
   pattern: string;
   rating: number;
+  confidence?: RecallConfidence | null;
   revisionCount: number;
   revisionStage: number;
   solvedAt?: Date;
@@ -869,7 +607,7 @@ const memoryTopicsById = new Map(memoryTopics.map((topic) => [topic._id, topic])
 const memoryTopicsBySlug = new Map(memoryTopics.map((topic) => [topic.slug, topic]));
 
 function memoryProblemId(topicSlug: string, title: string) {
-  return `problem:${problemKeyForSeed(topicSlug, title)}`;
+  return `${config.demo ? "demo-problem" : "problem"}:${problemKeyForSeed(topicSlug, title)}`;
 }
 
 function seedProblemToMemoryProblem(seed: (typeof allProblemSeeds)[number]): MemoryProblem {
@@ -946,26 +684,23 @@ function memoryActivityId(problemId: string, kind: ActivityKind, occurredAt: Dat
   return `activity:${problemId}:${kind}:${occurredAt.getTime()}`;
 }
 
-function appendMemoryActivity(problem: MemoryProblem, kind: ActivityKind, occurredAt: Date) {
-  const timestamp = coerceDate(occurredAt);
+function appendMemoryActivity(problem: MemoryProblem, kind: ActivityKind, occurredAt: Date, timeZone?: string) {
+  const day = studyDayKey(occurredAt, timeZone);
+  const existing = memoryActivities.find((entry) =>
+    entry.problemId === problem._id && entry.kind === kind &&
+    studyDayKey(entry.occurredAt, timeZone) === day,
+  );
+  if (existing) return existing;
+
   const activity: MemoryActivity = {
-    _id: memoryActivityId(problem._id, kind, timestamp),
+    _id: memoryActivityId(problem._id, kind, occurredAt),
     problemId: problem._id,
     topicId: problem.topic._id,
     kind,
-    occurredAt: timestamp,
+    occurredAt,
   };
-
-  const duplicate = memoryActivities.some(
-    (entry) =>
-      entry.problemId === activity.problemId &&
-      entry.kind === activity.kind &&
-      Math.abs(entry.occurredAt.getTime() - activity.occurredAt.getTime()) < 1000
-  );
-
-  if (!duplicate) {
-    memoryActivities = [activity, ...memoryActivities];
-  }
+  memoryActivities.unshift(activity);
+  return activity;
 }
 
 function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
@@ -993,9 +728,11 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
     compareBruteForce: brief ? undefined : problem.compareBruteForce,
     compareOptimized: brief ? undefined : problem.compareOptimized,
     compareWhyBetter: brief ? undefined : problem.compareWhyBetter,
-    prerequisites: problem.prerequisites ? [...problem.prerequisites] : [],
+    prerequisites: brief ? undefined : problem.prerequisites,
+    patternFamily: brief ? undefined : problem.patternFamily,
     pattern: problem.pattern,
     rating: problem.rating,
+    confidence: problem.confidence,
     revisionCount: problem.revisionCount,
     revisionStage: problem.revisionStage,
     solvedAt: problem.solvedAt,
@@ -1006,7 +743,9 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
     tags: [...problem.tags],
     priority: problem.priority,
     isPinned: problem.isPinned,
-    topic: cloneMemoryTopic(problem.topic),
+    topic: brief
+      ? { _id: problem.topic._id, name: problem.topic.name, slug: problem.topic.slug, order: problem.topic.order, accent: problem.topic.accent }
+      : cloneMemoryTopic(problem.topic),
     updatedAt: problem.updatedAt,
   };
 
@@ -1031,11 +770,7 @@ function normalizedText(value: unknown) {
 }
 
 function hasUserProblemNotes(problem: Partial<MemoryProblem> & { problemKey?: string; topic?: { slug?: string } }) {
-  const seed = allProblemSeeds.find((entry) =>
-    problem.problemKey
-      ? problemKeyForSeed(entry.topicSlug, entry.title) === problem.problemKey
-      : entry.topicSlug === problem.topic?.slug && entry.title === problem.title
-  );
+  const seed = seedsByKey.get(problem.problemKey || problemKeyForSeed(problem.topic?.slug || "", problem.title || ""));
   const seedRecord = seed as Record<string, unknown> | undefined;
 
   return problemNoteFields.some((field) => {
@@ -1134,22 +869,14 @@ function sortMemoryProblems(left: MemoryProblem, right: MemoryProblem) {
 }
 
 async function ensureSeedTopics() {
+  const now = new Date();
   const operations = allTopicSeeds.map((seed) => ({
     updateOne: {
       filter: { slug: seed.slug },
       update: {
-        $set: {
-          name: seed.name,
-          order: seed.order,
-          problemSet: seed.problemSet,
-          targetCount: seed.targetCount,
-          description: seed.description,
-          accent: seed.accent,
-        },
-        $setOnInsert: {
-          slug: seed.slug,
-        },
+        $setOnInsert: { ...seed, createdAt: now, updatedAt: now },
       },
+      timestamps: false,
       upsert: true,
     },
   }));
@@ -1160,237 +887,38 @@ async function ensureSeedTopics() {
 }
 
 async function ensureSeedProblems() {
-  const topics = await Topic.find({ slug: { $in: allProblemSeeds.map((seed) => seed.topicSlug) } });
-  const topicsBySlug = new Map(topics.map((topic) => [topic.slug, topic._id]));
-  const topicIds = topics.map((topic) => topic._id);
-
-  const seededDefinitions = allProblemSeeds
-    .map((seed) => {
-      const topicId = topicsBySlug.get(seed.topicSlug);
-      if (!topicId) {
-        return null;
-      }
-
-      return {
-        ...seed,
-        topicId,
-        problemKey: problemKeyForSeed(seed.topicSlug, seed.title),
-      };
-    })
-    .filter((seed): seed is NonNullable<typeof seed> => Boolean(seed));
-
-  const seededKeys = seededDefinitions.map((seed) => seed.problemKey);
-  const seededTitles = seededDefinitions.map((seed) => seed.title);
-
-  const existingSeededProblems = await Problem.find({
-    $or: [
-      { problemKey: { $in: seededKeys } },
-      {
-        topic: { $in: topicIds },
-        title: { $in: seededTitles },
-      },
-    ],
-  }).sort({ updatedAt: -1, createdAt: -1 });
-
-  const existingByKey = new Map<string, typeof existingSeededProblems>();
-  for (const problem of existingSeededProblems) {
-    const topic = topics.find((entry) => entry._id.equals(problem.topic));
-    if (!topic) {
-      continue;
-    }
-
-    const key = problem.problemKey || problemKeyForSeed(topic.slug, problem.title);
-    const bucket = existingByKey.get(key) ?? [];
-    bucket.push(problem);
-    existingByKey.set(key, bucket);
+  const topics = await Topic.find({}, { slug: 1 }).lean();
+  const bySlug = new Map(topics.map(topic => [topic.slug, topic._id]));
+  const slugById = new Map(topics.map(topic => [String(topic._id), topic.slug]));
+  const [existing, archives] = await Promise.all([
+    Problem.find({}, { topic: 1, title: 1, problemKey: 1 }).lean<{ topic: unknown; title: string; problemKey?: string }[]>(),
+    DeletedProblem.find({}, { "document.problemKey": 1, "document.topic": 1, "document.title": 1 }).lean(),
+  ]);
+  const known = new Set<string>();
+  function remember(row: { problemKey?: string; topic?: unknown; title?: string }) {
+    if (row.problemKey) known.add(row.problemKey);
+    const topicId = row.topic && typeof row.topic === "object" && "_id" in row.topic ? row.topic._id : row.topic;
+    const slug = slugById.get(String(topicId));
+    if (slug && row.title) known.add(problemKeyForSeed(slug, row.title));
   }
-
-  const dedupeWrites = [];
-  const duplicateIdsToDelete: string[] = [];
-
-  for (const seed of seededDefinitions) {
-    const matches = existingByKey.get(seed.problemKey) ?? [];
-    if (matches.length === 0) {
-      continue;
-    }
-
-    const keeper = [...matches].sort((left, right) => seededProblemScore(right) - seededProblemScore(left))[0];
-    duplicateIdsToDelete.push(
-      ...matches.filter((problem) => String(problem._id) !== String(keeper._id)).map((problem) => String(problem._id))
-    );
-
-    dedupeWrites.push({
-      updateOne: {
-        filter: { _id: keeper._id },
-        update: {
-          $set: {
-            problemKey: seed.problemKey,
-            isSeeded: true,
-            problemSet: seed.problemSet,
-            roadmapSection: seed.roadmapSection ?? "",
-            roadmapSectionOrder: seed.roadmapSectionOrder ?? 999,
-            roadmapOrder: seed.roadmapOrder ?? 999,
-            platformName: seed.platformName,
-            platformUrl: seed.platformUrl,
-            difficulty: seed.difficulty,
-            pattern: seed.pattern ?? "",
-            rating: seed.rating ?? 0,
-          },
-        },
-      },
-    });
+  for (const row of existing) remember(row);
+  for (const archive of archives) if (archive.document) remember(archive.document);
+  const writes = [];
+  const now = new Date();
+  for (const [problemKey, seed] of seedsByKey) {
+    if (known.has(problemKey)) continue;
+    const { topicSlug, ...fields } = seed;
+    const topic = bySlug.get(topicSlug);
+    if (!topic) throw new Error("Seed references an unknown topic");
+    // Stable insert IDs make simultaneous cold starts converge on the same new row.
+    const id = new mongoose.Types.ObjectId(crypto.createHash("sha256").update(problemKey).digest().subarray(0, 12));
+    writes.push({ updateOne: {
+      filter: { _id: id },
+      update: { $setOnInsert: { ...fields, topic, problemKey, isSeeded: true, createdAt: now, updatedAt: now } },
+      upsert: true, timestamps: false,
+    } });
   }
-
-  if (dedupeWrites.length > 0) {
-    await Problem.bulkWrite(dedupeWrites);
-  }
-
-  if (duplicateIdsToDelete.length > 0) {
-    // Before deleting losers, archive them and merge any unique user-written data
-    // (notes, revision progress, status) into the keeper so nothing is permanently lost.
-    const losers = await Problem.find({ _id: { $in: duplicateIdsToDelete } }).lean();
-
-    for (const loser of losers) {
-      // Archive the full loser document for manual recovery.
-      try {
-        await DeletedProblem.create({
-          originalId: String(loser._id),
-          deletedAt: new Date(),
-          document: loser,
-        });
-      } catch {
-        // Non-fatal — log silently, don't block the dedup.
-      }
-
-      // Merge loser's user-written fields into the keeper using conditional updates:
-      // only write a field to the keeper if the loser has content and the keeper doesn't.
-      const mergeUpdate: Record<string, unknown> = {};
-      const userNoteFields = [
-        "shortNote", "longNote", "codeSnippet", "mistakeLog",
-        "mistakeTrigger", "mistakeReason", "mistakeFix",
-        "invariant", "compareBruteForce", "compareOptimized", "compareWhyBetter",
-      ] as const;
-
-      for (const field of userNoteFields) {
-        const loserValue = (loser as Record<string, unknown>)[field];
-        if (typeof loserValue === "string" && loserValue.trim()) {
-          // $max on strings won't work as intended; use conditional update via pipeline
-          mergeUpdate[`_mergeCandidate_${field}`] = loserValue;
-        }
-      }
-
-      if (Object.keys(mergeUpdate).length > 0) {
-        // Use aggregation pipeline update to only fill in fields that are empty on keeper.
-        const fieldsToMerge = userNoteFields.filter(
-          (f) => mergeUpdate[`_mergeCandidate_${f}`]
-        );
-        const pipelineUpdate = fieldsToMerge.map((field) => ({
-          $set: {
-            [field]: {
-              $cond: [
-                { $gt: [{ $strLenCP: { $ifNull: [`$${field}`, ""] } }, 0] },
-                `$${field}`, // keeper already has content — keep it
-                mergeUpdate[`_mergeCandidate_${field}`], // keeper is empty — take loser's
-              ],
-            },
-          },
-        }));
-
-        if (pipelineUpdate.length > 0) {
-          // Find the keeper by looking up the problemKey from the loser
-          await Problem.findOneAndUpdate(
-            { problemKey: loser.problemKey, _id: { $nin: duplicateIdsToDelete } },
-            pipelineUpdate,
-          );
-        }
-      }
-
-      // Reassign the loser's activities to the keeper to preserve history.
-      // Look up the keeper directly — it's the problem with the same problemKey
-      // that is NOT in the delete list (already updated via dedupeWrites above).
-      const keeper = await Problem.findOne({
-        problemKey: loser.problemKey,
-        _id: { $nin: duplicateIdsToDelete },
-      }).select("_id").lean() as { _id: unknown } | null;
-
-      if (keeper) {
-        await Activity.updateMany(
-          { problem: loser._id },
-          { $set: { problem: keeper._id } }
-        );
-      }
-    }
-
-    await Problem.deleteMany({ _id: { $in: duplicateIdsToDelete } });
-  }
-
-  const operations = seededDefinitions.map((seed) => ({
-    updateOne: {
-      filter: { problemKey: seed.problemKey },
-      update: {
-        $set: {
-          problemKey: seed.problemKey,
-          isSeeded: true,
-          problemSet: seed.problemSet,
-          platformName: seed.platformName,
-          platformUrl: seed.platformUrl,
-          roadmapSection: seed.roadmapSection ?? "",
-          roadmapSectionOrder: seed.roadmapSectionOrder ?? 999,
-          roadmapOrder: seed.roadmapOrder ?? 999,
-          difficulty: seed.difficulty,
-          pattern: seed.pattern ?? "",
-          rating: seed.rating ?? 0,
-        },
-        $setOnInsert: {
-          title: seed.title,
-          topic: seed.topicId,
-          status: seed.status,
-          shortNote: seed.shortNote,
-          longNote: seed.longNote,
-          tags: seed.tags,
-          priority: seed.priority,
-          isPinned: seed.isPinned,
-          revisionCount: 0,
-          revisionStage: 0,
-          solvedAt: seed.status === "solved" ? new Date() : undefined,
-          revisitAt: seed.status === "revisit" ? new Date() : undefined,
-          lastRevisionAt: isRevisionActiveStatus(seed.status) ? new Date() : undefined,
-          nextRevisionAt:
-            isRevisionActiveStatus(seed.status) ? addDays(new Date(), revisionIntervalsDays[0] ?? 1) : undefined,
-        },
-      },
-      upsert: true,
-    },
-  }));
-
-  if (operations.length > 0) {
-    await Problem.bulkWrite(operations);
-  }
-
-  // Log any seeded problems that will be deleted BEFORE actually removing them.
-  // This makes it safe to catch accidental deletions from seed file typos or removals.
-  const staleSeededProblems = await Problem.find(
-    { isSeeded: true, problemKey: { $nin: seededKeys } },
-    { title: 1, problemKey: 1 }
-  ).lean();
-
-  if (staleSeededProblems.length > 0) {
-    if (process.env.ALLOW_SEED_DELETION === "true") {
-      console.warn(
-        `[ensureSeedProblems] ALLOW_SEED_DELETION=true — deleting ${staleSeededProblems.length} stale seeded problem(s) no longer in seed file:`,
-        staleSeededProblems.map((p) => `"${p.title}" (${p.problemKey})`).join(", ")
-      );
-      await Problem.deleteMany({
-        isSeeded: true,
-        problemKey: { $nin: seededKeys },
-      });
-    } else {
-      console.warn(
-        `[ensureSeedProblems] Found ${staleSeededProblems.length} seeded problem(s) no longer in seed file (NOT deleted — set ALLOW_SEED_DELETION=true to enable):`,
-        staleSeededProblems.map((p) => `"${p.title}" (${p.problemKey})`).join(", ")
-      );
-    }
-  }
+  if (writes.length) await Problem.bulkWrite(writes);
 }
 
 let memoryGeneralNotes: GeneralNote[] = generalNoteSeeds.map((seed, idx) => ({
@@ -1399,6 +927,49 @@ let memoryGeneralNotes: GeneralNote[] = generalNoteSeeds.map((seed, idx) => ({
   createdAt: new Date(),
   updatedAt: new Date(),
 }));
+
+function seedLocalDemo(now: Date) {
+  const byKey = new Map(memoryProblems.map((problem) => [problem.problemKey, problem]));
+  for (const attempt of demoPractice) {
+    const problem = byKey.get(problemKeyForSeed(attempt.topic, attempt.title));
+    if (!problem) throw new Error(`Missing demo problem: ${attempt.topic} / ${attempt.title}`);
+
+    const solvedAt = addDays(now, -attempt.solvedDaysAgo);
+    problem.status = "solved";
+    problem.solvedAt = solvedAt;
+    problem.updatedAt = solvedAt;
+    problem.createdAt = solvedAt;
+    problem.rating = attempt.rating ?? 0;
+    if (attempt.rating) {
+      problem.confidence = attempt.rating >= 8 ? "independent" : attempt.rating >= 6 ? "with-hints" : "needs-practice";
+    }
+    problem.isPinned = attempt.pinned ?? problem.isPinned;
+    problem.shortNote = attempt.shortNote ?? problem.shortNote;
+    problem.longNote = attempt.longNote ?? problem.longNote;
+    problem.codeSnippet = attempt.codeSnippet ?? problem.codeSnippet;
+    problem.mistakeLog = attempt.mistakeLog ?? problem.mistakeLog;
+    initializeRevisionSchedule(problem, solvedAt);
+    appendMemoryActivity(problem, "solved", solvedAt);
+
+    for (const daysAgo of attempt.reviews ?? []) {
+      const reviewedAt = addDays(now, -daysAgo);
+      advanceRevisionSchedule(problem, reviewedAt);
+      appendMemoryActivity(problem, "revision", reviewedAt);
+      problem.updatedAt = reviewedAt;
+    }
+    if (attempt.revisitDaysAgo !== undefined) {
+      const revisitAt = addDays(now, -attempt.revisitDaysAgo);
+      problem.status = "revisit";
+      problem.revisitAt = revisitAt;
+      appendMemoryActivity(problem, "revisit", revisitAt);
+      if (revisitAt > problem.updatedAt) problem.updatedAt = revisitAt;
+    }
+  }
+
+  memoryGeneralNotes.unshift(...demoNotes.map((note) => ({
+    ...note, createdAt: addDays(now, -7), updatedAt: addDays(now, -1),
+  })));
+}
 
 async function ensureSeedGeneralNotes() {
   if (generalNoteSeeds.length === 0) return;
@@ -1419,94 +990,20 @@ function statusFromValue(value: unknown): ProblemStatus | "" {
     : "";
 }
 
-async function recordMongoActivity(problem: { _id: unknown; topic: unknown }, kind: ActivityKind, occurredAt: Date) {
-  try {
-    const when = coerceDate(occurredAt);
+async function recordMongoActivity(
+  problem: { _id: unknown; topic: unknown }, kind: ActivityKind, occurredAt: Date, timeZone?: string,
+) {
+  const day = studyDayKey(occurredAt, timeZone);
+  const nearby = await Activity.find({
+    problem: problem._id, kind, occurredAt: studyDaySearchWindow(occurredAt),
+  }).select("_id occurredAt").lean();
+  const existing = nearby.find((entry) => studyDayKey(entry.occurredAt, timeZone) === day);
+  if (existing) return existing._id;
 
-    // Use a day-level window for deduplication (same as POST /api/activity route).
-    // Atomic upsert replaces the old find-then-create pattern which had a TOCTOU
-    // race: two concurrent calls could both find nothing and both insert a duplicate.
-    const dayStart = new Date(when);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(when);
-    dayEnd.setHours(23, 59, 59, 999);
-
-    await Activity.updateOne(
-      {
-        problem: problem._id,
-        kind,
-        occurredAt: { $gte: dayStart, $lte: dayEnd },
-      },
-      {
-        $setOnInsert: {
-          problem: problem._id,
-          topic: problem.topic,
-          kind,
-          occurredAt: when,
-        },
-      },
-      { upsert: true }
-    );
-  } catch (err) {
-    // Activity recording is secondary to problem state. Log the failure for
-    // observability but never let it crash or roll back the primary request.
-    console.error("[recordMongoActivity] Failed to record activity — problem data is safe:", err);
-  }
-}
-
-async function backfillRevisionSchedules() {
-  const problems = await Problem.find({
-    status: { $in: ["solved", "revisit"] },
-    $or: [
-      { lastRevisionAt: { $exists: false } },
-      { lastRevisionAt: null },
-      { nextRevisionAt: { $exists: false }, revisionCompletedAt: { $exists: false } },
-      { nextRevisionAt: null, revisionCompletedAt: null },
-    ],
-  });
-
-  if (problems.length === 0) return;
-
-  const writes = problems.map((problem) => {
-    startRevisionSchedule(problem);
-    return {
-      updateOne: {
-        filter: { _id: problem._id },
-        update: {
-          $set: {
-            lastRevisionAt: problem.lastRevisionAt,
-            nextRevisionAt: problem.nextRevisionAt,
-            revisionStage: problem.revisionStage,
-            revisionCount: problem.revisionCount,
-          },
-        },
-      },
-    };
-  });
-
-  await Problem.bulkWrite(writes);
-}
-
-async function ensureActivityHistory() {
-  const problems = await Problem.find().select("_id topic status solvedAt revisitAt lastRevisionAt revisionCompletedAt updatedAt");
-
-  for (const problem of problems) {
-    if (problem.solvedAt) {
-      await recordMongoActivity(problem, "solved", problem.solvedAt);
-    } else if (problem.status === "solved") {
-      await recordMongoActivity(problem, "solved", coerceDate(problem.updatedAt));
-    }
-    if (problem.revisitAt) {
-      await recordMongoActivity(problem, "revisit", problem.revisitAt);
-    } else if (problem.status === "revisit") {
-      await recordMongoActivity(problem, "revisit", coerceDate(problem.updatedAt));
-    }
-    if (problem.revisionCompletedAt) {
-      await recordMongoActivity(problem, "revision", problem.revisionCompletedAt);
-    } else if (problem.lastRevisionAt && !problem.solvedAt && !problem.revisitAt) {
-      await recordMongoActivity(problem, "revision", problem.lastRevisionAt);
-    }
-  }
+  const key = JSON.stringify([String(problem._id), kind, day]);
+  const id = new mongoose.Types.ObjectId(crypto.createHash("sha256").update(key).digest().subarray(0, 12));
+  await Activity.updateOne({ _id: id }, { $setOnInsert: { problem: problem._id, topic: problem.topic, kind, occurredAt } }, { upsert: true });
+  return id;
 }
 
 app.get(
@@ -1520,15 +1017,13 @@ app.get(
     }
 
     const [topics, counts] = await Promise.all([
-      Topic.find({ problemSet }).sort({ order: 1 }).lean(),
+      Topic.find(curriculumFilter(problemSet)).sort({ order: 1 }).lean(),
       Problem.aggregate([
         {
           // Filter to only the requested problemSet before grouping.
           // Previously missing, causing counts to include problems from ALL sets.
           $match:
-            problemSet === "set1"
-              ? { $or: [{ problemSet: "set1" }, { problemSet: { $exists: false } }, { problemSet: null }] }
-              : { problemSet },
+            curriculumFilter(problemSet),
         },
         {
           $group: {
@@ -1577,7 +1072,7 @@ app.get(
           if (problem.topic.problemSet !== problemSet) return false;
           if (seen.has(problem._id)) return false;
           seen.add(problem._id);
-          const matchesTopic = !topic || Boolean(search) || problem.topic._id === topic || problem.topic.slug === topic;
+          const matchesTopic = !topic || problem.topic._id === topic || problem.topic.slug === topic;
           const matchesDifficulty = !difficulty || problem.difficulty === difficulty;
           const matchesStatus = !status || problem.status === status;
           return matchesTopic && matchesDifficulty && matchesStatus && matchesMemorySearch(problem, search);
@@ -1591,10 +1086,8 @@ app.get(
     }
 
     const filter: Record<string, unknown> =
-      problemSet === "set1"
-        ? { $or: [{ problemSet: "set1" }, { problemSet: { $exists: false } }, { problemSet: null }] }
-        : { problemSet };
-    if (topic && !search) {
+      curriculumFilter(problemSet);
+    if (topic) {
       filter.topic = topic;
     }
     if (difficulty) {
@@ -1604,26 +1097,27 @@ app.get(
       filter.status = status;
     }
     if (search) {
-      filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { shortNote: { $regex: search, $options: "i" } },
-        { longNote: { $regex: search, $options: "i" } },
-        { mistakeLog: { $regex: search, $options: "i" } },
-        { mistakeTrigger: { $regex: search, $options: "i" } },
-        { mistakeReason: { $regex: search, $options: "i" } },
-        { mistakeFix: { $regex: search, $options: "i" } },
-        { invariant: { $regex: search, $options: "i" } },
-        { compareBruteForce: { $regex: search, $options: "i" } },
-        { compareOptimized: { $regex: search, $options: "i" } },
-        { compareWhyBetter: { $regex: search, $options: "i" } },
-        { pattern: { $regex: search, $options: "i" } },
-        { platformName: { $regex: search, $options: "i" } },
-        { tags: { $regex: search, $options: "i" } },
-      ];
+      const escaped = literalSearch(search);
+      filter.$and = [{ $or: [
+        { title: { $regex: escaped, $options: "i" } },
+        { shortNote: { $regex: escaped, $options: "i" } },
+        { longNote: { $regex: escaped, $options: "i" } },
+        { mistakeLog: { $regex: escaped, $options: "i" } },
+        { mistakeTrigger: { $regex: escaped, $options: "i" } },
+        { mistakeReason: { $regex: escaped, $options: "i" } },
+        { mistakeFix: { $regex: escaped, $options: "i" } },
+        { invariant: { $regex: escaped, $options: "i" } },
+        { compareBruteForce: { $regex: escaped, $options: "i" } },
+        { compareOptimized: { $regex: escaped, $options: "i" } },
+        { compareWhyBetter: { $regex: escaped, $options: "i" } },
+        { pattern: { $regex: escaped, $options: "i" } },
+        { platformName: { $regex: escaped, $options: "i" } },
+        { tags: { $regex: escaped, $options: "i" } },
+      ] }];
     }
 
     const query = Problem.find(filter)
-      .populate("topic", "name slug order targetCount description accent")
+      .populate("topic", brief ? "name slug order accent" : "name slug order targetCount description accent")
       .sort({ roadmapSectionOrder: 1, roadmapOrder: 1, isPinned: -1, priority: -1, updatedAt: -1 });
 
 
@@ -1633,7 +1127,7 @@ app.get(
       // The note content fields are deleted from the response before sending — they are
       // fetched purely to compute the boolean flag and never reach the client.
       query.select(
-        "problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt prerequisites tags priority isPinned updatedAt"
+        "problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating confidence revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt tags priority isPinned updatedAt"
       );
     }
 
@@ -1707,7 +1201,13 @@ app.get(
   asyncHandler(async (req, res) => {
     const topic = normalizeSearch(req.query.topic);
     const problemSet = normalizeSearch(req.query.set);
-    const limit = Math.min(Math.max(Number(req.query.limit) || 1000, 1), 5000);
+    const limit = Math.min(Math.max(Math.trunc(Number(req.query.limit)) || 1000, 1), 5000);
+    const cursor = normalizeSearch(req.query.cursor);
+    const cursorDate = cursor ? new Date(cursor.slice(0, 24)) : null;
+    const cursorId = cursor.slice(25);
+    if (cursorDate && (!Number.isFinite(cursorDate.getTime()) || !cursorId || (storageMode === "mongo" && !mongoose.isObjectIdOrHexString(cursorId)))) {
+      res.status(400).json({ message: "Invalid activity cursor." }); return;
+    }
 
     if (storageMode === "memory") {
       const problemIdsForSet = problemSet
@@ -1716,13 +1216,13 @@ app.get(
       const activities = memoryActivities
         .filter((activity) => !topic || activity.topicId === topic)
         .filter((activity) => !problemIdsForSet || problemIdsForSet.has(activity.problemId))
-        .slice()
-        .sort((left, right) => right.occurredAt.getTime() - left.occurredAt.getTime())
-        .slice(0, limit)
-        .map(toMemoryActivityResponse)
-        .filter(Boolean);
+        .filter(row => !cursorDate || row.occurredAt < cursorDate || (+row.occurredAt === +cursorDate && row._id < cursorId))
+        .sort((a, b) => +b.occurredAt - +a.occurredAt || (a._id < b._id ? 1 : -1))
+        .slice(0, limit);
 
-      res.json({ activities });
+      const last = activities.at(-1);
+      const nextCursor = activities.length === limit && last ? last.occurredAt.toISOString() + "|" + last._id : null;
+      res.json({ activities: activities.map(toMemoryActivityResponse).filter(Boolean), nextCursor });
       return;
     }
 
@@ -1736,18 +1236,22 @@ app.get(
       const cachedIds = topicIdsBySet.get(problemSet);
       const topicIds = cachedIds && cachedIds.length > 0
         ? cachedIds
-        : await Topic.find({ problemSet }).distinct("_id").then((ids) => ids.map(String));
-      filter.topic = topic ? topic : { $in: topicIds };
+        : await Topic.find(curriculumFilter(problemSet)).distinct("_id").then((ids) => ids.map(String));
+      filter.topic = { $in: topic ? topicIds.filter(id => id === topic) : topicIds };
     }
 
+    if (cursorDate) filter.$or = [{ occurredAt: { $lt: cursorDate } }, { occurredAt: cursorDate, _id: { $lt: cursorId } }];
     const activities = await Activity.find(filter)
-      .sort({ occurredAt: -1 })
+      .sort({ occurredAt: -1, _id: -1 })
       .limit(limit)
       .populate("problem", "_id title difficulty platformName")
       .populate("topic", "_id name")
       .lean();
 
-    res.json({ activities });
+    const last = activities.at(-1);
+    const nextCursor = activities.length === limit && last
+      ? last.occurredAt.toISOString() + "|" + last._id : null;
+    res.json({ activities: activities.filter((activity) => activity.problem && activity.topic), nextCursor });
   })
 );
 
@@ -1758,6 +1262,7 @@ app.post(
     const kind: ActivityKind | undefined =
       body.kind === "solved" || body.kind === "revision" || body.kind === "revisit" ? body.kind : undefined;
     const occurredAt = toValidDate(body.occurredAt) ?? new Date();
+    if (occurredAt.getTime() > Date.now() + 60_000) { res.status(400).json({ message: "Activity cannot be in the future." }); return; }
     const problemId: string | undefined = typeof body.problemId === "string" ? body.problemId : undefined;
     const topicId: string | undefined = typeof body.topicId === "string" ? body.topicId : undefined;
 
@@ -1765,12 +1270,6 @@ app.post(
       res.status(400).json({ message: "Missing required fields: problemId, topicId, kind" });
       return;
     }
-
-    // Day-level dedup: one record per (problem, kind, calendar day)
-    const dayStart = new Date(occurredAt);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(occurredAt);
-    dayEnd.setHours(23, 59, 59, 999);
 
     // Validate ObjectId format before hitting Mongo — invalid IDs throw a
     // CastError that surfaces as a 500 rather than a descriptive 400.
@@ -1786,54 +1285,17 @@ app.post(
         return;
       }
 
-      const existing = memoryActivities.find(
-        (entry) =>
-          entry.problemId === problemId &&
-          entry.kind === kind &&
-          entry.occurredAt >= dayStart &&
-          entry.occurredAt <= dayEnd
-      );
-
-      if (existing) {
-        res.json({ activity: toMemoryActivityResponse(existing) });
-        return;
-      }
-
-      appendMemoryActivity(problem, kind, occurredAt);
-      const created = memoryActivities.find(
-        (entry) =>
-          entry.problemId === problemId &&
-          entry.kind === kind &&
-          entry.occurredAt >= dayStart &&
-          entry.occurredAt <= dayEnd
-      );
-      res.json({ activity: created ? toMemoryActivityResponse(created) : null });
+      if (problem.topic._id !== topicId) { res.status(400).json({ message: "Problem and topic must match." }); return; }
+      const activity = appendMemoryActivity(problem, kind, occurredAt, res.locals.studyTimeZone);
+      res.json({ activity: toMemoryActivityResponse(activity) });
       return;
     }
 
     // MongoDB: find or create by (problem, kind, day window)
-    const existing = await Activity.findOne({
-      problem: problemId,
-      kind,
-      occurredAt: { $gte: dayStart, $lte: dayEnd },
-    })
-      .populate("problem", "_id title difficulty platformName")
-      .populate("topic", "_id name")
-      .lean();
-
-    if (existing) {
-      res.json({ activity: existing });
-      return;
-    }
-
-    const created = await Activity.create({
-      problem: problemId,
-      topic: topicId,
-      kind,
-      occurredAt,
-    });
-
-    const populated = await Activity.findById(created._id)
+    const parentProblem = await Problem.findOne({ _id: problemId, topic: topicId }).select("_id topic");
+    if (!parentProblem) { res.status(400).json({ message: "Problem and topic must match." }); return; }
+    const activityId = await recordMongoActivity(parentProblem, kind, occurredAt, res.locals.studyTimeZone);
+    const populated = await Activity.findById(activityId)
       .populate("problem", "_id title difficulty platformName")
       .populate("topic", "_id name")
       .lean();
@@ -1870,18 +1332,12 @@ app.get(
     // Filter by problemSet — "set1" is the default and may have documents
     // without a problemSet field (legacy), so include those too.
     const setFilter =
-      problemSet === "set1"
-        ? { $or: [{ problemSet: "set1" }, { problemSet: { $exists: false } }, { problemSet: null }] }
-        : { problemSet };
+      curriculumFilter(problemSet);
 
-    const [totalProblems, solvedProblems, revisitProblems, unsolvedProblems, skippedProblems] =
-      await Promise.all([
-        Problem.countDocuments(setFilter),
-        Problem.countDocuments({ ...setFilter, status: "solved" }),
-        Problem.countDocuments({ ...setFilter, status: "revisit" }),
-        Problem.countDocuments({ ...setFilter, status: "unsolved" }),
-        Problem.countDocuments({ ...setFilter, status: "skipped" }),
-      ]);
+    const counts = await Problem.aggregate([{ $match: setFilter }, { $group: { _id: "$status", count: { $sum: 1 } } }]);
+    const byStatus = Object.fromEntries(counts.map(row => [row._id, row.count]));
+    const totalProblems = counts.reduce((sum, row) => sum + row.count, 0);
+    const { solved: solvedProblems = 0, revisit: revisitProblems = 0, unsolved: unsolvedProblems = 0, skipped: skippedProblems = 0 } = byStatus;
 
     res.json({
       stats: {
@@ -1901,12 +1357,11 @@ app.post(
     const {
       title,
       topicId,
-      problemSet,
       roadmapSection = "",
       platformName,
       platformUrl,
-      difficulty,
-      status,
+      difficulty = "Easy",
+      status = "unsolved",
       pattern = "",
       rating = 0,
       shortNote = "",
@@ -1937,7 +1392,7 @@ app.post(
       const now = new Date();
       const isSolvedLike = isRevisionActiveStatus(status);
       const problem: MemoryProblem = {
-        _id: memoryProblemId(topic.slug, title),
+        _id: crypto.randomUUID(),
         problemKey: problemKeyForSeed(topic.slug, title),
         isSeeded: false,
         title,
@@ -1969,7 +1424,7 @@ app.post(
         solvedAt: status === "solved" ? now : undefined,
         revisitAt: status === "revisit" ? now : undefined,
         lastRevisionAt: isSolvedLike ? now : undefined,
-        nextRevisionAt: isSolvedLike ? addDays(now, revisionIntervalsDays[0] ?? 1) : undefined,
+        nextRevisionAt: isSolvedLike ? addDays(now, req.body.srsIntervals?.[0] ?? revisionIntervalsDays[0] ?? 1) : undefined,
         revisionCompletedAt: undefined,
         tags,
         priority,
@@ -1978,12 +1433,12 @@ app.post(
         updatedAt: now,
       };
 
-      memoryProblems = [problem, ...memoryProblems.filter((entry) => entry._id !== problem._id)];
+      memoryProblems.unshift(problem);
       if (problem.solvedAt) {
-        appendMemoryActivity(problem, "solved", problem.solvedAt);
+        appendMemoryActivity(problem, "solved", problem.solvedAt, res.locals.studyTimeZone);
       }
       if (problem.revisitAt) {
-        appendMemoryActivity(problem, "revisit", problem.revisitAt);
+        appendMemoryActivity(problem, "revisit", problem.revisitAt, res.locals.studyTimeZone);
       }
       res.status(201).json({ problem: toMemoryProblemResponse(problem) });
       return;
@@ -1994,12 +1449,13 @@ app.post(
     const solvedAt = status === "solved" ? now : undefined;
     const revisitAt = status === "revisit" ? now : undefined;
 
+    const parentTopic = await Topic.findById(topicId).select("problemSet").lean<{ problemSet: string }>();
+    if (!parentTopic) { res.status(400).json({ message: "Topic not found" }); return; }
     const created = await Problem.create({
       title,
       topic: topicId,
-      // Explicit problemSet so user-added problems land in the correct set.
-      // Falls back to "set1" (schema default) if the client didn't send one.
-      problemSet: typeof problemSet === "string" && problemSet ? problemSet : "set1",
+      // The parent topic owns the curriculum.
+      problemSet: parentTopic.problemSet || "set1",
       roadmapSection,
       platformName,
       platformUrl,
@@ -2028,14 +1484,14 @@ app.post(
       solvedAt,
       revisitAt,
       lastRevisionAt: isSolvedLike ? now : undefined,
-      nextRevisionAt: isSolvedLike ? addDays(now, revisionIntervalsDays[0] ?? 1) : undefined,
+      nextRevisionAt: isSolvedLike ? addDays(now, req.body.srsIntervals?.[0] ?? revisionIntervalsDays[0] ?? 1) : undefined,
     });
 
     if (created.solvedAt) {
-      await recordMongoActivity(created, "solved", created.solvedAt);
+      await recordMongoActivity(created, "solved", created.solvedAt, res.locals.studyTimeZone);
     }
     if (created.revisitAt) {
-      await recordMongoActivity(created, "revisit", created.revisitAt);
+      await recordMongoActivity(created, "revisit", created.revisitAt, res.locals.studyTimeZone);
     }
 
     const populated = await created.populate("topic");
@@ -2059,7 +1515,8 @@ app.patch(
       const now = new Date();
 
       const nextTopicId = typeof next.topicId === "string" ? next.topicId : problem.topic._id;
-      const nextTopic = memoryTopicsById.get(nextTopicId) ?? problem.topic;
+      const nextTopic = memoryTopicsById.get(nextTopicId);
+      if (!nextTopic) { res.status(400).json({ message: "Topic not found" }); return; }
 
       Object.assign(problem, {
         title: next.title ?? problem.title,
@@ -2071,6 +1528,7 @@ app.patch(
         status: next.status ?? problem.status,
         pattern: next.pattern ?? problem.pattern,
         rating: typeof next.rating === "number" ? next.rating : problem.rating,
+        confidence: next.confidence === undefined ? problem.confidence : next.confidence,
         shortNote: next.shortNote ?? problem.shortNote,
         longNote: next.longNote ?? problem.longNote,
         codeSnippet: next.codeSnippet ?? problem.codeSnippet,
@@ -2090,25 +1548,21 @@ app.patch(
         updatedAt: now,
       });
 
-      syncRevisionScheduleForStatus(problem, previousStatus, now);
-
-      // Guard solvedAt/revisitAt BEFORE applyRevisionProgressPatch for the same
-      // reason as the Mongo branch — so a null in the patch body can't clear a
-      // timestamp that was just established by the status transition.
-      if (problem.status === "solved" && previousStatus !== "solved") {
-        problem.solvedAt = problem.solvedAt ?? now;
-      }
-      if (problem.status === "revisit" && previousStatus !== "revisit") {
-        problem.revisitAt = problem.revisitAt ?? now;
-      }
+      syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
 
       applyRevisionProgressPatch(problem, next);
-
       if (problem.status === "solved" && previousStatus !== "solved") {
-        appendMemoryActivity(problem, "solved", problem.solvedAt ?? now);
+        problem.solvedAt = toValidDate(next.solvedAt) ?? now;
       }
       if (problem.status === "revisit" && previousStatus !== "revisit") {
-        appendMemoryActivity(problem, "revisit", problem.revisitAt ?? now);
+        problem.revisitAt = toValidDate(next.revisitAt) ?? now;
+      }
+
+      if (problem.status === "solved" && previousStatus !== "solved") {
+        appendMemoryActivity(problem, "solved", problem.solvedAt ?? now, res.locals.studyTimeZone);
+      }
+      if (problem.status === "revisit" && previousStatus !== "revisit") {
+        appendMemoryActivity(problem, "revisit", problem.revisitAt ?? now, res.locals.studyTimeZone);
       }
 
       memoryProblems[problemIndex] = problem;
@@ -2129,7 +1583,8 @@ app.patch(
     // Validate topicId if provided — an invalid ObjectId would cause populate("topic")
     // to return null, silently corrupting the topic reference and crashing the client.
     if (next.topicId) {
-      const topicExists = await Topic.exists({ _id: next.topicId });
+      const topicExists = await Topic.findById(next.topicId).select("problemSet").lean<{ problemSet: string }>();
+      if (topicExists) problem.problemSet = topicExists.problemSet || "set1";
       if (!topicExists) {
         res.status(400).json({ message: "Topic not found" });
         return;
@@ -2146,6 +1601,7 @@ app.patch(
       status: next.status ?? problem.status,
       pattern: next.pattern ?? problem.pattern,
       rating: typeof next.rating === "number" ? next.rating : problem.rating,
+      confidence: next.confidence === undefined ? problem.confidence : next.confidence,
       shortNote: next.shortNote ?? problem.shortNote,
       longNote: next.longNote ?? problem.longNote,
       codeSnippet: next.codeSnippet ?? problem.codeSnippet,
@@ -2164,30 +1620,25 @@ app.patch(
       isPinned: typeof next.isPinned === "boolean" ? next.isPinned : problem.isPinned,
     });
 
-    syncRevisionScheduleForStatus(problem, previousStatus, now);
-
-    // Set solvedAt/revisitAt BEFORE applyRevisionProgressPatch so the guard
-    // below runs first. If a client sends { status: "solved", solvedAt: null }
-    // in the same request, applyRevisionProgressPatch would clear it — but the
-    // guard here correctly re-sets it to `now` since it runs first.
-    if (problem.status === "solved" && previousStatus !== "solved") {
-      problem.solvedAt = problem.solvedAt ?? now;
-    }
-    if (problem.status === "revisit" && previousStatus !== "revisit") {
-      problem.revisitAt = problem.revisitAt ?? now;
-    }
+    syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
 
     applyRevisionProgressPatch(problem, next);
+    if (problem.status === "solved" && previousStatus !== "solved") {
+      problem.solvedAt = toValidDate(next.solvedAt) ?? now;
+    }
+    if (problem.status === "revisit" && previousStatus !== "revisit") {
+      problem.revisitAt = toValidDate(next.revisitAt) ?? now;
+    }
 
     // Save BEFORE recording activity so an orphan activity is never written
     // when problem.save() fails (e.g. validation error or Mongo write conflict).
     await problem.save();
 
     if (problem.status === "solved" && previousStatus !== "solved") {
-      await recordMongoActivity(problem, "solved", problem.solvedAt ?? now);
+      await recordMongoActivity(problem, "solved", problem.solvedAt ?? now, res.locals.studyTimeZone);
     }
     if (problem.status === "revisit" && previousStatus !== "revisit") {
-      await recordMongoActivity(problem, "revisit", problem.revisitAt ?? now);
+      await recordMongoActivity(problem, "revisit", problem.revisitAt ?? now, res.locals.studyTimeZone);
     }
 
     const populated = await problem.populate("topic");
@@ -2198,6 +1649,7 @@ app.patch(
 app.post(
   "/api/problems/:id/revision",
   asyncHandler(async (req, res) => {
+    const now = new Date();
     // Accept the frontend's active SRS preset intervals so the server advances
     // the schedule using the same cadence the user has selected (standard/aggressive/relaxed).
     // Falls back to the default [1,3,7,14,30,60] schedule if not provided.
@@ -2217,20 +1669,16 @@ app.post(
       }
 
       const problem = memoryProblems[problemIndex];
-      if (problem.status === "unsolved") {
-        problem.status = "solved";
-        problem.solvedAt = problem.solvedAt ?? new Date();
-      }
 
-       if (!canCompleteRevisionToday(problem)) {
+      if (!canCompleteRevisionToday(problem, now, res.locals.studyTimeZone)) {
         res.status(409).json({ message: "Revision already completed for this problem today or schedule is inactive." });
         return;
       }
 
-      advanceRevisionSchedule(problem, new Date(), srsIntervals);
+      advanceRevisionSchedule(problem, now, srsIntervals);
 
       problem.updatedAt = new Date();
-      appendMemoryActivity(problem, "revision", problem.lastRevisionAt ?? problem.updatedAt);
+      appendMemoryActivity(problem, "revision", now, res.locals.studyTimeZone);
       memoryProblems[problemIndex] = problem;
       res.json({ problem: toMemoryProblemResponse(problem) });
       return;
@@ -2242,20 +1690,15 @@ app.post(
       return;
     }
 
-    if (problem.status === "unsolved") {
-      problem.status = "solved";
-      problem.solvedAt = problem.solvedAt ?? new Date();
-    }
-
-    if (!canCompleteRevisionToday(problem)) {
+    if (!canCompleteRevisionToday(problem, now, res.locals.studyTimeZone)) {
       res.status(409).json({ message: "Revision already completed for this problem today or schedule is inactive." });
       return;
     }
 
-    advanceRevisionSchedule(problem, new Date(), srsIntervals);
+    advanceRevisionSchedule(problem, now, srsIntervals);
 
     await problem.save();
-    await recordMongoActivity(problem, "revision", problem.lastRevisionAt ?? new Date());
+    await recordMongoActivity(problem, "revision", now, res.locals.studyTimeZone);
     const populated = await problem.populate("topic");
     res.json({ problem: populated });
   })
@@ -2313,18 +1756,15 @@ app.post(
         const newNextRevisionAt = addDays(lastRev, nextIntervalDays);
         return {
           updateOne: {
-            filter: { _id: problem._id },
-            update: { $set: { nextRevisionAt: newNextRevisionAt } },
+            filter: { _id: problem._id, lastRevisionAt: problem.lastRevisionAt, nextRevisionAt: problem.nextRevisionAt },
+            update: { $set: { nextRevisionAt: newNextRevisionAt }, $inc: { __v: 1 } },
           },
         };
       })
       .filter(Boolean);
 
-    if (writes.length > 0) {
-      await Problem.bulkWrite(writes as Parameters<typeof Problem.bulkWrite>[0]);
-    }
-
-    res.json({ rescheduled: writes.length });
+    const result = writes.length ? await Problem.bulkWrite(writes as Parameters<typeof Problem.bulkWrite>[0]) : null;
+    res.json({ rescheduled: result?.modifiedCount ?? 0 });
   })
 );
 
@@ -2332,7 +1772,7 @@ app.post(
 app.post(
   "/api/problems/:id/snooze",
   asyncHandler(async (req, res) => {
-    const days = Math.min(Math.max(Number(req.body?.days) || 1, 1), 30);
+    const days = req.body?.days ?? 1;
 
     if (storageMode === "memory") {
       const problem = memoryProblems.find((entry) => entry._id === req.params.id);
@@ -2341,7 +1781,10 @@ app.post(
         return;
       }
 
-      const base = toValidDate(problem.nextRevisionAt) ?? new Date();
+      if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
+        res.status(409).json({ message: "No active revision schedule." }); return;
+      }
+      const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
       problem.nextRevisionAt = addDays(base, days);
       problem.updatedAt = new Date();
       res.json({ problem: toMemoryProblemResponse(problem) });
@@ -2354,7 +1797,10 @@ app.post(
       return;
     }
 
-    const base = toValidDate(problem.nextRevisionAt) ?? new Date();
+    if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
+        res.status(409).json({ message: "No active revision schedule." }); return;
+      }
+      const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
     problem.nextRevisionAt = addDays(base, days);
     await problem.save();
     const populated = await problem.populate("topic");
@@ -2378,25 +1824,24 @@ app.delete(
       return;
     }
 
-    const toDelete = await Problem.findById(req.params.id).populate("topic").lean();
+    const toDelete = await Problem.findById(req.params.id).populate("topic").lean<{ _id: unknown; __v?: number | null }>();
     if (!toDelete) {
       res.status(404).json({ message: "Problem not found" });
       return;
     }
 
     // Archive full problem document before deletion — allows manual recovery.
-    // Non-blocking: if archiving fails, we log it but still proceed with deletion.
-    try {
-      await DeletedProblem.create({
+    await DeletedProblem.create({
         originalId: String(req.params.id),
         deletedAt: new Date(),
         document: toDelete,
       });
-    } catch (archiveErr) {
-      console.error("[DELETE /api/problems/:id] Failed to archive problem before deletion:", archiveErr);
+    const version = toDelete.__v === undefined ? { $exists: false } : toDelete.__v;
+    const deleted = await Problem.deleteOne({ _id: toDelete._id, __v: version });
+    if (!deleted.deletedCount) {
+      res.status(409).json({ message: "The problem changed. Refresh before deleting it." });
+      return;
     }
-
-    await Problem.findByIdAndDelete(req.params.id);
     await Activity.deleteMany({ problem: req.params.id });
 
     res.json({ message: "Problem deleted" });
@@ -2549,7 +1994,7 @@ app.patch(
       return;
     }
 
-    const updated = await GeneralNoteModelExport.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true }).lean();
+    const updated = await GeneralNoteModelExport.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true }).lean();
     if (!updated) {
       res.status(404).json({ message: "Note not found" });
       return;
@@ -2584,14 +2029,18 @@ app.delete(
   })
 );
 
-app.get("/api/health", (_req, res) => {
-  res.status(databaseReady ? 200 : 503).json({
-    ok: true,
+app.get("/api/health", async (_req, res) => {
+  await ensureStorage();
+  const ready = databaseReady && (storageMode === "memory" || mongoose.connection.readyState === 1);
+  res.status(ready ? 200 : 503).json({
+    ok: ready,
     storageMode,
-    databaseReady,
-    databaseError: databaseError || undefined,
+    databaseReady: ready,
+
   });
 });
+
+app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found." }));
 
 if (existsSync(clientDist)) {
   app.use(express.static(clientDist));
@@ -2607,15 +2056,32 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
-    const message = err instanceof Error ? err.message : "Internal server error";
-    console.error(err);
-    res.status(500).json({ message });
+    const failure = err as { name?: string; status?: number; code?: number };
+    if (failure.name === "VersionError" || failure.code === 11000) {
+      res.status(409).json({ message: "The record changed. Refresh and try again." }); return;
+    }
+    if (failure.name === "CastError" || failure.name === "ValidationError" || failure.status === 400) {
+      res.status(400).json({ message: "Invalid request. Check the fields and try again." }); return;
+    }
+    if (failure.status === 413) { res.status(413).json({ message: "Request is too large." }); return; }
+    if (config.mongoUri && (mongoose.connection.readyState !== 1 || [
+      "MongoServerSelectionError", "MongoNetworkError", "MongoNetworkTimeoutError", "PoolClearedError",
+    ].includes(failure.name ?? ""))) {
+      res.status(503).json({ message: "Workspace storage is temporarily unavailable. Try again." });
+      return;
+    }
+    console.error("Workspace API request failed");
+    res.status(500).json({ message: "Could not complete the request. Try again." });
   }
 );
 
-if (!process.env.VERCEL) {
-  app.listen(port, () => {
-    console.log(`API running on port ${port}`);
+const isStandalone = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isStandalone && !config.vercel && process.env.NODE_ENV !== "test") {
+  const host = config.demo ? "127.0.0.1" : undefined;
+  const listener = app.listen({ port, host }, (error?: Error) => {
+    if (error) { console.error("Could not start the API listener."); process.exitCode = 1; return; }
+    const address = listener.address();
+    if (address && typeof address === "object") console.log(`API running on port ${address.port}`);
   });
 }
 

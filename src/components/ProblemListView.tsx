@@ -94,21 +94,21 @@ export function ProblemListView({
     <>
       <section className="filters">
         <input
-          className="search-input"
-          placeholder="Search problem, note, platform, or tag..."
+          aria-label="Search problems" className="search-input"
+          placeholder="Search title, pattern, platform or tag…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
 
         <select value={sortByFilter} onChange={(event) => setSortByFilter(event.target.value as SortByOption)} title="Sort solving order">
-          <option value="optimal">🎯 Optimal Order (Best Sequence)</option>
-          <option value="status">📌 Unsolved First</option>
-          <option value="difficulty">⚡ Difficulty (Easy → Hard)</option>
-          <option value="rating">⭐ Highest Importance</option>
-          <option value="title">🔤 Title (A-Z)</option>
+          <option value="optimal">Roadmap order</option>
+          <option value="status">Unsolved first</option>
+          <option value="difficulty">Difficulty</option>
+          <option value="rating">Importance</option>
+          <option value="title">Title A–Z</option>
         </select>
 
-        <select value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value as Difficulty | "all")}>
+        <select aria-label="Difficulty" value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value as Difficulty | "all")}>
           <option value="all">All difficulty</option>
           <option value="Easy">Easy</option>
           <option value="Medium">Medium</option>
@@ -130,16 +130,16 @@ export function ProblemListView({
       <section className="problem-list">
         <div className="section-heading">
           <div>
-            <p className="panel-label">Problems</p>
-            <h3>{filteredProblemCount} records</h3>
+            <h3>Problem library</h3>
+            <span className="section-note">{filteredProblemCount} problems</span>
           </div>
           <span className="section-note">{selectedTopicName ?? (selectedTopic === "revision" ? "Revision Queue" : "All")}</span>
         </div>
 
         {loading ? (
-          <div className="empty-state">Loading...</div>
+          <div className="empty-state loading-state" role="status">Loading problems…</div>
         ) : filteredProblemCount === 0 ? (
-          <div className="empty-state">No problems yet.</div>
+          <div className="empty-state">No matching problems. Try another search or adjust the filters.</div>
         ) : (
           <div className="problem-table-container">
             <table className="dsa-table">
@@ -149,11 +149,10 @@ export function ProblemListView({
                   <th>Problem</th>
                   <th style={{ width: "120px" }}>Importance</th>
                   <th style={{ width: "100px" }}>Workspace</th>
-                  <th style={{ width: "80px" }}>Note</th>
-                  <th style={{ width: "90px" }}>Revision</th>
+                  <th style={{ width: "80px" }}>Notes</th>
+                  <th style={{ width: "90px" }}>Bookmark</th>
                   <th style={{ width: "120px" }}>Difficulty</th>
-                  <th style={{ width: "125px" }}>Focus</th>
-                  <th style={{ width: "200px" }}>Meaning</th>
+                  <th style={{ width: "200px" }}>Study flags</th>
                   {editMode ? <th style={{ width: "90px" }}>Actions</th> : null}
                 </tr>
               </thead>
@@ -163,9 +162,9 @@ export function ProblemListView({
                       const isExpanded = expandedTopics.has(group.topicId) || Boolean(deferredSearch.trim());
                       return (
                         <Fragment key={group.topicId}>
-                          <tr className="table-topic-header-row" onClick={() => onToggleTopicExpanded(group.topicId)} style={{ cursor: "pointer" }}>
-                            <td colSpan={editMode ? 10 : 9} className="table-topic-header-cell">
-                              <div className="topic-header-content">
+                          <tr className="table-topic-header-row">
+                            <td colSpan={editMode ? 9 : 8} className="table-topic-header-cell">
+                              <button className="topic-header-content" aria-expanded={isExpanded} onClick={() => onToggleTopicExpanded(group.topicId)}>
                                 <span className="expand-arrow" style={{ color: group.accent }}>
                                   {isExpanded ? "▼" : "▶"}
                                 </span>
@@ -173,7 +172,7 @@ export function ProblemListView({
                                 <span className="topic-stats-badge">
                                   {statusFilter === "revisit" ? `${group.totalCount} Revision items` : `${group.solvedCount} / ${group.totalCount} Solved`}
                                 </span>
-                              </div>
+                              </button>
                             </td>
                           </tr>
 

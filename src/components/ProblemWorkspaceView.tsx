@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
+import type { RecallConfidence } from "../api/types";
 import type { Problem, ProblemFormState, RevisionState } from "../appTypes";
 import { PatternFamilySection, ProblemPrerequisitesSection } from "./PrerequisitesSections";
 import { ActiveRecallPanel, SectionBadge } from "./StatCards";
 import { EditableCodeBlock } from "./EditableCodeBlock";
+import { isRevisionActionable } from "../utils/storageUtils";
 
 const SUPPORTED_LANGUAGES = [
   { value: "cpp", label: "C++" },
@@ -57,6 +59,7 @@ export type ProblemWorkspaceViewProps = {
   onOpenProblemLink: (problem: Problem) => void;
   onCompleteRevision: (problem: Problem) => void;
   onOpenEditDrawer: (problem: Problem) => void;
+  onConfidenceChange: (problem: Problem, confidence: RecallConfidence | null) => Promise<void>;
   onSaveProblem: () => void;
 };
 
@@ -78,21 +81,25 @@ export function ProblemWorkspaceView({
   onOpenProblemLink,
   onCompleteRevision,
   onOpenEditDrawer,
+  onConfidenceChange,
   onSaveProblem,
 }: ProblemWorkspaceViewProps) {
   const savedAgoLabel = useRelativeTime(lastSavedAt);
+  const [savingConfidence, setSavingConfidence] = useState(false);
+  const canReview = Boolean(activeRevisionState?.isScheduled && !activeRevisionState.isComplete &&
+    isRevisionActionable(activeProblem, new Date()));
 
   // Ctrl+D — mark revision done without leaving the keyboard
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "d" && activeRevisionState?.isScheduled && !activeRevisionState.isComplete) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "d" && canReview) {
         e.preventDefault();
         if (!completingRevisionIds.has(activeProblem._id)) {
           onCompleteRevision(activeProblem);
         }
       }
     },
-    [activeProblem, activeRevisionState, completingRevisionIds, onCompleteRevision]
+    [activeProblem, canReview, completingRevisionIds, onCompleteRevision]
   );
 
   useEffect(() => {
@@ -159,7 +166,7 @@ export function ProblemWorkspaceView({
           <button className="secondary-btn" onClick={() => onOpenProblemLink(activeProblem)}>
             Practice
           </button>
-          {activeRevisionState?.isScheduled && !activeRevisionState.isComplete ? (
+          {canReview ? (
             <button
               className="secondary-btn"
               disabled={completingRevisionIds.has(activeProblem._id)}
@@ -179,6 +186,31 @@ export function ProblemWorkspaceView({
         </div>
       </div>
 
+      <section className="recall-confidence" aria-label="Recall assessment">
+        <label>
+          Recall confidence
+          <select value={activeProblem.confidence ?? ""} disabled={savingConfidence}
+            onChange={async (event) => {
+              const confidence = (event.target.value || null) as RecallConfidence | null;
+              setSavingConfidence(true);
+              try {
+                await onConfidenceChange(activeProblem, confidence);
+              } finally {
+                setSavingConfidence(false);
+              }
+            }}>
+            <option value="">Unrated</option>
+            <option value="needs-practice">Needs practice</option>
+            <option value="with-hints">Can solve with hints</option>
+            <option value="independent">Can solve independently</option>
+          </select>
+        </label>
+        <span>
+          {activeProblem.confidence === "independent" && activeProblem.revisionCount >= 2
+            ? `Independent recall · ${activeProblem.revisionCount} recorded reviews`
+            : "An honest recall check helps prioritize your revisions."}
+        </span>
+      </section>
       <div className="problem-workspace-grid">
         <div className="problem-workspace-main">
           <section className="mistake-log-block">
@@ -207,7 +239,7 @@ export function ProblemWorkspaceView({
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                   <span className="study-note-label" style={{ marginBottom: 0 }}>Code Snippet / Implementation</span>
                   <select
-                    value={form.codeSnippetLang}
+                    aria-label="Solution language" value={form.codeSnippetLang}
                     onChange={(e) => setForm((prev) => ({ ...prev, codeSnippetLang: e.target.value }))}
                     style={{
                       background: "rgba(255,255,255,0.08)",

@@ -1,3 +1,4 @@
+import { daysBetween } from "../revision";
 import { useMemo } from "react";
 import type { Problem, ActivityRecord, Difficulty } from "../appTypes";
 
@@ -20,7 +21,7 @@ function daysUntil(dateStr: string | null | undefined, now: Date): number {
   if (!dateStr) return Infinity;
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return Infinity;
-  return Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
+  return daysBetween(now, d);
 }
 
 // ─── Platform Stats ──────────────────────────────────────────────────────────
@@ -205,13 +206,35 @@ export function AnalyticsDashboard({
   problems,
   activities,
   nowDate,
+  onTopic,
 }: {
   problems: Problem[];
   activities: ActivityRecord[];
   nowDate: Date;
+  onTopic: (id: string) => void;
 }) {
+  const focusTopics = useMemo(() => {
+    const groups = new Map<string, { id: string; name: string; total: number; solved: number; revisit: number; needsPractice: number }>();
+    for (const problem of problems) {
+      const { _id: id, name } = problem.topic;
+      const row = groups.get(id) ?? { id, name, total: 0, solved: 0, revisit: 0, needsPractice: 0 };
+      row.total++;
+      if (problem.status === "solved") row.solved++;
+      if (problem.status === "revisit") row.revisit++;
+      if (problem.confidence === "needs-practice") row.needsPractice++;
+      groups.set(id, row);
+    }
+    return [...groups.values()].filter(row => row.needsPractice > 0 || (row.solved + row.revisit > 0 && row.solved < row.total))
+      .sort((a, b) => b.needsPractice - a.needsPractice || b.revisit - a.revisit || a.solved / a.total - b.solved / b.total || a.name.localeCompare(b.name)).slice(0, 5);
+  }, [problems]);
   return (
     <div className="analytics-dashboard">
+      <section className="analytics-card coverage-card">
+        <h4>Topics to revisit</h4><p className="analytics-card-sub">Prioritized by low-confidence assessments, revisit marks and incomplete coverage.</p>
+        {focusTopics.length ? focusTopics.map(row => <button key={row.id} onClick={() => onTopic(row.id)}>
+          <strong>{row.name}</strong><span>{row.needsPractice} low confidence · {row.revisit} marked · {row.solved}/{row.total} solved</span>
+        </button>) : <p className="analytics-empty">Solve a problem or mark one for revisit to see your topic priorities.</p>}
+      </section>
       <section className="analytics-card">
         <div className="analytics-card-head">
           <span className="analytics-card-icon">🏆</span>
@@ -239,7 +262,7 @@ export function AnalyticsDashboard({
           <span className="analytics-card-icon">📈</span>
           <div>
             <h4>Difficulty Progression</h4>
-            <p className="analytics-card-sub">Monthly solved count by difficulty (last 8 months)</p>
+            <p className="analytics-card-sub">Solves by difficulty in the eight most recent active months</p>
           </div>
         </div>
         <DifficultyProgressionChart activities={activities} />

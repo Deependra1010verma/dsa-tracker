@@ -33,7 +33,7 @@ export function useProblemKeyboardNavigation(options: ProblemKeyboardNavigationO
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.altKey || isInputFocused()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || isInputFocused() || document.querySelector('[aria-modal="true"]') || document.activeElement?.closest("button,a,summary")) return;
 
       const {
         sortedFilteredProblems: problems,
@@ -45,21 +45,23 @@ export function useProblemKeyboardNavigation(options: ProblemKeyboardNavigationO
         openProblemLink,
       } = navRef.current;
 
-      if (problems.length === 0) return;
+      const visible = new Set(Array.from(document.querySelectorAll<HTMLElement>("[data-pid]"), el => el.dataset.pid));
+      const rows = problems.filter(p => visible.has(p._id));
+      if (!rows.length) return;
 
-      const currentIdx = focusedProblemId ? problems.findIndex((problem) => problem._id === focusedProblemId) : -1;
+      const currentIdx = focusedProblemId ? rows.findIndex((problem) => problem._id === focusedProblemId) : -1;
 
       if (e.key === "j" || e.key === "ArrowDown") {
         e.preventDefault();
-        const next = currentIdx < problems.length - 1 ? currentIdx + 1 : 0;
-        setFocusedProblemId(problems[next]._id);
+        const next = currentIdx < rows.length - 1 ? currentIdx + 1 : 0;
+        setFocusedProblemId(rows[next]._id);
         return;
       }
 
       if (e.key === "k" || e.key === "ArrowUp") {
         e.preventDefault();
-        const prev = currentIdx > 0 ? currentIdx - 1 : problems.length - 1;
-        setFocusedProblemId(problems[prev]._id);
+        const prev = currentIdx > 0 ? currentIdx - 1 : rows.length - 1;
+        setFocusedProblemId(rows[prev]._id);
         return;
       }
 
@@ -70,7 +72,7 @@ export function useProblemKeyboardNavigation(options: ProblemKeyboardNavigationO
 
       if (!focusedProblemId) return;
 
-      const problem = problems.find((item) => item._id === focusedProblemId);
+      const problem = rows.find((item) => item._id === focusedProblemId);
       if (!problem) return;
 
       if (e.key === "Enter") {

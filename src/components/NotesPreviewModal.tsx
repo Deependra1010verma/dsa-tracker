@@ -1,3 +1,4 @@
+import { useDialog } from "../hooks/useDialog";
 import type { Problem } from "../appTypes";
 import { formatRating, splitMistakeLog } from "../utils/problemUtils";
 import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
@@ -17,6 +18,7 @@ export function NotesPreviewModal({
   onOpenEdit,
   onOpenLink,
 }: NotesPreviewModalProps) {
+  const dialog = useDialog<HTMLDivElement>(Boolean(problem), onClose);
   if (!problem) return null;
 
   const trigger = problem.mistakeTrigger ?? splitMistakeLog(problem.mistakeLog).trigger;
@@ -38,7 +40,7 @@ export function NotesPreviewModal({
 
   return (
     <div className="notes-preview-modal-backdrop" onClick={onClose}>
-      <div className="notes-preview-modal" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label="Problem notes" className="notes-preview-modal" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="notes-preview-modal-header">
           <div className="notes-preview-header-main">

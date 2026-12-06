@@ -76,6 +76,7 @@ const problemSchema = new mongoose.Schema(
       },
     ],
     rating: { type: Number, default: 0 },
+    confidence: { type: String, enum: ["needs-practice", "with-hints", "independent", null] },
     revisionCount: { type: Number, default: 0 },
     revisionStage: { type: Number, default: 0 },
     solvedAt: { type: Date },
@@ -87,7 +88,7 @@ const problemSchema = new mongoose.Schema(
     priority: { type: Number, default: 0 },
     isPinned: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 problemSchema.index({ title: "text", shortNote: "text", longNote: "text", platformName: "text" });

@@ -50,7 +50,7 @@ export function EditableCodeBlock({
         <code className="editable-code-inner">{parseSyntax(previewContent || "")}</code>
       </pre>
       <textarea
-        ref={textareaRef}
+        aria-label={`Solution code (${language})`} ref={textareaRef}
         className="editable-code-textarea"
         value={value}
         onChange={(e) => onChange(e.target.value)}

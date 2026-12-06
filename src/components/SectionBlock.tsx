@@ -54,7 +54,7 @@ export const SectionBlock = memo(function SectionBlock({
   return (
     <Fragment>
       <tr className="table-section-header-row">
-        <td colSpan={canEdit ? 10 : 9} className="table-section-header-cell">
+        <td colSpan={canEdit ? 9 : 8} className="table-section-header-cell">
           <div className="section-header-content">
             <span className="expand-arrow-sub" style={{ color: accent }}>•</span>
             <span className="section-name">{group.sectionName}</span>
@@ -86,7 +86,7 @@ export const SectionBlock = memo(function SectionBlock({
 
       {hasMore ? (
         <tr className="table-load-more-row">
-          <td colSpan={canEdit ? 10 : 9}>
+          <td colSpan={canEdit ? 9 : 8}>
             <button className="table-load-more-btn" onClick={() => onLoadMore()}>
               Load more rows
             </button>

@@ -1,11 +1,15 @@
 node_modules
 dist
 build
-.env
-.env.local
 .DS_Store
 client/dist
 server/dist
 server/node_modules
 client/node_modules
 
+.vercel/
+*.env
+*.env.*
+.envrc
+.envrc.*
+!/.env.example

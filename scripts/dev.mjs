@@ -1,133 +1,64 @@
 import { spawn } from "node:child_process";
-import { setTimeout as delay } from "node:timers/promises";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import dotenv from "dotenv";
+
+const demo = process.argv.includes("--demo");
+if (demo) {
+  const hosted = process.env.NODE_ENV === "production" || process.env.VERCEL ||
+    process.env.VERCEL_ENV || process.env.VERCEL_TARGET_ENV || process.env.RAILWAY_ENVIRONMENT;
+  if (hosted) {
+    console.error("The demo launcher requires a local development environment.");
+    process.exit(1);
+  }
+  Object.assign(process.env, {
+    NODE_ENV: "development", DSA_DEMO: "1", DOTENV_CONFIG_PATH: "/dev/null", PORT: "0",
+    MONGODB_URI: "", PREVIEW_MONGODB_URI: "", USERNAME: "", PASSWORD: "",
+    LOGIN_USERNAME: "", LOGIN_PASSWORD: "", JWT_SECRET: "", SESSION_SECRET: "",
+  });
+} else {
+  dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || ".env", quiet: true });
+  process.env.NODE_ENV ||= "development";
+}
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tsxCli = path.join(rootDir, "node_modules", "tsx", "dist", "cli.mjs");
 const viteCli = path.join(rootDir, "node_modules", "vite", "bin", "vite.js");
 const nodeBin = process.execPath;
 
-const apiUrl = "http://127.0.0.1:4000/api/health";
+const children = [];
+let stopping = false;
 
-const apiChild = spawn(nodeBin, [tsxCli, "watch", "src/api/index.ts"], {
-  cwd: rootDir,
-  stdio: "inherit",
-  env: process.env,
+function stop(signal = "SIGTERM") {
+  if (stopping) return;
+  stopping = true;
+  for (const child of children) child.kill(signal);
+}
+
+function start(args, options) {
+  const child = spawn(nodeBin, args, { cwd: rootDir, ...options });
+  children.push(child);
+  child.once("error", () => { process.exitCode = 1; stop(); });
+  child.once("exit", (code) => {
+    if (stopping) return;
+    process.exitCode = code ?? 1;
+    stop();
+  });
+  return child;
+}
+
+process.on("SIGINT", () => stop("SIGINT"));
+process.on("SIGTERM", () => stop());
+
+// The demo requests an OS-assigned port. Only proxy to this child's confirmed listener.
+const apiArgs = demo ? ["--import", "tsx", "src/api/index.ts"] : [tsxCli, "watch", "src/api/index.ts"];
+const api = start(apiArgs, { stdio: ["inherit", "pipe", "inherit"], env: process.env });
+let webStarted = false;
+createInterface({ input: api.stdout }).on("line", (line) => {
+  console.log(line);
+  const match = /^API running on port (\d+)$/.exec(line);
+  if (!match || webStarted || stopping) return;
+  webStarted = true;
+  start([viteCli], { stdio: "inherit", env: { ...process.env, PORT: match[1] } });
 });
-
-let viteChild = null;
-const children = [apiChild];
-let viteStarted = false;
-
-async function waitForApi() {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    try {
-      const response = await fetch(apiUrl);
-      if (response.ok) {
-        const payload = await response.json().catch(() => null);
-        if (payload?.databaseReady) {
-          return true;
-        }
-      } else if (response.status === 503) {
-        const payload = await response.json().catch(() => null);
-        if (payload?.databaseReady) {
-          return true;
-        }
-      }
-
-      if (response.ok && response.headers.get("content-type")?.includes("application/json") === false) {
-        return true;
-      }
-    } catch {
-      // Keep polling until the API is ready or exits.
-    }
-
-    if (apiChild.exitCode !== null || apiChild.signalCode !== null) {
-      return false;
-    }
-
-    await delay(250);
-  }
-
-  return false;
-}
-
-function startViteNow() {
-  if (viteStarted) {
-    return;
-  }
-
-  viteStarted = true;
-  viteChild = spawn(nodeBin, [viteCli], {
-    cwd: rootDir,
-    stdio: "inherit",
-    env: process.env,
-  });
-  children.push(viteChild);
-
-  viteChild.on("exit", (code, signal) => {
-    if (shuttingDown) {
-      return;
-    }
-
-    if (code !== 0) {
-      shutdown();
-      process.exitCode = code ?? 1;
-      return;
-    }
-
-    if (signal) {
-      shutdown(signal);
-    }
-  });
-}
-
-async function startVite() {
-  const apiReady = await waitForApi();
-  if (!apiReady) {
-    process.stderr.write("API not ready yet; starting frontend anyway so the site can load.\n");
-    startViteNow();
-    return;
-  }
-
-  startViteNow();
-}
-
-let shuttingDown = false;
-
-function shutdown(signal = "SIGTERM") {
-  if (shuttingDown) {
-    return;
-  }
-
-  shuttingDown = true;
-  for (const child of children) {
-    if (!child.killed) {
-      child.kill(signal);
-    }
-  }
-}
-
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-
-for (const child of children) {
-  child.on("exit", (code, signal) => {
-    if (shuttingDown) {
-      return;
-    }
-
-    if (code !== 0) {
-      shutdown();
-      process.exitCode = code ?? 1;
-      return;
-    }
-
-    if (signal) {
-      shutdown(signal);
-    }
-  });
-}
-
-void startVite();

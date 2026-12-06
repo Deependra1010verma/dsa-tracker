@@ -1,5 +1,7 @@
 export type ProblemStatus = "unsolved" | "solved" | "revisit" | "skipped";
 
+export type RecallConfidence = "needs-practice" | "with-hints" | "independent";
+
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type ActivityKind = "solved" | "revision" | "revisit";
 

@@ -1,135 +1,73 @@
-DSA Tracker
+# DSA Tracker
 
-A full-stack MERN application for tracking Data Structures and Algorithms (DSA) practice, managing coding problems, and organizing revisions using spaced repetition.
+A private, single-user interview practice workspace built with React, TypeScript, Express and MongoDB. The three curricula contain 938 entries. Each keeps its own notes, status and review schedule, including when an exercise appears in multiple topics.
 
-Built with React, TypeScript, Vite, Node.js, and MongoDB.
+## Run locally
 
-Features
+Use Node.js 22.12 or newer and npm. Start a temporary workspace on your Mac without configuring MongoDB or login credentials.
 
-- Problem Tracking: Organize DSA questions by topics.
-- Progress Management: Track problems as Solved, Unsolved, Revisit, or Skipped.
-- Notes Management: Save short and detailed notes for individual problems.
-- External Links: Store coding problem links from external platforms.
-- Topic Progress: Monitor preparation progress across DSA topics.
-- Spaced Repetition: Automatically schedule revisions after 1, 3, 7, 15, and 30 days.
-- Revision Queue: Identify questions that are due for revision.
-- Dashboard Access: Simple login gate for personal use.
-
-Live Demo
-
-"DSA Tracker — Live Application" (https://dsa-deependra.vercel.app/)
-
-Note: The application is currently designed for single-user personal use.
-
-Tech Stack
-
-Layer| Technologies
-Frontend| React, TypeScript, Vite
-Backend| Node.js, API routes
-Database| MongoDB
-Deployment| Vercel / Railway
-
-Project Structure
-
-dsa-tracker/
-├── api/
-│   └── [...path].ts       # Vercel serverless API
-├── public/                # Public assets
-├── scripts/               # Utility scripts
-├── src/
-│   ├── api/               # Shared MongoDB models and API logic
-│   └── ...                # React frontend
-├── .env.example
-├── package.json
-├── README.md
-└── LICENSE
-
-Getting Started
-
-Prerequisites
-
-- Node.js and npm
-- MongoDB (local or cloud)
-- Git
-
-1. Clone the Repository
-
-git clone https://github.com/Deependra1010verma/dsa-tracker.git
-cd dsa-tracker
-
-2. Install Dependencies
-
-npm install
-
-3. Configure Environment Variables
-
-Create a ".env" file in the project root.
-
-MONGODB_URI=mongodb://127.0.0.1:27017/dsa-tracker
-PORT=4000
-
-Never commit real database credentials or passwords to GitHub.
-
-4. Start the Application
-
+```sh
+npm ci
 npm run dev
+```
 
-Follow the terminal output to access the application locally.
+With an empty or absent `.env` and no local database or login settings, open the Vite URL printed in the terminal and choose **Open Demo Workspace**. The demo starts with sample solves, bookmarks, code, study notes and review history across all three curricula. The overview, due queue, activity heatmap and analytics use that history. All demo changes reset when the local API restarts.
 
-Deployment
+To open a separate demo while a private local workspace is configured, run:
 
-Vercel
+```sh
+npm run dev:demo
+```
 
-Configure the following environment variables in your Vercel project:
+This command ignores local dotenv and inherited database and login settings. It starts a loopback API on an available port.
 
-MONGODB_URI=your_mongodb_connection_string
-USERNAME=your_login_username
-PASSWORD=your_login_password
+For persistent development, start a disposable local MongoDB instance and configure a private local login.
 
-The application uses:
+```sh
+cp -n .env.example .env
+```
 
-- "dist/web" as the configured build output.
-- "api/[...path].ts" as the Vercel serverless API entrypoint.
-- "/api/*" routes for backend requests.
+Fill in `MONGODB_URI`, `LOGIN_USERNAME` and `LOGIN_PASSWORD` in the ignored `.env`. The template shows a local MongoDB URI.
 
-Railway
+```sh
+npm run dev
+```
 
-The application can also be deployed using Railway with the appropriate environment variables and build configuration.
+Open the Vite URL, normally `http://localhost:5173`. Vite proxies to the API listener, which defaults to port 4000. A local API using a configured database reports a connection failure instead of switching to memory.
 
-Contributing
+## Study workflow
 
-Contributions, bug reports, and feature suggestions are welcome.
+- **Overview** suggests a due review and a new exercise. Choose Graphs and DP, a topic, or curriculum order under Study plan settings. An optional interview date shows calendar days and remaining exercises. The weekly card shows a target, last week’s total, and the current streak. Weekly sessions count solves and completed reviews. The broader activity streak also includes revisit marks.
+- **Problem library** groups exercises by topic and roadmap section. Search titles, patterns, short notes, platforms or tags. Use the stat cards to filter by status or bookmark.
+- **Problem workspace** holds code, recall prompts, mistakes and notes. Record whether you solved independently, needed hints, or need more practice. Low confidence raises review priority. Study edits autosave after a short pause. Pending edits are recoverable in the same browser tab. The full editor supports metadata and problem creation.
+- **Revision** offers three review cadences, a due queue, snoozing, a heatmap and analytics. The default intervals are 1, 3, 7, 14, 30 and 60 days. Changing the preset recalculates active schedules across the workspace.
+- **Study notes** stores independent reference notes, snippets and common mistakes.
+- **Workspace actions** includes list editing, refresh, JSON export and sign-out. Export includes the selected set, its activity history, shared notes and the device’s legacy progress recovery data. Protect exports as personal data.
 
-To contribute:
+## Verify
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Implement and test your changes.
-4. Commit your changes.
-5. Open a pull request describing your contribution.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+npm run audit:catalog
+npm audit
+```
 
-Please avoid committing credentials, secrets, or personal data.
+The end-to-end test builds the application and uses installed Google Chrome with a fresh browser profile and a temporary in-memory API. Set `CHROME_PATH` to use a different Chromium executable. Unit and API tests run independently of the project’s dotenv file. For MongoDB integration testing, set `DSA_TEST_MONGO_PORT` to a **disposable local** mongod port before running `npm test`. The suite creates a uniquely named test database on loopback.
 
-Future Improvements
+To list curriculum repetitions and difficulty disagreements, run `npm run audit:catalog -- --details`. This command reads the seed definitions without editing them.
 
-Potential areas for future development:
+## Build and hosting
 
-- Automated testing and continuous integration.
-- Improved accessibility and mobile responsiveness.
-- Better analytics and progress visualization.
-- Enhanced revision scheduling and reminders.
-- Improved documentation and contributor experience.
+```sh
+npm run build
+npm start
+```
 
-These are proposed improvements, not currently implemented features.
+Express serves the API and built site from `dist/web`. Railway uses this entry point and `/api/health`. Vercel builds with `npm run vercel-build`, serves `dist/web` and routes API requests to `api/index.ts`. Hosted instances use server-side environment settings and HTTPS cookies. The API blocks demo sign-in and requires a configured login and persistent database.
 
-License
+A push to the connected Vercel Production Branch can deploy with the existing `MONGODB_URI`, username and password if the project exposes Vercel's system environment variables. No new production secret or manual database migration is required. Sign in once after upgrading. A branch Preview needs its own `PREVIEW_MONGODB_URI` and preview-scoped login pair. [GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Environment inventory, release checklist and rollback steps](docs/production-deployment.md)
 
-This project is licensed under the MIT License. See the "LICENSE" (LICENSE) file for details.
-
-Maintainer
-
-Deependra Verma
-
-GitHub: "@Deependra1010verma" (https://github.com/Deependra1010verma)
-
-Contributions and constructive feedback are welcome.
+The [independent audit](docs/independent-audit.md) and [curriculum audit](docs/curriculum-audit.md) cover the latest findings. The earlier [engineering audit](docs/engineering-audit.md) contains the baseline, verification evidence and known limits. The project uses the [MIT License](LICENSE).

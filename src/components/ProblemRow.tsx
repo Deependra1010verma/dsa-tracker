@@ -1,3 +1,4 @@
+import { safeWebUrl } from "../api/webUrl";
 import { memo } from "react";
 import type { Problem, RevisionState, Status } from "../appTypes";
 import { formatRating, hasNoteContent } from "../utils/problemUtils";
@@ -29,7 +30,6 @@ export const ProblemRow = memo(function ProblemRow({
   onToggleStatus,
   onOpenEdit,
   onTogglePin,
-  onOpenLink,
   onDelete,
 }: ProblemRowProps) {
   const hasNote = hasNoteContent(problem);
@@ -56,7 +56,7 @@ export const ProblemRow = memo(function ProblemRow({
               event.stopPropagation();
               onToggleStatus(problem, nextStatusCycle(problem.status));
             }}
-            aria-label="Toggle status"
+            aria-pressed={problem.status === "solved"} aria-label={`Mark ${problem.title} ${problem.status === "solved" ? "unsolved" : "solved"}`}
             title={problem.status === "solved" ? "Mark unsolved" : "Mark solved"}
           >
             {problem.status === "solved" ? <span className="checkbox-inner-dot" /> : null}
@@ -66,7 +66,7 @@ export const ProblemRow = memo(function ProblemRow({
       <td className="problem-title-col">
         <div className="problem-title-wrapper">
           <a
-            href={problem.platformUrl}
+            href={safeWebUrl(problem.platformUrl)}
             target="_blank"
             rel="noreferrer"
             className="problem-title-text"
@@ -129,7 +129,7 @@ export const ProblemRow = memo(function ProblemRow({
             event.stopPropagation();
             onTogglePin(problem);
           }}
-          title="Toggle revision star"
+          aria-pressed={problem.isPinned} title="Toggle bookmark"
         >
           <svg
             viewBox="0 0 24 24"
@@ -148,44 +148,9 @@ export const ProblemRow = memo(function ProblemRow({
       <td className="difficulty-col">
         <span className={`difficulty-pill difficulty-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
       </td>
-      <td className="focus-col">
-        <div className="focus-badges">
-          {categories.map((cat) => {
-            let emoji = "";
-            if (cat === "Must Do") emoji = "⭐";
-            else if (cat === "FAANG Favorite") emoji = "🔥";
-            else if (cat === "Service Company Favorite") emoji = "🟢";
-            else if (cat === "Hidden Gem") emoji = "💎";
-            else if (cat === "Revision Question") emoji = "🚀";
-            else if (cat === "Pattern Builder") emoji = "🧠";
-
-            if (!emoji) return null;
-            return (
-              <span key={cat} className="focus-badge-icon" title={cat}>
-                {emoji}
-              </span>
-            );
-          })}
-        </div>
-      </td>
       <td className="meaning-col">
-        <div className="meaning-badges">
-          {categories.map((cat) => {
-            let className = "";
-            if (cat === "Must Do") className = "badge-must-do";
-            else if (cat === "FAANG Favorite") className = "badge-faang";
-            else if (cat === "Service Company Favorite") className = "badge-service";
-            else if (cat === "Hidden Gem") className = "badge-gem";
-            else if (cat === "Revision Question") className = "badge-revision";
-            else if (cat === "Pattern Builder") className = "badge-pattern";
-
-            return (
-              <span key={cat} className={`meaning-badge ${className}`}>
-                {cat}
-              </span>
-            );
-          })}
-        </div>
+        {categories.filter(label => label !== "Pattern Builder").map(label => <span key={label} className="meaning-badge">{label}</span>)}
+        {problem.status !== "revisit" && !problem.isPinned ? "—" : null}
       </td>
       {canEdit ? (
         <td className="delete-col">
