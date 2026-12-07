@@ -59,6 +59,7 @@ const problemSchema = new mongoose.Schema(
     creationHash: String,
     studyVersions: { type: [mongoose.Schema.Types.Mixed], default: undefined },
     attempts: { type: [attemptSchema], default: undefined },
+    challengeSessions: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },
     reviewOutcomes: {
       type: [{
         _id: false,

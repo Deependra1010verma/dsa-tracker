@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { capstoneRef, coreCapstoneRef } from "../src/api/interview/contract.js";
+import { challengePacks } from "../src/api/dsaChallenge/content.js";
 import { pilotOccurrences } from "../src/api/dsaPilot.js";
 import { coreQuestionBank } from "../src/api/interview/coreJava.js";
 import { validateCoreInterview } from "./validate-core-interview.js";
@@ -50,6 +51,7 @@ const published: Entry[] = [
 const roadmap: Entry[] = [
   ["DSA", "Curricula, practice, attempt and recall records", "Phase 3B", "Validated", "[Curriculum](curriculum-audit.md) · [Evidence](data-reliability.md)"],
   ["DSA", "Graphs and Dynamic Programming attempt-evidence pilot", "3D.1", "Validated", pilotOccurrences.length + " existing occurrences · [Pilot verification](phase-3b-progress.md#3d1--dsa-attempt-evidence-and-learner-confirmed-mistakes)"],
+  ["DSA", "Mastery, blind recognition and held-out transfer pilot", "3D.2", "Validated", challengePacks.length + " existing anchors · [Verification](phase-3b-progress.md#3d2--provenance-aware-mastery-and-pattern-transfer)"],
   ["DSA", "Intelligence and interview assessment", "Deferred", "Partial", "[Existing signals and outstanding work](dsa-intelligence-backlog.md)"],
 ];
 const markdown = [

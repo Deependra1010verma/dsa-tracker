@@ -1149,3 +1149,90 @@ test("versioned attempt ingestion authenticates provenance and deduplicates acro
     assert.deepEqual(row?.attempts?.find(({ id }: { id: string }) => id === raw.id).evidence, [learner, created.evidence]);
   }
 });
+
+test("DSA challenge routes enforce blind views, original attempts, replay and exposure across seeds", async () => {
+  assert.equal((await request("/dsa-evidence/challenges", "GET", undefined, false)).status, 401);
+  const { anchors } = await (await request("/dsa-evidence/challenges")).json();
+  assert.equal(anchors.length, 2);
+  const paths = anchors.map((row: { id: string }) => "/problems/" + row.id);
+  for (const [index, path] of paths.entries()) {
+    const { problem: before } = await (await request(path)).json();
+    const attemptId = randomUUID();
+    const body = { id: randomUUID(), version: 1, attemptId, seed: 0 };
+    const route = path + "/challenges";
+    assert.equal((await request(route, "POST", body, false)).status, 401);
+    assert.equal((await request(route, "POST", body)).status, 422);
+    const now = new Date().toISOString();
+    const manual = { id: attemptId, startedAt: now, finishedAt: now, hints: 0, lesson: "", outcome: "Solved independently",
+      report: { source: "learner", timing: "unrecorded" } };
+    assert.equal((await request(path + "/attempts", "POST", { version: 1, attempt: manual })).status, 200);
+    const competingStarts = await Promise.all([request(route, "POST", body), request(route, "POST", body)]);
+    assert.deepEqual(competingStarts.map(({ status }) => status), [200, 200]);
+    const [{ challenge: active }, { challenge: repeated }] = await Promise.all(competingStarts.map((item) => item.json()));
+    assert.deepEqual(active, repeated);
+    assert.equal(active.transfer, undefined);
+    assert.equal(active.blind.answer, undefined);
+    assert.equal(active.blind.hint, undefined);
+    const endpoint = route + "/" + body.id;
+    assert.equal((await request(paths[1 - index] + "/challenges/" + body.id)).status, 404);
+    assert.equal((await request(endpoint, "GET", undefined, false)).status, 401);
+    assert.equal((await request(route, "POST", { ...body, id: randomUUID(), seed: 1 })).status, 409);
+    assert.equal((await request(endpoint, "POST", { action: "open-transfer", revision: 0, operationId: randomUUID() })).status, 409);
+    const choice = index === 0 ? "order" : "once";
+    const answer = { action: "blind-answer", revision: 0, operationId: randomUUID(), choice, reasoning: "Private explanation" };
+    const competingAnswers = await Promise.all([request(endpoint, "POST", answer),
+      request(endpoint, "POST", { ...answer, operationId: randomUUID() })]);
+    assert.deepEqual(competingAnswers.map(({ status }) => status).sort(), [200, 409]);
+    const winner = competingAnswers[0].ok ? answer.operationId : undefined;
+    const blindCommitted = await (await request(endpoint)).json();
+    assert.equal(blindCommitted.challenge.blind.answer.correct, true);
+    assert.equal(blindCommitted.challenge.transfer, undefined);
+    if (winner) assert.equal((await request(endpoint, "POST", answer)).status, 200);
+
+    const openTransfer = { action: "open-transfer", revision: 1, operationId: randomUUID() };
+    const { challenge: transfer } = await (await request(endpoint, "POST", openTransfer)).json();
+    assert.equal(transfer.transfer.answer, undefined);
+    assert.equal(transfer.transfer.hint, undefined);
+    assert.equal(transfer.transfer.solution, undefined);
+    const check = {
+      action: "transfer-answer", operationId: randomUUID(), revision: index === 0 ? 2 : 3,
+      choice: index === 0 ? "batch" : "down", output: index === 0 ? "3" : "14",
+    };
+    if (index === 1) {
+      const exposed = await request(endpoint, "POST", { action: "show-solution", revision: 2, operationId: randomUUID() });
+      assert.match((await exposed.json()).challenge.transfer.solution.source, /int main/);
+    }
+    assert.equal((await request(endpoint, "POST", { ...check, evidence: "judge-verified" })).status, 400);
+    const replies = await Promise.all([request(endpoint, "POST", check), request(endpoint, "POST", check)]);
+    assert.deepEqual(replies.map(({ status }) => status), [200, 200]);
+    const [{ challenge: completed }, { challenge: retried }] = await Promise.all(replies.map((item) => item.json()));
+    assert.deepEqual(completed, retried);
+    assert.equal(completed.transfer.answer.heldOut, index === 0);
+    const replay = await request(route, "POST", { ...body, id: randomUUID() });
+    assert.deepEqual((await replay.json()).challenge, completed);
+    const { challenge: retake } = await (await request(route, "POST", { ...body, id: randomUUID(), seed: 1 })).json();
+    assert.equal(retake.practiceOnly, true);
+    assert.notEqual(retake.blind.prompt, completed.blind.prompt);
+    const { problem: after } = await (await request(path)).json();
+    assert.equal(after.challengeSessions, undefined);
+    for (const field of ["status", "nextRevisionAt", "lastRevisionAt", "reviewOutcomes"])
+      assert.deepEqual(after[field], before[field]);
+    if (port) {
+      const { Problem } = await import("../src/api/models");
+      const stored = await Problem.collection.findOne({ _id: new (await import("mongoose")).Types.ObjectId(anchors[index].id) });
+      assert.equal(stored?.challengeSessions.length, 2);
+      assert.equal(stored?.challengeSessions[0].events.filter(({ action }: { action: string }) => action === "transfer-answer").length, 1);
+    }
+    if (index === 1) {
+      assert.equal((await request(path, "DELETE")).status, 200);
+      assert.equal((await request(endpoint)).status, 404);
+      const { records } = await (await request("/archives")).json();
+      const archive = records.find(({ title }: { title: string }) => title === before.title);
+      assert.ok(archive);
+      if (!port || (await (await import("mongoose")).default.connection.db!.command({ hello: 1 })).setName) {
+        assert.equal((await request("/archives/problem/" + archive.id + "/restore", "POST")).status, 200);
+        assert.deepEqual((await (await request(endpoint)).json()).challenge, completed);
+      }
+    }
+  }
+});

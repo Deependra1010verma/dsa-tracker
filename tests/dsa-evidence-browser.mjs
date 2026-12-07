@@ -188,8 +188,79 @@ try {
   await overview(phone).getByRole("button", { name: "Open suggested practice" }).click();
   await practice(phone).getByText("Solved after explanation", { exact: true }).waitFor();
   assert.equal(await phone.evaluate(() => document.activeElement?.tagName), "LI");
+  // Reuse the same local workspace, mobile emulation, draft storage and auth flow for both challenge anchors.
+  const lab = (tab) => tab.getByRole("region", { name: "Pattern and transfer lab" });
+  const challenge = (tab) => tab.getByRole("region", { name: "Active DSA challenge" });
+  async function reopenLab(tab) {
+    const panel = overview(tab);
+    await panel.locator("summary").first().waitFor();
+    if (!(await panel.evaluate((element) => element.open))) await panel.locator("summary").first().click();
+    const toggle = panel.getByText("Mastery evidence and pattern challenges", { exact: true });
+    if (!(await toggle.evaluate((element) => element.parentElement.open))) await toggle.click();
+    await lab(tab).waitFor();
+  }
+  for (const [tab, context, title, pattern, invariant, output] of [
+    [page, desktop, "Course Schedule", "Topological ordering", /Freeze the ready set/, "3"],
+    [phone, mobile, "Partition Equal Subset Sum", "0/1 knapsack reachability", /Update the capacity table from high/, "14"],
+  ]) {
+    await tab.getByRole("button", { name: "Back to list" }).click();
+    await enter(tab, title);
+    const source = practice(tab);
+    await source.getByRole("button", { name: "Quick log" }).click();
+    await source.getByLabel("Outcome", { exact: true }).selectOption("Solved independently");
+    await source.getByRole("button", { name: "Record outcome" }).click();
+    await source.getByText("Attempt recorded.", { exact: true }).waitFor();
+    await tab.getByRole("button", { name: "Back to list" }).click();
+    await reopenLab(tab);
+    const receipt = tab.waitForResponse((response) => response.url().endsWith("/challenges") && response.request().method() === "POST");
+    await lab(tab).getByRole("button", { name: "Start " + title + " challenge" }).click();
+    const response = await receipt;
+    const payload = await response.json();
+    assert.equal(response.status(), 200, JSON.stringify(payload));
+    assert.equal(payload.challenge.stage, "blind");
+    try { await challenge(tab).getByRole("heading", { name: "Blind pattern check" }).waitFor({ timeout: 4000 }); }
+    catch (error) { throw new Error(JSON.stringify({ title, errors, text: await overview(tab).innerText() }), { cause: error }); }
+    assert.equal(await challenge(tab).getByText("Expected approach", { exact: false }).count(), 0);
+    assert.equal(await challenge(tab).getByText("C++ reference and edge cases", { exact: true }).count(), 0);
+    const pick = challenge(tab).getByRole("radio", { name: pattern, exact: true });
+    if (tab === page) { await pick.focus(); await tab.keyboard.press("Space"); }
+    else await pick.check();
+    await challenge(tab).getByLabel("Your reasoning (optional, ungraded)").fill("Reasoning draft survives interruption.");
+    if (tab === page) await tab.route("**/api/problems/*/challenges/*", (request) =>
+      request.request().method() === "POST" ? request.abort("internetdisconnected") : request.continue());
+    else await context.clearCookies({ name: "dsa_session" });
+    await challenge(tab).getByRole("button", { name: "Submit pattern answer" }).click();
+    if (tab === page) {
+      await challenge(tab).getByRole("button", { name: "Retry challenge save" }).waitFor();
+      await tab.unroute("**/api/problems/*/challenges/*");
+      await tab.reload();
+    } else {
+      await tab.getByText("Your session expired. Sign in again to continue.").waitFor();
+      await signIn(tab);
+    }
+    await reopenLab(tab);
+    const blind = challenge(tab);
+    await blind.getByLabel("Your reasoning (optional, ungraded)").waitFor();
+    assert.equal(await blind.getByLabel("Your reasoning (optional, ungraded)").inputValue(), "Reasoning draft survives interruption.");
+    await blind.getByRole("button", { name: "Retry challenge save" }).click();
+    await challenge(tab).getByText(/Correct pattern choice/).waitFor();
+    await challenge(tab).getByRole("button", { name: "Open transfer exercise" }).click();
+    await challenge(tab).getByRole("heading", { name: "Transfer exercise" }).waitFor();
+    assert.equal(await challenge(tab).getByText("C++ reference and edge cases", { exact: true }).count(), 0);
+    if (tab === phone) {
+      await challenge(tab).getByRole("button", { name: "Reveal solution for practice" }).click();
+      await challenge(tab).getByText("C++ reference and edge cases", { exact: true }).waitFor();
+    }
+    await challenge(tab).getByRole("radio", { name: invariant }).check();
+    await challenge(tab).getByLabel("Predicted integer output").fill(output);
+    await challenge(tab).getByRole("button", { name: "Submit transfer answer" }).click();
+    await challenge(tab).getByText(tab === page ? /Held-out objective evidence/ : /Practice evidence/).waitFor();
+    await challenge(tab).getByText("C++ reference and edge cases", { exact: true }).click();
+    await challenge(tab).getByLabel("C++ reference").waitFor();
+    await a11y(tab, tab === page ? "challenge-graph-desktop.png" : "challenge-dp-mobile.png", ".dsa-challenge-lab");
+  }
   assert.deepEqual(errors, []);
-  console.log("Desktop and mobile passed pilot evidence, retry, refresh, conflict, session loss, filtering and linked follow-up.");
+  console.log("Desktop and mobile passed pilot evidence, retry, refresh, conflict, session loss, filtering, linked follow-up and both challenge flows.");
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));

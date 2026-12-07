@@ -57,15 +57,15 @@ All twelve are existing Set 1 curriculum occurrences. The table records each cat
 | Attempt evidence | Implemented for the pilot | Five reported outcomes, timer duration or an untimed Quick log, unknown or explicit hint count, pattern name and recognition, implementation difficulty, edge-case handling, confidence and optional reflection. Historical logs retain their original values and stay outside the new evidence counts. |
 | Mistake intelligence | Implemented for the pilot | Ten learner-confirmed labels, optional note, append-only edit and dismissal history, authenticated occurrence and attempt linkage, optimistic revisions and idempotency. Only each attempt's latest confirmed labels contribute to filters and recurrence. |
 | Practice guidance | Implemented for the pilot | A problem summary and on-demand overview count observed reports. Two distinct confirmed attempts with the same label can produce a follow-up. The reason names the label and a concrete retry action. |
-| Mastery evidence | Partial | Attempt and recall observations are available with provenance. Delay, independent execution and transfer still need reviewed evidence rules. |
-| Blind recognition and transfer | Missing | No blind prompt or held-out transfer path is active. |
+| Mastery evidence | Implemented for two anchors | Spaced learner reports, delayed recall and objective recognition and transfer drive a bounded assessment. Learner execution and confidence calibration remain separate. |
+| Blind recognition and transfer | Implemented for two anchors | Each pack has three seeds with pinned prompts, delayed reveal and one opportunity for fresh transfer evidence. Later seeds offer practice. |
 | Confidence calibration and DSA interviewing | Missing | The pilot records optional post-attempt confidence. Pre-answer ratings, verified comparisons and DSA interview sessions remain separate work. |
 | Manifest V3 capture and judge adapters | Planned | Versioned provenance and atomic deduplication are available. Ship pairing, an opt-in outbox, occurrence choice and one permitted adapter only after policy review. Verify revoked access, duplicate events, ambiguous mapping and offline retry. |
 | Optional local C++ lab | Planned | Reuse the versioned run evidence contract. First verify safe local execution boundaries, user consent, deterministic fixtures and local-only source retention. |
 
 Keep the pilot scoped to twelve occurrences. Before curriculum-wide activation, check usefulness across more patterns, test document sizes with long attempt histories, and review physical mobile accessibility. Judges and local execution are future producers. Historical and new learner reports establish only what the learner reported. [Ingestion and extension design](dsa-evidence-ingestion.md)
 
-## Next batch · 3D.2 Evidence, blind pattern recognition and transfer
+## 3D.2 · Evidence, blind pattern recognition and transfer
 
 Use two reviewed anchors from the pilot, one Graph and one DP pattern. Target topological ordering and 0/1 knapsack. Author one versioned blind pattern prompt and one held-out changed-constraint exercise per anchor. Keep the learning occurrences and proposed variants separate from curriculum rows.
 
@@ -73,3 +73,17 @@ Use two reviewed anchors from the pilot, one Graph and one DP pattern. Target to
 2. Withhold tags, answer metadata and editorial hints from active blind responses. Reveal clear reasoning after an explicit answer. Score reviewed fixed choices or traces. Keep written reasoning ungraded and allow documented valid alternatives.
 3. Require the first attempt before offering the transfer exercise. Change a constraint that affects the design, document what successful transfer demonstrates, and replay the same content version and seed.
 4. Verify both subjects, retries and conflicts, blind payloads, expiry, mobile and keyboard use, and transactional v5 restoration of old and new evidence. Keep broad activation, calibration and full DSA interview simulation outside this batch.
+
+
+The two anchors cover the planned experiment. Keep curriculum-wide activation gated on editorial review of new patterns, learner usability feedback, coverage of genuinely different hold-outs and audits of provenance and history growth at scale. [Mastery rules and session contract](dsa-mastery-and-transfer.md)
+
+## Next batch · 3D.3 local LeetCode extension feasibility
+
+Build a small unpacked Manifest V3 prototype on disposable data. Limit the purpose to mapping a user-chosen LeetCode problem to a CareerOS occurrence and submitting an explicit `problem-selected` observation. Keep all recorded evidence at the client-observed level.
+
+1. Recheck LeetCode's published terms and Chrome extension policies before any real-site test. LeetCode's current terms explicitly prohibit scraping and related automated collection. Start with synthetic fixture tabs and user-pasted links. Treat user-invoked active-tab URL access as a separate feasibility gate. Keep manual selection when permission or policy is uncertain. [LeetCode terms](https://leetcode.com/terms/) · [Chrome Web Store policies](https://developer.chrome.com/docs/webstore/program-policies/policies)
+2. Ship an action popup and a small local outbox. Test optional `activeTab` through an explicit gesture, with only a configured localhost CareerOS origin for the pairing and write flow. Restrict capture to a sanitized problem URL and the user's confirmed choice. Keep DOM extraction, network interception, site cookies, submission verdicts, code collection, background monitoring and all-sites access outside this pilot. [Chrome activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab)
+3. Use a short-lived single-use pairing challenge and a revocable evidence-only credential. Bind it to the local workspace and installation. Require explicit choice between duplicate curriculum occurrences, reject unmatched URLs and show the event's data before submission. Test wrong origins, expired or revoked credentials, repeated outbox delivery, and a source claim forged through the ordinary workspace routes.
+4. Verify fixture-based capture, a full local typed observation round trip and safe fallback to the three-action Quick log when origin, permissions, identity or policy prevent capture. No verdict inference from opening a page or a provider URL. Keep the release unpublished and record which policies were reviewed before extending beyond fixtures.
+
+Confidence calibration, a timed DSA interview bank, provider-verified verdict integration and optional local C++ execution remain distinct backlog items. The feasibility batch has no dependency on any of them.

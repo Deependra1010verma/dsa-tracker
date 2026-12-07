@@ -24,6 +24,10 @@ Observed facts, suggestions and learner-confirmed mistakes have separate write p
 
 V5 keeps the same tables. Snapshots with versioned observations or the untimed marker carry checksummed `attempt-observations-v1` metadata. Existing learner reports still use `learner-attempt-evidence-v1`. Readers require every marker that the records use and reject unknown markers, unknown observation versions, forged field combinations and duplicate keys before applying a restore. Older v5 readers reject the new marker. The current reader keeps compatibility with v1–v4 and v5 snapshots from before versioned observations.
 
+## Challenge evidence
+
+Phase 3D.2 adds a separate server-graded challenge transcript on two existing pilot occurrences. It does not grant workspace clients new observation authority. A fixed pattern choice and transfer trace become objective challenge evidence through server grading. The authored C++ fixtures are reference verification. [Scoring, exposure and backup rules](dsa-mastery-and-transfer.md)
+
 ## Future Manifest V3 client
 
 ### User action and platform adapters

@@ -4,6 +4,10 @@ import { sameAttempt, sameMistakeEdit, validNewAttempt, validMistakeInput, type 
 import { observationFrom, observationIdentity, observationKey, observationLimit, sameObservation,
   validEvidenceInput, type AttemptObservation } from "./attemptEvidence.js";
 import { pilotOccurrence, pilotOccurrences } from "./dsaPilot.js";
+import { challengePacks, packForAnchor } from "./dsaChallenge/content.js";
+import { applyChallenge, challengeSummary, validChallengeCommand, validChallengeStart, viewChallenge,
+  type ChallengeSession } from "./dsaChallenge/session.js";
+import { assessMastery } from "./dsaChallenge/mastery.js";
 import { summarizePractice } from "./practiceEvidence.js";
 import { isReviewOperationId, isReviewOutcome, type RecordedReviewOutcome } from "./reviewOutcome.js";
 import { summarizeStudyEvidence } from "./studyEvidence.js";
@@ -551,6 +555,7 @@ type MemoryProblem = {
   creationHash?:string;
   __v?:number;
   attempts?: Attempt[];
+  challengeSessions?: ChallengeSession[];
   _id: string;
   problemKey: string;
   isSeeded: boolean;
@@ -1712,6 +1717,109 @@ app.get("/api/dsa-evidence/pilot", asyncHandler(async (_req, res) => {
     return entry && problem ? [{ id: String(problem._id), title: problem.title, topic: entry.topic, ...summarizePractice(problem.attempts) }] : [];
   }) });
 }));
+type ChallengeProblem = {
+  _id: unknown; title: string; platformUrl: string; problemKey?: string; isSeeded?: boolean;
+  topic: { slug?: string } | null; attempts?: Attempt[]; reviewOutcomes?: RecordedReviewOutcome<Date>[];
+  challengeSessions?: ChallengeSession[];
+};
+const loadChallengeProblem = (id: string) => Problem.findById(id).select("+challengeSessions").populate("topic", "slug").lean<ChallengeProblem>();
+const challengePack = (problem: ChallengeProblem) => packForAnchor(pilotOccurrence(problem)?.key ?? "");
+const anchorSeeds = pilotOccurrences.filter(({ key }) => packForAnchor(key));
+const challengeDetail = (session: ChallengeSession) => ({ challenge: viewChallenge(session) });
+
+app.get("/api/dsa-evidence/challenges", asyncHandler(async (_req, res) => {
+  const candidates = storageMode === "memory" ? memoryProblems : await Problem.find({
+    $or: [{ problemKey: { $in: anchorSeeds.map(({ key }) => key) } },
+      { problemKey: { $exists: false }, title: { $in: anchorSeeds.map(({ title }) => title) } }],
+  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source reviewOutcomes challengeSessions")
+    .populate("topic", "slug").lean<ChallengeProblem[]>();
+  const now = new Date();
+  res.json({ anchors: challengePacks.flatMap((pack) => {
+    const problem = candidates.find((row) => challengePack(row)?.ref === pack.ref);
+    if (!problem) return [];
+    return [{
+      id: String(problem._id), title: problem.title,
+      attempts: (problem.attempts ?? []).filter(({ report }) => report?.source === "learner")
+        .map(({ id, outcome, finishedAt }) => ({ id, outcome, finishedAt }))
+        .sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt) || a.id.localeCompare(b.id)).slice(0, 8),
+      sessions: (problem.challengeSessions ?? []).map(challengeSummary),
+      assessment: assessMastery(problem.attempts, problem.reviewOutcomes, problem.challengeSessions, now),
+    }];
+  }) });
+}));
+
+app.get("/api/problems/:id/challenges/:challengeId", asyncHandler(async (req, res) => {
+  const id = normalizeSearch(req.params.id);
+  const problem = storageMode === "memory" ? memoryProblems.find((row) => row._id === id) : await loadChallengeProblem(id);
+  const session = problem && challengePack(problem) && problem.challengeSessions?.find((row) => row.id === req.params.challengeId);
+  if (!session) { res.status(404).json({ message: "Challenge not found for this problem." }); return; }
+  res.json(challengeDetail(session));
+}));
+
+app.post("/api/problems/:id/challenges", asyncHandler(async (req, res) => {
+  const input: unknown = req.body;
+  if (!validChallengeStart(input)) { res.status(400).json({ message: "Check the challenge version, seed and attempt." }); return; }
+  const id = normalizeSearch(req.params.id);
+  for (let retry = 0; retry < 3; retry++) {
+    const memory = storageMode === "memory" ? memoryProblems.find((row) => row._id === id) : undefined;
+    const problem = storageMode === "memory" ? memory : await loadChallengeProblem(id);
+    const pack = problem && challengePack(problem);
+    if (!pack || !problem) { res.status(404).json({ message: "Challenge not found for this problem." }); return; }
+    const sessions = problem.challengeSessions ?? [];
+    const byId = sessions.find((row) => row.id === input.id);
+    if (byId && (byId.seed !== input.seed || byId.attemptId !== input.attemptId)) {
+      res.status(409).json({ message: "This ID is already linked to a different challenge." }); return;
+    }
+    const saved = byId ?? sessions.find((row) => row.seed === input.seed);
+    if (saved) { res.json(challengeDetail(saved)); return; }
+    const sourceAttempt = problem.attempts?.find(({ id, report }) => id === input.attemptId && report?.source === "learner");
+    if (!sourceAttempt) {
+      res.status(422).json({ message: "Record a learner attempt on this problem first." }); return;
+    }
+    const last = sessions.at(-1);
+    if (last && challengeSummary(last).stage !== "complete") {
+      res.status(409).json({ message: "Resume the existing challenge before choosing another seed." }); return;
+    }
+    const startedAt = new Date(Math.max(Date.now(), Date.parse(sourceAttempt.finishedAt),
+      last ? Date.parse(last.events.at(-1)!.at) : 0)).toISOString();
+    const next: ChallengeSession = { ...input, content: pack.ref, startedAt, practiceOnly: !!last, events: [] };
+    if (memory) {
+      (memory.challengeSessions ??= []).push(next);
+      memory.__v = (memory.__v ?? 0) + 1;
+      res.json(challengeDetail(next)); return;
+    }
+    const stored = await Problem.updateOne({ _id: id, ["challengeSessions." + sessions.length]: { $exists: false } },
+      { $push: { challengeSessions: next }, $inc: { __v: 1 } }, { timestamps: false });
+    if (stored.modifiedCount) { res.json(challengeDetail(next)); return; }
+  }
+  res.status(409).json({ message: "The challenge changed. Reload and retry." });
+}));
+
+app.post("/api/problems/:id/challenges/:challengeId", asyncHandler(async (req, res) => {
+  const input: unknown = req.body;
+  if (!validChallengeCommand(input)) { res.status(400).json({ message: "Check the challenge action and answer." }); return; }
+  const id = normalizeSearch(req.params.id);
+  const { challengeId } = req.params;
+  for (let retry = 0; retry < 3; retry++) {
+    const memory = storageMode === "memory" ? memoryProblems.find((row) => row._id === id) : undefined;
+    const problem = storageMode === "memory" ? memory : await loadChallengeProblem(id);
+    const session = problem && challengePack(problem) && problem.challengeSessions?.find((row) => row.id === challengeId);
+    if (!session) { res.status(404).json({ message: "Challenge not found for this problem." }); return; }
+    const next = applyChallenge(session, input, new Date());
+    if (!next) { res.status(409).json({ message: "The challenge changed or this action is unavailable. Reload before saving your draft." }); return; }
+    if (next === session) { res.json(challengeDetail(session)); return; }
+    if (memory) {
+      session.events = next.events;
+      memory.__v = (memory.__v ?? 0) + 1;
+      res.json(challengeDetail(next)); return;
+    }
+    const stored = await Problem.updateOne({ _id: id, challengeSessions: { $elemMatch: {
+      id: challengeId, ["events." + input.revision]: { $exists: false },
+    } } }, { $push: { "challengeSessions.$.events": next.events.at(-1) }, $inc: { __v: 1 } }, { timestamps: false });
+    if (stored.modifiedCount) { res.json(challengeDetail(next)); return; }
+  }
+  res.status(409).json({ message: "The challenge changed. Reload and retry." });
+}));
 function rememberStudyVersion(problem:any,next:Record<string,unknown>) {
   const keys=[...problemNoteFields,"pattern","codeSnippetLang","invariant"];
   if(!keys.some(k=>typeof next[k]==="string" && next[k] !== (problem[k]??""))) return;
@@ -2104,7 +2212,7 @@ app.delete(
     }
 
     await replayActivity(req.params.id);
-    const toDelete = await Problem.findById(req.params.id).populate("topic").lean<{ _id: unknown; __v?: number | null }>();
+    const toDelete = await Problem.findById(req.params.id).select("+challengeSessions").populate("topic").lean<{ _id: unknown; __v?: number | null }>();
     if (!toDelete) {
       res.status(404).json({ message: "Problem not found" });
       return;

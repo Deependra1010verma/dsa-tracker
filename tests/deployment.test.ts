@@ -14,6 +14,8 @@ import { standardLessonWorkflows } from "./fixtures/standard-lesson-workflows.mj
 import { questionFor } from "../src/api/interview/banks";
 import { capstoneRef, coreCapstoneRef } from "../src/api/interview/contract";
 import { observationFrom, type EvidenceInput } from "../src/api/attemptEvidence";
+import { challengePacks } from "../src/api/dsaChallenge/content";
+import { type ChallengeSession } from "../src/api/dsaChallenge/session";
 import { pilotOccurrences } from "../src/api/dsaPilot";
 import { makeBackup, type Rows } from "../src/api/backup";
 import { once } from "node:events";
@@ -496,7 +498,8 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     ],
   };
   const annotated = pilotGroups.map((topic, index) => {
-    const seed = pilotOccurrences.find((row) => row.topic === topic.slug)!;
+    const pack = challengePacks[index];
+    const seed = pilotOccurrences.find((row) => row.key === pack.anchor)!;
     const id = randomUUID();
     const inputs: [EvidenceInput["kind"], Parameters<typeof observationFrom>[1]["source"], string, EvidenceInput["result"]?][] = [
       ["learner-report", "learner", "careeros"], ["practice-link-requested", "workspace", "careeros"],
@@ -509,7 +512,15 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       return observationFrom({ version: 1, operationId, eventId: operationId, kind, ...(result ? { result } : {}) },
         { source, producer }, now)!;
     });
+    const start = { version: 1, id: randomUUID(), attemptId: id, seed: 0, content: pack.ref,
+      startedAt: now.toISOString(), practiceOnly: false } as const;
+    const challenge: ChallengeSession = { ...start, events: index === 0 ? [
+      { action: "blind-answer", operationId: randomUUID(), at: now.toISOString(), choice: pack.blind.expected },
+      { action: "open-transfer", operationId: randomUUID(), at: now.toISOString() },
+      { action: "transfer-answer", operationId: randomUUID(), at: due.toISOString(), choice: pack.transfer.expected, output: pack.transfer.samples[0].output },
+    ] : [] };
     return { _id: new mongoose.Types.ObjectId(), topic: topic._id, ...(index === 0 ? { problemKey: seed.key, isSeeded: true } : {}),
+      challengeSessions: [challenge],
       title: seed.title, platformUrl: seed.url, nextRevisionAt: due, status: "revisit",
       attempts: [{ ...originalAttempt, id, ...(index === 1 ? { outcome: "Incomplete", evidence } : {}) }],
     };
@@ -558,7 +569,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       assert.equal(contents.length, size);
       const snapshot = JSON.parse(contents.toString("utf8"));
       assert.equal(snapshot.version, 5);
-      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1"]);
+      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1", "dsa-challenge-sessions-v1"]);
       const source = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + sourceName, DSA_RESTORE_EMPTY: "1" });
       const target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + targetName, DSA_RESTORE_EMPTY: "1" });
       const request = (host: typeof source, cookie: string, route: string, body?: unknown) =>
@@ -571,7 +582,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
         if (size <= browserBackupBytes) {
           const olderExport = await request(source, sourceCookie, "/backup?version=4");
           assert.equal(olderExport.status, 409);
-          assert.match((await olderExport.json()).message, /Versioned attempt observations require a version 5 backup/);
+          assert.match((await olderExport.json()).message, /DSA challenge histories require a version 5 backup/);
           assert.equal(download.status, 200);
           const file = await download.text();
           assert.equal(Buffer.byteLength(file), size);
@@ -600,7 +611,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
             const malformed = { ...unmarked, checksum: createHash("sha256").update(JSON.stringify(canonicalJson(unmarked))).digest("hex") };
             const denied = await request(target, targetCookie, "/backup/apply", { backup: malformed, token });
             assert.equal(denied.status, 400);
-            assert.match((await denied.json()).message, /Versioned attempt observations require a marked version 5 backup/);
+            assert.match((await denied.json()).message, /DSA challenge histories require a marked version 5 backup/);
             await rejectUnknownVersion("learning", "_id", javaInternalsRef, "java-internals@9", /Unsupported learning lesson identity or version/);
             await rejectUnknownVersion("interviews", "content", coreCapstoneRef, "core-java-interview@9", /Unsupported interview content version/);
             for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
@@ -664,7 +675,13 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           assert.deepEqual(problem.attempts, expected.attempts);
           const pilotIndex = annotated.indexOf(expected as typeof annotated[number]);
           assert.equal(problem.evidencePilot, pilotIndex >= 0
-            ? pilotOccurrences.find(({ topic }) => topic === pilotGroups[pilotIndex].slug)?.key : undefined);
+            ? challengePacks[pilotIndex].anchor : undefined);
+          if (pilotIndex >= 0) {
+            const receipt = await request(target, targetCookie, "/problems/" + expected._id + "/challenges/" + annotated[pilotIndex].challengeSessions[0].id);
+            const { challenge } = await receipt.json();
+            assert.equal(challenge.stage, pilotIndex === 0 ? "complete" : "blind");
+            assert.equal(challenge.transfer?.answer?.heldOut, pilotIndex === 0 ? true : undefined);
+          }
         }
         const pilotSummary = await (await request(target, targetCookie, "/dsa-evidence/pilot")).json();
         assert.equal(pilotSummary.occurrences.length, 2);

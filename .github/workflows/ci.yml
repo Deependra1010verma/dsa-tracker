@@ -41,7 +41,7 @@ jobs:
           java-version: '21'
 
       - name: Execute Java Collections examples
-        run: npm run content:check && npm run verify:java
+        run: npm run content:check && npm run verify:java && npm run verify:dsa
 
       - name: Lint, type check and test
         run: npm run lint && npm run typecheck && npm test

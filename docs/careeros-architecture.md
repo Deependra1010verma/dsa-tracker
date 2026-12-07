@@ -104,7 +104,7 @@ Each assessment is a single MongoDB document. An idempotent session ID protects 
 
 ## Recommended next expansion
 
-**3D.2 Evidence, blind pattern recognition and transfer.** Extend two reviewed DSA patterns with a blind prompt and a held-out changed-constraint exercise. Keep current curriculum identities and scheduling independent of the evidence. [Exact next acceptance criteria](dsa-intelligence-backlog.md#next-batch--3d2-evidence-blind-pattern-recognition-and-transfer)
+**3D.3 Local LeetCode extension feasibility.** Prove one explicit client-observed source with fixture-first, least-privilege pairing and manual fallback. [Exact next acceptance criteria](dsa-intelligence-backlog.md#next-batch--3d3-local-leetcode-extension-feasibility)
 
 ### Phase 3C.1 standard content packs
 
@@ -129,6 +129,10 @@ The versioned `content` reference selects a bank on the server. Both assessments
 A catalog adapter limits activation to twelve existing Graphs and DP occurrences. The reusable attempt contract stores a learner report and bounded, versioned mistake edits on the original attempt. The problem document remains the atomic unit. A filtered append and expected revision handle concurrent edits, and the original operation ID supports retries. The authenticated overview exposes a small aggregate only when opened. A correction affects the current mistake projection and keeps the prior edit available for recovery. Valued practice evidence is independent of solved state and the revision scheduler. The v5 backup feature marker makes the backward-reader boundary explicit. [Pilot and rollout gates](dsa-intelligence-backlog.md#3d1-requirements-and-rollout-decision)
 
 The versioned attempt extension keeps learner reports, CareerOS activity and future external observations in the same problem document. A kind and producer identify each observation's provenance. The source is assigned at the authenticated ingress boundary. The v5 feature markers let the reader reject incompatible snapshots before writes. [Ingestion and Manifest V3 design](dsa-evidence-ingestion.md)
+
+### Phase 3D.2 mastery, blind recognition and transfer
+
+Two existing occurrences carry small versioned challenge transcripts and keep their original attempt relationships. The server projects hints and feedback only after committed state transitions. The objective checks and deterministic mastery rules use their own evidence class. Existing workspace activity, manual evidence, provider observations and revision schedules retain their contracts. [Mastery and recovery design](dsa-mastery-and-transfer.md)
 
 ## Open Phase 3A limitations and resolution milestones
 

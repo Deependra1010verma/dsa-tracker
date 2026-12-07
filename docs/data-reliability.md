@@ -51,6 +51,8 @@ Pilot attempt reports and mistake edits use the existing v5 problem and archive 
 
 A v5 snapshot that contains versioned observations or an untimed Quick log also declares `attempt-observations-v1`. The reader validates the provenance and event keys for each original attempt. Readers from before this extension to 3D.1 reject the new marker. [Ingestion and recovery contract](dsa-evidence-ingestion.md#backup-compatibility)
 
+Marked v5 snapshots with DSA challenge histories also carry `dsa-challenge-sessions-v1`. Restore validates each original occurrence, learner attempt and versioned session transcript before writes. Active and completed sessions keep their exposure history, and the marker blocks older readers. [Challenge recovery contract](dsa-mastery-and-transfer.md#persistence-and-recovery)
+
 An interview snapshot carries the settings, seed, ordered question IDs, accepted answers and evaluation. Restore validates timestamps and deadlines, regenerates the original question plan, recomputes objective evidence, and checks any replay against its completed parent. Conflicting assessment IDs follow the same preview-and-apply transaction as other records. An older v4 import can merge recognized lesson records into a workspace with interview history. The existing interview records remain intact.
 
 ## Transfer limits and recovery

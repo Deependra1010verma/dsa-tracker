@@ -30,6 +30,7 @@ Generated with `npm run content:manifest`. The content check detects drift. Vali
 | Core Java | Integrated Core Java Interview Capstone | `core-java-interview@1` | Validated | 60 prompts · [3C.4 evidence](phase-3b-progress.md#3c4--integrated-core-java-interview-capstone) |
 | DSA | Curricula, practice, attempt and recall records | `Phase 3B` | Validated | [Curriculum](curriculum-audit.md) · [Evidence](data-reliability.md) |
 | DSA | Graphs and Dynamic Programming attempt-evidence pilot | `3D.1` | Validated | 12 existing occurrences · [Pilot verification](phase-3b-progress.md#3d1--dsa-attempt-evidence-and-learner-confirmed-mistakes) |
+| DSA | Mastery, blind recognition and held-out transfer pilot | `3D.2` | Validated | 2 existing anchors · [Verification](phase-3b-progress.md#3d2--provenance-aware-mastery-and-pattern-transfer) |
 | DSA | Intelligence and interview assessment | `Deferred` | Partial | [Existing signals and outstanding work](dsa-intelligence-backlog.md) |
 
 **Implemented** means a published definition exists and verification is pending. **Validated** means the linked evidence is recorded. **Partial** means a related capability exists with remaining coverage. **Missing** means a planned deliverable has no published lesson.

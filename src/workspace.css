@@ -396,3 +396,14 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
 .attempt-mistakes summary,.optional-attempt-evidence summary,.pilot-overview summary { cursor:pointer; font-weight:600; }
 .pilot-overview label { display:grid; gap:.3rem; width:fit-content; max-width:100%; margin-block:.75rem; }
 .pilot-overview aside { margin-block:.75rem; }
+
+.dsa-challenge-lab { display:grid; gap:.75rem; margin-block:.6rem; }
+.dsa-challenge-lab label { display:grid; gap:.35rem; }
+.dsa-challenge-lab fieldset { min-inline-size:0; border:1px solid var(--line); }
+.dsa-challenge-lab .dsa-challenge-choice {
+  display:flex; align-items:flex-start; gap:.5rem; min-block-size:2.25rem; padding:.2rem;
+}
+.dsa-challenge-lab textarea,.dsa-challenge-lab input:not([type=radio]) {
+  max-inline-size:100%; padding:.45rem; border:1px solid var(--line); border-radius:6px;
+  color:var(--text); background:var(--panel-2);
+}

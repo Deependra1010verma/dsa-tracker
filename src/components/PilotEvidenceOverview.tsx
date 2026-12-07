@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { mistakeCategories, type MistakeCategory } from "../api/attempt";
 import type { PilotPractice } from "../api/practiceEvidence";
 import { mistakeFollowUps } from "../utils/studyRecommendations";
 import { api } from "../utils/storageUtils";
 
+const ChallengeLab = lazy(() => import("./DsaChallengeLab").then(({ DsaChallengeLab }) => ({ default: DsaChallengeLab })));
+
 export function PilotEvidenceOverview({ onOpen }: { onOpen: (id: string, attempt?: string) => void }) {
+  const [showChallenges, setShowChallenges] = useState(false);
   const [filter, setFilter] = useState<MistakeCategory | "">("");
   const [occurrences, setOccurrences] = useState<PilotPractice[]>();
   const [error, setError] = useState("");
@@ -27,6 +30,12 @@ export function PilotEvidenceOverview({ onOpen }: { onOpen: (id: string, attempt
   const recommended = visible.find(({ attempts }) => attempts >= 2);
 
   return <>
+      <details onToggle={(event) => setShowChallenges(event.currentTarget.open)}>
+        <summary>Mastery evidence and pattern challenges</summary>
+        {showChallenges && <Suspense fallback={<p role="status">Opening pattern challenges…</p>}>
+          <ChallengeLab onOpenProblem={onOpen} />
+        </Suspense>}
+      </details>
       {error ? <p role="alert">{error} <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry evidence summary</button></p> :
         !occurrences ? <p role="status">Loading attempt evidence…</p> : <>
           <p>{reported} of {occurrences.length} available pilot problems have a learner report.

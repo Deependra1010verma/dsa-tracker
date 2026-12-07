@@ -19,6 +19,8 @@ import { safeWebUrl } from "./webUrl.js";
 import { browserBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
 import { studyPreferencesId, validPreferenceVersion, validStudyPreferences } from "./studyPreferences.js";
 import { validAttempt, type Attempt } from "./attempt.js";
+import { pilotOccurrence } from "./dsaPilot.js";
+import { validChallengeSessions } from "./dsaChallenge/session.js";
 import { observationKey } from "./attemptEvidence.js";
 import { isReviewOperationId, isReviewOutcome } from "./reviewOutcome.js";
 
@@ -337,6 +339,20 @@ function validateRows(rows: Rows, store: Store) {
   const topics = new Set(rows.topics.map((r) => id(r._id))),
     live = new Set(rows.problems.map((r) => id(r._id)));
   const parents = new Set([...live, ...rows.archives.map((r) => r.originalId)]);
+  const topicSlugs = new Map(rows.topics.map((row) => [id(row._id), row.slug]));
+  for (const problem of [...rows.problems, ...rows.archives.map((row) => row.document)]) {
+    if (problem.challengeSessions === undefined) continue;
+    const topicId = record(problem.topic) && !(problem.topic instanceof mongoose.Types.ObjectId) ? problem.topic._id : problem.topic;
+    const occurrence = pilotOccurrence({
+      problemKey: problem.problemKey, isSeeded: problem.isSeeded, title: problem.title,
+      platformUrl: problem.platformUrl, topic: { slug: topicSlugs.get(id(topicId)) },
+    });
+    const attempts = new Map<string, string>((problem.attempts ?? []).filter((row: Attempt) => row.report?.source === "learner")
+      .map((row: Attempt) => [row.id, row.finishedAt]));
+    if (!validChallengeSessions(problem.challengeSessions, attempts, occurrence?.key) || !problem.challengeSessions.length)
+      reject("Invalid or unsupported DSA challenge history.");
+  }
+
   if (new Set(rows.topics.map((r) => r.slug)).size !== topics.size)
     reject("Duplicate topic slug.");
   if (
@@ -367,13 +383,15 @@ const tooLarge = () => new BackupError(
 
 const practiceEvidenceFeature = "learner-attempt-evidence-v1";
 const observationsFeature = "attempt-observations-v1";
-const supportedFeatures = [practiceEvidenceFeature, observationsFeature];
+const challengeFeature = "dsa-challenge-sessions-v1";
+const supportedFeatures = [practiceEvidenceFeature, observationsFeature, challengeFeature];
 function featuresFor(rows: Rows) {
-  const attempts: Attempt[] = [...rows.problems, ...rows.archives.map((row) => row.document)]
-    .flatMap((row) => row.attempts ?? []);
+  const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
+  const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
   return [
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
+    ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
   ];
 }
 
@@ -383,6 +401,8 @@ export function makeBackup(rows: Rows, store: Store, options: {
   const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
   validateRows(rows, store);
   const features = featuresFor(rows);
+  if (version < 5 && features.includes(challengeFeature))
+    throw new BackupError("DSA challenge histories require a version 5 backup.", 409);
   if (version < 5 && features.includes(observationsFeature))
     throw new BackupError("Versioned attempt observations require a version 5 backup.", 409);
   if (version < 5 && features.includes(practiceEvidenceFeature))
@@ -464,6 +484,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   }
   validateRows(rows, store);
   const features = featuresFor(rows);
+  if (features.includes(challengeFeature) && (version < 5 || !file.features?.includes(challengeFeature)))
+    reject("DSA challenge histories require a marked version 5 backup.");
   if (features.includes(observationsFeature) && (version < 5 || !file.features?.includes(observationsFeature)))
     reject("Versioned attempt observations require a marked version 5 backup.");
   if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
