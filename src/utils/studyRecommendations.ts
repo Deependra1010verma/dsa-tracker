@@ -1,5 +1,7 @@
 import type { ActivityRecord, Problem, RevisionState } from "../appTypes";
 import { summarizeStudyEvidence, type StudyEvidence } from "../api/studyEvidence";
+import type { MistakeCategory } from "../api/attempt";
+import type { PilotPractice } from "../api/practiceEvidence";
 import { safeWebUrl } from "../api/webUrl";
 
 export type Recommendation = { problem: Problem; reason: string };
@@ -176,4 +178,32 @@ export function selectStudySteps(review?: Recommendation, practice?: Recommendat
     ...(review ? [{ ...review, kind: "review" as const }] : []),
     ...(practice && (!short || !review) ? [{ ...practice, kind: "practice" as const }] : []),
   ];
+}
+
+// A follow-up is a separate practice action. It never modifies due-review ranking or schedules.
+export function mistakeFollowUps(occurrences: readonly PilotPractice[]) {
+  const groups = new Map<MistakeCategory, {
+    attempts: number;
+    occurrences: PilotPractice[];
+    latestAt: string;
+    target: PilotPractice;
+  }>();
+  for (const occurrence of occurrences) {
+    for (const { category, attempts, lastAt } of occurrence.mistakes) {
+      const group = groups.get(category);
+      if (!group) {
+        groups.set(category, { attempts, occurrences: [occurrence], latestAt: lastAt, target: occurrence });
+        continue;
+      }
+      group.attempts += attempts;
+      group.occurrences.push(occurrence);
+      if (lastAt > group.latestAt || (lastAt === group.latestAt && compareText(occurrence.id, group.target.id) < 0)) {
+        group.latestAt = lastAt;
+        group.target = occurrence;
+      }
+    }
+  }
+  return [...groups.entries()].map(([category, group]) => ({ category, ...group, occurrences: group.occurrences.sort((a, b) =>
+    compareText(a.title, b.title) || compareText(a.id, b.id)) }))
+    .sort((a, b) => b.attempts - a.attempts || compareText(b.latestAt, a.latestAt) || compareText(a.category, b.category));
 }

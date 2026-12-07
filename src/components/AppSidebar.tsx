@@ -26,6 +26,8 @@ type AppSidebarProps = {
   onOpenGeneralNotes: () => void;
   javaActive: boolean;
   onOpenJava: () => void;
+  coreJavaActive: boolean;
+  onOpenCoreJava: () => void;
 };
 
 export function AppSidebar({
@@ -46,6 +48,8 @@ export function AppSidebar({
   onOpenGeneralNotes,
   javaActive,
   onOpenJava,
+  coreJavaActive,
+  onOpenCoreJava,
 }: AppSidebarProps) {
   const dialog = useDialog<HTMLElement>(isOpen, onClose);
   return (
@@ -127,6 +131,11 @@ export function AppSidebar({
           aria-current={javaActive ? "page" : undefined} onClick={onOpenJava}>
           <div className="topic-copy"><span className="topic-name">Java Collections</span>
             <span className="topic-subtitle">Learning path</span></div>
+        </button>
+        <button type="button" className={`topic-card ${coreJavaActive ? "active" : ""}`}
+          aria-current={coreJavaActive ? "page" : undefined} onClick={onOpenCoreJava}>
+          <div className="topic-copy"><span className="topic-name">Core Java</span>
+            <span className="topic-subtitle">Language foundations</span></div>
         </button>
 
         <p className="nav-label">Topics</p>

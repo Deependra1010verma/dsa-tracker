@@ -11,8 +11,8 @@ import type { GeneralNote, RecallConfidence } from "./api/types";
 import type { ReviewOutcomeSubmission } from "./api/reviewOutcome";
 import { GeneralNotesView } from "./components/GeneralNotesView";
 import type { Section as JavaSection } from "./components/JavaLearningView";
-import { useJavaLearning } from "./hooks/useJavaLearning";
-import type { InterviewSuggestion } from "./api/interview/contract";
+import { capstoneRef, coreCapstoneRef, interviewCurricula, type InterviewSuggestion } from "./api/interview/contract";
+import { coreLessonCatalog, coreLessonEntries, type CoreLessonReference } from "./api/learning/coreCatalog";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "./api/learning/identity";
 import { GeneralNoteModal } from "./components/GeneralNoteModal";
 import { SRS_PRESETS, type SrsPresetKey } from "./revision";
@@ -76,6 +76,9 @@ import { ProblemListView, type ProblemTopicGroup } from "./components/ProblemLis
 import { RevisionDashboard } from "./components/RevisionDashboard";
 import { useProblemKeyboardNavigation } from "./hooks/useProblemKeyboardNavigation";
 
+const coreViews = Object.fromEntries(coreLessonEntries.map(({ ref, title }) => [ref, {
+  topic: ref, title, action: "Review " + title,
+}])) as Record<CoreLessonReference, { topic: string; title: string; action: string }>;
 const javaViews = {
   [javaCollectionsRef]: { topic: "java_collections", title: "Java Collections", action: "Open Java review" },
   [javaEqualityRef]: { topic: "java_equality", title: "Equality and hash keys", action: "Open equality review" },
@@ -89,11 +92,25 @@ const javaViews = {
   [javaCustomCollectorsRef]: { topic: "java_custom_collectors", title: "Custom Collectors and Split-and-Combine Testing", action: "Open custom collectors review" },
   [javaInternalsRef]: { topic: "java_internals", title: "Collection Internals and Performance", action: "Open collection internals review" },
   [javaConcurrentCollectionsRef]: { topic: "java_concurrent_collections", title: "Concurrent Collections and Work Handoffs", action: "Open concurrent collections review" },
+  ...coreViews,
 } as const;
+const javaReferences = Object.keys(javaViews) as LearningReference[];
 
 const JavaLearningView = lazy(() => import("./components/JavaLearningView").then(({ JavaLearningView }) => ({ default: JavaLearningView })));
 const InterviewLab = lazy(() => import("./components/InterviewLab").then(({ InterviewLab }) => ({ default: InterviewLab })));
 const interviewTopic = "java_interview";
+const coreInterviewTopic = "core_java_interview";
+const PilotEvidenceOverview = lazy(() => import("./components/PilotEvidenceOverview").then(({ PilotEvidenceOverview }) => ({ default: PilotEvidenceOverview })));
+function PilotEvidencePanel({ onOpen }: { onOpen: (id: string, attempt?: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return <details className="practice-strip pilot-overview" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Graphs and Dynamic Programming evidence</summary>
+    {open && <Suspense fallback={<p role="status">Opening evidence summary…</p>}>
+      <PilotEvidenceOverview onOpen={onOpen} />
+    </Suspense>}
+  </details>;
+}
+
 
 const emptyForm: ProblemFormState = {
   title: "",
@@ -141,7 +158,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [focusFilter,setFocusFilter]=useState("");
   const [sortByFilter, setSortByFilter] = useState<SortByOption>("optimal");
   const [selectedTopic, setSelectedTopic] = useState<string>(persistedViewState.selectedTopic ?? "all");
-  const interviewActive = selectedTopic === interviewTopic;
+  const interviewContent = selectedTopic === interviewTopic ? capstoneRef
+    : selectedTopic === coreInterviewTopic ? coreCapstoneRef : null;
+  const interviewActive = interviewContent !== null;
   const [interviewRefresh, setInterviewRefresh] = useState(0);
   const [interviewSuggestion, setInterviewSuggestion] = useState<InterviewSuggestion | null>(null);
   useEffect(() => {
@@ -151,30 +170,33 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       .then(({ suggestion }) => setInterviewSuggestion(suggestion)).catch(() => { if (!controller.signal.aborted) setInterviewSuggestion(null); });
     return () => controller.abort();
   }, [selectedTopic, interviewRefresh]);
-  const learningByRef = {
-    [javaCollectionsRef]: useJavaLearning(javaCollectionsRef, selectedTopic === javaViews[javaCollectionsRef].topic),
-    [javaEqualityRef]: useJavaLearning(javaEqualityRef, selectedTopic === javaViews[javaEqualityRef].topic),
-    [javaOrderingRef]: useJavaLearning(javaOrderingRef, selectedTopic === javaViews[javaOrderingRef].topic),
-    [javaGenericsRef]: useJavaLearning(javaGenericsRef, selectedTopic === javaViews[javaGenericsRef].topic),
-    [javaViewsRef]: useJavaLearning(javaViewsRef, selectedTopic === javaViews[javaViewsRef].topic),
-    [javaIterationRef]: useJavaLearning(javaIterationRef, selectedTopic === javaViews[javaIterationRef].topic),
-    [javaStreamsRef]: useJavaLearning(javaStreamsRef, selectedTopic === javaViews[javaStreamsRef].topic),
-    [javaCollectorsRef]: useJavaLearning(javaCollectorsRef, selectedTopic === javaViews[javaCollectorsRef].topic),
-    [javaParallelRef]: useJavaLearning(javaParallelRef, selectedTopic === javaViews[javaParallelRef].topic),
-    [javaCustomCollectorsRef]: useJavaLearning(javaCustomCollectorsRef, selectedTopic === javaViews[javaCustomCollectorsRef].topic),
-    [javaInternalsRef]: useJavaLearning(javaInternalsRef, selectedTopic === javaViews[javaInternalsRef].topic),
-    [javaConcurrentCollectionsRef]: useJavaLearning(javaConcurrentCollectionsRef, selectedTopic === javaViews[javaConcurrentCollectionsRef].topic),
-  };
-  const javaReferences = Object.keys(javaViews) as LearningReference[];
+  const [learningRefresh, setLearningRefresh] = useState(0);
+  const [learningSummaries, setLearningSummaries] = useState<Partial<Record<LearningReference, string>>>({});
+  const [learningSummaryError, setLearningSummaryError] = useState(false);
+  useEffect(() => {
+    if (selectedTopic !== "all") return;
+    let controller: AbortController | undefined;
+    const refresh = () => {
+      controller?.abort();
+      const request = controller = new AbortController();
+      void api<{ summaries: Partial<Record<LearningReference, string>> }>("/api/learning", { signal: request.signal })
+        .then(({ summaries }) => { if (!request.signal.aborted) { setLearningSummaries(summaries); setLearningSummaryError(false); } })
+        .catch(() => { if (!request.signal.aborted) setLearningSummaryError(true); });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { controller?.abort(); window.removeEventListener("focus", refresh); };
+  }, [selectedTopic, learningRefresh]);
   const currentLesson = javaReferences.find((ref) => javaViews[ref].topic === selectedTopic);
   const javaActive = currentLesson !== undefined;
   const lessonRef = currentLesson ?? javaCollectionsRef;
-  const javaLearning = learningByRef[lessonRef];
+  const coreActive = coreLessonEntries.some(({ ref }) => ref === lessonRef);
   const [selectedProblemSet, setSelectedProblemSet] = useState<string>(persistedViewState.selectedProblemSet ?? "set1");
   const currentSetRef = useRef(selectedProblemSet);
   const [drawerOpen, setDrawerOpen] = useState(Boolean(persistedViewState.activeProblemId && persistedViewState.drawerOpen));
   const [activeProblem, setActiveProblem] = useState<Problem | null>(null);
   const [comparison,setComparison]=useState<Problem|null>(null);
+  const [evidenceAttemptId, setEvidenceAttemptId] = useState<string>();
   const [previewNoteProblem, setPreviewNoteProblem] = useState<Problem | null>(null);
   const [generalNotes, setGeneralNotes] = useState<GeneralNote[]>([]);
   const [generalNoteModalOpen, setGeneralNoteModalOpen] = useState(false);
@@ -604,7 +626,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     else setError("This problem needs a valid web link.");
   }, []);
 
-  const hydrateProblemDetails = useCallback(async (problem: Problem) => {
+  const hydrateProblemDetails = useCallback(async (problem: Pick<Problem, "_id">) => {
     // Reopen from the server so attempt history and edits from other tabs are current.
 
     const response = await api<{ problem: Problem }>(`/api/problems/${problem._id}`);
@@ -647,13 +669,13 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     setWorkspaceSaveState("idle");
   }, []);
 
-  const openDetails = useCallback(async (problem: Problem, edit: boolean) => {
+  const openDetails = useCallback(async (problem: Pick<Problem, "_id">, edit: boolean, attempt?: string) => {
     const version = ++viewVersion.current;
     setComparison(null);setDetailLoading(true); setError(""); setPreviewNoteProblem(null); setDrawerOpen(false); setActiveProblem(null);
     try {
       const detail = await hydrateProblemDetails(problem);
       if (version !== viewVersion.current) return;
-      setActiveProblem(detail); syncFormFromProblem(detail);
+      setEvidenceAttemptId(attempt); setActiveProblem(detail); syncFormFromProblem(detail);
       if (edit) {
         const recovered=readLocal<DrawerDraft>(drawerSlot(detail._id));
         drawerVersion.current=recovered?.version??detail.updatedAt;
@@ -1413,8 +1435,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           setStatusFilter("revisit");
           setMobileSidebarOpen(false);
         }}
-        javaActive={javaActive}
+        javaActive={(javaActive && !coreActive) || interviewContent === capstoneRef}
         onOpenJava={() => { setJavaSection("Learn"); focusTopicList("java_collections", "all"); }}
+        coreJavaActive={coreActive || interviewContent === coreCapstoneRef}
+        onOpenCoreJava={() => { setJavaSection("Learn"); focusTopicList(coreLessonCatalog.values.ref, "all"); }}
         onOpenGeneralNotes={() => {
           focusTopicList("general_notes", "all");
           setStatusFilter("all");
@@ -1423,17 +1447,20 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       />
 
       <main className="content" id="workspace-content" tabIndex={-1}>
-        {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{for (const study of Object.values(learningByRef)) void study.reload();setInterviewRefresh((value) => value + 1);void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));}}/>}
+        {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{
+          setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);
+          void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));
+        }}/>}
         <AppHero showProblemActions={!javaActive && !interviewActive} onBackup={()=>setBackupOpen(true)}
-          heading={interviewActive ? "Java Collections Interview Lab" : javaActive ? javaViews[lessonRef].title : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
+          heading={interviewContent ? interviewCurricula[interviewContent].title + " Interview Lab" : javaActive ? javaViews[lessonRef].title : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
           editMode={editMode}
           exportingData={exportingData}
           onAdd={() => openAddDrawer()}
           onToggleEditMode={() => setEditMode((value) => !value)}
           onRefresh={() => {
             if (interviewActive) setInterviewRefresh((value) => value + 1);
-            else if (javaActive) { void javaLearning.reload(); void loadGeneralNotes().catch(e => setError(e.message)); }
-            else void loadData();
+            else if (javaActive) { setLearningRefresh((value) => value + 1); void loadGeneralNotes().catch(e => setError(e.message)); }
+            else { setLearningRefresh((value) => value + 1); void loadData(); }
           }}
           onExport={() => void handleExportData()}
           onLogout={onLogout}
@@ -1445,6 +1472,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
 
         {!loading && !error && selectedTopic === "all" && !activeProblem && <StudyPlan preferences={studyPreferences} streak={activityInsights.currentStreak} problems={problems} activities={activities} now={nowDate}
           due={dueRevisionProblems} timeZone={studyTimeZone} onStudy={openStudyView} onRevision={() => focusTopicList("revision", "revisit")} />}
+        {!loading && !error && selectedTopic === "all" && !activeProblem &&
+          <PilotEvidencePanel onOpen={(id, attempt) => void openDetails({ _id: id }, false, attempt)} />}
         {!loading && selectedTopic === "all" && !activeProblem && interviewSuggestion && (
           <section className="java-due" aria-label="Collections interview follow-up">
             <div><strong>{interviewSuggestion.label}</strong><p>{interviewSuggestion.reason}</p></div>
@@ -1453,27 +1482,29 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             }}>Practice interview follow-up</button>
           </section>
         )}
-        {!loading && selectedTopic === "all" && !activeProblem && javaReferences.map((ref) => {
+        {!loading && selectedTopic === "all" && !activeProblem && learningSummaryError && <div className="banner error" role="alert">
+          Java review dates are unavailable. <button type="button" onClick={() => setLearningRefresh((value) => value + 1)}>Retry Java review dates</button>
+        </div>}
+        {!loading && selectedTopic === "all" && !activeProblem && !learningSummaryError && javaReferences.map((ref) => {
           const { topic, title, action } = javaViews[ref];
-          const study = learningByRef[ref];
-          const dueAt = study.summary?.nextReviewAt;
-          return !study.error && dueAt && new Date(dueAt) <= nowDate ? (
+          const dueAt = learningSummaries[ref];
+          return dueAt && new Date(dueAt) <= nowDate ? (
             <section key={topic} className="java-due" aria-label={title + " review due"}>
               <div><strong>{title} review is due</strong><p>Revisit the reasoning from your saved practice.</p></div>
               <button className="secondary-btn" onClick={() => { setJavaSection("Review"); focusTopicList(topic, "all"); }}>{action}</button>
             </section>
           ) : null;
         })}
-        {interviewActive ? <Suspense fallback={<p role="status">Opening interview lab…</p>}><InterviewLab
-          refreshKey={interviewRefresh} onLesson={(ref, section) => { setJavaSection(section); focusTopicList(javaViews[ref].topic, "all"); }}
+        {interviewContent ? <Suspense fallback={<p role="status">Opening interview lab…</p>}><InterviewLab
+          key={interviewContent} content={interviewContent} refreshKey={interviewRefresh} onLesson={(ref, section) => { setJavaSection(section); focusTopicList(javaViews[ref].topic, "all"); }}
         /></Suspense> : javaActive ? <Suspense fallback={<p role="status">Opening Java lesson…</p>}><JavaLearningView
           key={lessonRef} lessonRef={lessonRef}
-          onOpenInterview={() => focusTopicList(interviewTopic, "all")}
+          onOpenInterview={() => focusTopicList(coreActive ? coreInterviewTopic : interviewTopic, "all")}
           onOpenLesson={(ref: LearningReference) => {
             setJavaSection("Learn");
             focusTopicList(javaViews[ref].topic, "all");
           }}
-          learning={javaLearning} section={javaSection} setSection={setJavaSection}
+          refreshKey={learningRefresh} section={javaSection} setSection={setJavaSection}
           notes={generalNotes.filter((note) => note.learningItem === lessonRef)}
           onCreateNote={() => { setNoteLearningItem(lessonRef); setEditingGeneralNote(null); setGeneralNoteModalOpen(true); }}
           onEditNote={(note) => { setEditingGeneralNote(note); setGeneralNoteModalOpen(true); }}
@@ -1686,6 +1717,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             onBackToList={() => { viewVersion.current++; setActiveProblem(null); }}
             onOpenProblemLink={openProblemLink}
             onCompleteRevision={completeRevision}
+            evidenceAttemptId={evidenceAttemptId}
             onStudyEvidence={updateStudyEvidence}
             onConfidenceChange={updateConfidence}
             onOpenEditDrawer={openEditDrawer}

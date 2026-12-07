@@ -91,6 +91,7 @@ export type JavaTypeFixture = {
   className: string;
   source: string;
   expected: JavaExpectation;
+  bytecode?: { className: string; method: string; instructions: readonly string[] };
 };
 
 const rawWarning = "compiler.warn.raw.class.use";

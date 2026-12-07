@@ -18,7 +18,9 @@
     "audit:catalog": "node --import tsx scripts/audit-catalog.ts",
     "test:e2e": "npm run build && node tests/workflows.mjs",
     "workspace:backup": "node --import tsx scripts/workspace-backup.ts",
-    "verify:java": "node --import tsx scripts/verify-java-collections.ts && node --import tsx scripts/verify-java-generics.ts"
+    "content:manifest": "node --import tsx scripts/curriculum-manifest.ts",
+    "content:check": "node --import tsx scripts/curriculum-manifest.ts --check",
+    "verify:java": "node --import tsx scripts/verify-java-collections.ts && node --import tsx scripts/verify-java-generics.ts && node --import tsx scripts/verify-java-content.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

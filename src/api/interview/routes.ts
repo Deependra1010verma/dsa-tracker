@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { isReviewOperationId } from "../reviewOutcome.js";
+import { capstoneRef, isInterviewContent, type InterviewContent } from "./contract.js";
 import { InterviewModel } from "./model.js";
 import { InterviewError, interviewSuggestion, sameStart, startInterview, summarizeInterview, updateInterview,
   validFinish, validSave, validStart, viewInterview, type InterviewRecord } from "./record.js";
@@ -8,18 +9,20 @@ export const memoryInterviews = new Map<string, InterviewRecord>();
 export function interviewRoutes(useMemory: () => boolean) {
   const routes = Router();
   const load = (id: string) => useMemory() ? memoryInterviews.get(id) ?? null : InterviewModel.findById(id).lean();
-  async function recent(count: number, completed: boolean): Promise<InterviewRecord[]> {
+  async function recent(count: number, completed: boolean, content?: InterviewContent): Promise<InterviewRecord[]> {
     if (!useMemory()) {
-      return InterviewModel.find(completed ? { "completion.at": { $exists: true } } : {})
+      return InterviewModel.find({ ...(completed ? { "completion.at": { $exists: true } } : {}), ...(content ? { content } : {}) })
         .sort(completed ? { "completion.at": -1, _id: -1 } : { startedAt: -1, _id: -1 }).limit(count).lean();
     }
     const stamp = (record: InterviewRecord) => completed ? record.completion?.at ?? "" : record.startedAt;
-    return [...memoryInterviews.values()].filter((record) => !completed || record.completion)
+    return [...memoryInterviews.values()].filter((record) => (!content || record.content === content) && (!completed || record.completion))
       .sort((a, b) => stamp(b).localeCompare(stamp(a)) || b._id.localeCompare(a._id)).slice(0, count);
   }
   routes.use((_req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); });
-  routes.get("/", async (_req, res) => {
-    res.json({ history: (await recent(20, false)).map(summarizeInterview) });
+  routes.get("/", async (req, res) => {
+    const content = req.query.content ?? capstoneRef;
+    if (!isInterviewContent(content)) throw new InterviewError("Unknown interview curriculum.", 404);
+    res.json({ history: (await recent(20, false, content)).map(summarizeInterview) });
   });
   routes.get("/recommendation", async (_req, res) => {
     const [last] = await recent(1, true);
@@ -37,7 +40,7 @@ export function interviewRoutes(useMemory: () => boolean) {
     let record = await load(input.id);
     if (!record) {
       const replay = input.replay ? await load(input.replay) : null;
-      const recentSessions = replay ? [] : await recent(2, true);
+      const recentSessions = replay ? [] : await recent(2, true, input.content ?? capstoneRef);
       const next = startInterview(input, new Date(), recentSessions, replay ?? undefined);
       if (useMemory()) {
         record = memoryInterviews.get(input.id) ?? next;

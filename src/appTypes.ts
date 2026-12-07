@@ -21,6 +21,7 @@ export type Topic = {
 
 export type Problem = {
   studyEvidence?: StudyEvidence;
+  evidencePilot?: string;
   reviewOutcomes?: RecordedReviewOutcome[];
   __v?:number;
   studyVersions?:{at:string;fields:Partial<Pick<ProblemFormState,"shortNote"|"longNote"|"codeSnippet"|"codeSnippetLang"|"pattern"|"mistakeReason"|"mistakeTrigger"|"mistakeFix"|"invariant"|"compareBruteForce"|"compareOptimized"|"compareWhyBetter">>}[];

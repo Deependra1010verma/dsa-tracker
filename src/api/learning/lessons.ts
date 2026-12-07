@@ -10,10 +10,14 @@ import { javaParallel, parallelExercise, parallelExerciseIds } from "./javaParal
 import { javaCustomCollectors, customCollectorExercise, customCollectorExerciseIds } from "./javaCustomCollectors.js";
 import { javaInternals, internalsExercise, internalsExerciseIds } from "./javaInternals.js";
 import { javaConcurrentCollections, concurrentExercise, concurrentExerciseIds } from "./javaConcurrentCollections.js";
+import { coreLessons } from "./coreLessons.js";
+import { resolveStandardExercise, type LessonStage, type StandardLesson } from "./standardLesson.js";
+import type { CoreLessonReference } from "./coreCatalog.js";
+import type { collectionLessonReferences } from "./identity.js";
 import { javaInternalsRef, javaConcurrentCollectionsRef, javaParallelRef, javaCustomCollectorsRef, javaStreamsRef, javaCollectorsRef, javaViewsRef, javaIterationRef, javaGenericsRef, javaCollectionsRef, javaEqualityRef, javaOrderingRef, type LearningReference } from "./identity.js";
 
 type Lesson = {
-  content: typeof javaCollections | typeof javaEquality | typeof javaOrdering | typeof javaGenerics | typeof javaViewsAndCopies | typeof javaIteration | typeof javaStreams | typeof javaCollectors | typeof javaParallel | typeof javaCustomCollectors | typeof javaInternals | typeof javaConcurrentCollections;
+  content: StandardLesson["content"] & { stages: readonly LessonStage[] };
   exerciseIds: readonly string[];
   seededExercise: string;
   exercise: (id: string, seed: number) => Exercise | undefined;
@@ -22,7 +26,7 @@ type Lesson = {
   description: string;
 };
 
-export const lessons: Record<LearningReference, Lesson> = {
+const collectionLessons: Record<typeof collectionLessonReferences[number], Lesson> = {
   [javaCollectionsRef]: {
     content: javaCollections,
     exerciseIds,
@@ -164,6 +168,17 @@ export const lessons: Record<LearningReference, Lesson> = {
     description: "Trace atomic updates and bounded handoffs, then choose a traversal and overload policy you can defend.",
   },
 };
+
+const standardLessons = Object.fromEntries(coreLessons.map((lesson): [LearningReference, Lesson] => [
+  lesson.ref, {
+    content: lesson.content, heading: lesson.heading, description: lesson.description, workedCases: [],
+    exerciseIds: lesson.exercises.map(({ id }) => id),
+    seededExercise: lesson.exercises.find(({ variants }) => variants.length > 1)?.id ?? "",
+    exercise: (id, seed) => resolveStandardExercise(lesson, id, seed),
+  },
+])) as Record<CoreLessonReference, Lesson>;
+export const lessons: Record<LearningReference, Lesson> = { ...collectionLessons, ...standardLessons };
+export const standardLessonByRef = new Map(coreLessons.map((lesson) => [lesson.ref, lesson]));
 
 export function exerciseFor(ref: LearningReference, id: string, seed: number) {
   const lesson = lessons[ref];

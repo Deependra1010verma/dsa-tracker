@@ -9,15 +9,17 @@ import {
   StudyPreferenceModel,
 } from "./models.js";
 import { isLearningReference } from "./learning/identity.js";
+import { coreLessonEntries } from "./learning/coreCatalog.js";
 import { LearningModel } from "./learning/model.js";
 import { validLearningRecord } from "./learning/record.js";
 import { InterviewModel } from "./interview/model.js";
-import { capstoneRef } from "./interview/contract.js";
+import { isInterviewContent } from "./interview/contract.js";
 import { sameStart, validInterviewRecord, type InterviewRecord } from "./interview/record.js";
 import { safeWebUrl } from "./webUrl.js";
 import { browserBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
 import { studyPreferencesId, validPreferenceVersion, validStudyPreferences } from "./studyPreferences.js";
-import { validAttempt } from "./attempt.js";
+import { validAttempt, type Attempt } from "./attempt.js";
+import { observationKey } from "./attemptEvidence.js";
 import { isReviewOperationId, isReviewOutcome } from "./reviewOutcome.js";
 
 const models = {
@@ -142,6 +144,11 @@ function fields(row: Row, schema: Schema, store: Store) {
         new Set(value.map((a) => a.id)).size !== value.length)
     )
       reject("Invalid attempts.");
+    if (key === "attempts") {
+      const observations = (value as Attempt[]).flatMap(({ evidence }) => evidence ?? []);
+      if (new Set(observations.map(({ operationId }) => operationId)).size !== observations.length ||
+          new Set(observations.map(observationKey)).size !== observations.length) reject("Duplicate attempt observations.");
+    }
     if (key === "reviewOutcomes" &&
       (!Array.isArray(value) ||
         !value.every((entry) =>
@@ -192,7 +199,7 @@ function validateRows(rows: Rows, store: Store) {
     if (table === "interviews") {
       const identities = new Map<string, InterviewRecord>();
       for (const row of rows.interviews) {
-        if (record(row) && row.content !== capstoneRef)
+        if (record(row) && !isInterviewContent(row.content))
           reject("Unsupported interview content version. Restore with a release that supports this assessment.");
         if (!validInterviewRecord(row) || identities.has(row._id)) reject("Invalid or duplicate interview assessment.");
         identities.set(row._id, row);
@@ -201,7 +208,7 @@ function validateRows(rows: Rows, store: Store) {
         if (!interview.replayOf) continue;
         const parent = identities.get(interview.replayOf);
         if (!parent?.completion || parent.completion.at > interview.startedAt ||
-          !sameStart(interview, { id: interview._id, replay: parent._id, mode: parent.mode, seed: parent.seed, blind: parent.blind, minutes: parent.minutes }) ||
+          !sameStart(interview, { id: interview._id, replay: parent._id, content: parent.content, mode: parent.mode, seed: parent.seed, blind: parent.blind, minutes: parent.minutes }) ||
           parent.questionIds.some((id, index) => id !== interview.questionIds[index]))
           reject("Broken interview replay relationship.");
       }
@@ -358,13 +365,34 @@ const tooLarge = () => new BackupError(
   413,
 );
 
+const practiceEvidenceFeature = "learner-attempt-evidence-v1";
+const observationsFeature = "attempt-observations-v1";
+const supportedFeatures = [practiceEvidenceFeature, observationsFeature];
+function featuresFor(rows: Rows) {
+  const attempts: Attempt[] = [...rows.problems, ...rows.archives.map((row) => row.document)]
+    .flatMap((row) => row.attempts ?? []);
+  return [
+    ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
+    ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
+  ];
+}
+
 export function makeBackup(rows: Rows, store: Store, options: {
   version?: 1 | 2 | 3 | 4 | 5; limit?: number; devicePreferences?: BackupPreferences;
 } = {}) {
   const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
   validateRows(rows, store);
+  const features = featuresFor(rows);
+  if (version < 5 && features.includes(observationsFeature))
+    throw new BackupError("Versioned attempt observations require a version 5 backup.", 409);
+  if (version < 5 && features.includes(practiceEvidenceFeature))
+    throw new BackupError("Learner-reported attempts and mistakes require a version 5 backup.", 409);
   if (version < 5 && rows.interviews.length) {
     throw new BackupError("Older versions cannot restore interview assessments. Export a version 5 backup.", 409);
+  }
+  if (version === 4 && coreLessonEntries.some(({ ref }) =>
+    rows.learning.some(({ _id }) => _id === ref) || rows.notes.some(({ learningItem }) => learningItem === ref))) {
+    throw new BackupError("Version 4 readers cannot restore Core Java lesson evidence or notebook links. Export a version 5 backup.", 409);
   }
   if (version === 1 && (
     rows.problems.some((row) => Object.hasOwn(row, "reviewOutcomes")) ||
@@ -387,6 +415,7 @@ export function makeBackup(rows: Rows, store: Store, options: {
     version,
     store,
     exportedAt: new Date().toISOString(),
+    ...(features.length ? { features } : {}),
     records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews }
       : version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
     ...(devicePreferences === undefined ? {} : { devicePreferences }),
@@ -403,6 +432,12 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if (file.store !== store) reject("The backup uses a different storage type.");
   const allowed = ["format", "version", "store", "exportedAt", "records", "devicePreferences"];
   if (file.version >= 2) allowed.push("checksum");
+  if (file.version === 5) allowed.push("features");
+  if (file.features !== undefined && (!Array.isArray(file.features) ||
+    !file.features.length || file.features.length > supportedFeatures.length ||
+    new Set(file.features).size !== file.features.length || file.features.some((feature) => !supportedFeatures.includes(feature)))) {
+    reject("Unsupported backup feature. Restore with a compatible application release.");
+  }
   if (Object.keys(file).some((key) => !allowed.includes(key))) reject("Unexpected backup metadata.");
   if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge();
   if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
@@ -428,6 +463,12 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
       reject("Notebook links require a version 4 backup.");
   }
   validateRows(rows, store);
+  const features = featuresFor(rows);
+  if (features.includes(observationsFeature) && (version < 5 || !file.features?.includes(observationsFeature)))
+    reject("Versioned attempt observations require a marked version 5 backup.");
+  if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
+    reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
+  if ((file.features?.length ?? 0) !== features.length) reject("Backup declares a feature without its records.");
   return rows;
 }
 

@@ -2,6 +2,15 @@ import type { LearningReference } from "../learning/identity.js";
 import type { Evidence } from "../learning/record.js";
 
 export const capstoneRef = "java-collections-interview@1";
+export const coreCapstoneRef = "core-java-interview@1";
+export const interviewCurricula = {
+  [capstoneRef]: { title: "Java Collections", questionCount: 12 },
+  [coreCapstoneRef]: { title: "Core Java", questionCount: 10 },
+} as const;
+export type InterviewContent = keyof typeof interviewCurricula;
+export function isInterviewContent(value: unknown): value is InterviewContent {
+  return typeof value === "string" && Object.hasOwn(interviewCurricula, value);
+}
 export const modes = {
   foundation: "Foundation assessment",
   advanced: "Advanced technical assessment",
@@ -12,14 +21,14 @@ export const timeOptions = [0, 5, 10, 15, 25, 40, 60] as const;
 export const interviewAnswerLimit = 2000;
 export type InterviewMode = keyof typeof modes;
 export type InterviewSettings = { mode: InterviewMode; minutes: number; blind: boolean; seed: number };
-export type StartInterview = InterviewSettings & { id: string; replay?: string };
+export type StartInterview = InterviewSettings & { id: string; replay?: string; content?: InterviewContent };
 export type SaveAnswer = { operationId: string; revision: number; questionId: string; answer: string };
 export type FinishInterview = { operationId: string; revision: number };
 export type SavedAnswer = Omit<SaveAnswer, "revision"> & { at: string };
 export type Evaluation = { questionId: string; evidence: Evidence | "unanswered" };
 export type InterviewCompletion = { operationId: string; at: string; elapsedMs: number; evaluation: Evaluation[] };
 export type InterviewSummary = InterviewSettings & {
-  id: string; content: typeof capstoneRef; startedAt: string; completedAt: string | null; answered: number;
+  id: string; content: InterviewContent; startedAt: string; completedAt: string | null; answered: number;
 };
 export type InterviewSuggestion = { topic: LearningReference; label: string; reason: string };
 export type InterviewTopic = InterviewSuggestion & {

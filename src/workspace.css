@@ -374,3 +374,25 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
 .interview-topic-list li { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; justify-items: start; }
 .interview-lab pre { max-width: 100%; }
 @media (max-width: 680px) { .interview-setup .java-lesson-rail { order: 1; } }
+.standard-trace .prediction-choices span { white-space: pre-line; }
+.standard-trace .collection-preview { margin-block: 10px; }
+
+.practice-strip > .notebook-tools { margin-bottom:.5rem; }
+.attempt-fields { min-inline-size:0; margin-inline:0; align-items:start; }
+.attempt-fields input,.attempt-fields select,.attempt-fields textarea,
+.mistake-fieldset textarea,.pilot-overview select {
+  box-sizing:border-box; max-inline-size:100%; padding:.45rem .6rem; color:var(--text);
+  background:var(--panel-2); border:1px solid var(--line); border-radius:6px;
+}
+.optional-attempt-evidence { flex-basis:100%; }
+.optional-attempt-evidence label,.mistake-fieldset > label { display:grid; gap:.3rem; margin:.45rem 0; }
+.attempt-history,.pilot-mistake-summary { display:grid; gap:.75rem; padding-inline-start:1.25rem; }
+.attempt-history > li,.pilot-mistake-summary > li { padding:.45rem .25rem; }
+.attempt-meta,.attempt-evidence-summary { color:var(--muted); font-size:.875rem; }
+.attempt-reflection { white-space:pre-wrap; overflow-wrap:anywhere; }
+.mistake-fieldset { min-inline-size:0; margin:.5rem 0; border:1px solid var(--line); border-radius:6px; }
+.mistake-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.35rem .8rem; }
+.mistake-options label { display:flex; gap:.45rem; align-items:flex-start; min-block-size:2rem; }
+.attempt-mistakes summary,.optional-attempt-evidence summary,.pilot-overview summary { cursor:pointer; font-weight:600; }
+.pilot-overview label { display:grid; gap:.3rem; width:fit-content; max-width:100%; margin-block:.75rem; }
+.pilot-overview aside { margin-block:.75rem; }

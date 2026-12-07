@@ -98,13 +98,37 @@ The equality and hash-key lab adds `java-equality@1` beside `java-collections@1`
 
 ### Phase 3B.13 integrated Collections interview
 
-The shared boundary is a versioned bank, selection settings, stable question IDs, an assessment document and a safe session view. Java-specific question curation and coverage rules live in the bank. The workspace reuses learning exercise grading for exact outputs and choices, draft namespaces for pending work, and lesson practice and review for follow-up. Original lesson attempts and DSA records retain their schemas and schedules. A future subject can adopt the contract when it has a second real bank. Keep subject-specific selection and evaluation rules explicit. [Authoring and verification](content-authoring.md#java-collections-interview-capstone)
+The shared boundary is a versioned bank, selection settings, stable question IDs, an assessment document and a safe session view. Java-specific question curation and coverage rules live in the bank. The workspace reuses learning exercise grading for exact outputs and choices, draft namespaces for pending work, and lesson practice and review for follow-up. Original lesson attempts and DSA records retain their schemas and schedules. Core Java adopts the same contract with a second bank. Keep subject-specific selection and evaluation rules explicit. [Authoring and verification](content-authoring.md#java-collections-interview-capstone)
 
 Each assessment is a single MongoDB document. An idempotent session ID protects creation. A revision and operation ID protect each confirmed answer and completion, and retain enough history to acknowledge a repeated write even after a newer edit. The server measures the deadline and freezes elapsed time at completion or the time limit. It computes result evidence once and exposes explanations through the completed view. A topic suggestion reads a miss in the latest completed session and links to existing lesson flows. The v5 backup validator recomputes selection and grades, validates replay links and preserves transactional compare-and-apply. [Recovery contract](data-reliability.md) · [Capstone evidence](phase-3b-progress.md#3b13--integrated-java-collections-interview-capstone)
 
 ## Recommended next expansion
 
-**3C.1 Core Java foundations.** Ship Values, References and Method Calls plus Classes, Invariants and Records as independently versioned lessons. The bounded roadmap adds one API reliability pack and one runtime and concurrency pack before Spring Boot. A small content descriptor check can validate IDs, prerequisites, source links, question types and seeded fixture coverage for new packs. Keep existing versions readable and reuse the current lesson and interview renderers. [Exact scope and gates](phase-3b-progress.md#next-batch--3c1-core-java-foundations)
+**3D.2 Evidence, blind pattern recognition and transfer.** Extend two reviewed DSA patterns with a blind prompt and a held-out changed-constraint exercise. Keep current curriculum identities and scheduling independent of the evidence. [Exact next acceptance criteria](dsa-intelligence-backlog.md#next-batch--3d2-evidence-blind-pattern-recognition-and-transfer)
+
+### Phase 3C.1 standard content packs
+
+The lightweight catalog keeps navigation and identity validation independent of lesson content. A typed descriptor defines stages, named fixtures, optional diagrams and traces, exercise variants, source metadata and prerequisite references. The existing registry adapts it to the same learning, note and review APIs used by Collections. One prediction component renders labeled scenarios and reveals verified outputs. The DSA overview has a single narrow dates request and the active Java screen loads only its own evidence. This keeps ordinary course expansion independent of workspace hooks and routes.
+
+Validation checks the authored graph, identities and evidence shapes. The JDK runner discovers linked standard fixtures and checks them outside the browser, while review against authoritative sources remains separate. Parameterized test fixtures drive browser practice, retry, recall and exact restore for each installed standard lesson. The Collections bank stays immutable. Version 5 keeps the existing table structure and adds no storage fields for Core Java. [Template and release workflow](content-authoring.md#standard-lesson-workflow) · [Curriculum manifest](curriculum-manifest.md)
+
+### Phase 3C.2 five-lesson pack
+
+Five descriptors reused the same storage, learning view and workflow test runner. Optional related-lesson links connect functional interfaces to existing Collections material. The standard JDK runner can compile one reference during authoring and all installed references for release. Version 5 retains its shape. Restoring new evidence requires recognition of the five new content identities. [3C.2 validation and scalability](phase-3b-progress.md#3c2--core-java-api-design)
+
+### Phase 3C.3 runtime and concurrency
+
+Three ordinary descriptors cover JVM execution, shared-state ordering and executor ownership. They reuse the versioned catalog, trace renderer, objective and ungraded evidence, notebook links, summaries and recall. JDK 21 executes controlled interleavings during authoring. The shared runner optionally checks named bytecode instructions with `javap`. Neither Java nor an execution service is required at runtime. Backup v5 retains its record shape. Restore needs a reader that supports the new identities. [Coverage and measurements](phase-3b-progress.md#3c3--java-runtime-and-concurrency)
+
+### Phase 3C.4 integrated Core Java interview
+
+The versioned `content` reference selects a bank on the server. Both assessments share the existing start, revision, timer, scorer and replay paths. Histories, recent-question exclusions and unfinished browser starts are scoped to their curriculum. Existing Collections clients can continue to omit the content parameter. Session IDs are unique across the workspace, and exact replays require a parent in the same bank. Backup v5 validates the question plan, evidence and replay chain through the registered bank, with no migration or schema bump. Neither bank runs Java in the browser. [Capstone verification](phase-3b-progress.md#3c4--integrated-core-java-interview-capstone)
+
+### Phase 3D.1 DSA attempt evidence
+
+A catalog adapter limits activation to twelve existing Graphs and DP occurrences. The reusable attempt contract stores a learner report and bounded, versioned mistake edits on the original attempt. The problem document remains the atomic unit. A filtered append and expected revision handle concurrent edits, and the original operation ID supports retries. The authenticated overview exposes a small aggregate only when opened. A correction affects the current mistake projection and keeps the prior edit available for recovery. Valued practice evidence is independent of solved state and the revision scheduler. The v5 backup feature marker makes the backward-reader boundary explicit. [Pilot and rollout gates](dsa-intelligence-backlog.md#3d1-requirements-and-rollout-decision)
+
+The versioned attempt extension keeps learner reports, CareerOS activity and future external observations in the same problem document. A kind and producer identify each observation's provenance. The source is assigned at the authenticated ingress boundary. The v5 feature markers let the reader reject incompatible snapshots before writes. [Ingestion and Manifest V3 design](dsa-evidence-ingestion.md)
 
 ## Open Phase 3A limitations and resolution milestones
 

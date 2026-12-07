@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  capstoneRef, interviewAnswerLimit, modes, timeOptions, type FinishInterview, type InterviewMode,
+  capstoneRef, interviewCurricula, interviewAnswerLimit, modes, timeOptions, type FinishInterview, type InterviewMode, type InterviewContent,
   type InterviewSummary, type InterviewView, type SaveAnswer, type StartInterview,
 } from "../api/interview/contract";
 import type { LearningReference } from "../api/learning/identity";
@@ -32,7 +32,7 @@ function Results({ interview, onLesson, onReplay, unsaved, onDiscard }: {
   return <section className="java-panel" aria-label="Interview results">
     <p className="java-kicker">Assessment saved</p>
     <h2>Interview results</h2>
-    <p>Elapsed {timeLabel(results.completion.elapsedMs)} · Seed {interview.seed} · {capstoneRef}</p>
+    <p>Elapsed {timeLabel(results.completion.elapsedMs)} · Seed {interview.seed} · {interview.content}</p>
     <p role="status">{total ? correct + " of " + total + " scored answers correct." : "No objective answers scored."}
       {" "}Unanswered items, self-ratings and written responses are excluded from the score.</p>
     {!!unsaved.length && <details className="java-details">
@@ -261,15 +261,16 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
   </section>;
 }
 
-export function InterviewLab({ onLesson, refreshKey }: { onLesson: OpenLesson; refreshKey: number }) {
+export function InterviewLab({ content, onLesson, refreshKey }: { content: InterviewContent; onLesson: OpenLesson; refreshKey: number }) {
+  const { title, questionCount } = interviewCurricula[content];
   const [active, setActive] = useState<InterviewView>();
   const [history, setHistory] = useState<InterviewSummary[]>([]);
   const [mode, setMode] = useState<InterviewMode>("mixed");
   const [minutes, setMinutes] = useState(15);
   const [blind, setBlind] = useState(true);
   const [seed, setSeed] = useState("1");
-  const slot = draftSlot("interview-start");
-  const activeSlot = localKey("interview-active");
+  const slot = draftSlot(content === capstoneRef ? "interview-start" : "interview-start:" + content);
+  const activeSlot = localKey(content === capstoneRef ? "interview-active" : "interview-active:" + content);
   const [pending, setPending] = useState(() => readLocal<StartInterview>(slot));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -282,11 +283,12 @@ export function InterviewLab({ onLesson, refreshKey }: { onLesson: OpenLesson; r
       if (id) {
         const { interview } = await api<{ interview: InterviewView }>(route + "/" + id);
         if (request !== requestId.current) return;
+        if (interview.content !== content) throw new Error("Open this interview from its own curriculum.");
         writeLocal(activeSlot, id);
         accept(interview);
         return interview;
       }
-      const { history: rows } = await api<{ history: InterviewSummary[] }>(route);
+      const { history: rows } = await api<{ history: InterviewSummary[] }>(route + "?content=" + encodeURIComponent(content));
       if (request === requestId.current) setHistory(rows);
     } catch (cause) {
       if (request === requestId.current) {
@@ -305,7 +307,7 @@ export function InterviewLab({ onLesson, refreshKey }: { onLesson: OpenLesson; r
     writeLocal(slot, input);
     setPending(input); setBusy(true); setError("");
     try {
-      const { interview } = await api<{ interview: InterviewView }>(route, { method: "POST", body: JSON.stringify(input) });
+      const { interview } = await api<{ interview: InterviewView }>(route, { method: "POST", body: JSON.stringify({ ...input, content }) });
       writeLocal(activeSlot, interview.id);
       writeLocal(slot);
       setPending(undefined);
@@ -318,7 +320,7 @@ export function InterviewLab({ onLesson, refreshKey }: { onLesson: OpenLesson; r
     setActive(undefined);
     void load();
   }
-  return <section className="java-learning interview-lab" aria-label="Java Collections interview lab">
+  return <section className="java-learning interview-lab" aria-label={title + " interview lab"}>
     {error && <div role="alert" className="banner error">{error} <button type="button" onClick={() => void load(active?.id ?? readLocal<string>(activeSlot))}>Retry loading</button></div>}
     {pending && <aside className="java-recap">
       <p role="status">{busy ? "Starting interview…" : "Interview start unconfirmed. Retrying uses the same session ID."}</p>
@@ -345,7 +347,7 @@ export function InterviewLab({ onLesson, refreshKey }: { onLesson: OpenLesson; r
         if (/^\d{1,10}$/.test(seed)) void start({ id: crypto.randomUUID(), seed: Number(seed), mode, minutes, blind });
       }}>
         <h2>Set up an interview</h2>
-        <p>Tackle twelve questions, one from each Collections lesson. Use a new seed for a retake or replay an exact session from its results.</p>
+        <p>Answer {questionCount} questions, one from each {title} lesson. Use a new seed for a retake or replay an exact session from its results.</p>
         <div className="comparator-controls">
           <label>Assessment mode <select value={mode} onChange={(event) => {
             const next = event.target.value as InterviewMode;

@@ -27,7 +27,7 @@ function recent<T>(rows: readonly T[], date: (row: T) => Date | string, id: (row
 export function summarizeStudyEvidence(source: EvidenceSource, now: Date): StudyEvidence | undefined {
   const latest = recent(source.reviewOutcomes ?? [], (row) => row.reviewedAt, (row) => row.operationId, now, 2);
   const recalls = latest.map(({ row, time }) => ({ outcome: row.outcome, reviewedAt: new Date(time).toISOString() }));
-  const { row: attempt } = recent(source.attempts ?? [], (row) => row.finishedAt, (row) => row.id, now, 1)[0] ?? {};
+  const { row: attempt } = recent((source.attempts ?? []).filter(({ outcome }) => outcome !== "Unreported"), (row) => row.finishedAt, (row) => row.id, now, 1)[0] ?? {};
   const prerequisites = source.prerequisites
     ?.filter(({ kind }) => kind !== "warmup" && kind !== "stepping_stone")
     .map(({ title, platformUrl }) => ({ title, platformUrl }));

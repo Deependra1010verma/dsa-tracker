@@ -177,7 +177,7 @@ export function BackupDialog({
           </button>
           <details>
             <summary>Restore with an older release</summary>
-            <p>Version 4 downloads require a workspace without interview assessments.</p>
+            <p>Version 4 downloads require a workspace without interview assessments or Core Java evidence and notebook links.</p>
             <button disabled={Boolean(busy)} onClick={() => void task("Checking version 4 compatibility…", () => download(4))}>
               Download version 4 backup
             </button>

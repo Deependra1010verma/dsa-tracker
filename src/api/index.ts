@@ -1,6 +1,10 @@
 import { preferenceValues, sameStudyPreferences, studyPreferencesId, validPreferenceVersion, validStudyPreferences,
   type StoredStudyPreferences } from "./studyPreferences.js";
-import { validAttempt, type Attempt } from "./attempt.js";
+import { sameAttempt, sameMistakeEdit, validNewAttempt, validMistakeInput, type Attempt, type MistakeEdit } from "./attempt.js";
+import { observationFrom, observationIdentity, observationKey, observationLimit, sameObservation,
+  validEvidenceInput, type AttemptObservation } from "./attemptEvidence.js";
+import { pilotOccurrence, pilotOccurrences } from "./dsaPilot.js";
+import { summarizePractice } from "./practiceEvidence.js";
 import { isReviewOperationId, isReviewOutcome, type RecordedReviewOutcome } from "./reviewOutcome.js";
 import { summarizeStudyEvidence } from "./studyEvidence.js";
 import { BackupError, makeBackup, decodeBackup, compareBackup, inSnapshot, mongoRows,
@@ -21,7 +25,7 @@ import mongoose from "mongoose";
 import { LearningModel } from "./learning/model.js";
 import { interviewRoutes, memoryInterviews } from "./interview/routes.js";
 import { InterviewError, type InterviewRecord } from "./interview/record.js";
-import { isLearningReference, type LearningReference } from "./learning/identity.js";
+import { isLearningReference, learningReferences, type LearningReference } from "./learning/identity.js";
 import { LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
 import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem, StudyPreferenceModel } from "./models.js";
 import { problemSeeds } from "./seed.js";
@@ -724,6 +728,7 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
     status: problem.status,
     hasNotes,
     studyVersions:brief?undefined:problem.studyVersions,
+    evidencePilot: brief ? undefined : pilotOccurrence(problem)?.key,
     attempts: brief ? undefined : problem.attempts,
     reviewOutcomes: brief ? undefined : problem.reviewOutcomes,
     studyEvidence: brief ? summarizeStudyEvidence(problem, new Date()) : undefined,
@@ -1228,7 +1233,9 @@ app.get(
       return;
     }
 
-    res.json({ problem });
+    const detail = problem.toObject();
+    const identity = { ...detail, isSeeded: problem.$isDefault("isSeeded") ? undefined : detail.isSeeded };
+    res.json({ problem: { ...detail, evidencePilot: pilotOccurrence(identity)?.key } });
   })
 );
 
@@ -1544,21 +1551,166 @@ app.post(
   })
 );
 
-app.post("/api/problems/:id/attempts", asyncHandler(async (req,res) => {
-  const a: Attempt = req.body;
-  if (!validAttempt(a)) {res.status(400).json({message:"Invalid attempt."});return;}
-  const attempt = {id:a.id,startedAt:a.startedAt,finishedAt:a.finishedAt,outcome:a.outcome,hints:a.hints,lesson:a.lesson};
-  const problem = storageMode==="memory" ? memoryProblems.find(p=>p._id===req.params.id) : await Problem.findById(req.params.id);
-  if (!problem) {res.status(404).json({message:"Problem not found"});return;}
-  const previous = problem.attempts?.find((v:Attempt)=>v.id===a.id);
-  if (previous) {
-    if (Object.keys(attempt).some(k => previous[k] !== attempt[k as keyof Attempt])) {res.status(409).json({message:"Attempt already recorded with different details."});return;}
-  } else {
-    if (!problem.attempts) problem.attempts=[];
-    problem.attempts.push(attempt);
-    if (storageMode==="mongo") await problem.save(); else problem.updatedAt=new Date();
+const loadAttemptProblem = (id: string) => Problem.findById(id).populate("topic", "slug").lean<{
+  _id: unknown; title: string; platformUrl: string; problemKey?: string; isSeeded?: boolean;
+  topic: { slug?: string } | null;
+  attempts?: Attempt[];
+  reviewOutcomes?: RecordedReviewOutcome<Date>[];
+}>();
+const attemptResult = (problem: Parameters<typeof summarizeStudyEvidence>[0], attempt: Attempt) =>
+  ({ attempt, studyEvidence: summarizeStudyEvidence(problem, new Date()) });
+
+const observationCollision = (evidence: AttemptObservation) => [
+  { "attempts.evidence.operationId": evidence.operationId },
+  { "attempts.evidence": { $elemMatch: observationIdentity(evidence) } },
+];
+
+app.post("/api/problems/:id/attempts", asyncHandler(async (req, res) => {
+  const body: unknown = req.body;
+  const versioned = !!body && typeof body === "object" && Object.hasOwn(body, "version");
+  const envelope = body as { version: unknown; attempt?: unknown } | undefined;
+  if (versioned && (envelope?.version !== 1 || Object.keys(envelope).some((key) => key !== "version" && key !== "attempt"))) {
+    res.status(400).json({ message: "Unsupported attempt evidence request." }); return;
   }
-  res.json({ attempt, studyEvidence: summarizeStudyEvidence(problem, new Date()) });
+  const input = versioned ? envelope?.attempt : body;
+  if (!validNewAttempt(input) || (versioned && !input.report) || (!versioned && input.report?.timing)) {
+    res.status(400).json({ message: "Check the attempt outcome and evidence." }); return;
+  }
+  const provenance = versioned ? observationFrom({
+    version: 1, kind: "learner-report", operationId: input.id, eventId: input.id,
+  }, { source: "learner", producer: "careeros" }, new Date()) : undefined;
+  const attempt: Attempt = provenance ? { ...input, evidence: [provenance] } : input;
+  const id = normalizeSearch(req.params.id);
+  for (let retry = 0; retry < 2; retry++) {
+    const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
+    const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
+    if (!problem) { res.status(404).json({ message: "Problem not found." }); return; }
+    if (attempt.report && !pilotOccurrence(problem)) {
+      res.status(422).json({ message: "This occurrence is outside the practice evidence pilot." }); return;
+    }
+    const previous = problem.attempts?.find((row) => row.id === attempt.id);
+    if (previous) {
+      if (!sameAttempt(previous, attempt)) { res.status(409).json({ message: "Attempt already recorded with different details." }); return; }
+      res.json(attemptResult(problem, previous)); return;
+    }
+    if (provenance && problem.attempts?.some((row) =>
+      row.evidence?.some((saved) => saved.operationId === provenance.operationId || observationKey(saved) === observationKey(provenance)))) {
+      res.status(409).json({ message: "This operation is already linked to another attempt." }); return;
+    }
+    if (memory) {
+      (memory.attempts ??= []).push(attempt);
+      memory.updatedAt = new Date();
+      memory.__v = (memory.__v ?? 0) + 1;
+      res.json(attemptResult(memory, attempt)); return;
+    }
+    const committed = await Problem.findOneAndUpdate({ _id: id, "attempts.id": { $ne: attempt.id },
+      ...(provenance ? { $nor: observationCollision(provenance) } : {}) },
+      { $push: { attempts: attempt }, $inc: { __v: 1 } }, { new: true }).lean<Parameters<typeof summarizeStudyEvidence>[0]>();
+    if (committed) { res.json(attemptResult(committed, attempt)); return; }
+  }
+  res.status(409).json({ message: "The attempt changed. Reopen the problem and retry your saved draft." });
+}));
+
+// Other issuers use this same append after a future source-specific authentication and normalization step.
+async function appendAttemptObservation(id: string, attemptId: string, evidence: AttemptObservation) {
+  for (let retry = 0; retry < 3; retry++) {
+    const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
+    const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
+    const attempt = problem?.attempts?.find((row) => row.id === attemptId);
+    if (!problem || !pilotOccurrence(problem) || !attempt)
+      return { status: 404, body: { message: "No attempt on this pilot occurrence." } };
+
+    const prior = (problem.attempts ?? []).flatMap((row) => (row.evidence ?? []).map((observation) => ({ row, observation })));
+    const match = prior.find(({ observation }) => observation.operationId === evidence.operationId) ??
+      prior.find(({ observation }) => observationKey(observation) === observationKey(evidence));
+    if (match) {
+      if (match.row.id !== attemptId || !sameObservation(match.observation, evidence))
+        return { status: 409, body: { message: "This evidence identity already records another payload or attempt." } };
+      return { status: 200, body: { attempt: match.row, evidence: match.observation } };
+    }
+    if ((attempt.evidence?.length ?? 0) >= observationLimit)
+      return { status: 409, body: { message: "This attempt has reached its observation limit." } };
+
+    if (memory) {
+      (attempt.evidence ??= []).push(evidence);
+      memory.updatedAt = new Date();
+      memory.__v = (memory.__v ?? 0) + 1;
+      return { status: 200, body: { attempt, evidence } };
+    }
+    const committed = await Problem.findOneAndUpdate({ _id: id, attempts: { $elemMatch: {
+      id: attemptId, ["evidence." + (observationLimit - 1)]: { $exists: false },
+    } }, $nor: observationCollision(evidence) }, {
+      $push: { "attempts.$.evidence": evidence }, $inc: { __v: 1 },
+    }, { new: true }).lean<{ attempts: Attempt[] }>();
+    if (committed) return { status: 200, body: { attempt: committed.attempts.find((row) => row.id === attemptId), evidence } };
+  }
+  return { status: 409, body: { message: "The attempt changed. Retry with the same evidence identity." } };
+}
+
+app.post("/api/problems/:id/attempts/:attemptId/evidence", asyncHandler(async (req, res) => {
+  const { attemptId } = req.params;
+  const input: unknown = req.body;
+  if (!isReviewOperationId(attemptId) || !validEvidenceInput(input) || input.observedAt !== undefined) {
+    res.status(400).json({ message: "Check the evidence kind, version and identity." }); return;
+  }
+  const evidence = observationFrom(input, { source: "workspace", producer: "careeros" }, new Date());
+  if (!evidence) { res.status(403).json({ message: "This evidence source requires a separate trusted integration." }); return; }
+  const result = await appendAttemptObservation(normalizeSearch(req.params.id), attemptId, evidence);
+  res.status(result.status).json(result.body);
+}));
+
+app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (req, res) => {
+  const input: unknown = req.body;
+  const id = normalizeSearch(req.params.id);
+  const { attemptId } = req.params;
+  if (!isReviewOperationId(attemptId) || !validMistakeInput(input)) {
+    res.status(400).json({ message: "Check the mistake labels and revision." }); return;
+  }
+  const change = { ...input, categories: [...input.categories].sort() };
+  for (let retry = 0; retry < 3; retry++) {
+    const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
+    const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
+    const attempt = problem?.attempts?.find((row) => row.id === attemptId);
+    if (!problem || !attempt?.report || !pilotOccurrence(problem)) {
+      res.status(404).json({ message: "No reported attempt on this pilot occurrence." }); return;
+    }
+    const edits = attempt.mistakeEdits ?? [];
+    const previous = edits.find((row) => row.operationId === change.operationId);
+    if (previous) {
+      if (!sameMistakeEdit(previous, change)) { res.status(409).json({ message: "This operation already saved different labels." }); return; }
+      res.json({ attempt, edit: previous }); return;
+    }
+    if (edits.length !== change.revision) {
+      res.status(409).json({ message: "Mistake labels changed in another tab. Compare the saved labels before retrying." }); return;
+    }
+    const at = new Date(Math.max(Date.now(), Date.parse(edits.at(-1)?.at ?? attempt.finishedAt))).toISOString();
+    const edit: MistakeEdit = { ...change, at, source: "learner" };
+    if (memory) {
+      attempt.mistakeEdits = [...edits, edit];
+      memory.updatedAt = new Date();
+      memory.__v = (memory.__v ?? 0) + 1;
+      res.json({ attempt, edit }); return;
+    }
+    const committed = await Problem.findOneAndUpdate({ _id: id, attempts: { $elemMatch: {
+      id: attemptId, ["mistakeEdits." + change.revision]: { $exists: false },
+    } } }, { $push: { "attempts.$.mistakeEdits": edit }, $inc: { __v: 1 } }, { new: true }).lean<{ attempts: Attempt[] }>();
+    if (committed) { res.json({ attempt: committed.attempts?.find((row) => row.id === attemptId), edit }); return; }
+  }
+  res.status(409).json({ message: "Mistake labels changed. Reopen this attempt before retrying." });
+}));
+
+app.get("/api/dsa-evidence/pilot", asyncHandler(async (_req, res) => {
+  const problems = storageMode === "memory" ? memoryProblems : await Problem.find({
+    $or: [
+      { problemKey: { $in: pilotOccurrences.map(({ key }) => key) } },
+      { problemKey: { $exists: false }, title: { $in: pilotOccurrences.map(({ title }) => title) } },
+    ],
+  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source")
+    .populate("topic", "slug").lean<Awaited<ReturnType<typeof loadAttemptProblem>>[]>();
+  res.json({ occurrences: problems.flatMap((problem) => {
+    const entry = problem && pilotOccurrence(problem);
+    return entry && problem ? [{ id: String(problem._id), title: problem.title, topic: entry.topic, ...summarizePractice(problem.attempts) }] : [];
+  }) });
 }));
 function rememberStudyVersion(problem:any,next:Record<string,unknown>) {
   const keys=[...problemNoteFields,"pattern","codeSnippetLang","invariant"];
@@ -2217,6 +2369,13 @@ app.put("/api/study-preferences", asyncHandler(async (req, res) => {
 const memoryLearning = new Map<LearningReference, LearningRecord>();
 const learningRecord = (ref: LearningReference) =>
   storageMode === "memory" ? memoryLearning.get(ref) ?? null : LearningModel.findById(ref).lean();
+
+app.get("/api/learning", asyncHandler(async (_req, res) => {
+  const records = storageMode === "memory" ? [...memoryLearning.values()]
+    : await LearningModel.find({ _id: { $in: learningReferences }, nextReviewAt: { $ne: null } }).select("_id nextReviewAt").lean();
+  const summaries = Object.fromEntries(records.flatMap(({ _id, nextReviewAt }) => nextReviewAt ? [[_id, nextReviewAt]] : []));
+  res.set("Cache-Control", "private, no-store").json({ summaries });
+}));
 
 app.get("/api/learning/:ref", asyncHandler(async (req, res) => {
   const ref = req.params.ref;

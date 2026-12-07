@@ -16,6 +16,24 @@ const topicSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const practiceReportSchema = new mongoose.Schema({
+  source: String, hintCount: Number, pattern: String, patternName: String, implementation: String,
+  edgeCases: String, confidence: String, reflection: String, timing: String,
+}, { _id: false });
+const mistakeEditSchema = new mongoose.Schema({
+  operationId: String, revision: Number, categories: { type: [String], default: undefined },
+  note: String, source: String, at: String,
+}, { _id: false });
+const observationSchema = new mongoose.Schema({
+  version: Number, operationId: String, kind: String, eventId: String, source: String, assurance: String,
+  producer: String, observedAt: String, recordedAt: String, result: String,
+}, { _id: false });
+const attemptSchema = new mongoose.Schema({
+  id: String, startedAt: String, finishedAt: String, outcome: String, hints: Number, lesson: String,
+  report: practiceReportSchema, mistakeEdits: { type: [mistakeEditSchema], default: undefined },
+  evidence: { type: [observationSchema], default: undefined },
+}, { _id: false });
+
 const problemSchema = new mongoose.Schema(
   {
     problemKey: { type: String, index: true, sparse: true },
@@ -40,7 +58,7 @@ const problemSchema = new mongoose.Schema(
     },
     creationHash: String,
     studyVersions: { type: [mongoose.Schema.Types.Mixed], default: undefined },
-    attempts: { type: [{ _id: false, id: String, startedAt: String, finishedAt: String, outcome: String, hints: Number, lesson: String }], default: undefined },
+    attempts: { type: [attemptSchema], default: undefined },
     reviewOutcomes: {
       type: [{
         _id: false,

@@ -1,13 +1,14 @@
 import { isReviewOperationId } from "../reviewOutcome.js";
 import { lessons } from "../learning/lessons.js";
 import { assessExercise } from "../learning/record.js";
-import { capstoneRef, interviewAnswerLimit, modes, timeOptions, type Evaluation, type FinishInterview, type InterviewCompletion,
+import { capstoneRef, interviewAnswerLimit, isInterviewContent, modes, timeOptions, type Evaluation, type InterviewContent, type FinishInterview, type InterviewCompletion,
   type InterviewSettings, type InterviewSummary, type InterviewTopic, type InterviewView,
   type SaveAnswer, type SavedAnswer, type StartInterview } from "./contract.js";
-import { getQuestion, questionOptions, selectQuestions } from "./javaCollections.js";
+import { planQuestions, questionOptions } from "./bank.js";
+import { groupsFor, questionFor } from "./banks.js";
 
 export type InterviewRecord = InterviewSettings & {
-  _id: string; content: typeof capstoneRef; startedAt: string; revision: number;
+  _id: string; content: InterviewContent; startedAt: string; revision: number;
   replayOf: string | null; avoid: string[]; questionIds: string[]; writes: SavedAnswer[]; completion: InterviewCompletion | null;
 };
 export class InterviewError extends Error {
@@ -27,11 +28,12 @@ const validSettings = (value: Record<string, unknown>) => typeof value.mode === 
 const settingsKeys = ["mode", "minutes", "blind", "seed"];
 
 export function validStart(value: unknown): value is StartInterview {
-  return isObject(value) && only(value, ["id", "replay", ...settingsKeys]) && isReviewOperationId(value.id) &&
+  return isObject(value) && only(value, ["id", "replay", "content", ...settingsKeys]) && isReviewOperationId(value.id) &&
+    (value.content === undefined || isInterviewContent(value.content)) &&
     (value.replay === undefined || (isReviewOperationId(value.replay) && value.replay !== value.id)) && validSettings(value);
 }
 const hasWriteFields = (value: Record<string, unknown>) => isReviewOperationId(value.operationId) &&
-  typeof value.questionId === "string" && !!getQuestion(value.questionId) &&
+  typeof value.questionId === "string" && value.questionId.length <= 80 &&
   typeof value.answer === "string" && value.answer.length <= interviewAnswerLimit;
 const writeKeys = ["operationId", "questionId", "answer"];
 export function validSave(value: unknown): value is SaveAnswer {
@@ -49,26 +51,29 @@ function evaluate(record: InterviewRecord): Evaluation[] {
   const answers = latestAnswers(record);
   return record.questionIds.map((questionId) => {
     const answer = answers.get(questionId)?.answer;
-    return { questionId, evidence: answer?.trim() ? assessExercise(getQuestion(questionId)!, answer) : "unanswered" };
+    return { questionId, evidence: answer?.trim() ? assessExercise(questionFor(record.content, questionId)!, answer) : "unanswered" };
   });
 }
 export function startInterview(input: StartInterview, now: Date, recent: readonly InterviewRecord[], replay?: InterviewRecord): InterviewRecord {
   if (input.replay && (!replay || replay._id !== input.replay || !replay.completion)) {
     throw new InterviewError("Choose a completed interview to replay.", 404);
   }
-  if (replay && !sameSettings(replay, input)) throw new InterviewError("An exact replay uses the original mode, seed and timer.");
-  const avoid = replay ? [...replay.avoid] : [...new Set(recent.slice(0, 2).flatMap((record) =>
+  const content = input.content ?? capstoneRef;
+  if (replay && (replay.content !== content || !sameSettings(replay, input))) {
+    throw new InterviewError("An exact replay uses the original curriculum, mode, seed and timer.");
+  }
+  const avoid = replay ? [...replay.avoid] : [...new Set(recent.filter((record) => record.content === content).slice(0, 2).flatMap((record) =>
     [...latestAnswers(record).values()].filter(({ answer }) => answer.trim()).map(({ questionId }) => questionId)))];
   return {
-    _id: input.id, content: capstoneRef, mode: input.mode, minutes: input.minutes, blind: input.blind, seed: input.seed,
+    _id: input.id, content, mode: input.mode, minutes: input.minutes, blind: input.blind, seed: input.seed,
     startedAt: now.toISOString(), replayOf: input.replay ?? null, avoid,
-    questionIds: selectQuestions(input.mode, input.seed, avoid), writes: [], revision: 0, completion: null,
+    questionIds: planQuestions(groupsFor(content), input.mode, input.seed, avoid), writes: [], revision: 0, completion: null,
   };
 }
 const sameSettings = (record: InterviewRecord, input: InterviewSettings) =>
   record.mode === input.mode && record.minutes === input.minutes && record.blind === input.blind && record.seed === input.seed;
 export const sameStart = (record: InterviewRecord, input: StartInterview) =>
-  sameSettings(record, input) && record.replayOf === (input.replay ?? null);
+  record.content === (input.content ?? capstoneRef) && sameSettings(record, input) && record.replayOf === (input.replay ?? null);
 
 export function updateInterview(record: InterviewRecord, input: SaveAnswer | FinishInterview, now: Date): InterviewRecord {
   const previous = record.writes.find(({ operationId }) => operationId === input.operationId);
@@ -87,7 +92,7 @@ export function updateInterview(record: InterviewRecord, input: SaveAnswer | Fin
     if (deadline !== null && at >= deadline) throw new InterviewError("Time has ended. Finish with the answers already saved.", 409);
     if (record.writes.length >= maxWrites) throw new InterviewError("The saved-edit limit has been reached. Finish with the answers already saved.", 409);
     const { questionId, answer, operationId } = input;
-    if (!record.questionIds.includes(questionId) || !matchesAnswer(questionId, answer)) throw new InterviewError("Check the question and answer.");
+    if (!record.questionIds.includes(questionId) || !matchesAnswer(record.content, questionId, answer)) throw new InterviewError("Check the question and answer.");
     return { ...record, revision: record.revision + 1, writes: [...record.writes, { operationId, questionId, answer, at: new Date(at).toISOString() }] };
   }
   const end = Math.min(at, deadline ?? at);
@@ -95,21 +100,21 @@ export function updateInterview(record: InterviewRecord, input: SaveAnswer | Fin
   return { ...record, revision: record.revision + 1, completion };
 }
 
-function matchesAnswer(questionId: string, answer: string) {
-  const options = getQuestion(questionId)!.options;
+function matchesAnswer(content: InterviewContent, questionId: string, answer: string) {
+  const options = questionFor(content, questionId)!.options;
   return answer === "" || (answer.trim() !== "" && (!options || options.includes(answer)));
 }
 
 export function validInterviewRecord(value: unknown): value is InterviewRecord {
   if (!isObject(value) || !only(value, ["_id", "content", "replayOf", ...settingsKeys, "startedAt", "revision", "avoid", "questionIds", "writes", "completion"]) ||
-    value.content !== capstoneRef || !isReviewOperationId(value._id) || !validSettings(value) || !iso(value.startedAt) ||
+    !isInterviewContent(value.content) || !isReviewOperationId(value._id) || !validSettings(value) || !iso(value.startedAt) ||
     !(value.replayOf === null || (isReviewOperationId(value.replayOf) && value.replayOf !== value._id)) ||
     !Array.isArray(value.avoid) || value.avoid.length > 24 || new Set(value.avoid).size !== value.avoid.length ||
-    !value.avoid.every((id) => typeof id === "string" && getQuestion(id)) ||
+    !value.avoid.every((id) => typeof id === "string" && questionFor(value.content as InterviewContent, id)) ||
     !Array.isArray(value.questionIds) || !Array.isArray(value.writes) || value.writes.length > maxWrites ||
     value.revision !== value.writes.length + Number(value.completion !== null)) return false;
   const record = value as unknown as InterviewRecord;
-  const selected = selectQuestions(record.mode, record.seed, record.avoid);
+  const selected = planQuestions(groupsFor(record.content), record.mode, record.seed, record.avoid);
   if (record.questionIds.length !== selected.length || selected.some((id, index) => id !== record.questionIds[index])) return false;
   const deadline = deadlineOf(record);
   const operations = new Set<string>();
@@ -117,7 +122,7 @@ export function validInterviewRecord(value: unknown): value is InterviewRecord {
   for (const write of value.writes) {
     if (!isObject(write) || !only(write, [...writeKeys, "at"]) || !hasWriteFields(write) ||
       !iso(write.at) || Date.parse(write.at) < last || (deadline !== null && Date.parse(write.at) >= deadline) ||
-      !record.questionIds.includes(write.questionId as string) || !matchesAnswer(write.questionId as string, write.answer as string) ||
+      !record.questionIds.includes(write.questionId as string) || !matchesAnswer(record.content, write.questionId as string, write.answer as string) ||
       operations.has(write.operationId as string)) return false;
     last = Date.parse(write.at);
     operations.add(write.operationId as string);
@@ -142,13 +147,13 @@ export function summarizeInterview(record: InterviewRecord): InterviewSummary {
 export function interviewTopics(record: InterviewRecord): InterviewTopic[] {
   if (!record.completion) return [];
   return record.completion.evaluation.map<InterviewTopic>(({ questionId, evidence }) => {
-    const { topic } = getQuestion(questionId)!;
+    const { topic, title } = questionFor(record.content, questionId)!;
     return {
       topic, label: lessons[topic].content.title,
       correct: Number(evidence === "correct"), incorrect: Number(evidence === "incorrect"),
       unanswered: Number(evidence === "unanswered"), ungraded: Number(evidence === "ungraded"), selfAssessed: Number(evidence === "self-assessed"),
       status: evidence === "incorrect" ? "practice" : evidence === "correct" ? "observed-correct" : "insufficient",
-      reason: evidence === "incorrect" ? "One objective answer missed in this interview."
+      reason: evidence === "incorrect" ? "Review “" + title + "” after this missed objective answer."
         : evidence === "correct" ? "One objective answer correct in this interview."
           : "This interview has no scored answer for this topic.",
     };
@@ -161,7 +166,7 @@ export function interviewSuggestion(record: InterviewRecord) {
 export function viewInterview(record: InterviewRecord, now: Date): InterviewView {
   const deadline = deadlineOf(record);
   const questions = record.questionIds.map((id) => {
-    const question = getQuestion(id)!;
+    const question = questionFor(record.content, id)!;
     return { id, prompt: question.prompt, kind: question.mode, source: question.source, options: questionOptions(question, record.seed),
       ...(!record.blind || record.completion ? { title: question.title, topic: lessons[question.topic].content.title } : {}) };
   });
@@ -173,7 +178,7 @@ export function viewInterview(record: InterviewRecord, now: Date): InterviewView
     ...(record.completion ? { results: {
       completion: record.completion, topics: interviewTopics(record), suggestion: interviewSuggestion(record),
       feedback: record.questionIds.map((id) => {
-        const question = getQuestion(id)!;
+        const question = questionFor(record.content, id)!;
         return { title: question.title, topic: lessons[question.topic].content.title, expected: question.expected,
           explanation: question.explanation ?? question.recallAnswer ?? "Review the stated contract against the source.",
           mistake: question.mistake, followUps: question.followUps, sources: question.sourceUrls };

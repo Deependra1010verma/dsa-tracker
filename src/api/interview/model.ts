@@ -12,7 +12,8 @@ const schema = new mongoose.Schema<InterviewRecord>({
   revision: Number, replayOf: { type: String, default: null }, avoid: [String], questionIds: [String],
   writes: [answer], completion: { type: completion, default: null },
 }, { versionKey: false });
-schema.index({ startedAt: -1, _id: -1 });
+schema.index({ content: 1, startedAt: -1, _id: -1 });
+schema.index({ content: 1, "completion.at": -1, _id: -1 });
 schema.index({ "completion.at": -1, _id: -1 });
 
 export const InterviewModel = mongoose.models.InterviewAssessment as mongoose.Model<InterviewRecord> ??

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "../api/learning/identity";
-import { lessons } from "../api/learning/lessons";
+import { lessons, standardLessonByRef } from "../api/learning/lessons";
+import { coreLessonEntries } from "../api/learning/coreCatalog";
+import { StandardLessonTrace } from "./StandardLessonTrace";
 import { ComparatorPlayground } from "./ComparatorPlayground";
 import { CopyPlayground, IterationPlayground } from "./CollectionExperiment";
 import { ReductionPlayground, CollectorLifecyclePlayground } from "./SplitExperiments";
@@ -12,7 +14,7 @@ import { maxAnswerLength, type AttemptInput, type LearningAttempt, type ReviewIn
 import { isReviewOutcome, recallOutcomeLabels, type ReviewOutcome } from "../api/reviewOutcome";
 import { studyDayKey } from "../api/studyCalendar";
 import type { GeneralNote } from "../api/types";
-import type { useJavaLearning } from "../hooks/useJavaLearning";
+import { useJavaLearning } from "../hooks/useJavaLearning";
 import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
 import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
 
@@ -49,6 +51,7 @@ function WorkedTrace({ example }: { example: typeof lessons[LearningReference]["
 
 function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPractice: () => void }) {
   const { content, workedCases } = lessons[lessonRef];
+  const standard = standardLessonByRef.get(lessonRef);
   const collections = lessonRef === javaCollectionsRef;
   const equality = lessonRef === javaEqualityRef;
   const ordering = lessonRef === javaOrderingRef;
@@ -89,6 +92,10 @@ function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPrac
         <section><h3>In practice</h3><p>{concept.example}</p></section>
         <section><h3>Trade-offs</h3><p>{concept.tradeoff}</p></section>
       </div>
+      {concept.diagram && <dl className="java-contracts" aria-label={concept.title + " diagram"}>
+        {concept.diagram.map(([label, state]) => <div key={label}><dt>{label}</dt><dd>{state}</dd></div>)}
+      </dl>}
+      {standard && concept.experiment && <StandardLessonTrace key={stage} experiment={concept.experiment} fixtures={standard.fixtures} />}
       {stage === 0 && collections && <dl className="java-contracts">
         <div><dt>List</dt><dd>Index → value</dd></div>
         <div><dt>Set</dt><dd>Value → membership</dd></div>
@@ -333,8 +340,10 @@ function Review({ lessonRef, learning, now, timeZone, onPractice }: {
     {question && <div className="java-recap">
       <h3>Recall prompt</h3>
       <p>{question.recallPrompt}</p>
-      <p>Explain your answer, its cost and one case where your choice changes.</p>
-      <details className="java-details"><summary>Show a hint</summary><p>Name the required operations first. Think about what determines identity and what must happen to iteration order.</p></details>
+      {standardLessonByRef.has(lessonRef) ? <p>Explain the rule in your own words and give a counterexample to the common misconception.</p> : <>
+        <p>Explain your answer, its cost and one case where your choice changes.</p>
+        <details className="java-details"><summary>Show a hint</summary><p>Name the required operations first. Think about what determines identity and what must happen to iteration order.</p></details>
+      </>}
       <details className="java-details"><summary>Check your reasoning</summary><p>{question.recallAnswer}</p></details>
     </div>}
     {(pending || (anchor && !reviewedToday)) && <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
@@ -365,13 +374,15 @@ function Review({ lessonRef, learning, now, timeZone, onPractice }: {
   </article>;
 }
 
-export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, learning, section, setSection, notes, onCreateNote, onEditNote, short, now, timeZone }: {
+export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, refreshKey, section, setSection, notes, onCreateNote, onEditNote, short, now, timeZone }: {
   onOpenInterview: () => void;
-  lessonRef: LearningReference; onOpenLesson: (ref: LearningReference) => void; learning: ReturnType<typeof useJavaLearning>; section: Section; setSection: (section: Section) => void; notes: GeneralNote[];
+  lessonRef: LearningReference; onOpenLesson: (ref: LearningReference) => void; refreshKey: number; section: Section; setSection: (section: Section) => void; notes: GeneralNote[];
   onCreateNote: () => void; onEditNote: (note: GeneralNote) => void; short: boolean; now: Date; timeZone: string;
 }) {
   const { content, heading, description } = lessons[lessonRef];
-  const companions = [
+  const learning = useJavaLearning(lessonRef, refreshKey);
+  const standard = standardLessonByRef.get(lessonRef);
+  const collectionsCompanions = [
     { ref: javaCollectionsRef, label: "Back to Java Collections" },
     { ref: javaEqualityRef, label: "Open equality and hash-key lab" },
     { ref: javaOrderingRef, label: "Open ordering and comparators lab" },
@@ -385,17 +396,21 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, lea
     { ref: javaInternalsRef, label: "Open Collection Internals and Performance lab" },
     { ref: javaConcurrentCollectionsRef, label: "Open Concurrent Collections and Work Handoffs lab" },
   ] as const;
+  const companions = standard ? [
+    ...coreLessonEntries.map(({ ref, title }) => ({ ref, label: "Open " + title })),
+    ...(standard.relatedRefs ?? []).map((ref) => ({ ref, label: "Open " + lessons[ref].content.title })),
+  ] : collectionsCompanions;
   const activePanel = useRef<HTMLDivElement>(null);
   const focusOnChange = useRef(false);
   function open(next: Section) { if (next !== section) { focusOnChange.current = true; setSection(next); } }
   useEffect(() => { if (focusOnChange.current) activePanel.current?.focus(); }, [section]);
   return <section className="java-learning" aria-label={content.title + (lessonRef === javaCollectionsRef ? " learning path" : " learning lab")}>
     <header className="java-learning-head">
-      <div><p className="java-kicker">Java 21 · {lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
+      <div><p className="java-kicker">Java 21 · {standard ? "Core Java" : lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
         <p>{description}</p>
         <div className="java-companion-links">{companions.filter(({ ref }) => ref !== lessonRef).map(({ ref, label }) =>
           <button key={ref} type="button" className="secondary-btn" onClick={() => onOpenLesson(ref)}>{label}</button>)}</div>
-        <button type="button" className="secondary-btn" onClick={onOpenInterview}>Open Collections interview lab</button>
+        <button type="button" className="secondary-btn" onClick={onOpenInterview}>Open {standard ? "Core Java" : "Collections"} interview lab</button>
       </div>
       <nav className="java-nav" aria-label="Java lesson sections">{sections.map((item) =>
         <button type="button" key={item} aria-current={item === section ? "page" : undefined} onClick={() => open(item)}>{item}</button>)}</nav>
