@@ -1,3 +1,4 @@
+import { networkRef, ticketRef,jvmRef,indexRef } from "../src/api/theory/contract.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { capstoneRef, coreCapstoneRef } from "../src/api/interview/contract.js";
 import { challengePacks } from "../src/api/dsaChallenge/content.js";
@@ -49,6 +50,11 @@ const published: Entry[] = [
     coreQuestionBank.length + " prompts · [3C.4 evidence](phase-3b-progress.md#3c4--integrated-core-java-interview-capstone)"],
 ];
 const roadmap: Entry[] = [
+  ["Theory studio", "The Last Ticket", ticketRef, "Validated", "[Authenticated viewing progress](phase-4-progress.md#4d--authenticated-theory-studio) · Learner evaluation pending"],
+  ["Theory studio", "The Journey of a Click", networkRef, "Validated", "[Local technical verification](phase-4-progress.md#4c--the-journey-of-a-click) · [Authenticated viewing progress](phase-4-progress.md#4d--authenticated-theory-studio) · [Local narration pilot](phase-4-progress.md#4e--local-narration-pilot) · Learner evaluation pending"],
+  ["Theory studio", "Why is this object still reachable?", jvmRef, "Validated", "[JVM graph, recall and transfer](theory-jvm-reachability.md) · Learner outcomes pending"],
+  ["Theory studio", "Finding One in a Million", indexRef, "Validated", "[B+ tree and local verification](theory-indexing.md) · Learner outcomes pending"],
+  ["Theory studio", "Journey visual revision and transfer", "journey.visual-recall@1", "Validated", "[Diagram, interview rubric, upload case and voluntary follow-up](theory-progress-recovery.md#visual-recall-edition-1) · Learner outcomes pending"],
   ["DSA", "Curricula, practice, attempt and recall records", "Phase 3B", "Validated", "[Curriculum](curriculum-audit.md) · [Evidence](data-reliability.md)"],
   ["DSA", "Graphs and Dynamic Programming attempt-evidence pilot", "3D.1", "Validated", pilotOccurrences.length + " existing occurrences · [Pilot verification](phase-3b-progress.md#3d1--dsa-attempt-evidence-and-learner-confirmed-mistakes)"],
   ["DSA", "Mastery, blind recognition and held-out transfer pilot", "3D.2", "Validated", challengePacks.length + " existing anchors · [Verification](phase-3b-progress.md#3d2--provenance-aware-mastery-and-pattern-transfer)"],

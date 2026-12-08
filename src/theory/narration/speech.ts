@@ -1,0 +1,21 @@
+export type Language = "en" | "hinglish";
+const acronyms: Record<string, string> = {
+  JVM: "J V M",
+  GC: "G C",
+  J1: "J one",
+  B1: "B one",
+  DNS: "D N S",
+  TCP: "T C P",
+  TLS: "T L S",
+  HTTP: "H T T P",
+  HTTPS: "H T T P S",
+  SQL: "S Q L",
+  OS: "O S",
+  HTML: "H T M L",
+  IPv4: "I P version four",
+};
+export const spokenText = (text: string) =>
+  text.replace(
+    /\b(JVM|GC|J1|B1|DNS|TCP|TLS|HTTPS?|SQL|OS|HTML|IPv4)\b/g,
+    (token) => acronyms[token],
+  );

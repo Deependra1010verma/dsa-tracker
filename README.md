@@ -77,3 +77,21 @@ Express serves the API and built site from `dist/web`. Railway uses this entry p
 A push to the connected Vercel Production Branch can deploy with the existing `MONGODB_URI`, username and password if the project exposes Vercel's system environment variables. No new production secret or manual database migration is required. Sign in once after upgrading. A branch Preview needs its own `PREVIEW_MONGODB_URI` and preview-scoped login pair. [GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Environment inventory, release checklist and rollback steps](docs/production-deployment.md)
 
 The [Phase 3A audit](docs/phase-3a-audit.md), [reliability guide](docs/data-reliability.md) and [CareerOS architecture](docs/careeros-architecture.md) cover the current implementation. The [independent audit](docs/independent-audit.md) and [curriculum audit](docs/curriculum-audit.md) cover the latest findings. The earlier [engineering audit](docs/engineering-audit.md) contains the baseline, verification evidence and known limits. The project uses the [MIT License](LICENSE).
+
+## Local theory studio
+
+Run `npm run theory:dev` and open `http://127.0.0.1:4176/` for *The Last Ticket*, an isolated interactive episode about database concurrency. It runs with the existing dependencies and uses browser-local playback state. The independent `npm run theory:build` command writes to `dist/theory-lab`. [Episode walkthrough, screenshots and verification](docs/phase-4-progress.md)
+
+Open `http://127.0.0.1:4176/?evaluation` for the local formative study, written comparison and seven-day follow-up. Sessions can be exported and deleted from the evaluation browser. [Moderator protocol and scoring](docs/theory-evaluation.md)
+
+Open `http://127.0.0.1:4176/?episode=journey` for *The Journey of a Click*. Compare cold DNS, a valid cache hit and name failure, then step through TCP, TLS, HTTP and rendering on the successful paths. [Storyboard and assumptions](docs/the-journey-of-a-click.md)
+
+In the local CareerOS workspace, open **Theory Studio** in the sidebar or visit `http://localhost:5173/#theory`. Use `npm run dev:demo` for an authenticated preview with temporary data. Pick an episode and use **Save progress** to bookmark a scene. A private Mongo-backed workspace can recover those confirmed bookmarks across devices. [Theory Studio recovery](docs/theory-progress-recovery.md)
+
+The Journey of a Click offers opt-in English and Hinglish narration on loopback. Open **Narration and captions** and play the current scene with an installed local voice. [Narration preview and limitations](docs/theory-narration.md)
+
+For the Journey revision pack, use **Theory Studio → Open visual revision**, or append `/#theory/recall/diagram` to the local workspace URL. The diagram, written interview prompt, upload case and optional three-day follow-up use your signed-in workspace. [Recall and recovery](docs/theory-progress-recovery.md#visual-recall-edition-1)
+
+Open **Why is this object still reachable?** at `/#theory/jvm` on the signed-in workspace URL. For the standalone walkthrough, append `/?episode=jvm` to the URL printed by `npm run theory:dev`. The authenticated version also offers independent recall and the cancelled-batch transfer case. [JVM episode and narration scripts](docs/theory-jvm-reachability.md)
+
+Open **Finding One in a Million** at `/#theory/indexes` in Theory Studio. The standalone walkthrough uses `/?episode=indexes`. [Storyboard, scripts, and fixtures](docs/theory-indexing.md)

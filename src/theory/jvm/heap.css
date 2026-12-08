@@ -1,0 +1,178 @@
+.heap-episode {
+  --bg: #142532;
+  --surface: #213746;
+  --line: #506574;
+  --muted: #c5d2db;
+  --ink: #f3f7f6;
+  --gold: #99ebcc;
+  --packet: #99ebcc;
+  background: var(--bg);
+  color: var(--ink);
+  padding: clamp(16px, 3.6vw, 44px);
+  color-scheme: dark;
+}
+.heap-episode > header > p,
+.heap-story small {
+  color: #ade4d4;
+  font:
+    600 0.83rem/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.035em;
+}
+.theory-studio .heap-episode h1 {
+  font-size: clamp(2.3rem, 5.3vw, 4.4rem);
+  line-height: 1.05;
+  max-width: 17ch;
+  margin: 10px 0 26px;
+}
+.heap-episode h1 em {
+  color: #a6efd0;
+}
+.heap-console {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(10px, 2vw, 20px);
+  background: #1b303f;
+}
+.heap-tools,
+.heap-inspect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.heap-tools label {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.heap-episode select {
+  background: #1b303f;
+  color: var(--ink);
+  max-width: 100%;
+}
+.heap-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 32px);
+  margin: 20px 0;
+  align-items: center;
+}
+.heap-figure {
+  margin: 0;
+  background: #122535;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.heap-figure svg {
+  width: 100%;
+  display: block;
+}
+.heap-figure svg text {
+  font:
+    15px ui-monospace,
+    monospace;
+  fill: #eff7ff;
+}
+.heap-figure .container {
+  fill: #203c4c;
+  stroke: #506878;
+}
+.heap-figure .map-label,
+.heap-figure .edge-label {
+  font-size: 13px;
+  fill: #c2d3de;
+}
+.heap-figure .live-node rect {
+  fill: #245344;
+  stroke: #98e9c1;
+}
+.heap-figure .island-node rect {
+  fill: #36434c;
+  stroke: #cbd6df;
+  stroke-dasharray: 5 4;
+}
+.heap-figure .strong-edge {
+  stroke: #97efcb;
+  stroke-width: 2.6;
+}
+.heap-figure .dim-edge {
+  stroke: #879aaa;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.heap-figure figcaption {
+  padding: 12px 16px;
+  border-top: 1px solid #405b68;
+  font-size: 0.85rem;
+  min-height: 4.8em;
+}
+.heap-inspect {
+  margin: 0 0 8px;
+}
+.heap-inspect [aria-pressed="true"] {
+  border-color: #99ebcc;
+  background: #234839;
+}
+.heap-story h2 {
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  margin: 0.3em 0;
+}
+.heap-story p,
+.heap-episode details p {
+  color: #dae4ea;
+}
+.heap-story pre {
+  overflow-wrap: anywhere;
+  color: #c4f2de;
+  border-color: #9ce9cd;
+}
+.heap-episode button.heap-next {
+  background: #a6efd0;
+  color: #102b24;
+  font-weight: 650;
+}
+.heap-episode details,
+.heap-predict {
+  margin: 16px 0;
+}
+.heap-episode details summary {
+  cursor: pointer;
+}
+.heap-predict fieldset {
+  color: var(--ink);
+}
+.heap-predict .prediction-choices label,
+.heap-predict .comparator-result {
+  background: #203746;
+  color: #eff7ff;
+}
+.heap-episode .track {
+  flex-wrap: wrap;
+}
+.heap-episode .track button {
+  min-width: 48px;
+}
+@media (max-width: 760px) {
+  .heap-stage {
+    grid-template-columns: 1fr;
+  }
+  .heap-episode button,
+  .heap-episode select {
+    min-height: 44px;
+  }
+  .heap-tools label {
+    flex-wrap: wrap;
+  }
+  .heap-episode .track button {
+    flex: 1 1 20%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heap-figure rect,
+  .heap-figure path {
+    transition:
+      fill 0.18s,
+      stroke 0.18s;
+  }
+}

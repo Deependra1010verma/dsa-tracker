@@ -87,3 +87,5 @@ Build a small unpacked Manifest V3 prototype on disposable data. Limit the purpo
 4. Verify fixture-based capture, a full local typed observation round trip and safe fallback to the three-action Quick log when origin, permissions, identity or policy prevent capture. No verdict inference from opening a page or a provider URL. Keep the release unpublished and record which policies were reviewed before extending beyond fixtures.
 
 Confidence calibration, a timed DSA interview bank, provider-verified verdict integration and optional local C++ execution remain distinct backlog items. The feasibility batch has no dependency on any of them.
+
+The Phase 4A theory initiative temporarily defers the 3D.3 pilot. Resume from the acceptance criteria above when the DSA track reopens. [Phase 4 status](phase-4-progress.md)

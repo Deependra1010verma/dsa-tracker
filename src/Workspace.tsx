@@ -96,6 +96,7 @@ const javaViews = {
 } as const;
 const javaReferences = Object.keys(javaViews) as LearningReference[];
 
+const TheoryStudio = lazy(() => import("./theory/WorkspaceStudio"));
 const JavaLearningView = lazy(() => import("./components/JavaLearningView").then(({ JavaLearningView }) => ({ default: JavaLearningView })));
 const InterviewLab = lazy(() => import("./components/InterviewLab").then(({ InterviewLab }) => ({ default: InterviewLab })));
 const interviewTopic = "java_interview";
@@ -157,7 +158,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [ratingFilter, setRatingFilter] = useState<RatingFilterOption>(persistedViewState.ratingFilter ?? "all");
   const [focusFilter,setFocusFilter]=useState("");
   const [sortByFilter, setSortByFilter] = useState<SortByOption>("optimal");
-  const [selectedTopic, setSelectedTopic] = useState<string>(persistedViewState.selectedTopic ?? "all");
+  const [selectedTopic, setSelectedTopic] = useState<string>(() => (location.hash === "#theory" || location.hash.startsWith("#theory/")) ? "theory" : persistedViewState.selectedTopic ?? "all");
+  const theoryActive = selectedTopic === "theory";
+  const [theoryRefresh, setTheoryRefresh] = useState(0);
   const interviewContent = selectedTopic === interviewTopic ? capstoneRef
     : selectedTopic === coreInterviewTopic ? coreCapstoneRef : null;
   const interviewActive = interviewContent !== null;
@@ -1076,9 +1079,18 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     setActiveProblem(null);
     setDrawerOpen(false);
     setSelectedTopic(topicId);
+    if ((location.hash === "#theory" || location.hash.startsWith("#theory/")) && topicId !== "theory") history.replaceState(null, "", location.pathname + location.search);
     setStatusFilter(nextStatus);
     setMobileSidebarOpen(false);
   }, []);
+
+  useEffect(() => {
+    const openTheoryLink = () => {
+      if (location.hash === "#theory" || location.hash.startsWith("#theory/")) focusTopicList("theory", "all");
+    };
+    window.addEventListener("hashchange", openTheoryLink);
+    return () => window.removeEventListener("hashchange", openTheoryLink);
+  }, [focusTopicList]);
 
   const openAddDrawer = useCallback((topicId?: string) => {
     viewVersion.current++; setDetailLoading(false); setError("");
@@ -1435,6 +1447,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           setStatusFilter("revisit");
           setMobileSidebarOpen(false);
         }}
+        onOpenTheory={() => focusTopicList("theory", "all")}
         javaActive={(javaActive && !coreActive) || interviewContent === capstoneRef}
         onOpenJava={() => { setJavaSection("Learn"); focusTopicList("java_collections", "all"); }}
         coreJavaActive={coreActive || interviewContent === coreCapstoneRef}
@@ -1448,17 +1461,18 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
 
       <main className="content" id="workspace-content" tabIndex={-1}>
         {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{
-          setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);
+          setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);setTheoryRefresh((value) => value + 1);
           void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));
         }}/>}
-        <AppHero showProblemActions={!javaActive && !interviewActive} onBackup={()=>setBackupOpen(true)}
-          heading={interviewContent ? interviewCurricula[interviewContent].title + " Interview Lab" : javaActive ? javaViews[lessonRef].title : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
+        <AppHero showProblemActions={!javaActive && !interviewActive && !theoryActive} onBackup={()=>setBackupOpen(true)}
+          heading={theoryActive ? "Theory Studio" : interviewContent ? interviewCurricula[interviewContent].title + " Interview Lab" : javaActive ? javaViews[lessonRef].title : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? "Problem workspace" : selectedTopicData?.name ?? "Study overview"}
           editMode={editMode}
           exportingData={exportingData}
           onAdd={() => openAddDrawer()}
           onToggleEditMode={() => setEditMode((value) => !value)}
           onRefresh={() => {
-            if (interviewActive) setInterviewRefresh((value) => value + 1);
+            if (theoryActive) setTheoryRefresh((value) => value + 1);
+            else if (interviewActive) setInterviewRefresh((value) => value + 1);
             else if (javaActive) { setLearningRefresh((value) => value + 1); void loadGeneralNotes().catch(e => setError(e.message)); }
             else { setLearningRefresh((value) => value + 1); void loadData(); }
           }}
@@ -1495,7 +1509,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             </section>
           ) : null;
         })}
-        {interviewContent ? <Suspense fallback={<p role="status">Opening interview lab…</p>}><InterviewLab
+        {theoryActive ? <Suspense fallback={<p role="status">Opening Theory Studio…</p>}>
+          <TheoryStudio refresh={theoryRefresh} onWritten={subject => {
+            setJavaSection("Learn");
+            focusTopicList(subject === "core" ? coreLessonCatalog.values.ref : "java_collections", "all");
+          }} />
+        </Suspense> : interviewContent ? <Suspense fallback={<p role="status">Opening interview lab…</p>}><InterviewLab
           key={interviewContent} content={interviewContent} refreshKey={interviewRefresh} onLesson={(ref, section) => { setJavaSection(section); focusTopicList(javaViews[ref].topic, "all"); }}
         /></Suspense> : javaActive ? <Suspense fallback={<p role="status">Opening Java lesson…</p>}><JavaLearningView
           key={lessonRef} lessonRef={lessonRef}

@@ -1,0 +1,438 @@
+.journey {
+  --bg: #101c2b;
+  --surface: #16253a;
+  --line: #3d536a;
+  --ink: #edf4ff;
+  --muted: #b7c8dc;
+  --gold: #83e9e1;
+  --packet: #83e9e1;
+  --reply: #cab8f9;
+  --error: #ffb0b5;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flow-root;
+}
+.journey .mast {
+  min-height: 64px;
+}
+.journey main {
+  padding-top: clamp(24px, 5vw, 58px);
+}
+.journey h1 {
+  font-size: clamp(2.9rem, 7vw, 6rem);
+}
+.journey h1 em {
+  color: var(--packet);
+}
+.network-kicker,
+.network-top,
+.network-map figcaption,
+.message-ledger span {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.network-kicker {
+  font-size: 0.76rem;
+  color: var(--packet);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.network-opening,
+.network-stage,
+.journey-recall {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  margin-top: 25px;
+}
+.network-opening {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 74px);
+  padding: clamp(18px, 4.8vw, 56px);
+}
+.network-opening p,
+.network-cue,
+.journey-recall > p:not(.network-kicker),
+.network-explain details p {
+  color: var(--muted);
+}
+.theory-studio .journey button.network-primary {
+  background: var(--packet);
+  color: #10232a;
+  border-color: var(--packet);
+  font-weight: 700;
+}
+.network-window {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #546b84;
+  background: #101d30;
+  padding: 0 15px 10px;
+}
+.network-chrome {
+  color: var(--reply);
+  padding: 10px 0;
+  font:
+    0.7rem ui-monospace,
+    monospace;
+}
+.network-window code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  border-radius: 4px;
+  background: #23364d;
+  color: var(--ink);
+  font-size: 0.83rem;
+}
+.window-signal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 145px;
+}
+.window-signal i {
+  width: 7px;
+  height: 7px;
+  border-radius: 10px;
+  background: var(--packet);
+}
+.window-signal span {
+  font:
+    4rem/1 Georgia,
+    serif;
+  color: var(--packet);
+}
+.network-window p {
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: 0.8rem;
+}
+.network-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px clamp(12px, 2.5vw, 25px);
+  font-size: 0.84rem;
+}
+.network-top span {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.network-top select {
+  background: var(--bg);
+  min-width: 0;
+  padding: 5px 8px;
+}
+.network-trace {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+.network-visual {
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.network-map {
+  padding: clamp(8px, 2vw, 20px);
+  margin: 0;
+}
+.network-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #101d30;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#network-grid path {
+  stroke: #536884;
+  fill: none;
+  opacity: 0.28;
+}
+.network-node {
+  color: #9fb3d0;
+}
+.network-node rect {
+  fill: #21334a;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+.network-node text {
+  fill: var(--ink);
+  font:
+    21px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 650;
+}
+.network-node circle {
+  fill: currentColor;
+}
+.network-node.active {
+  color: var(--packet);
+}
+.network-node.active rect {
+  fill: #22475a;
+  stroke-width: 3px;
+}
+.net-line {
+  fill: none;
+  stroke: var(--packet);
+  stroke-width: 2.2;
+}
+.net-fill {
+  fill: var(--packet);
+}
+.net-line.reply {
+  stroke: var(--reply);
+  stroke-dasharray: 6 5;
+}
+.net-fill.reply {
+  fill: var(--reply);
+}
+.net-line.error {
+  stroke: var(--error);
+  stroke-dasharray: 3 3;
+}
+.net-fill.error {
+  fill: var(--error);
+}
+.network-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 11px 2px 5px;
+  font-size: 0.78rem;
+}
+.network-map figcaption span {
+  color: var(--muted);
+}
+.message-ledger {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.message-ledger li {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 5px;
+  border-left: 2px solid var(--packet);
+  padding: 5px 8px;
+  background: #101d30;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.message-ledger li.reply {
+  border-color: var(--reply);
+}
+.message-ledger li.error {
+  border-color: var(--error);
+}
+.message-ledger span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.rendered-preview {
+  margin-top: 8px;
+  display: grid;
+  padding: 10px;
+  background: #d9f8f1;
+  color: #163135;
+  border-radius: 5px;
+  font-size: 0.85rem;
+}
+.network-explain {
+  padding: clamp(14px, 2.6vw, 30px);
+  min-width: 0;
+}
+.network-explain h2,
+.journey-recall h2 {
+  font-size: clamp(1.9rem, 3.4vw, 3.15rem);
+}
+.network-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 24px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px clamp(8px, 2vw, 20px);
+}
+.network-controls .transport {
+  margin: 0;
+}
+.network-controls .track {
+  flex: 1;
+}
+.network-controls .track {
+  flex-wrap: wrap;
+}
+.network-controls .track button {
+  padding: 7px 3px;
+}
+.network-explain details {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.network-prediction {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.network-prediction input {
+  margin-left: 0;
+}
+.network-prediction h4 {
+  margin-top: 0;
+}
+.network-end {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.network-assumptions {
+  color: var(--muted);
+  padding: 4px 0;
+}
+.network-assumptions li {
+  margin-block: 7px;
+}
+.journey-recall {
+  padding: clamp(16px, 4vw, 42px);
+  margin-bottom: 18px;
+}
+.network-question {
+  margin: 18px 0;
+}
+.network-question label {
+  display: block;
+}
+.network-question textarea {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px;
+  resize: vertical;
+}
+.network-answer {
+  border-left: 2px solid var(--reply);
+  margin: 8px 0;
+  padding: 5px 10px;
+}
+@media (max-width: 740px) {
+  .journey .mast {
+    min-height: 52px;
+  }
+  .journey .brand {
+    font-size: 0.82rem;
+  }
+  .journey .episode-link {
+    font-size: 0.76rem;
+  }
+  .network-trace,
+  .network-opening {
+    grid-template-columns: 1fr;
+  }
+  .network-visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .network-map {
+    padding: 8px;
+  }
+  .network-node circle {
+    display: none;
+  }
+  .network-node text {
+    font-size: 23px;
+  }
+  .network-controls .track {
+    flex-basis: 100%;
+  }
+  .network-opening .window-signal {
+    height: 85px;
+  }
+}
+
+.network-listen {
+  margin-block: 8px 14px;
+}
+.network-listen > button {
+  font-size: 0.84rem;
+}
+.network-node.involved:not(.active) {
+  color: var(--reply);
+}
+.network-node.involved:not(.active) rect {
+  stroke-dasharray: 5 3;
+}
+.network-map .net-line.reply {
+  marker-end: url("#reply");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .network-node.active rect {
+    animation: highlight-component 0.32s ease-out;
+  }
+  @keyframes highlight-component {
+    from {
+      fill: #39637d;
+    }
+    to {
+      fill: #22475a;
+    }
+  }
+}
+[data-theme="light"] .theory-session .journey {
+  --bg: #eef6fd;
+  --surface: #f8fbff;
+  --line: #a1b5c8;
+  --ink: #142d40;
+  --muted: #36526b;
+  --gold: #115d64;
+  color: var(--ink);
+  color-scheme: light;
+}
+[data-theme="light"] .theory-session .journey h1 em,
+[data-theme="light"] .theory-session .journey .network-kicker {
+  color: #12676b;
+}
+[data-theme="light"] .theory-session .journey .network-map {
+  color: #edf4ff;
+  background: #152437;
+}
+[data-theme="light"] .theory-session .journey .network-map figcaption span,
+[data-theme="light"]
+  .theory-session
+  .journey
+  .network-map
+  .message-ledger
+  span {
+  color: #c1d4e7;
+}
+[data-theme="light"] .theory-session .journey .network-node text,
+[data-theme="light"] .theory-session .journey .network-window code {
+  fill: #edf4ff;
+  color: #edf4ff;
+}
+[data-theme="light"] .theory-session .journey .network-window p {
+  color: #c2d3e6;
+}
+
+/* A checkpoint can hold Play while adjacent step controls remain available. */
+.theory-studio .network-controls .transport button:disabled {
+  color: var(--muted);
+  opacity: 1;
+  border-style: dashed;
+}

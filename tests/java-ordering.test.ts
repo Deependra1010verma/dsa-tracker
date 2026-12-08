@@ -68,7 +68,7 @@ test("v4 restores all three lesson identifiers with their original review anchor
     const practice = recordLearning(null, "attempt", { operationId: attemptId, exerciseId, seed: 1, answer }, now, "Asia/Kolkata", ref);
     return recordLearning(practice, "review", { attemptId, operationId: randomUUID(), outcome: "with-hint" }, now, "Asia/Kolkata");
   });
-  const rows: Rows = { topics: [], problems: [], notes: [], archives: [], activities: [], preferences: [], learning, interviews: [] };
+  const rows: Rows = { topics: [], problems: [], notes: [], archives: [], activities: [], preferences: [], learning, interviews: [], theory: [] };
   const prior = { ...rows, learning: learning.slice(0, 2) };
   assert.deepEqual(decodeBackup(makeBackup(prior, "memory", { version: 4 }), "memory"), prior);
   assert.deepEqual(decodeBackup(makeBackup(rows, "memory", { version: 4 }), "memory"), rows);

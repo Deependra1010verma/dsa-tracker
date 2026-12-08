@@ -1,0 +1,238 @@
+.theory-catalog,
+.theory-session {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.theory-catalog-head {
+  padding: clamp(26px, 5vw, 56px) clamp(22px, 5vw, 52px);
+  border-radius: 16px;
+  background: #143429;
+  color: #f3f5e8;
+}
+.theory-catalog-head h2 {
+  margin: 10px 0 15px;
+  font:
+    400 clamp(2.4rem, 6vw, 4.5rem)/1.02 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  outline: none;
+}
+.theory-catalog-head p {
+  margin: 0;
+  max-width: 48ch;
+  color: #d4e3d6;
+}
+.theory-catalog-head p:first-child,
+.theory-resume small,
+.theory-card-meta {
+  font-size: 0.76rem;
+  letter-spacing: 0.035em;
+  font-weight: 650;
+}
+.theory-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.theory-catalog-tools,
+.theory-resume,
+.theory-player-bar,
+.theory-written {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.theory-catalog-tools {
+  margin: 22px 0 10px;
+}
+.theory-catalog-tools h3,
+.theory-written h3,
+.theory-resume h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+.theory-catalog-tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theory-resume,
+.theory-card,
+.theory-written,
+.theory-player-bar,
+.theory-save {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.theory-resume,
+.theory-written {
+  padding: 14px 18px;
+  margin-top: 16px;
+}
+.theory-resume p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.theory-card {
+  overflow: hidden;
+}
+.theory-cover {
+  min-height: 137px;
+  display: grid;
+  place-items: center;
+}
+.theory-cover.ticket {
+  background: #284032;
+  color: #2b3829;
+}
+.theory-pass {
+  width: min(70%, 240px);
+  background: #f1d69e;
+  display: grid;
+  padding: 9px 15px;
+  border-radius: 5px;
+  font:
+    0.68rem ui-monospace,
+    monospace;
+}
+.theory-pass strong {
+  font:
+    2.4rem/1.3 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  border-block: 1px dashed #8d855d;
+  margin: 4px 0;
+}
+.theory-cover.network {
+  background: #192e49;
+  color: #9ceee1;
+}
+.theory-packets {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 5px 28px;
+  border-block: 1px solid #5d87a5;
+}
+.theory-packets i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.theory-packets span {
+  font:
+    3.7rem Georgia,
+    serif;
+}
+.theory-card-copy {
+  padding: 17px 20px 20px;
+}
+.theory-card-copy h3 {
+  margin: 5px 0 3px;
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  line-height: 1.15;
+}
+.theory-card-copy p {
+  color: var(--muted);
+}
+.theory-card-copy .theory-story {
+  margin: 4px 0 9px;
+  font-weight: 650;
+  color: var(--text);
+}
+.theory-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.theory-card-copy dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  font-size: 0.86rem;
+  margin: 10px 0 16px;
+}
+.theory-card-copy dd {
+  margin: 0;
+  color: var(--muted);
+}
+.theory-card-copy dt {
+  font-weight: 650;
+}
+.theory-written > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theory-player-bar,
+.theory-save {
+  padding: 10px 13px;
+  margin-bottom: 10px;
+}
+.theory-player-bar span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.theory-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.theory-save p,
+.theory-save > div {
+  flex-basis: 100%;
+  margin: 0;
+}
+.theory-player-field {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.theory-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.theory-session .theory-studio {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.theory-session .theory-body {
+  padding: 10px clamp(12px, 3vw, 28px) 18px;
+}
+.theory-session .theory-studio .journey {
+  min-height: 0;
+}
+.theory-session .theory-studio .journey h1,
+.theory-session .theory-studio .episode-head h1 {
+  font-size: clamp(2.35rem, 5vw, 4.2rem);
+}
+.theory-bottom-actions {
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .theory-cards {
+    grid-template-columns: 1fr;
+  }
+  .theory-player-bar > div {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+.theory-cover.heap {background:#193345;color:#ceecdf}
+.heap-cover-graph {display:flex;align-items:center;gap:12px;font:1rem ui-monospace,monospace}
+.heap-cover-graph b {padding:12px;border:1px solid #89bfaa;border-radius:9px;background:#234d41}
+.theory-card-copy button+button {margin:5px}
+.theory-cover.indexes {background:#223c32;color:#fae2ad}
+.theory-cover.indexes b {background:#304b3d;border-color:#c1aa76}

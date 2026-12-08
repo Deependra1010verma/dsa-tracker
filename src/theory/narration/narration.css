@@ -1,0 +1,44 @@
+.scene-narration {
+  padding: 14px 16px;
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.narration-options,
+.narration-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 12px;
+  margin-bottom: 10px;
+}
+.narration-options label,
+.narration-captions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.narration-options select {
+  max-width: min(65vw, 280px);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 5px 8px;
+}
+.scene-narration summary {
+  color: var(--muted);
+}
+.scene-narration details,
+.scene-narration p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.narration-caption {
+  background: var(--bg);
+  padding: 9px 12px;
+  border-left: 3px solid var(--packet);
+}

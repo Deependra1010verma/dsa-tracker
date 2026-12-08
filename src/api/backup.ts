@@ -1,5 +1,5 @@
 import mongoose, { type ClientSession, type Schema } from "mongoose";
-import { createHash } from "node:crypto";
+import {checksum} from "./checksum.js";
 import {
   Activity,
   DeletedProblem,
@@ -24,6 +24,9 @@ import { validChallengeSessions } from "./dsaChallenge/session.js";
 import { observationKey } from "./attemptEvidence.js";
 import { isReviewOperationId, isReviewOutcome } from "./reviewOutcome.js";
 
+import { TheoryProgress, withTheoryMaps } from "./theory/progress.js";
+import { validProgress } from "./theory/contract.js";
+
 const models = {
   topics: Topic,
   problems: Problem,
@@ -33,6 +36,7 @@ const models = {
   preferences: StudyPreferenceModel,
   learning: LearningModel,
   interviews: InterviewModel,
+  theory: TheoryProgress,
 };
 export type Table = keyof typeof models;
 export const tables = Object.keys(models) as Table[];
@@ -198,6 +202,14 @@ function fields(row: Row, schema: Schema, store: Store) {
 function validateRows(rows: Rows, store: Store) {
   for (const table of tables) {
     if (!Array.isArray(rows[table])) reject("Missing table " + table);
+    if (table === "theory") {
+      const identities = new Set<string>();
+      for (const row of rows.theory) {
+        if (!validProgress(row) || identities.has(row._id)) reject("Invalid or unsupported theory episode progress.");
+        identities.add(row._id);
+      }
+      continue;
+    }
     if (table === "interviews") {
       const identities = new Map<string, InterviewRecord>();
       for (const row of rows.interviews) {
@@ -245,7 +257,7 @@ function validateRows(rows: Rows, store: Store) {
       fields(row, models[table].schema, store);
       if (table === "notes" && row.learningItem !== undefined && !isLearningReference(row.learningItem))
         reject("Unsupported notebook lesson identity or version. Restore with a release that supports every lesson in this backup.");
-      const required: Record<Exclude<Table, "preferences" | "learning" | "interviews">, string[]> = {
+      const required: Record<Exclude<Table, "preferences" | "learning" | "interviews" | "theory">, string[]> = {
         topics: ["name", "slug"],
         problems: store === "mongo" ? ["title","topic"] : ["title", "topic", "platformUrl", "platformName"],
         notes: ["title"],
@@ -363,18 +375,6 @@ function validateRows(rows: Rows, store: Store) {
   )
     reject("Broken backup relationship.");
 }
-function stable(value: any): any {
-  if (Array.isArray(value)) return value.map(stable);
-  if (record(value))
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((k) => [k, stable(value[k])]),
-    );
-  return value;
-}
-const checksum = (value: unknown) =>
-  createHash("sha256").update(JSON.stringify(stable(value))).digest("hex");
 const digest = (data: unknown) => checksum(ejson.serialize(data));
 const tooLarge = () => new BackupError(
   "Backup exceeds this transfer limit. For larger MongoDB workspaces, use the direct recovery command in the deployment checklist.",
@@ -384,7 +384,9 @@ const tooLarge = () => new BackupError(
 const practiceEvidenceFeature = "learner-attempt-evidence-v1";
 const observationsFeature = "attempt-observations-v1";
 const challengeFeature = "dsa-challenge-sessions-v1";
-const supportedFeatures = [practiceEvidenceFeature, observationsFeature, challengeFeature];
+const theoryFeature = "theory-progress-v1";
+const visualFeature = "theory-visual-recall-v1";
+const supportedFeatures = [practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature];
 function featuresFor(rows: Rows) {
   const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
@@ -392,6 +394,8 @@ function featuresFor(rows: Rows) {
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
     ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
+    ...(rows.theory.length ? [theoryFeature] : []),
+    ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
   ];
 }
 
@@ -401,6 +405,8 @@ export function makeBackup(rows: Rows, store: Store, options: {
   const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
   validateRows(rows, store);
   const features = featuresFor(rows);
+  if (version < 5 && features.includes(theoryFeature))
+    throw new BackupError("Theory progress requires a marked version 5 backup.", 409);
   if (version < 5 && features.includes(challengeFeature))
     throw new BackupError("DSA challenge histories require a version 5 backup.", 409);
   if (version < 5 && features.includes(observationsFeature))
@@ -429,14 +435,14 @@ export function makeBackup(rows: Rows, store: Store, options: {
   if (version < 4 && (rows.learning.length || rows.notes.some((row) => row.learningItem !== undefined))) {
     throw new BackupError("Older versions cannot restore lesson evidence or notebook links. Export a version 4 backup.", 409);
   }
-  const { preferences, learning, interviews, ...legacyRows } = rows;
+  const { preferences, learning, interviews, theory, ...legacyRows } = rows;
   const payload = {
     format: "dsa-workspace",
     version,
     store,
     exportedAt: new Date().toISOString(),
     ...(features.length ? { features } : {}),
-    records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews }
+    records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews, ...(theory.length ? { theory } : {}) }
       : version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
     ...(devicePreferences === undefined ? {} : { devicePreferences }),
   };
@@ -463,8 +469,9 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
   if (file.devicePreferences !== undefined && !validBackupPreferences(file.devicePreferences)) reject("Invalid device preferences.");
   const version = file.version;
+  const hasTheory = version === 5 && file.features?.includes(theoryFeature);
   const tableNames = tables.filter((table) =>
-    (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4) && (table !== "interviews" || version >= 5));
+    (table !== "theory" || hasTheory) && (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4) && (table !== "interviews" || version >= 5));
   if (!record(file.records) || Object.keys(file.records).length !== tableNames.length ||
     Object.keys(file.records).some((key) => !tableNames.includes(key as Table))) reject("Unexpected backup tables.");
   checkShape(file.records);
@@ -475,6 +482,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     }
   }
   const rows = ejson.deserialize(file.records) as Rows;
+  if (!hasTheory) rows.theory = [];
   if (version < 5) rows.interviews = [];
   if (version < 3) rows.preferences = [];
   if (version < 4) {
@@ -490,6 +498,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     reject("Versioned attempt observations require a marked version 5 backup.");
   if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
     reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
+  if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");
   if ((file.features?.length ?? 0) !== features.length) reject("Backup declares a feature without its records.");
   return rows;
 }
@@ -541,7 +550,7 @@ export async function mongoRows(session: ClientSession, limit = browserBackupByt
     for await (const row of models[table].collection.find({}, { session, sort: { _id: 1 } })) {
       bytes += Buffer.byteLength(ejson.stringify(row));
       if (bytes > limit) throw tooLarge();
-      result[table].push(row);
+      result[table].push(table==="theory"?withTheoryMaps(row):row);
     }
   }
   return result;

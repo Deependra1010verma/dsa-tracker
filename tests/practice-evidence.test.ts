@@ -85,7 +85,7 @@ test("future provenance has a portable shape and never substitutes for a learner
   const stored = { topics: [{ _id: "topic", name: "Graph", slug: "graph" }], problems: [{
     _id: "problem", title: "Number of Islands", topic: "topic", status: "unsolved", difficulty: "Medium", tags: [],
     platformName: "LeetCode", platformUrl: "https://leetcode.com/problems/number-of-islands/", attempts: [observed],
-  }], archives: [], activities: [], notes: [], preferences: [], learning: [], interviews: [] };
+  }], archives: [], activities: [], notes: [], preferences: [], learning: [], interviews: [], theory: [] };
   const snapshot = makeBackup(stored, "memory");
   assert.deepEqual(snapshot.features, ["attempt-observations-v1"]);
   assert.deepEqual(decodeBackup(snapshot, "memory"), stored);

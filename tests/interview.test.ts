@@ -111,7 +111,7 @@ test("restore checks question plan, immutable grading and replay relationships",
   const replay = startInterview(settings({ replay: record._id }), minutesAfter(2), [], record);
   assert.deepEqual(replay.questionIds, record.questionIds);
   assert.deepEqual(replay.avoid, record.avoid);
-  const rows: Rows = { topics: [], problems: [], archives: [], activities: [], notes: [], preferences: [], learning: [], interviews: [record, replay] };
+  const rows: Rows = { topics: [], problems: [], archives: [], activities: [], notes: [], preferences: [], learning: [], interviews: [record, replay], theory: [] };
   assert.deepEqual(decodeBackup(makeBackup(rows, "memory"), "memory"), rows);
   assert.throws(() => makeBackup(rows, "memory", { version: 4 }), /cannot restore interview assessments/);
   assert.throws(() => makeBackup({ ...rows, interviews: [replay] }, "memory"), /Broken interview replay/);
@@ -122,7 +122,7 @@ test("restore checks question plan, immutable grading and replay relationships",
   const core = startInterview(settings({ content: coreCapstoneRef }), minutesAfter(2), []);
   assert.throws(() => makeBackup({ ...rows, interviews: [record, { ...core, replayOf: record._id }] }, "memory"),
     /Broken interview replay relationship/);
-  const empty = { ...rows, interviews: [] };
+  const empty = { ...rows, interviews: [], theory: [] };
   for (const version of [1, 2, 3, 4] as const) {
     assert.deepEqual(decodeBackup(makeBackup(empty, "memory", { version }), "memory"), empty);
   }

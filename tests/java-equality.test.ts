@@ -59,7 +59,7 @@ test("v4 preserves legacy and new lesson records and rejects cross-lesson anchor
   const reviewed = recordLearning(current, "review", outcome, at, zone);
   assert.throws(() => recordLearning(current, "review", { ...outcome, attemptId: old.attempts[0].operationId }, at, zone), /evidence for this review changed/);
   assert.equal(validLearningRecord({ ...reviewed, reviews: [{ ...reviewed.reviews[0], attemptId: old.attempts[0].operationId }] }), false);
-  const rows: Rows = { topics: [], problems: [], notes: [], archives: [], activities: [], preferences: [], learning: [old], interviews: [] };
+  const rows: Rows = { topics: [], problems: [], notes: [], archives: [], activities: [], preferences: [], learning: [old], interviews: [], theory: [] };
   const legacyV4 = makeBackup(rows, "memory", { version: 4 });
   const decoded = decodeBackup(legacyV4, "memory");
   assert.deepEqual(decoded, rows);

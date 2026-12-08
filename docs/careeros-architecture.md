@@ -153,3 +153,7 @@ Two existing occurrences carry small versioned challenge transcripts and keep th
 4. Add private career planning when multiple modules have usable evidence. Let the owner set goals and time budgets, link demonstrated competencies to artifacts, and inspect the reasons behind a cross-domain study plan.
 
 For each batch, update the repository handoff with affected contracts, fixture names, commands and results, compatibility decisions, deferred risks and the next entry point. Reuse Phase 3A evidence for unchanged surfaces. Run targeted checks plus the regressions for any shared behavior the batch touches.
+
+## Phase 4A theory studio
+
+The Last Ticket is a local, independently built DBMS preview. It reuses the prediction UI and verifies the statement trace with disposable SQLite connections. The workspace, its authenticated schemas and its written learning paths stay on the verified 3D.2 baseline. The local studio now includes a formative evaluation and a networking episode. Both episodes use the same stepping controls. [Theory architecture and curriculum map](theory-learning-architecture.md) · [Research and delivery gates](phase-4-progress.md)

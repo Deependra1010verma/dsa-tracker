@@ -1,0 +1,226 @@
+import {
+  jvmRef,
+  indexRef,
+  networkRef,
+  ticketRef,
+  type EpisodeRef,
+  type Progress,
+} from "./contract.js";
+import { recallFeedback } from "./recallFeedback.js";
+import { activities, type Activity } from "./visualRecall.js";
+export type Suggestion = {
+  episode: EpisodeRef;
+  task?: Activity;
+  title: string;
+  reason: string;
+};
+const names = {
+  [ticketRef]: "The Last Ticket",
+  [indexRef]: "Finding One in a Million",
+  [networkRef]: "The Journey of a Click",
+  [jvmRef]: "Why is this object still reachable?",
+};
+const cues = {
+  [indexRef]: {
+    diagram: [
+      "the root page",
+      "leaf verification",
+      "right-leaf traversal",
+      "a missing point key",
+    ],
+    transfer: ["table-page locality", "index maintenance"],
+  },
+  [networkRef]: {
+    diagram: [
+      "DNS resolution",
+      "TCP transport",
+      "TLS protection",
+      "HTTP exchange",
+    ],
+    transfer: ["the responding protocol", "which hop enforced the limit"],
+  },
+  [jvmRef]: {
+    diagram: [
+      "object identity",
+      "the retaining field",
+      "an isolated cycle",
+      "collection timing",
+    ],
+    transfer: ["the scheduler’s retaining field", "a detached batch cycle"],
+  },
+};
+export function recommendTheory(
+  rows: readonly Progress[],
+  now: number,
+): Suggestion {
+  type Candidate = Suggestion & { priority: number; at: string };
+  const candidates: Candidate[] = [];
+  for (const row of rows) {
+    const episode = row._id;
+    function add(
+      priority: number,
+      title: string,
+      reason: string,
+      task?: Activity,
+      at = row.updatedAt,
+    ) {
+      candidates.push({ episode, task, title, reason, priority, at });
+    }
+    if (row.position && !row.completedAt)
+      add(
+        4,
+        "Continue " + names[episode],
+        "Your bookmark is at " +
+          row.position.frame +
+          ". Viewing progress says where you stopped.",
+      );
+    if (episode === ticketRef) continue;
+    const state = row.visual?.attempts ?? {};
+    for (const task of activities) {
+      const a = state[task];
+      if (a && !a.exposedAt)
+        add(
+          0,
+          "Finish your " + task + " response",
+          "A saved attempt is unfinished." +
+            (a.choicesAt
+              ? " Labels were supplied."
+              : a.hintAt
+                ? " A hint was opened."
+                : " You can continue from your own draft."),
+          task,
+          a.startedAt,
+        );
+    }
+    if (
+      row.visual?.dueAt &&
+      Date.parse(row.visual.dueAt) <= now &&
+      !state.delayed?.exposedAt
+    )
+      add(
+        1,
+        "Recall the request path again",
+        "You opted into this follow-up. Its saved date has arrived.",
+        "delayed",
+      );
+    // Diagram and delayed probe the same positions. Transfer probes a different case.
+    const latestDiagram =
+      state.delayed?.submittedAt &&
+      (!state.diagram?.submittedAt ||
+        state.delayed.submittedAt >= state.diagram.submittedAt)
+        ? "delayed"
+        : "diagram";
+    for (const task of [latestDiagram, "transfer"] as const) {
+      const a = state[task];
+      if (!a?.submittedAt) continue;
+      const matches = recallFeedback(episode, task, a).matches;
+      const miss = matches?.indexOf(false) ?? -1;
+      const source =
+        task === "delayed"
+          ? "delayed recall"
+          : task === "transfer"
+            ? "transfer"
+            : "recall";
+      const support = a.choicesAt
+        ? "with supplied choices"
+        : a.hintAt
+          ? "with a hint"
+          : "without in-task help";
+      if (miss >= 0) {
+        const concept =
+          cues[episode][task === "transfer" ? "transfer" : "diagram"][miss];
+        add(
+          2,
+          "Revisit " + concept,
+          "Your " +
+            source +
+            " response " +
+            support +
+            " missed this fixed check. The reference is open for practice.",
+          task,
+          a.submittedAt,
+        );
+      } else if (task !== "transfer" && !state.transfer?.exposedAt) {
+        add(
+          3,
+          "Try a fresh transfer case",
+          "Your " +
+            source +
+            " response matched the fixed checks " +
+            support +
+            ". This case has no recorded reference exposure.",
+          "transfer",
+          a.submittedAt,
+        );
+      } else if (task === "transfer" && !state.interview?.exposedAt)
+        add(
+          5,
+          "Explain your reasoning in English",
+          "Your transfer checks matched " +
+            support +
+            ". Try an ungraded explanation.",
+          "interview",
+          a.submittedAt,
+        );
+    }
+    if (
+      !state.diagram?.exposedAt &&
+      (row.completedAt ||
+        state.interview?.exposedAt ||
+        state.transfer?.exposedAt)
+    )
+      add(
+        5,
+        "Try independent recall",
+        state.interview?.submittedAt
+          ? "Your written explanation is learner-reported. The diagram has no completed fixed checks."
+          : "There is no submitted diagram for this episode.",
+        "diagram",
+      );
+    if (
+      state.diagram?.exposedAt &&
+      !state.diagram.submittedAt &&
+      !state.transfer?.exposedAt
+    )
+      add(
+        5,
+        "Apply the idea to a fresh case",
+        "The diagram reference was opened before submission. A different case is still available.",
+        "transfer",
+      );
+  }
+  candidates.sort(
+    (a, b) =>
+      a.priority - b.priority ||
+      b.at.localeCompare(a.at) ||
+      a.episode.localeCompare(b.episode) ||
+      (a.task ?? "").localeCompare(b.task ?? ""),
+  );
+  if (candidates.length) {
+    const { episode, task, title, reason } = candidates[0];
+    return { episode, task, title, reason };
+  }
+  if (
+    rows.some((row) => row._id === ticketRef && row.completedAt) &&
+    !rows.some((row) => row._id === indexRef)
+  )
+    return {
+      episode: indexRef,
+      title: "Investigate a database lookup",
+      reason:
+        "You finished The Last Ticket. This related database episode follows the pages a query visits.",
+    };
+  if (rows.some((r) => r._id === jvmRef))
+    return {
+      episode: networkRef,
+      title: "Explore the request lifecycle",
+      reason:
+        "Follow another engineering system from cause to effect. This is an optional related episode.",
+    };
+  return {
+    episode: jvmRef,
+    title: "Trace a retained object",
+    reason:
+      "There is no saved JVM episode yet. Explore how a finished request can leave a buffer reachable.",
+  };
+}

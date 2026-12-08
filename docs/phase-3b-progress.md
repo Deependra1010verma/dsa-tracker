@@ -325,3 +325,7 @@ The production build's entry JS stayed at 67,823 bytes gzip and its workspace JS
 ### Next batch · 3D.3 local LeetCode extension feasibility
 
 Use fixture-first Manifest V3 pairing and an explicit problem-selection event. Gate actual site URL capture on current terms and permission review. Keep user-pasted links and Quick log available. The prototype covers source provenance and occurrence mapping. Confidence calibration, timed DSA interview simulation, provider verdicts and optional local C++ execution remain separate. [Exact scope and acceptance criteria](dsa-intelligence-backlog.md#next-batch--3d3-local-leetcode-extension-feasibility)
+
+## Sequencing after 3D.2
+
+3D.2 remains the verified workspace baseline. The 3D.3 extension pilot is temporarily deferred while the isolated theory studio is evaluated. Its acceptance criteria, confidence calibration, DSA interview simulation and optional local C++ lab remain tracked. [DSA requirements](dsa-intelligence-backlog.md) · [Phase 4 ledger](phase-4-progress.md)

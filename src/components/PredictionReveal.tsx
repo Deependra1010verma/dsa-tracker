@@ -1,26 +1,32 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export function PredictionReveal({ legend, choices, answer, revealLabel, separateOutput, children }: {
+export function PredictionReveal({ legend, choices, answer, revealLabel, separateOutput, savedChoice, onCheck, children }: {
   legend: string;
   choices: readonly string[];
   answer: string;
   revealLabel: string;
   separateOutput?: boolean;
+  savedChoice?: number;
+  onCheck?: (choice: number) => void;
   children: ReactNode;
 }) {
   const id = useId();
   const [prediction, setPrediction] = useState("");
   const [revealed, setRevealed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (revealed) heading.current?.focus(); }, [revealed]);
+  const showing = onCheck ? savedChoice !== undefined : revealed;
+  const selected = onCheck && savedChoice !== undefined ? choices[savedChoice] : prediction;
+  useEffect(() => { if (showing) heading.current?.focus(); }, [showing]);
 
-  return revealed ? <div className="java-evidence comparator-result">
-    <h4 ref={heading} tabIndex={-1}>{prediction === answer ? "Prediction matched" : "Prediction differed"}{!separateOutput && " · " + answer}</h4>
+  return showing ? <div className="java-evidence comparator-result">
+    <h4 ref={heading} tabIndex={-1}>{selected === answer ? "Prediction matched" : "Prediction differed"}{!separateOutput && " · " + answer}</h4>
     {separateOutput && <pre className="java-output" aria-label="Program output">{answer}</pre>}
     {children}
   </div> : <form onSubmit={(event) => {
     event.preventDefault();
-    if (prediction) setRevealed(true);
+    if (!prediction) return;
+    if (onCheck) onCheck(choices.indexOf(prediction));
+    else setRevealed(true);
   }}>
     <fieldset className="java-options prediction-choices"><legend>{legend}</legend>
       {choices.map((choice) => <label key={choice}>

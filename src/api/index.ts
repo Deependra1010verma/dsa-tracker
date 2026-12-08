@@ -27,6 +27,8 @@ import { existsSync } from "fs";
 import { connectDb } from "./db.js";
 import mongoose from "mongoose";
 import { LearningModel } from "./learning/model.js";
+import { memoryTheory, theoryRoutes } from "./theory/progress.js";
+import type { Progress as TheoryRecord } from "./theory/contract.js";
 import { interviewRoutes, memoryInterviews } from "./interview/routes.js";
 import { InterviewError, type InterviewRecord } from "./interview/record.js";
 import { isLearningReference, learningReferences, type LearningReference } from "./learning/identity.js";
@@ -2534,13 +2536,14 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
 }));
 
 app.use("/api/interviews", interviewRoutes(() => storageMode === "memory"));
+app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 
 function memoryRows():Rows {
   return {topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
     activities:memoryActivities.map(a=>({_id:a._id,problem:a.problemId,topic:a.topicId,kind:a.kind,occurredAt:a.occurredAt})),
     notes:memoryGeneralNotes,archives:memoryArchives,
     preferences: memoryStudyPreferences ? [memoryStudyPreferences] : [],
-    learning: [...memoryLearning.values()], interviews: [...memoryInterviews.values()]};
+    learning: [...memoryLearning.values()], interviews: [...memoryInterviews.values()], theory: [...memoryTheory.values()]};
 }
 function applyMemoryBackup(add:Rows){
   const topics=[...memoryTopics,...add.topics as MemoryTopic[]];
@@ -2555,6 +2558,7 @@ function applyMemoryBackup(add:Rows){
   if (add.preferences[0]) memoryStudyPreferences = add.preferences[0] as StoredStudyPreferences;
   for (const entry of add.learning as LearningRecord[]) memoryLearning.set(entry._id, entry);
   for (const entry of add.interviews as InterviewRecord[]) memoryInterviews.set(entry._id, entry);
+  for (const entry of add.theory as TheoryRecord[]) memoryTheory.set(entry._id, entry);
 }
 const backupStore=():Store=>storageMode==="mongo"?"mongo":config.demo?"demo":"memory";
 const exportBackup: RequestHandler = asyncHandler(async (req, res) => {

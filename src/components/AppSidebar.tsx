@@ -24,6 +24,7 @@ type AppSidebarProps = {
   onFocusTopic: (topicId: string, nextStatus: Status | "all" | "revisit") => void;
   onOpenRevision: () => void;
   onOpenGeneralNotes: () => void;
+  onOpenTheory: () => void;
   javaActive: boolean;
   onOpenJava: () => void;
   coreJavaActive: boolean;
@@ -46,6 +47,7 @@ export function AppSidebar({
   onFocusTopic,
   onOpenRevision,
   onOpenGeneralNotes,
+  onOpenTheory,
   javaActive,
   onOpenJava,
   coreJavaActive,
@@ -127,6 +129,11 @@ export function AppSidebar({
           </span>
         </button>
 
+        <button type="button" className={`topic-card ${selectedTopic === "theory" ? "active" : ""}`}
+          aria-current={selectedTopic === "theory" ? "page" : undefined} onClick={onOpenTheory}>
+          <div className="topic-copy"><span className="topic-name">Theory Studio</span>
+            <span className="topic-subtitle">Interactive episodes</span></div>
+        </button>
         <button type="button" className={`topic-card ${javaActive ? "active" : ""}`}
           aria-current={javaActive ? "page" : undefined} onClick={onOpenJava}>
           <div className="topic-copy"><span className="topic-name">Java Collections</span>

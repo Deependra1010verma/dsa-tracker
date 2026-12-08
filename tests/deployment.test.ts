@@ -17,6 +17,8 @@ import { observationFrom, type EvidenceInput } from "../src/api/attemptEvidence"
 import { challengePacks } from "../src/api/dsaChallenge/content";
 import { type ChallengeSession } from "../src/api/dsaChallenge/session";
 import { pilotOccurrences } from "../src/api/dsaPilot";
+import { networkRef, ticketRef, jvmRef, indexRef } from "../src/api/theory/contract";
+import { applyProgress } from "../src/api/theory/progress";
 import { makeBackup, type Rows } from "../src/api/backup";
 import { once } from "node:events";
 import { createHash, randomUUID } from "node:crypto";
@@ -176,6 +178,9 @@ test("production cold starts preserve legacy records and Preview uses a separate
     generalnotes: [{ _id: new mongoose.Types.ObjectId(), title: "Personal note", content: "Edited content" }],
     studypreferences: [{ _id: "study", version: randomUUID(), weeklyGoal: 14, focus: "graph", sessionSize: "short", interviewDate: "" }],
     learningevidences: [recordLearning(null, "attempt", { operationId: randomUUID(), exerciseId: "contract", seed: 0, answer: "Set" }, when, "Asia/Kolkata")],
+    theoryprogress: [applyProgress(ticketRef, null, { operation: randomUUID(), expected: null, change: {
+      position: { scene: "race", scenario: "A", frame: "write-first" }, recall: { invitation: "private fixture" },
+    } }, when)!],
     deletedproblems: [{ _id: new mongoose.Types.ObjectId(), originalId: String(new mongoose.Types.ObjectId()), document: { topic: { _id: topic, slug: "foundation" }, title: "Reverse Integer" } }],
   };
   try {
@@ -194,6 +199,7 @@ test("production cold starts preserve legacy records and Preview uses a separate
         const list = await fetch(host.base + "/problems?set=set1&search=Palindrome%20Number", { headers: { cookie } });
         assert.equal(list.status, 200);
         assert.ok((await list.json()).problems.some((row: { _id: string }) => row._id === String(problem)));
+        assert.deepEqual((await (await fetch(host.base + "/theory", { headers: { cookie } })).json()).records, records.theoryprogress);
         const privateSettings = await (await fetch(host.base + "/study-preferences", { headers: { cookie } })).json();
         assert.deepEqual(privateSettings.preferences, records.studypreferences[0]);
         const lesson = await (await fetch(host.base + "/learning/" + javaCollectionsRef, { headers: { cookie } })).json();
@@ -222,7 +228,9 @@ test("production cold starts preserve legacy records and Preview uses a separate
       assert.equal((await fetch(preview.base + "/health")).status, 200);
       assert.equal((await fetch(preview.base + "/auth/demo", { method: "POST" })).status, 404);
       assert.equal((await fetch(preview.base + "/auth/check", { headers: { cookie } })).status, 401);
+      assert.equal((await fetch(preview.base + "/theory", { headers: { cookie } })).status, 401);
       const previewCookie = await signIn(preview.base);
+      assert.deepEqual((await (await fetch(preview.base + "/theory", { headers: { cookie: previewCookie } })).json()).records, []);
       assert.equal((await (await fetch(preview.base + "/study-preferences", { headers: { cookie: previewCookie } })).json()).preferences, null);
       assert.equal((await (await fetch(preview.base + "/learning/" + javaCollectionsRef, { headers: { cookie: previewCookie } })).json()).record, null);
       const previewConn = await mongoose.createConnection(settings.PREVIEW_MONGODB_URI).asPromise();
@@ -463,8 +471,29 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     return [finished, replay];
   });
   assert.deepEqual([...lessonRefs].sort(), [...learningReferences].sort());
+  let recoveredNetwork = applyProgress(networkRef, null, {expected:null,operation:randomUUID(),change:{
+    position:{scene:"trace",scenario:"warm",frame:"lookup"},prediction:{id:"dns-warm",choice:0},
+  }},now)!;
+  for (const visual of [
+    {task:"diagram",action:"choices"}, {task:"diagram",action:"submit",answers:["DNS","TCP","TLS","HTTP"]},
+    {task:"interview",action:"submit",answers:["An explanation retained exactly."]}, {task:"interview",action:"rubric",checks:[0,3]},
+    {task:"transfer",action:"submit",answers:["HTTP","no","Inspect both logs."]}, {task:"delayed",action:"schedule"},
+  ] as const) {
+    recoveredNetwork = applyProgress(networkRef,recoveredNetwork,{expected:recoveredNetwork.revision,operation:randomUUID(),
+      change:{visual:structuredClone({...visual,edition:"journey.visual-recall@1"}) as import("../src/api/theory/visualRecall").RecallAction}},now)!;
+  }
+  recoveredNetwork = applyProgress(networkRef,recoveredNetwork,{expected:recoveredNetwork.revision,operation:randomUUID(),
+    change:{visual:{edition:"journey.visual-recall@1",task:"delayed",action:"draft",answers:["DNS","","",""]}}},new Date(recoveredNetwork.visual!.dueAt!))!;
   const rows: Rows = {
     interviews,
+    theory: [
+      applyProgress(ticketRef, null, { expected: null, operation: randomUUID(), change: {
+        position: { scene: "recall", scenario: "B", frame: "start" }, finish: true, recall: { invitation: "Commit first" }, revealRecall: true,
+      } }, now)!,
+      applyProgress(jvmRef,null,{expected:null,operation:randomUUID(),change:{visual:{edition:"retained-export.recall@1",task:"transfer",action:"submit",answers:["pending","no","Drop the cancelled callback."]}}},now)!,
+      applyProgress(indexRef,null,{expected:null,operation:randomUUID(),change:{visual:{edition:"finding-one.recall@1",task:"diagram",action:"submit",answers:["root","leaf","right","no"]}}},now)!,
+      recoveredNetwork,
+    ],
     learning: [learning, equalityReview, orderingReview, genericsReview, copiesReview, iterationReview,
       streamReview, collectorReview, reductionReview, lifecycleReview, internalsReview, handoffReview, ...coreRecords],
     topics: [{ _id: topicId, name: "Recovery graph", slug: "recovery-graph", problemSet: "set1" }],
@@ -536,7 +565,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     ...originalAttempt.mistakeEdits,
     { operationId: randomUUID(), revision: 2, at: due.toISOString(), source: "learner", categories: [], note: "" },
   ] }];
-  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences", interviews: "interviewassessments" } as const;
+  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences", interviews: "interviewassessments", theory: "theoryprogress" } as const;
 
   const cli = (database: string, ...args: string[]) =>
     exec(process.execPath, ["--import", "tsx", "scripts/workspace-backup.ts", ...args], {
@@ -569,7 +598,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       assert.equal(contents.length, size);
       const snapshot = JSON.parse(contents.toString("utf8"));
       assert.equal(snapshot.version, 5);
-      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1", "dsa-challenge-sessions-v1"]);
+      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1", "dsa-challenge-sessions-v1", "theory-progress-v1", "theory-visual-recall-v1"]);
       const source = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + sourceName, DSA_RESTORE_EMPTY: "1" });
       const target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + targetName, DSA_RESTORE_EMPTY: "1" });
       const request = (host: typeof source, cookie: string, route: string, body?: unknown) =>
@@ -582,7 +611,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
         if (size <= browserBackupBytes) {
           const olderExport = await request(source, sourceCookie, "/backup?version=4");
           assert.equal(olderExport.status, 409);
-          assert.match((await olderExport.json()).message, /DSA challenge histories require a version 5 backup/);
+          assert.match((await olderExport.json()).message, /Theory progress requires a marked version 5 backup/);
           assert.equal(download.status, 200);
           const file = await download.text();
           assert.equal(Buffer.byteLength(file), size);
@@ -591,7 +620,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           assert.equal(preview.status, 200);
           const { token } = await preview.json();
           if (label === "below") {
-            async function rejectUnknownVersion(table: "learning" | "notes" | "interviews", field: string,
+            async function rejectUnknownVersion(table: "learning" | "notes" | "interviews" | "theory", field: string,
               from: string, to: string, message: RegExp) {
               const { checksum: _oldChecksum, ...payload } = structuredClone(backup);
               // Replace a known @1 suffix with a same-length unsupported version to stay within the byte budget.
@@ -608,18 +637,20 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
               assert.match((await refused.json()).message, message);
             }
             const { features: _marker, checksum: _checksum, ...unmarked } = structuredClone(backup);
+            delete unmarked.records.theory;
             const malformed = { ...unmarked, checksum: createHash("sha256").update(JSON.stringify(canonicalJson(unmarked))).digest("hex") };
             const denied = await request(target, targetCookie, "/backup/apply", { backup: malformed, token });
             assert.equal(denied.status, 400);
             assert.match((await denied.json()).message, /DSA challenge histories require a marked version 5 backup/);
             await rejectUnknownVersion("learning", "_id", javaInternalsRef, "java-internals@9", /Unsupported learning lesson identity or version/);
+            await rejectUnknownVersion("theory", "_id", networkRef, "networks.journey-of-a-click@9", /Invalid or unsupported theory episode/);
             await rejectUnknownVersion("interviews", "content", coreCapstoneRef, "core-java-interview@9", /Unsupported interview content version/);
             for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
             const apply = await request(target, targetCookie, "/backup/apply", { backup, token });
             assert.equal(apply.status, 200);
             await rejectUnknownVersion("notes", "learningItem", javaInternalsRef, "java-internals@9", /Unsupported notebook lesson identity or version/);
             const coreRefs = new Set(coreLessons.map(({ ref }) => ref));
-            const legacyRows = { ...sourceRows, interviews: [],
+            const legacyRows = { ...sourceRows, interviews: [], theory: [],
               problems: [sourceRows.problems[0], duplicate],
               archives: [],
               learning: sourceRows.learning.filter(({ _id }) => !coreRefs.has(_id)),
@@ -653,10 +684,10 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           await assert.rejects(cli(targetName, "preview", corrupted), /checksum failed/);
           assert.equal(await targetDb.collection("topics").countDocuments(), 0);
           const { token } = JSON.parse((await cli(targetName, "preview", file)).stdout);
-          await targetDb.collection("interviewassessments").createIndex({ uniqueFixture: 1 }, { unique: true });
+          await targetDb.collection("theoryprogress").createIndex({ uniqueFixture: 1 }, { unique: true });
           await assert.rejects(cli(targetName, "apply", file, token), /uniqueness constraint/);
           for (const name of Object.values(collections)) assert.equal(await targetDb.collection(name).countDocuments(), 0);
-          await targetDb.collection("interviewassessments").dropIndex("uniqueFixture_1");
+          await targetDb.collection("theoryprogress").dropIndex("uniqueFixture_1");
           const result = JSON.parse((await cli(targetName, "apply", file, token)).stdout);
           assert.equal(result.report.added, Object.values(sourceRows).reduce((count, entries) => count + entries.length, 0));
           // Simulate losing the successful result and retry the original token.
@@ -688,6 +719,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
         assert.ok(pilotSummary.occurrences.every((row: { reports: number; mistakes: { category: string }[] }) =>
           row.reports === 1 && row.mistakes.length === 1 && row.mistakes[0].category === "edge"));
         assert.deepEqual(await targetDb.collection("deletedproblems").findOne({ _id: rows.archives[0]._id }), rows.archives[0]);
+        assert.deepEqual((await (await request(target, targetCookie, "/theory")).json()).records.sort((a: {_id:string}, b: {_id:string}) => a._id.localeCompare(b._id)), [...rows.theory].sort((a,b)=>a._id.localeCompare(b._id)));
         const restoredLearning = await request(target, targetCookie, "/learning/" + javaCollectionsRef);
         assert.deepEqual((await restoredLearning.json()).record, learning);
         const restoredEquality = await request(target, targetCookie, "/learning/" + javaEqualityRef);

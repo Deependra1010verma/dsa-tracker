@@ -1,0 +1,85 @@
+.evaluation {
+  max-width: 930px;
+  padding-block: clamp(18px, 5vw, 52px);
+}
+.evaluation h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  overflow-wrap: anywhere;
+}
+.evaluation h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+.evaluation .sheet {
+  margin: 18px 0;
+}
+.evaluation a {
+  color: var(--gold);
+}
+.evaluation form > label,
+.evaluation fieldset > label {
+  display: block;
+  margin: 0 0 14px;
+}
+.evaluation select,
+.evaluation textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.evaluation textarea {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  resize: vertical;
+}
+.evaluation .eval-check {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+.evaluation input[type="checkbox"] {
+  accent-color: var(--gold);
+}
+.evaluation fieldset {
+  border: 1px solid var(--line);
+  margin: 0 0 14px;
+  padding: 14px;
+}
+.eval-records {
+  padding: 0;
+  list-style: none;
+}
+.eval-records li {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.eval-records small {
+  display: block;
+}
+.eval-trace {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  margin: 14px 0 24px;
+}
+.eval-trace th:first-child {
+  width: 40%;
+}
+.eval-trace :is(th, td) {
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.eval-trace caption {
+  text-align: left;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.written h2 {
+  margin-top: 1em;
+}

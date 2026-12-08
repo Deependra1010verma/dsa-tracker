@@ -10,7 +10,7 @@ const zone = "Asia/Kolkata";
 const days = (date: Date, n: number) => new Date(date.getTime() + n * 86_400_000).toISOString();
 const attempt = { operationId: randomUUID(), exerciseId: "contract", seed: 0, answer: "Set" } as const;
 function rows(): Rows {
-  return { topics: [], problems: [], activities: [], archives: [], notes: [], preferences: [], learning: [], interviews: [] };
+  return { topics: [], problems: [], activities: [], archives: [], notes: [], preferences: [], learning: [], interviews: [], theory: [] };
 }
 // Produce a valid checksum so corrupt semantic content is exercised beyond file-integrity checks.
 function rehash(backup: Record<string, unknown>) {

@@ -1236,3 +1236,103 @@ test("DSA challenge routes enforce blind views, original attempts, replay and ex
     }
   }
 });
+
+test("theory progress validates editions, serializes concurrent saves and preserves exposure on reset", async () => {
+  const ref = "dbms.last-ticket@1";
+  const path = "/theory/" + encodeURIComponent(ref);
+  const position = { scene: "race", scenario: "B", frame: "read-second" };
+  const draft = { expected: null, operation: randomUUID(), change: {position, prediction: {id:"double-confirmation", choice:1}} };
+  assert.equal((await request("/theory", "GET", undefined, false)).status, 401);
+  assert.equal((await request(path, "PUT", draft, false)).status, 401);
+  assert.equal((await request("/theory/dbms.last-ticket@99", "PUT", draft)).status, 409);
+  assert.equal((await request(path, "PUT", {...draft, change:{position:{...position,frame:"deleted"}}})).status, 400);
+  assert.equal((await request(path, "PUT", {...draft, owner:"another-account"})).status, 400);
+  const repeated = await Promise.all([request(path,"PUT",draft),request(path,"PUT",draft)]);
+  assert.deepEqual(repeated.map(reply=>reply.status),[200,200]);
+  const {record:first} = await repeated[0].json();
+  assert.deepEqual((await repeated[1].json()).record,first);
+  assert.equal(first.predictions["double-confirmation"].choice,1);
+  const finished = {position:{scene:"recall",scenario:"B",frame:"start"}, finish:true, revealRecall:true, recall:{invitation:"commit first"}};
+  const signedWrites = [1,2].map(() => ({ expected:first.revision,operation:randomUUID(),change:finished }));
+  const concurrent = await Promise.all(signedWrites.map(input=>request(path,"PUT",input)));
+  assert.deepEqual(concurrent.map(reply=>reply.status).sort(),[200,409]);
+  const winner = (await concurrent.find(reply=>reply.ok)!.json()).record;
+  assert.equal((await request(path,"PUT",draft)).status,409);
+  const reset = await request(path,"PUT",{expected:winner.revision,operation:randomUUID(),change:{position:null}});
+  assert.equal(reset.status,200);
+  const {record} = await reset.json();
+  assert.equal(record.position,null);
+  assert.equal(record.completedAt,winner.completedAt);
+  assert.equal(record.recallExposedAt,winner.recallExposedAt);
+  assert.deepEqual(record.predictions,first.predictions);
+  assert.deepEqual(record.recall,{invitation:"commit first"});
+  assert.deepEqual((await (await request("/theory")).json()).records.find((row:{_id:string})=>row._id===ref),record);
+});
+
+test("private visual transfer withholds the key, locks first evidence under races, and preserves it on reset", async () => {
+  const path="/theory/networks.journey-of-a-click@1";
+  const feedback=path+"/feedback/transfer";
+  const action = {edition:"journey.visual-recall@1", task:"transfer", action:"submit", answers:["http","no","compare gateway and app request IDs"]};
+  const first = {expected:null,operation:randomUUID(),change:{visual:action}};
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.equal((await request(path,"PUT",first,false)).status,401);
+  assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+  assert.equal((await request(feedback,"POST",{answers:action.answers})).status,400);
+  for (const invalid of [{matches:[true]}, {edition:"journey.visual-recall@2"}, {owner:"other"}, {answers:[]}])
+    assert.equal((await request(path,"PUT",{...first,change:{visual:{...action,...invalid}}})).status,400);
+  const both=await Promise.all([request(path,"PUT",first),request(path,"PUT",first)]);
+  assert.deepEqual(both.map(r=>r.status),[200,200]);
+  const record=(await both[0].json()).record;
+  assert.deepEqual((await both[1].json()).record,record);
+  assert.deepEqual((await (await request(feedback,"POST",{})).json()).matches,[true,true]);
+  assert.deepEqual((await (await request(feedback,"POST",{answers:["DNS","yes",""]})).json()).matches,[false,false]);
+  const contenders = ["diagram","interview"].map(task=>({expected:record.revision,operation:randomUUID(),change:{visual:{edition:action.edition,task,action:"reveal"}}}));
+  const race=await Promise.all(contenders.map(s=>request(path,"PUT",s)));
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  const winner=(await race.find(r=>r.ok)!.json()).record;
+  assert.equal((await request(path,"PUT",{...first,expected:winner.revision,operation:randomUUID()})).status,409);
+  const reset=(await(await request(path,"PUT",{expected:winner.revision,operation:randomUUID(),change:{position:null}})).json()).record;
+  assert.deepEqual(reset.visual,winner.visual);
+  if(port) assert.deepEqual((await (await import("mongoose")).default.connection.db!.collection("theoryprogress").findOne({_id:reset._id}))?.visual,winner.visual);
+});
+
+test("JVM transfer has a private key and one frozen response across competing authenticated clients", async () => {
+  const path="/theory/java.retained-export@1", feedback=path+"/feedback/transfer";
+  const visual={edition:"retained-export.recall@1",task:"transfer",action:"submit",answers:["pending","no","Remove the cancelled callback."]};
+  const write={expected:null,operation:randomUUID(),change:{visual}};
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.equal((await request(path,"PUT",write,false)).status,401);
+  assert.deepEqual(await(await request(feedback,"POST",{})).json(),{});
+  assert.equal((await request(feedback,"POST",{answers:visual.answers})).status,400);
+  assert.equal((await request(path,"PUT",{...write,owner:"another workspace"})).status,400);
+  const race=await Promise.all([request(path,"PUT",write),request(path,"PUT",{...write,operation:randomUUID(),change:{visual:{...visual,answers:["metrics","yes","Other hypothesis"]}}})]);
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  const saved=(await race.find(r=>r.ok)!.json()).record;
+  const a=saved.visual.attempts.transfer;
+  const retry={operation:saved.revision,expected:null,change:{visual:{...visual,answers:a.answers}}};
+  assert.deepEqual((await(await request(path,"PUT",retry)).json()).record,saved);
+  const res=await(await request(feedback,"POST",{})).json();
+  assert.deepEqual(res.matches,a.answers[0]==="pending"?[true,true]:[false,false]);
+  assert.deepEqual((await(await request(feedback,"POST",{answers:["pending","no","replay"]})).json()).matches,[true,true]);
+  assert.deepEqual((await(await request("/theory")).json()).records.find((r:{_id:string})=>r._id===saved._id),saved);
+});
+
+test("index transfer protects the reference and first response across duplicate writes and bookmark reset",async()=>{
+  const path="/theory/dbms.finding-one-in-a-million@1";
+  const endpoint=path+"/feedback/transfer";
+  const visual={edition:"finding-one.recall@1",task:"transfer",action:"submit",answers:["table","yes","Check the match fraction and where payloads live."]};
+  const input={expected:null,operation:randomUUID(),change:{visual}};
+  assert.equal((await request(endpoint,"POST",{},false)).status,401);
+  assert.equal((await request(path,"PUT",input,false)).status,401);
+  assert.deepEqual(await(await request(endpoint,"POST",{})).json(),{});
+  assert.equal((await request(endpoint,"POST",{answers:visual.answers})).status,400);
+  const same=await Promise.all([request(path,"PUT",input),request(path,"PUT",input)]);
+  assert.deepEqual(same.map(r=>r.status),[200,200]);
+  const {record}=await same[0].json();
+  assert.deepEqual((await same[1].json()).record,record);
+  assert.deepEqual((await(await request(endpoint,"POST",{})).json()).matches,[true,true]);
+  assert.deepEqual((await(await request(endpoint,"POST",{answers:["index","no",""]})).json()).matches,[false,false]);
+  const reset=await request(path,"PUT",{expected:record.revision,operation:randomUUID(),change:{position:null}});
+  assert.deepEqual((await reset.json()).record.visual,record.visual);
+  assert.equal((await request(path,"PUT",{...input,change:{visual:{...visual,action:"reveal"}}})).status,409);
+});

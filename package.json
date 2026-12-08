@@ -21,7 +21,9 @@
     "content:manifest": "node --import tsx scripts/curriculum-manifest.ts",
     "content:check": "node --import tsx scripts/curriculum-manifest.ts --check && node --import tsx scripts/verify-dsa-challenges.ts --check",
     "verify:dsa": "node --import tsx scripts/verify-dsa-challenges.ts",
-    "verify:java": "node --import tsx scripts/verify-java-collections.ts && node --import tsx scripts/verify-java-generics.ts && node --import tsx scripts/verify-java-content.ts"
+    "verify:java": "node --import tsx scripts/verify-java-collections.ts && node --import tsx scripts/verify-java-generics.ts && node --import tsx scripts/verify-java-content.ts",
+    "theory:dev": "vite --config scripts/theory-vite.mjs",
+    "theory:build": "vite build --config scripts/theory-vite.mjs"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

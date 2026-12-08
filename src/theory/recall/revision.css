@@ -1,0 +1,181 @@
+.recall-lab {
+  max-width: 920px;
+  margin: auto;
+  color: var(--text);
+}
+.recall-lab header {
+  margin: 20px 0 0;
+}
+.recall-lab h2 {
+  font:
+    normal clamp(2rem, 5vw, 3.4rem)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0.2em 0 0.45em;
+  outline: none;
+}
+.recall-lab .recall-kicker {
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.recall-lab nav,
+.recall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recall-lab nav {
+  margin: 0 0 14px;
+}
+.recall-lab button {
+  min-height: 40px;
+}
+.recall-lab nav button,
+.recall-actions button:not(.primary-btn):not(.secondary-btn) {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 12px;
+}
+.recall-lab nav [aria-current="page"] {
+  background: #234638;
+  color: #fff;
+  border-color: #234638;
+}
+.recall-sheet,
+.recall-follow {
+  padding: clamp(16px, 3vw, 30px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.recall-sheet h3,
+.recall-follow h3 {
+  font-size: clamp(1.18rem, 3vw, 1.5rem);
+  margin: 6px 0;
+}
+.recall-sheet p,
+.recall-follow p {
+  max-width: 70ch;
+  line-height: 1.5;
+}
+.recall-sheet label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.recall-sheet textarea,
+.recall-sheet input:not([type="checkbox"]),
+.recall-sheet select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px;
+  min-width: 0;
+}
+.recall-sheet textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+.recall-track,
+.recall-trace {
+  background: #193346;
+  color: #e8f3ef;
+  border-radius: 10px;
+  padding: clamp(14px, 3vw, 24px);
+  margin: 18px 0;
+}
+.recall-track > span,
+.recall-trace span {
+  display: block;
+  color: #b7e6dd;
+  font:
+    600 0.83rem ui-monospace,
+    monospace;
+}
+.recall-track ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+}
+.recall-track li {
+  position: relative;
+}
+.recall-track li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -16px;
+  bottom: 13px;
+  color: #a1d4cd;
+}
+.recall-track label {
+  margin: 0;
+}
+.recall-track small {
+  color: #d4e4ed;
+}
+.recall-trace code {
+  display: block;
+  margin-top: 12px;
+}
+.recall-actions {
+  margin-top: 14px;
+}
+.recall-callout,
+.recall-note,
+.recall-follow p {
+  color: var(--muted);
+}
+.recall-feedback {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.recall-feedback li {
+  padding: 5px 0;
+  line-height: 1.45;
+}
+.recall-feedback fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 14px 0;
+}
+.recall-feedback fieldset label {
+  display: flex;
+  align-items: baseline;
+}
+.recall-sheet [role="status"]:empty {
+  margin: 0;
+}
+@media (max-width: 620px) {
+  .recall-track ol {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .recall-track li:not(:last-child)::after {
+    content: "↓";
+    right: auto;
+    left: 12px;
+    bottom: -16px;
+  }
+  .recall-lab button {
+    min-height: 44px;
+  }
+}
+.recall-correction {
+  display: block;
+  margin-top: 5px;
+  font-weight: 650;
+  color: #d6f6e6;
+}

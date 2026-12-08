@@ -75,7 +75,7 @@ test("v5 preserves Core Java notebook links and v4 downgrade rejects them", () =
   const rows: Rows = { topics: [], problems: [], notes: coreLessons.map(({ ref }) => ({
     _id: randomUUID(), title: "Reviewed note", content: "Boundary example", summary: "", tags: [],
     category: "Language & Syntax", importance: "Important", learningItem: ref,
-  })), activities: [], archives: [], preferences: [], learning: [], interviews: [] };
+  })), activities: [], archives: [], preferences: [], learning: [], interviews: [], theory: [] };
   assert.deepEqual(decodeBackup(makeBackup(rows, "memory"), "memory"), rows);
   assert.throws(() => makeBackup(rows, "memory", { version: 4 }), /cannot restore Core Java/);
 });
