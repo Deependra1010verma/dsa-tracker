@@ -4,10 +4,14 @@ import type { PilotPractice } from "../api/practiceEvidence";
 import { mistakeFollowUps } from "../utils/studyRecommendations";
 import { api } from "../utils/storageUtils";
 
+import { DsaInsights } from "./DsaInsights";
+
 const ChallengeLab = lazy(() => import("./DsaChallengeLab").then(({ DsaChallengeLab }) => ({ default: DsaChallengeLab })));
 
-export function PilotEvidenceOverview({ onOpen }: { onOpen: (id: string, attempt?: string) => void }) {
+export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=>void; onOpen: (id: string, attempt?: string) => void }) {
   const [showChallenges, setShowChallenges] = useState(false);
+  const [preferred,setPreferred]=useState<string>();
+  const [summaryRevision,setSummaryRevision]=useState(0);
   const [filter, setFilter] = useState<MistakeCategory | "">("");
   const [occurrences, setOccurrences] = useState<PilotPractice[]>();
   const [error, setError] = useState("");
@@ -30,10 +34,11 @@ export function PilotEvidenceOverview({ onOpen }: { onOpen: (id: string, attempt
   const recommended = visible.find(({ attempts }) => attempts >= 2);
 
   return <>
-      <details onToggle={(event) => setShowChallenges(event.currentTarget.open)}>
+      <DsaInsights onChallenge={id=>{setPreferred(id);setShowChallenges(true);}} onOpen={onOpen} onInterview={onInterview} revision={retry+summaryRevision}/>
+      <details open={showChallenges} onToggle={(event) => {setShowChallenges(event.currentTarget.open); if (!event.currentTarget.open) {setPreferred(undefined);setRetry(v=>v+1);}}}>
         <summary>Mastery evidence and pattern challenges</summary>
         {showChallenges && <Suspense fallback={<p role="status">Opening pattern challenges…</p>}>
-          <ChallengeLab onOpenProblem={onOpen} />
+          <ChallengeLab key={preferred??"all"} preferred={preferred} onEvidenceChange={()=>setSummaryRevision(v=>v+1)} onOpenProblem={onOpen} />
         </Suspense>}
       </details>
       {error ? <p role="alert">{error} <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry evidence summary</button></p> :

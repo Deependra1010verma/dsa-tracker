@@ -6,3 +6,7 @@
 .envrc.*
 **/.envrc
 **/.envrc.*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx

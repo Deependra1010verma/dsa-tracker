@@ -60,11 +60,16 @@ after(async () => {
 
 test("a signed-in workspace is required for every data route", async () => {
   for (const path of [
+    "/tutor",
     "/topics",
     "/problems",
     "/activity",
     "/stats",
     "/general-notes",
+    "/dsa-evidence/pattern",
+    "/dsa-evidence/summary",
+    "/dsa-evidence/lookup",
+    "/interviews?content=dsa-problem-solving@1",
     "/auth/check",
   ]) {
     assert.equal(
@@ -78,7 +83,11 @@ test("a signed-in workspace is required for every data route", async () => {
     (await (await request("/health")).json()).storageMode,
     port ? "mongo" : "memory",
   );
-  const logout = await request("/auth/logout", "POST");
+  const secondLogin = await request("/auth/login", "POST", { username: "fixture", password: process.env.LOGIN_PASSWORD }, false);
+  const other = secondLogin.headers.get("set-cookie")!.split(";")[0];
+  const logout = await request("/auth/logout", "POST", undefined, true, {cookie: other});
+  assert.equal((await request("/auth/check", "GET", undefined, true, {cookie: other})).status, 401);
+  assert.equal((await request("/auth/check")).status, 200);
   assert.match(
     logout.headers.get("set-cookie") || "",
     /Expires=Thu, 01 Jan 1970/,
@@ -993,12 +1002,12 @@ test("standard lessons retain independent seeds, notes, graded recall and compac
   assert.deepEqual(await read("/learning/java-collections@1"), previous);
 });
 
-test("all twelve pilot occurrences preserve identity and schedules while recording learner reports", async () => {
+test("all sixteen supported occurrences preserve identity and schedules while recording learner reports", async () => {
   const { pilotOccurrences } = await import("../src/api/dsaPilot");
   const { reportedOutcomes, mistakeCategories } = await import("../src/api/attempt");
   assert.equal((await request("/dsa-evidence/pilot", "GET", undefined, false)).status, 401);
   const initial = await (await request("/dsa-evidence/pilot")).json();
-  assert.equal(initial.occurrences.length, 12);
+  assert.equal(initial.occurrences.length, 16);
   const beforeActivity = await (await request("/activity?set=set1")).json();
   const startedAt = new Date(Date.now() - 60_000).toISOString();
   const finishedAt = new Date().toISOString();
@@ -1074,7 +1083,7 @@ test("all twelve pilot occurrences preserve identity and schedules while recordi
     }
   }
   const after = await (await request("/dsa-evidence/pilot")).json();
-  assert.equal(after.occurrences.length, 12);
+  assert.equal(after.occurrences.length, 16);
   assert.ok(after.occurrences.every(({ reports, mistakes }: { reports: number; mistakes: unknown[] }) => reports === 1 && mistakes.length <= 1));
   assert.ok(after.occurrences.some(({ mistakes }: { mistakes: unknown[] }) => mistakes.length === 0));
   assert.deepEqual(await (await request("/activity?set=set1")).json(), beforeActivity);
@@ -1153,7 +1162,8 @@ test("versioned attempt ingestion authenticates provenance and deduplicates acro
 test("DSA challenge routes enforce blind views, original attempts, replay and exposure across seeds", async () => {
   assert.equal((await request("/dsa-evidence/challenges", "GET", undefined, false)).status, 401);
   const { anchors } = await (await request("/dsa-evidence/challenges")).json();
-  assert.equal(anchors.length, 2);
+  const {challengePacks}=await import("../src/api/dsaChallenge/content");
+  assert.equal(anchors.length, 10);
   const paths = anchors.map((row: { id: string }) => "/problems/" + row.id);
   for (const [index, path] of paths.entries()) {
     const { problem: before } = await (await request(path)).json();
@@ -1174,12 +1184,13 @@ test("DSA challenge routes enforce blind views, original attempts, replay and ex
     assert.equal(active.blind.answer, undefined);
     assert.equal(active.blind.hint, undefined);
     const endpoint = route + "/" + body.id;
-    assert.equal((await request(paths[1 - index] + "/challenges/" + body.id)).status, 404);
+    assert.equal((await request(paths[(index+1)%paths.length] + "/challenges/" + body.id)).status, 404);
     assert.equal((await request(endpoint, "GET", undefined, false)).status, 401);
     assert.equal((await request(route, "POST", { ...body, id: randomUUID(), seed: 1 })).status, 409);
     assert.equal((await request(endpoint, "POST", { action: "open-transfer", revision: 0, operationId: randomUUID() })).status, 409);
-    const choice = index === 0 ? "order" : "once";
-    const answer = { action: "blind-answer", revision: 0, operationId: randomUUID(), choice, reasoning: "Private explanation" };
+    const pack=challengePacks[index];
+    const choice = pack.blind.expected;
+    const answer = { action: "blind-answer", revision: 0, operationId: randomUUID(), choice, preAnswerConfidence:"confident", reasoning: "Private explanation" };
     const competingAnswers = await Promise.all([request(endpoint, "POST", answer),
       request(endpoint, "POST", { ...answer, operationId: randomUUID() })]);
     assert.deepEqual(competingAnswers.map(({ status }) => status).sort(), [200, 409]);
@@ -1195,8 +1206,8 @@ test("DSA challenge routes enforce blind views, original attempts, replay and ex
     assert.equal(transfer.transfer.hint, undefined);
     assert.equal(transfer.transfer.solution, undefined);
     const check = {
-      action: "transfer-answer", operationId: randomUUID(), revision: index === 0 ? 2 : 3,
-      choice: index === 0 ? "batch" : "down", output: index === 0 ? "3" : "14",
+      action: "transfer-answer", operationId: randomUUID(), revision: index === 1 ? 3 : 2,
+      choice: pack.transfer.expected, output: pack.transfer.samples[0].output, preAnswerConfidence:"uncertain",
     };
     if (index === 1) {
       const exposed = await request(endpoint, "POST", { action: "show-solution", revision: 2, operationId: randomUUID() });
@@ -1207,7 +1218,7 @@ test("DSA challenge routes enforce blind views, original attempts, replay and ex
     assert.deepEqual(replies.map(({ status }) => status), [200, 200]);
     const [{ challenge: completed }, { challenge: retried }] = await Promise.all(replies.map((item) => item.json()));
     assert.deepEqual(completed, retried);
-    assert.equal(completed.transfer.answer.heldOut, index === 0);
+    assert.equal(completed.transfer.answer.heldOut, index !== 1);
     const replay = await request(route, "POST", { ...body, id: randomUUID() });
     assert.deepEqual((await replay.json()).challenge, completed);
     const { challenge: retake } = await (await request(route, "POST", { ...body, id: randomUUID(), seed: 1 })).json();
@@ -1235,6 +1246,54 @@ test("DSA challenge routes enforce blind views, original attempts, replay and ex
       }
     }
   }
+});
+
+test("the intelligence projection reflects first-pass calibration and preserves duplicate catalog URLs", async () => {
+  const summary=await request("/dsa-evidence/summary");
+  assert.equal(summary.headers.get("cache-control"),"private, no-store");
+  const data=await summary.json();
+  assert.equal(data.version,1);
+  assert.equal(data.patterns.length,23);
+  assert.equal(data.actions.length,10);
+  const {members}=await (await request("/dsa-evidence/pattern?name=Sliding%20window")).json();
+  assert.equal(members.length,data.patterns.find((p:{name:string})=>p.name==="Sliding window").occurrences);
+  assert.ok(members.some((m:{title:string})=>m.title==="Longest Substring Without Repeating Characters"));
+  assert.equal((await request("/dsa-evidence/pattern?name=unsupported")).status,404);
+  assert.equal(data.calibration.correctConfident,10);
+  assert.equal(data.calibration.correctUncertain,9);
+  assert.equal(data.transferred,9);
+  assert.ok(data.total>=938);
+  const json=JSON.stringify(data);
+  for(const field of ["expectedChoice","expectedOutput","practiceOnly","reasoning","operationId"]) assert.ok(!json.includes(field));
+  const lookup=await request("/dsa-evidence/lookup?url="+encodeURIComponent("https://leetcode.com/problems/number-of-islands/description/"));
+  const {matches}=await lookup.json();
+  assert.ok(matches.length>=2);
+  assert.equal(new Set(matches.map((m:{id:string})=>m.id)).size,matches.length);
+  assert.ok(new Set(matches.map((m:{set:string})=>m.set)).size>1);
+});
+
+test("authenticated DSA interview saves the first response, serializes reflection and rejects stale submissions", async () => {
+  const id=randomUUID(), base="/interviews/"+id;
+  const settings={version:1,content:"dsa-problem-solving@1",id,mode:"mixed",blind:true,minutes:15,seed:3};
+  const {version:_version,...start}=settings;
+  const open=await Promise.all([request("/interviews","POST",start),request("/interviews","POST",start)]);
+  const [{interview:a},{interview:b}]=await Promise.all(open.map(r=>r.json()));
+  assert.deepEqual(a.questions,b.questions);assert.equal(a.results,undefined);
+  assert.equal((await request(base,"GET",undefined,false)).status,401);
+  const answer={revision:0,operationId:randomUUID(),questionId:a.questions[0].id,answer:"Clarify input bounds"};
+  const writes=await Promise.all([request(base+"/answer","POST",answer),request(base+"/answer","POST",answer)]);
+  assert.deepEqual(writes.map(r=>r.status),[200,200]);
+  const finish={revision:1,operationId:randomUUID()};
+  const done=await request(base+"/complete","POST",finish);
+  const {interview}=await done.json();
+  assert.equal(interview.firstAnswers[0].answer,answer.answer);
+  assert.equal(interview.results.completion.evaluation[0].evidence,"ungraded");
+  assert.ok(interview.practiceProblem.url.startsWith("https://leetcode.com/problems/"));
+  const ref={revision:2,operationId:randomUUID(),questionId:"reflection",answer:"Try empty input first"};
+  const choices=await Promise.all([request(base+"/answer","POST",ref),request(base+"/answer","POST",{...ref,operationId:randomUUID(),answer:"Other tab"})]);
+  assert.deepEqual(choices.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await request(base+"/answer","POST",{...answer,operationId:randomUUID(),revision:3})).status,409);
+  assert.equal((await (await request(base)).json()).interview.revision,3);
 });
 
 test("theory progress validates editions, serializes concurrent saves and preserves exposure on reset", async () => {
@@ -1318,6 +1377,12 @@ test("JVM transfer has a private key and one frozen response across competing au
 });
 
 test("index transfer protects the reference and first response across duplicate writes and bookmark reset",async()=>{
+  const db = port ? (await import("mongoose")).default.connection.db : undefined;
+  const readSchedules = () => db?.collection("problems").find({}, {
+    projection: { status: 1, nextRevisionAt: 1, lastRevisionAt: 1, revisionCount: 1 },
+  }).sort({ _id: 1 }).toArray();
+  const before = await readSchedules();
+  if (db) assert.ok(before?.length, "expected populated DSA fixture");
   const path="/theory/dbms.finding-one-in-a-million@1";
   const endpoint=path+"/feedback/transfer";
   const visual={edition:"finding-one.recall@1",task:"transfer",action:"submit",answers:["table","yes","Check the match fraction and where payloads live."]};
@@ -1335,4 +1400,245 @@ test("index transfer protects the reference and first response across duplicate 
   const reset=await request(path,"PUT",{expected:record.revision,operation:randomUUID(),change:{position:null}});
   assert.deepEqual((await reset.json()).record.visual,record.visual);
   assert.equal((await request(path,"PUT",{...input,change:{visual:{...visual,action:"reveal"}}})).status,409);
+  const catalog = await request("/theory");
+  assert.equal(catalog.status, 200);
+  assert.ok((await catalog.json()).suggestion.title);
+  if (db) assert.deepEqual(await readSchedules(), before);
+});
+
+test("PostgreSQL lesson persists only confirmed predictions and protects its transfer key in v5", async () => {
+  const path = "/theory/dbms.same-query@1";
+  const feedback = path + "/feedback/transfer";
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+  assert.equal((await request(feedback,"POST",{answers:["paid","no",""]})).status,400);
+  const bookmark = { scene:"trace", scenario:"repeatable-read:commit", frame:"writer-end" };
+  const write = { expected:null, operation:randomUUID(), change:{ position:bookmark, prediction:{ id:bookmark.scenario, choice:0 } } };
+  const saves = await Promise.all([request(path,"PUT",write),request(path,"PUT",write)]);
+  assert.deepEqual(saves.map((response) => response.status),[200,200]);
+  const {record} = await saves[0].json();
+  assert.deepEqual((await saves[1].json()).record,record);
+  assert.equal(record.predictions[bookmark.scenario].choice,0);
+  assert.deepEqual(record.position,bookmark);
+  const submit = await request(path,"PUT",{
+    expected:record.revision, operation:randomUUID(),
+    change:{visual:{edition:"same-query.recall@1",task:"transfer",action:"submit",answers:["paid","no","The first data statement sets the snapshot."]}},
+  });
+  assert.equal(submit.status,200);
+  const saved = (await submit.json()).record;
+  assert.deepEqual((await(await request(feedback,"POST",{})).json()).matches,[true,true]);
+  const backup = await (await request("/backup")).json();
+  assert.equal(backup.version,5);
+  assert.deepEqual(backup.records.theory.find((entry:{_id:string})=>entry._id===saved._id),saved);
+});
+
+test("protected lock-order transfer preserves its first response, hints and exposure", async () => {
+  const path="/theory/os.waiting-forever@1";
+  const feedback=path+"/feedback/transfer";
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+  assert.equal((await request(feedback,"POST",{answers:["cobalt","no",""]})).status,400);
+  const base={edition:"waiting-forever.recall@1",task:"transfer"};
+  const hint=await request(path,"PUT",{expected:null,operation:randomUUID(),change:{visual:{...base,action:"hint"}}});
+  assert.equal(hint.status,200);
+  const hinted=(await hint.json()).record;
+  const afterHint=await (await request(feedback,"POST",{})).json();
+  assert.ok(afterHint.hint);
+  assert.equal(afterHint.reference,undefined);
+  const submit={expected:hinted.revision,operation:randomUUID(),change:{visual:{...base,action:"submit",answers:["cobalt","no","Take Amber first across both paths."]}}};
+  const same=await Promise.all([request(path,"PUT",submit),request(path,"PUT",submit)]);
+  assert.deepEqual(same.map(result=>result.status),[200,200]);
+  const record=(await same[0].json()).record;
+  assert.deepEqual((await same[1].json()).record,record);
+  assert.deepEqual((await (await request(feedback,"POST",{})).json()).matches,[true,true]);
+  const reset=await request(path,"PUT",{expected:record.revision,operation:randomUUID(),change:{position:null}});
+  assert.deepEqual((await reset.json()).record.visual,record.visual);
+  const backup=await (await request("/backup")).json();
+  assert.deepEqual(backup.records.theory.find((entry:{_id:string})=>entry._id===record._id).visual,record.visual);
+});
+
+test("Spring protected transfer validates access, idempotent submission and retained exposure", async () => {
+  const path="/theory/spring.order-service@1";
+  const feedback=path+"/feedback/transfer";
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+  assert.equal((await request(feedback,"POST",{answers:["yes","409",""]})).status,400);
+  const submit={expected:null,operation:randomUUID(),change:{
+    visual:{edition:"order-service.recall@1",task:"transfer",action:"submit",answers:["yes","409","Tenant plus key identifies the request."]},
+  }};
+  const responses=await Promise.all([request(path,"PUT",submit),request(path,"PUT",submit)]);
+  assert.deepEqual(responses.map(response=>response.status),[200,200]);
+  const saved=(await responses[0].json()).record;
+  assert.deepEqual((await responses[1].json()).record,saved);
+  assert.deepEqual((await (await request(feedback,"POST",{})).json()).matches,[true,true]);
+  const reset=await request(path,"PUT",{expected:saved.revision,operation:randomUUID(),change:{position:null}});
+  assert.deepEqual((await reset.json()).record.visual,saved.visual);
+});
+
+test("LLD and HLD keep independent protected transfers, first responses and interview rubrics", async () => {
+  const editions = [
+    ["lld.design-interview@1","design.lending.recall@1",["no","8","Keep active ownership under a storage constraint."]],
+    ["hld.design-interview@1","design.reporting.recall@1",["1","no","Read completed reports from the authority on cache misses."]],
+  ] as const;
+  for (const [ref, edition, answers] of editions) {
+    const path = "/theory/" + ref;
+    const feedback = path + "/feedback/transfer";
+    assert.equal((await request(feedback,"POST",{},false)).status,401);
+    assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+    const attempt = {expected:null,operation:randomUUID(),change:{visual:{edition,task:"transfer",action:"submit",answers}}};
+    const responses = await Promise.all([request(path,"PUT",attempt),request(path,"PUT",attempt)]);
+    assert.deepEqual(responses.map((response) => response.status),[200,200]);
+    const { record } = await responses[0].json();
+    assert.deepEqual((await responses[1].json()).record,record);
+    const official = await (await request(feedback,"POST",{})).json();
+    assert.deepEqual(official.matches,[true,true]);
+    assert.equal(official.reference.length,2);
+    const open = await request(path,"PUT",{expected:record.revision,operation:randomUUID(),
+      change:{visual:{edition,task:"interview",action:"submit",answers:["An independently written design."]}}});
+    assert.equal(open.status,200);
+    const interview = await (await request(path+"/feedback/interview","POST",{})).json();
+    assert.equal(interview.reference.length,2);
+    assert.equal(interview.matches,undefined);
+    const { record: explanation } = await open.json();
+    const selfReview = await request(path,"PUT",{expected:explanation.revision,operation:randomUUID(),
+      change:{visual:{edition,task:"interview",action:"rubric",checks:[0,2]}}});
+    assert.equal(selfReview.status,200);
+    assert.deepEqual((await selfReview.json()).record.visual.attempts.interview.checks,[0,2]);
+  }
+});
+
+test("DevOps protected transfer preserves first response and never grades open-ended explanations", async () => {
+  const path = "/theory/devops.order-delivery@1";
+  const feedback = path + "/feedback/transfer";
+  assert.equal((await request(feedback,"POST",{},false)).status,401);
+  assert.deepEqual(await (await request(feedback,"POST",{})).json(),{});
+  const hint = await request(path,"PUT",{expected:null,operation:randomUUID(),change:{visual:{
+    edition:"delivery.versioned-rollback@1",task:"transfer",action:"hint",
+  }}});
+  assert.equal(hint.status,200);
+  const { record } = await hint.json();
+  const before = await (await request(feedback,"POST",{})).json();
+  assert.ok(before.hint);
+  assert.equal(before.reference,undefined);
+  const submission = {expected:record.revision,operation:randomUUID(),change:{visual:{
+    edition:"delivery.versioned-rollback@1",task:"transfer",action:"submit",answers:["no","yes","Restore compatibility, then check the customer path."],
+  }}};
+  const responses = await Promise.all([request(path,"PUT",submission),request(path,"PUT",submission)]);
+  assert.deepEqual(responses.map((response) => response.status),[200,200]);
+  const saved = (await responses[0].json()).record;
+  assert.deepEqual((await responses[1].json()).record,saved);
+  assert.deepEqual((await (await request(feedback,"POST",{})).json()).matches,[true,true]);
+  assert.equal(saved.visual.attempts.transfer.hintAt,record.visual.attempts.transfer.hintAt);
+  const interview = await request(path,"PUT",{expected:saved.revision,operation:randomUUID(),change:{visual:{
+    edition:"delivery.versioned-rollback@1",task:"interview",action:"submit",answers:["Pause expansion and compare schema and cohort signals."],
+  }}});
+  assert.equal(interview.status,200);
+  const report = await (await request(path + "/feedback/interview","POST",{})).json();
+  assert.ok(report.reference);
+  assert.equal(report.matches,undefined);
+});
+
+test("tutor commands authenticate, withstand competing starts and edits, and keep grading independent",async()=>{
+  const initial=await request("/tutor");assert.equal(initial.status,200);assert.match(initial.headers.get("cache-control")??"",/no-store/);
+  const v=await initial.json();assert.ok(v.plan.length);assert.equal(v.session,null);
+  const start={operation:randomUUID(),session:randomUUID(),expected:0,action:"start",settings:v.settings,keys:v.plan};
+  assert.equal((await request("/tutor","POST",start,false)).status,401);
+  assert.equal((await request("/tutor","POST",{...start,owner:"another"})).status,400);
+  assert.equal((await request("/tutor?minutes=-1")).status,400);
+  assert.equal((await request("/tutor","POST",{...start,keys:["missing-route"]})).status,409);
+  const starts=await Promise.all([request("/tutor","POST",start),request("/tutor","POST",start)]);
+  assert.deepEqual(starts.map(r=>r.status),[200,200]);
+  assert.equal((await request("/tutor","POST",{...start,operation:randomUUID(),session:randomUUID()})).status,409);
+  const compete=(action:string)=>({operation:randomUUID(),session:start.session,action,expected:1,key:v.plan[0]});
+  const a=compete("skip"),b=compete("done");const edits=await Promise.all([request("/tutor","POST",a),request("/tutor","POST",b)]);
+  assert.deepEqual(edits.map(r=>r.status).sort(),[200,409]);
+  const winner=edits[0].status===200?a:b;
+  const replay=await (await request("/tutor","POST",winner)).json();
+  assert.equal(replay.session.revision,2);assert.equal(replay.session.items[0].state,winner.action==="skip"?"skipped":"done");
+  const confirmed=await (await request("/tutor")).json();assert.deepEqual(confirmed.session,replay.session);
+  assert.deepEqual(confirmed.summary,v.summary);
+  const end=await request("/tutor","POST",{session:start.session,operation:randomUUID(),expected:2,action:"end"});assert.equal(end.status,200);
+  const next=await (await request("/tutor")).json();assert.equal(next.session,null);assert.equal(next.ended[0].id,start.session);assert.deepEqual(next.settings,v.settings);
+});
+
+test("tutor review postponement checks the original date and repeated requests move it once",async()=>{
+ const response=await request("/problems","POST",{title:"Tutor recall example",topicId,status:"solved",platformName:"Practice",platformUrl:"https://example.org/practice/tutor"});
+ assert.equal(response.status,201);const {problem}=await response.json();
+ const path="/problems/"+problem._id+"/snooze";assert.ok(problem.nextRevisionAt);
+ const cmd={days:1,expectedNextRevisionAt:problem.nextRevisionAt};
+ const results=await Promise.all([request(path,"POST",cmd),request(path,"POST",cmd)]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+ const saved=await results.find(r=>r.status===200)!.json();
+ assert.equal(saved.problem.revisionCount,problem.revisionCount);assert.equal(saved.problem.status,"solved");
+ assert.equal(Date.parse(saved.problem.nextRevisionAt)-Date.parse(problem.nextRevisionAt),86400000);
+ assert.equal((await request(path,"POST",cmd)).status,409);
+});
+
+test("career requests preserve first responses, server-side disclosure, and compare-and-swap edits", async () => {
+  for(const path of ["/career","/career/plan?days=1&context=office&minutes=0"])assert.equal((await request(path,"GET",undefined,false)).status,401);
+  const cmd=(expected:number,action:string,data:Record<string,unknown>)=>({expected,id:randomUUID(),action,data});
+  const post=(c:ReturnType<typeof cmd>)=>request("/career","POST",c);
+  const round=cmd(0,"round",{project:"",config:{Subjects:"behavior",Level:"Any","Experience lens":"Working engineer",Minutes:"30",Questions:"2",Mode:"Behavioral",Guidance:"Independent"}});
+  assert.equal((await request("/career","POST",round,false)).status,401);
+  assert.deepEqual((await Promise.all([post(round),post(round)])).map(r=>r.status),[200,200]);
+  const view=async()=>await (await request("/career")).json();
+  const started=await view();assert.equal(started.revision,1);assert.equal(started.rounds.length,1);
+  const [first,second]=started.rounds[0].questions;assert.equal(first.reference,undefined);assert.equal(first.hint,undefined);
+  const respond=(text:string)=>cmd(1,"answer",{round:round.id,key:first.id,text,confidence:"Uncertain"});
+  const left=respond("First candidate"),right=respond("Concurrent draft");
+  const results=await Promise.all([post(left),post(right)]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const winner=results[0].status===200?left:right;
+  assert.equal((await post(winner)).status,200);
+  let v=await view();assert.equal(v.revision,2);assert.equal(v.rounds[0].answers[first.id].text,winner.data.text);
+  assert.equal(v.rounds[0].questions[0].reference,undefined);assert.equal(v.rounds[0].questions[1].reference,undefined);
+  assert.equal((await post(cmd(2,"reveal",{round:round.id,key:second.id}))).status,200);
+  assert.equal((await post(cmd(3,"answer",{round:round.id,key:second.id,text:"After reading",confidence:"Certain"}))).status,200);
+  assert.equal((await post(cmd(4,"reveal",{round:round.id,key:first.id}))).status,200);
+  v=await view();assert.equal(typeof v.rounds[0].questions[0].reference,"string");assert.equal(v.rounds[0].answers[first.id].exposed,false);
+  assert.equal((await post(cmd(5,"finish",{round:round.id}))).status,200);
+  assert.equal((await post(cmd(6,"answer",{round:round.id,key:first.id,text:"Replacement",confidence:"Certain"}))).status,400);
+  v=await view();assert.equal(v.revision,6);assert.equal(v.rounds[0].answers[second.id].exposed,true);assert.equal(v.rounds[0].answers[first.id].assisted,false);
+});
+
+test("a full mock links one original completed native section, and excludes sections outside its window",async()=>{
+ const v=await(await request("/career")).json(),id=randomUUID();
+ const write=(expected:number,action:string,data:Record<string,unknown>,op=randomUUID())=>request("/career","POST",{id:op,expected,action,data});
+ assert.equal((await write(v.revision,"round",{project:"",config:{Subjects:"lld,hld",Level:"Any","Experience lens":"Technical lead",Minutes:"30",Questions:"2",Mode:"Full mock",Guidance:"Independent"}},id)).status,200);
+ const previous=v.native.find((x:{finished?:string})=>x.finished);assert.ok(previous);
+ assert.equal((await write(v.revision+1,"link",{round:id,session:previous.id})).status,400);
+ const session=randomUUID(),response=await request("/interviews","POST",{content:"dsa-problem-solving@1",id:session,mode:"mixed",blind:true,minutes:15,seed:1});
+ assert.equal(response.status,200);
+ assert.equal((await write(v.revision+1,"link",{round:id,session})).status,400);
+ const q=(await response.json()).interview.questions[0];
+ assert.equal((await request("/interviews/"+session+"/answer","POST",{revision:0,operationId:randomUUID(),questionId:q.id,answer:"Clarify the bounds."})).status,200);
+ assert.equal((await request("/interviews/"+session+"/complete","POST",{revision:1,operationId:randomUUID()})).status,200);
+ const operation=randomUUID(),link={round:id,session};
+ assert.deepEqual((await Promise.all([write(v.revision+1,"link",link,operation),write(v.revision+1,"link",link,operation)])).map(r=>r.status),[200,200]);
+ assert.deepEqual((await(await request("/career")).json()).rounds.at(-1).sections,[session]);
+ assert.equal((await write(v.revision+2,"link",link)).status,400);
+});
+
+test("discovery only serves authorized title projections and home only interprets existing records",async()=>{
+ for(const path of ["/discovery","/career/home"])assert.equal((await request(path,"GET",undefined,false)).status,401);
+ const index=await(await request("/discovery")).json();
+ assert.ok(index.problems.length>900);assert.equal(index.patterns.length,23);
+ assert.equal(index.prompts.length,223);
+ for(const p of index.prompts){assert.deepEqual(Object.keys(p).sort(),["id","route","title"]);assert.ok(p.route.endsWith("/"+p.id+"/interview")||p.route==="#career/interviews/practice/"+p.id);}
+ for(const p of index.problems)assert.deepEqual(Object.keys(p).sort(),["id","key","set","title"]);
+ const before=await(await request("/career")).json();
+ const home=await(await request("/career/home")).json();assert.ok(Array.isArray(home.blocks));assert.equal(home.items,undefined);assert.equal(home.rounds,undefined);
+ assert.equal((await(await request("/career")).json()).revision,before.revision);
+});
+
+test("a searched interview question opens with its exact identity, withholding its reference across retries",async()=>{
+ const id="behavior:conflict", path="/career/prompt/"+id;
+ assert.equal((await request(path,"GET",undefined,false)).status,401);
+ const prompt=await(await request(path)).json();assert.deepEqual(Object.keys(prompt).sort(),["id","title"]);
+ const {revision}=await(await request("/career")).json();
+ const command={action:"round",id:randomUUID(),expected:revision,data:{question:id,project:"",config:{Subjects:"behavior",Level:"Any","Experience lens":"Working engineer",Minutes:"0",Questions:"1",Mode:"Question practice",Guidance:"Independent"}}};
+ const post=(c:typeof command)=>request("/career","POST",c);
+ for(const r of await Promise.all([post(command),post(command)]))assert.equal(r.status,200);
+ assert.equal((await post({...command,data:{...command.data,question:"behavior:learning"}})).status,409);
+ const state=await(await request("/career")).json();assert.equal(state.revision,revision+1);
+ const round=state.rounds.at(-1);assert.deepEqual(round.ids,[id]);assert.equal(round.questions[0].prompt,prompt.title);assert.equal(round.questions[0].reference,undefined);
 });

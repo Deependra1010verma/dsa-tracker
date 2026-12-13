@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { isReviewOperationId } from "../reviewOutcome.js";
-import { capstoneRef, isInterviewContent, type InterviewContent } from "./contract.js";
+import { capstoneRef, coreCapstoneRef, isInterviewContent, type InterviewContent } from "./contract.js";
 import { InterviewModel } from "./model.js";
 import { InterviewError, interviewSuggestion, sameStart, startInterview, summarizeInterview, updateInterview,
   validFinish, validSave, validStart, viewInterview, type InterviewRecord } from "./record.js";
@@ -25,7 +25,8 @@ export function interviewRoutes(useMemory: () => boolean) {
     res.json({ history: (await recent(20, false, content)).map(summarizeInterview) });
   });
   routes.get("/recommendation", async (_req, res) => {
-    const [last] = await recent(1, true);
+    const histories=await Promise.all([recent(1,true,capstoneRef),recent(1,true,coreCapstoneRef)]);
+    const [last]=histories.flat().sort((a,b)=>b.completion!.at.localeCompare(a.completion!.at) || b._id.localeCompare(a._id));
     res.json({ suggestion: last ? interviewSuggestion(last) ?? null : null });
   });
   routes.get("/:id", async (req, res) => {

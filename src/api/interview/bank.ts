@@ -43,7 +43,7 @@ export function planQuestions(questionGroups: readonly (readonly BankQuestion[])
   });
   return [...objective, ...followUps.map((group) => group[3].id)];
 }
-export function questionOptions(question: BankQuestion, seed: number) {
+export function questionOptions(question: Pick<BankQuestion,"id" | "options" | "mode">, seed: number) {
   return question.mode !== "rubric" && question.options
     ? seededOrder(question.options, seed, (option) => question.id + "/" + option)
     : question.options;

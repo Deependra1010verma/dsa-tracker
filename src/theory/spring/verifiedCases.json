@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {"id":"created","label":"Valid order","method":"POST","target":"/orders","body":"{\"sku\":\"PEN\",\"quantity\":2}","status":201,"result":"created","boundary":"Repository → commit → JSON","stock":8,"orders":1},
+    {"id":"malformed","label":"Malformed JSON","method":"POST","target":"/orders","body":"{\"sku\":","status":400,"result":"malformed_json","boundary":"Message conversion","stock":10,"orders":0},
+    {"id":"invalid","label":"Quantity outside the allowed range","method":"POST","target":"/orders","body":"{\"sku\":\"PEN\",\"quantity\":0}","status":400,"result":"invalid_request","boundary":"Bean Validation","stock":10,"orders":0},
+    {"id":"missing","label":"Order does not exist","method":"GET","target":"/orders/999","body":"","status":404,"result":"order_not_found","boundary":"Scoped repository lookup","stock":10,"orders":0},
+    {"id":"conflict","label":"Request exceeds available stock","method":"POST","target":"/orders","body":"{\"sku\":\"PEN\",\"quantity\":20}","status":409,"result":"insufficient_stock","boundary":"Service rule → rollback","stock":10,"orders":0},
+    {"id":"unauthenticated","label":"No authenticated caller","method":"POST","target":"/orders","body":"{\"sku\":\"PEN\",\"quantity\":2}","status":401,"result":"authentication_required","boundary":"Security filters","stock":10,"orders":0},
+    {"id":"forbidden","label":"Authenticated viewer cannot create","method":"POST","target":"/orders","body":"{\"sku\":\"PEN\",\"quantity\":2}","status":403,"result":"access_denied","boundary":"Authorization filter","stock":10,"orders":0}
+  ],
+  "transactions": [
+    {"id":"success","label":"Service call completes","outcome":"Commit","stock":8,"orders":1,"audit":0},
+    {"id":"runtime","label":"Unchecked exception escapes proxy","outcome":"Rollback","stock":10,"orders":0,"audit":0},
+    {"id":"checked","label":"Checked exception with default rules","outcome":"Commit","stock":8,"orders":1,"audit":0},
+    {"id":"checked-rollback","label":"Checked exception listed in rollbackFor","outcome":"Rollback","stock":10,"orders":0,"audit":0},
+    {"id":"required","label":"Audit joins with REQUIRED","outcome":"Rollback","stock":10,"orders":0,"audit":0},
+    {"id":"requires-new","label":"Audit uses REQUIRES_NEW","outcome":"Outer rollback, audit committed","stock":10,"orders":0,"audit":1},
+    {"id":"proxy","label":"External call through the service proxy","outcome":"Rollback","stock":10,"orders":0,"audit":0},
+    {"id":"self","label":"This-method call bypasses the proxy","outcome":"Stock write already committed","stock":8,"orders":0,"audit":0}
+  ],
+  "retries": [
+    {"id":"plain","label":"Ordinary retry without a key","status":201,"stock":6,"orders":2},
+    {"id":"match","label":"Same key and matching request","status":201,"stock":8,"orders":1},
+    {"id":"changed","label":"Same key and changed quantity","status":409,"stock":8,"orders":1},
+    {"id":"concurrent","label":"Two overlapping matching requests","status":201,"stock":8,"orders":1},
+    {"id":"concurrent-conflict","label":"Overlap with changed quantity","status":409,"stock":8,"orders":1}
+  ]
+}

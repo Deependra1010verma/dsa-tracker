@@ -1,12 +1,14 @@
+import { assessmentBoundary, privateFiles } from "./scripts/private-assessments";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   envDir: false,
   envPrefix: [],
-  plugins: [react()],
+  plugins: [react(), assessmentBoundary()],
   build: { outDir: "dist/web" },
   server: {
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", ...privateFiles] },
     host: "localhost",
     port: 5173,
     proxy: {

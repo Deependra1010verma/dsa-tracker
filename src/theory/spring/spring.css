@@ -1,0 +1,78 @@
+@import "../java/java-study.css";
+
+.spring-lane {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 6px;
+  counter-reset: stage;
+}
+.spring-lane li {
+  counter-increment: stage;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.spring-lane li::before {
+  content: counter(stage) " · ";
+  font-variant-numeric: tabular-nums;
+}
+.spring-lane [data-visited] {
+  color: var(--text);
+}
+.spring-lane [aria-current] {
+  background: var(--panel-2);
+  border-color: var(--primary);
+  font-weight: 650;
+}
+.spring-picker {
+  display: grid;
+  gap: 4px;
+}
+.spring-picker select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.spring-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.spring-state div {
+  flex: 1 1 100px;
+  border-radius: 6px;
+  padding: 9px 12px;
+  background: var(--panel-2);
+}
+.spring-state dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.spring-state dd {
+  margin: 3px 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.spring-steps {
+  padding-inline-start: 22px;
+}
+.spring-steps li {
+  padding-block: 4px;
+}
+.spring-related {
+  padding-block: 8px;
+}
+.spring-experiment .prediction-choices label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .spring-lane {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .spring-lane li {
+    font-size: 0.85rem;
+  }
+}

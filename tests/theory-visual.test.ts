@@ -141,6 +141,7 @@ test("old and marked v5 theory records round-trip independently with strict edit
     new Date(at),
   )!;
   const rows: Rows = {
+    tutor: [],
     topics: [],
     problems: [],
     activities: [],

@@ -1,0 +1,85 @@
+.java-study-path {
+  max-width: 950px;
+  margin: 0 auto;
+  color: var(--text);
+}
+.java-study-path h1 {
+  font:
+    500 clamp(1.65rem, 3.8vw, 2.8rem)/1.05 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 20px 0 8px;
+}
+.java-study-opening {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+.java-study-nav,
+.java-study-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.java-study-nav label {
+  display: flex;
+  flex: 1 1 250px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.java-study-nav select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.java-study-nav > span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.java-study-path .film-modes {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.java-study-path .film-modes button {
+  min-width: 120px;
+  flex: 1 1 auto;
+}
+.java-study-path .story-diagram {
+  border-radius: 8px;
+}
+.java-study-path .film-stage .story-diagram {
+  border-radius: 0;
+}
+.java-study-overview p {
+  max-width: 70ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.java-study-overview details,
+.java-study-references {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-block: 10px;
+}
+.java-study-references button {
+  margin-top: 10px;
+}
+.java-study-next {
+  justify-content: flex-end;
+  margin: 10px 0 20px;
+}
+.java-study-path :is(.collection-preview, .code-block, pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 500px) {
+  .java-study-nav label {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .java-study-path .film-modes button {
+    flex-basis: 48%;
+  }
+}

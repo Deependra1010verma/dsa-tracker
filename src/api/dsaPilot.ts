@@ -11,7 +11,11 @@ const dp = [
   ["best-time-to-buy-and-sell-stock-with-cooldown", "Best Time to Buy and Sell Stock with Cooldown"],
 ];
 
-export const pilotOccurrences = ([["graph", graphs], ["dynamic-programming", dp]] as const).flatMap(([topic, rows]) =>
+export const pilotOccurrences = ([["graph", graphs], ["dynamic-programming", dp],
+  ["arrays", [["longest-substring-without-repeating-characters", "Longest Substring Without Repeating Characters"]]],
+  ["binary-search", [["koko-eating-bananas", "Koko Eating Bananas"]]],
+  ["trees", [["binary-tree-level-order-traversal", "Binary Tree Level Order Traversal"]]],
+  ["greedy", [["non-overlapping-intervals", "Non-overlapping Intervals"]]]] as const).flatMap(([topic, rows]) =>
   rows.map(([slug, title]) => ({ key: topic + ":" + slug, topic, title, url: "https://leetcode.com/problems/" + slug + "/" })));
 const byKey = new Map(pilotOccurrences.map((row) => [row.key, row]));
 type ProblemIdentity = {

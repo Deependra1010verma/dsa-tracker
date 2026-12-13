@@ -1,0 +1,1352 @@
+[
+  {
+    "area": "java",
+    "title": "Core Java",
+    "concepts": [
+      {
+        "id": "java:types",
+        "name": "Primitive and reference types",
+        "title": "Primitive values and references",
+        "interactive": false
+      },
+      {
+        "id": "java:scope",
+        "name": "Variables and scope",
+        "title": "Variables and scope",
+        "interactive": false
+      },
+      {
+        "id": "java:reference-copy",
+        "name": "Aliasing and pass by value",
+        "title": "Aliasing and pass by value",
+        "interactive": false
+      },
+      {
+        "id": "java:method-calls",
+        "name": "Methods and return values",
+        "title": "Calls and return values",
+        "interactive": false
+      },
+      {
+        "id": "java:null",
+        "name": "Null and boxing",
+        "title": "Null and boxing",
+        "interactive": false
+      },
+      {
+        "id": "java:strings",
+        "name": "String identity and equality",
+        "title": "String identity and equality",
+        "interactive": false
+      },
+      {
+        "id": "java:string-building",
+        "name": "Building strings",
+        "title": "Building strings",
+        "interactive": false
+      },
+      {
+        "id": "java:exceptions",
+        "name": "Exception contracts",
+        "title": "Exception contracts",
+        "interactive": false
+      },
+      {
+        "id": "java:resources",
+        "name": "Resource ownership",
+        "title": "Resource ownership",
+        "interactive": false
+      },
+      {
+        "id": "java:generics",
+        "name": "Generics and wildcards",
+        "title": "Generics and wildcards",
+        "interactive": false
+      },
+      {
+        "id": "java:collections",
+        "name": "Collection selection",
+        "title": "Collection selection and ArrayList",
+        "interactive": false
+      },
+      {
+        "id": "java:equality",
+        "name": "Java equality and hashing",
+        "title": "HashMap lookup and collisions",
+        "interactive": true
+      },
+      {
+        "id": "java:comparators",
+        "name": "Ordering contracts",
+        "title": "Comparator contracts",
+        "interactive": false
+      },
+      {
+        "id": "java:views",
+        "name": "Collection views and copies",
+        "title": "Views and copies",
+        "interactive": false
+      },
+      {
+        "id": "java:iteration",
+        "name": "Iteration and mutation",
+        "title": "Iteration and mutation",
+        "interactive": false
+      },
+      {
+        "id": "java:lambdas",
+        "name": "Lambdas and method references",
+        "title": "Lambdas and method references",
+        "interactive": false
+      },
+      {
+        "id": "java:optional",
+        "name": "Optional at API boundaries",
+        "title": "Optional and fallback work",
+        "interactive": false
+      },
+      {
+        "id": "java:streams",
+        "name": "Stream pipelines",
+        "title": "Lazy stream pipelines",
+        "interactive": false
+      },
+      {
+        "id": "java:collectors",
+        "name": "Aggregation and reduction",
+        "title": "Collectors and duplicate keys",
+        "interactive": false
+      },
+      {
+        "id": "java:class-loading",
+        "name": "Bytecode and class loading",
+        "title": "From JDK to JVM execution",
+        "interactive": false
+      },
+      {
+        "id": "java:reachability",
+        "name": "Object reachability",
+        "title": "Garbage collection and reachability",
+        "interactive": false
+      },
+      {
+        "id": "java:memory-model",
+        "name": "Visibility and happens-before",
+        "title": "Visibility and happens-before",
+        "interactive": false
+      },
+      {
+        "id": "java:atomicity",
+        "name": "Atomic updates and locks",
+        "title": "Two threads, one counter",
+        "interactive": true
+      },
+      {
+        "id": "java:executors",
+        "name": "Tasks and executor ownership",
+        "title": "Executors and futures",
+        "interactive": false
+      },
+      {
+        "id": "java:cancellation",
+        "name": "Cancellation and virtual threads",
+        "title": "Cancellation and virtual threads",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "oop",
+    "title": "OOPs",
+    "concepts": [
+      {
+        "id": "oop:classes",
+        "name": "Classes and instances",
+        "title": "Classes and instances",
+        "interactive": false
+      },
+      {
+        "id": "oop:constructors",
+        "name": "Construction and invariants",
+        "title": "Construction and invariants",
+        "interactive": false
+      },
+      {
+        "id": "oop:encapsulation",
+        "name": "Access and encapsulation",
+        "title": "Encapsulation and access",
+        "interactive": false
+      },
+      {
+        "id": "oop:records",
+        "name": "Records and defensive copying",
+        "title": "Records and defensive copies",
+        "interactive": false
+      },
+      {
+        "id": "oop:interfaces",
+        "name": "Interface contracts",
+        "title": "Interface contracts",
+        "interactive": false
+      },
+      {
+        "id": "oop:composition",
+        "name": "Composition and delegation",
+        "title": "Composition versus inheritance",
+        "interactive": true
+      },
+      {
+        "id": "oop:inheritance",
+        "name": "Inheritance and substitutability",
+        "title": "Inheritance and substitutability",
+        "interactive": false
+      },
+      {
+        "id": "oop:dispatch",
+        "name": "Overloading and overriding",
+        "title": "Overloading and overriding",
+        "interactive": true
+      },
+      {
+        "id": "oop:abstract-types",
+        "name": "Abstract classes versus interfaces",
+        "title": "Interfaces versus abstract classes",
+        "interactive": false
+      },
+      {
+        "id": "oop:enum-models",
+        "name": "Enums and closed alternatives",
+        "title": "Enums and domain states",
+        "interactive": false
+      },
+      {
+        "id": "oop:sealed-models",
+        "name": "Sealed hierarchies",
+        "title": "Sealed result hierarchies",
+        "interactive": false
+      },
+      {
+        "id": "oop:object-contracts",
+        "name": "Equals and hashCode as object contracts",
+        "title": "Object equality contracts",
+        "interactive": false
+      },
+      {
+        "id": "oop:dependency-direction",
+        "name": "Dependency direction",
+        "title": "Dependency direction and SOLID",
+        "interactive": false
+      },
+      {
+        "id": "oop:behavior-refactor",
+        "name": "Behavioral refactoring",
+        "title": "Cohesion and behavior-preserving refactoring",
+        "interactive": false
+      },
+      {
+        "id": "oop:model-interview",
+        "name": "Object model review",
+        "title": "Review a shipment delivery model",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "db",
+    "title": "DBMS and SQL",
+    "concepts": [
+      {
+        "id": "db:relational",
+        "name": "Relations and keys",
+        "title": "Keys and relationships",
+        "interactive": false
+      },
+      {
+        "id": "db:constraints",
+        "name": "Constraints and integrity",
+        "title": "Constraints that guard data",
+        "interactive": false
+      },
+      {
+        "id": "db:filtering",
+        "name": "Filtering and SQL nulls",
+        "title": "Filters, NULL and ordering",
+        "interactive": false
+      },
+      {
+        "id": "db:joins",
+        "name": "Joins and join cardinality",
+        "title": "Where Did That Row Come From?",
+        "interactive": true
+      },
+      {
+        "id": "db:aggregation",
+        "name": "Grouping and aggregates",
+        "title": "Grouping and HAVING",
+        "interactive": false
+      },
+      {
+        "id": "db:subqueries",
+        "name": "Subqueries and EXISTS",
+        "title": "Subqueries and EXISTS",
+        "interactive": false
+      },
+      {
+        "id": "db:cte",
+        "name": "CTEs and recursion",
+        "title": "CTEs, recursion and views",
+        "interactive": false
+      },
+      {
+        "id": "db:windows",
+        "name": "Window functions",
+        "title": "Window functions",
+        "interactive": false
+      },
+      {
+        "id": "db:normalization",
+        "name": "Normalization and anomalies",
+        "title": "Normalization and functional dependencies",
+        "interactive": false
+      },
+      {
+        "id": "db:transactions",
+        "name": "Atomic transactions",
+        "title": "Transactions and ACID",
+        "interactive": false
+      },
+      {
+        "id": "db:conditional-update",
+        "name": "Conditional writes",
+        "title": "One seat, one winner",
+        "interactive": false
+      },
+      {
+        "id": "db:isolation",
+        "name": "Isolation and anomalies",
+        "title": "Same Query, Different Answer",
+        "interactive": true
+      },
+      {
+        "id": "db:locks",
+        "name": "Locks and contention",
+        "title": "Locks, deadlocks and pessimistic writes",
+        "interactive": false
+      },
+      {
+        "id": "db:mvcc",
+        "name": "MVCC and snapshots",
+        "title": "Version visibility under MVCC",
+        "interactive": false
+      },
+      {
+        "id": "db:wal",
+        "name": "Write-ahead logging",
+        "title": "Write-ahead logging",
+        "interactive": false
+      },
+      {
+        "id": "db:pages",
+        "name": "Pages and full scans",
+        "title": "Pages and sequential scans",
+        "interactive": false
+      },
+      {
+        "id": "db:b-tree",
+        "name": "B+ tree point lookup",
+        "title": "B+ tree point lookup",
+        "interactive": false
+      },
+      {
+        "id": "db:index-range",
+        "name": "Index range scans",
+        "title": "B+ tree range traversal",
+        "interactive": false
+      },
+      {
+        "id": "db:composite-index",
+        "name": "Composite index keys",
+        "title": "Composite indexes",
+        "interactive": false
+      },
+      {
+        "id": "db:query-plan",
+        "name": "Reading query plans",
+        "title": "Query plans and evidence",
+        "interactive": false
+      },
+      {
+        "id": "db:index-cost",
+        "name": "Index costs and workload",
+        "title": "Index and scan trade-offs",
+        "interactive": false
+      },
+      {
+        "id": "db:pagination",
+        "name": "Offset and keyset pagination",
+        "title": "Offset versus keyset pagination",
+        "interactive": false
+      },
+      {
+        "id": "db:backup",
+        "name": "Backups and point-in-time recovery",
+        "title": "Backups and point-in-time recovery",
+        "interactive": false
+      },
+      {
+        "id": "db:replication",
+        "name": "Replication and lag",
+        "title": "Replication lag and failover",
+        "interactive": false
+      },
+      {
+        "id": "db:db-interview",
+        "name": "Database design interview",
+        "title": "Design a safe reservation",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "os",
+    "title": "Operating Systems",
+    "concepts": [
+      {
+        "id": "os:processes",
+        "name": "Processes and address spaces",
+        "title": "Processes and address spaces",
+        "interactive": false
+      },
+      {
+        "id": "os:threads",
+        "name": "Threads and shared memory",
+        "title": "Threads and shared memory",
+        "interactive": false
+      },
+      {
+        "id": "os:syscalls",
+        "name": "System calls and privilege",
+        "title": "User mode, kernel mode and syscalls",
+        "interactive": false
+      },
+      {
+        "id": "os:scheduling",
+        "name": "Scheduling and context switches",
+        "title": "Who Gets the CPU Next?",
+        "interactive": true
+      },
+      {
+        "id": "os:context",
+        "name": "Context switch state",
+        "title": "Context switching",
+        "interactive": false
+      },
+      {
+        "id": "os:vm",
+        "name": "Virtual memory",
+        "title": "Virtual memory and segmentation",
+        "interactive": false
+      },
+      {
+        "id": "os:paging",
+        "name": "Page tables and TLB",
+        "title": "Where Is My Memory?",
+        "interactive": true
+      },
+      {
+        "id": "os:faults",
+        "name": "Page faults and replacement",
+        "title": "Page faults and replacement",
+        "interactive": false
+      },
+      {
+        "id": "os:memory-mapping",
+        "name": "File mapping and caching",
+        "title": "Mapped files and page cache",
+        "interactive": false
+      },
+      {
+        "id": "os:files",
+        "name": "Files and descriptors",
+        "title": "Descriptors and ownership",
+        "interactive": false
+      },
+      {
+        "id": "os:filesystem",
+        "name": "Filesystem and metadata",
+        "title": "Files, directories and metadata",
+        "interactive": false
+      },
+      {
+        "id": "os:sync",
+        "name": "Mutexes and semaphores",
+        "title": "Mutexes, semaphores and critical sections",
+        "interactive": false
+      },
+      {
+        "id": "os:conditions",
+        "name": "Condition variables",
+        "title": "Condition variables and predicates",
+        "interactive": false
+      },
+      {
+        "id": "os:deadlock",
+        "name": "Deadlocks and lock order",
+        "title": "Waiting Forever",
+        "interactive": true
+      },
+      {
+        "id": "os:ipc",
+        "name": "Interprocess communication",
+        "title": "Pipes, sockets and shared memory",
+        "interactive": false
+      },
+      {
+        "id": "os:io",
+        "name": "Blocking and nonblocking I/O",
+        "title": "Blocking and readiness-driven I/O",
+        "interactive": false
+      },
+      {
+        "id": "os:signals",
+        "name": "Signals and process lifecycle",
+        "title": "Signals and process lifecycle",
+        "interactive": false
+      },
+      {
+        "id": "os:containers",
+        "name": "Namespaces and cgroups",
+        "title": "Namespaces and control groups",
+        "interactive": false
+      },
+      {
+        "id": "os:observability",
+        "name": "Diagnosing CPU memory and I/O",
+        "title": "Diagnose CPU, memory and I/O",
+        "interactive": false
+      },
+      {
+        "id": "os:os-interview",
+        "name": "OS debugging interview",
+        "title": "Debug a slow concurrent service",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "net",
+    "title": "Computer Networks",
+    "concepts": [
+      {
+        "id": "net:layers",
+        "name": "Layering and encapsulation",
+        "title": "Network layers and encapsulation",
+        "interactive": false
+      },
+      {
+        "id": "net:url",
+        "name": "URLs and origins",
+        "title": "URLs and origins",
+        "interactive": false
+      },
+      {
+        "id": "net:dns",
+        "name": "DNS resolver path",
+        "title": "DNS resolver path",
+        "interactive": false
+      },
+      {
+        "id": "net:dns-cache",
+        "name": "DNS cache and negative answers",
+        "title": "DNS caching and negative answers",
+        "interactive": false
+      },
+      {
+        "id": "net:ip",
+        "name": "IP and routing",
+        "title": "IP addresses, routers and routing",
+        "interactive": false
+      },
+      {
+        "id": "net:cidr",
+        "name": "CIDR and subnetting",
+        "title": "CIDR and subnet boundaries",
+        "interactive": false
+      },
+      {
+        "id": "net:lan",
+        "name": "Link-layer delivery",
+        "title": "Switches, MAC addresses and ARP",
+        "interactive": false
+      },
+      {
+        "id": "net:nat",
+        "name": "NAT and port mapping",
+        "title": "DHCP, NAT and port mappings",
+        "interactive": false
+      },
+      {
+        "id": "net:transport",
+        "name": "TCP versus UDP",
+        "title": "TCP versus UDP",
+        "interactive": false
+      },
+      {
+        "id": "net:tcp",
+        "name": "TCP connection establishment",
+        "title": "TCP establishment and termination",
+        "interactive": false
+      },
+      {
+        "id": "net:tcp-loss",
+        "name": "TCP loss and flow control",
+        "title": "Reliability, flow and congestion control",
+        "interactive": false
+      },
+      {
+        "id": "net:tls",
+        "name": "TLS and HTTPS identity",
+        "title": "HTTPS and TLS identity",
+        "interactive": false
+      },
+      {
+        "id": "net:http",
+        "name": "HTTP requests and responses",
+        "title": "HTTP semantics, cookies and sessions",
+        "interactive": false
+      },
+      {
+        "id": "net:http-cache",
+        "name": "HTTP cache and validation",
+        "title": "HTTP freshness and validation",
+        "interactive": false
+      },
+      {
+        "id": "net:http-versions",
+        "name": "HTTP versions and multiplexing",
+        "title": "HTTP versions and multiplexing",
+        "interactive": false
+      },
+      {
+        "id": "net:proxies",
+        "name": "Forward and reverse proxies",
+        "title": "Forward and reverse proxies",
+        "interactive": false
+      },
+      {
+        "id": "net:load-balancing",
+        "name": "Network load balancing",
+        "title": "Load balancing and health",
+        "interactive": false
+      },
+      {
+        "id": "net:websocket",
+        "name": "WebSocket and SSE",
+        "title": "WebSocket and server-sent events",
+        "interactive": false
+      },
+      {
+        "id": "net:timeouts",
+        "name": "Time budgets and retries",
+        "title": "Timeouts, deadlines and retries",
+        "interactive": false
+      },
+      {
+        "id": "net:net-interview",
+        "name": "End-to-end network interview",
+        "title": "Why Is the Website Not Opening?",
+        "interactive": true
+      }
+    ]
+  },
+  {
+    "area": "spring",
+    "title": "Spring Boot",
+    "concepts": [
+      {
+        "id": "spring:boot",
+        "name": "Spring Boot application startup",
+        "title": "From main to ApplicationContext",
+        "interactive": false
+      },
+      {
+        "id": "spring:di",
+        "name": "Dependency injection",
+        "title": "IoC and constructor injection",
+        "interactive": false
+      },
+      {
+        "id": "spring:beans",
+        "name": "Bean lifecycle and scopes",
+        "title": "Bean lifecycle and scopes",
+        "interactive": false
+      },
+      {
+        "id": "spring:autoconfig",
+        "name": "Auto-configuration",
+        "title": "Scanning and conditional configuration",
+        "interactive": false
+      },
+      {
+        "id": "spring:configuration",
+        "name": "Externalized configuration",
+        "title": "External configuration and secrets",
+        "interactive": false
+      },
+      {
+        "id": "spring:profiles",
+        "name": "Profiles and deployment settings",
+        "title": "Profiles and environments",
+        "interactive": false
+      },
+      {
+        "id": "spring:mvc",
+        "name": "MVC request dispatch",
+        "title": "The Journey of an API Request",
+        "interactive": true
+      },
+      {
+        "id": "spring:validation",
+        "name": "Input validation",
+        "title": "Why Was My Request Rejected?",
+        "interactive": true
+      },
+      {
+        "id": "spring:errors",
+        "name": "HTTP error mapping",
+        "title": "Consistent HTTP errors",
+        "interactive": false
+      },
+      {
+        "id": "spring:service",
+        "name": "Service layer boundaries",
+        "title": "Controller, service and repository boundaries",
+        "interactive": false
+      },
+      {
+        "id": "spring:transactions",
+        "name": "Transactions and proxies",
+        "title": "The Transaction That Did Not Roll Back",
+        "interactive": true
+      },
+      {
+        "id": "spring:propagation",
+        "name": "Transaction propagation",
+        "title": "Transaction propagation",
+        "interactive": false
+      },
+      {
+        "id": "spring:repositories",
+        "name": "Repository contracts",
+        "title": "Spring Data JPA and migrations",
+        "interactive": false
+      },
+      {
+        "id": "spring:pagination",
+        "name": "API pagination",
+        "title": "Stable pagination and sorting",
+        "interactive": false
+      },
+      {
+        "id": "spring:security-boundary",
+        "name": "Authentication and authorization",
+        "title": "Authentication and authorization",
+        "interactive": false
+      },
+      {
+        "id": "spring:security-filters",
+        "name": "Security filter chains",
+        "title": "Spring Security filter chains",
+        "interactive": false
+      },
+      {
+        "id": "spring:cors",
+        "name": "CORS and browser credentials",
+        "title": "CORS and browser credentials",
+        "interactive": false
+      },
+      {
+        "id": "spring:csrf",
+        "name": "CSRF with cookie sessions",
+        "title": "CSRF and ambient credentials",
+        "interactive": false
+      },
+      {
+        "id": "spring:testing",
+        "name": "Service and slice testing",
+        "title": "Choose a test boundary",
+        "interactive": false
+      },
+      {
+        "id": "spring:integration-tests",
+        "name": "Integration tests with disposable services",
+        "title": "Reproducible integration fixtures",
+        "interactive": false
+      },
+      {
+        "id": "spring:actuator",
+        "name": "Actuator and health signals",
+        "title": "Actuator health and probes",
+        "interactive": false
+      },
+      {
+        "id": "spring:metrics",
+        "name": "Metrics traces and logs",
+        "title": "Metrics, traces and structured logs",
+        "interactive": false
+      },
+      {
+        "id": "spring:async",
+        "name": "Asynchronous service boundaries",
+        "title": "Asynchronous service boundaries",
+        "interactive": false
+      },
+      {
+        "id": "spring:events",
+        "name": "Application events",
+        "title": "Application events and durable delivery",
+        "interactive": false
+      },
+      {
+        "id": "spring:cache",
+        "name": "Application caching",
+        "title": "Application caching and invalidation",
+        "interactive": false
+      },
+      {
+        "id": "spring:resilience",
+        "name": "Timeouts and resilience",
+        "title": "Time budgets and retry choices",
+        "interactive": false
+      },
+      {
+        "id": "spring:idempotency",
+        "name": "Idempotent API commands",
+        "title": "One Request, Two Orders?",
+        "interactive": true
+      },
+      {
+        "id": "spring:deployment",
+        "name": "Packaging and graceful shutdown",
+        "title": "Packaging and graceful shutdown",
+        "interactive": false
+      },
+      {
+        "id": "spring:security-testing",
+        "name": "Authorization regression tests",
+        "title": "Authorization regression tests",
+        "interactive": false
+      },
+      {
+        "id": "spring:spring-interview",
+        "name": "Spring backend interview",
+        "title": "Design an observable order API",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "hibernate",
+    "title": "Hibernate",
+    "concepts": [
+      {
+        "id": "hibernate:entities",
+        "name": "Entities and identity",
+        "title": "Entity mapping and identifiers",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:context",
+        "name": "Persistence context",
+        "title": "The persistence context",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:states",
+        "name": "Entity lifecycle states",
+        "title": "The Journey of a Hibernate Entity",
+        "interactive": true
+      },
+      {
+        "id": "hibernate:flush",
+        "name": "Dirty checking and flushing",
+        "title": "Dirty checking and flushing",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:transactions",
+        "name": "Hibernate transaction boundaries",
+        "title": "Flush, commit and rollback",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:associations",
+        "name": "Association ownership",
+        "title": "Association ownership",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:cascade",
+        "name": "Cascade and orphan removal",
+        "title": "Cascades and orphan removal",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:fetch",
+        "name": "Lazy and eager fetching",
+        "title": "Fetch timing and query shape",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:n-plus-one",
+        "name": "N plus one queries",
+        "title": "One Request, 101 Queries",
+        "interactive": true
+      },
+      {
+        "id": "hibernate:fetch-pagination",
+        "name": "Collections and pagination",
+        "title": "Collection fetch with paging",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:queries",
+        "name": "Projection and query design",
+        "title": "JPQL entities and projections",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:locking",
+        "name": "Optimistic concurrency",
+        "title": "Optimistic and pessimistic locking",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:batching",
+        "name": "Batch writes and memory",
+        "title": "Bulk writes and persistence-context size",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:cache",
+        "name": "Session and shared caches",
+        "title": "First-level and second-level caches",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:orm-interview",
+        "name": "ORM incident interview",
+        "title": "Investigate a slow purchase endpoint",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "lld",
+    "title": "Low-Level Design",
+    "concepts": [
+      {
+        "id": "lld:requirements",
+        "name": "Use cases and invariants",
+        "title": "Start with an invariant",
+        "interactive": false
+      },
+      {
+        "id": "lld:responsibilities",
+        "name": "Responsibilities and collaboration",
+        "title": "Give each decision an owner",
+        "interactive": false
+      },
+      {
+        "id": "lld:value-objects",
+        "name": "Entities and value objects",
+        "title": "Identity and equality",
+        "interactive": false
+      },
+      {
+        "id": "lld:boundaries",
+        "name": "Ports and adapters",
+        "title": "Ports and dependency direction",
+        "interactive": false
+      },
+      {
+        "id": "lld:uml",
+        "name": "Useful class and sequence diagrams",
+        "title": "Read class and sequence views",
+        "interactive": false
+      },
+      {
+        "id": "lld:strategy",
+        "name": "Strategy and policy objects",
+        "title": "One Payment System, Many Payment Methods",
+        "interactive": true
+      },
+      {
+        "id": "lld:factory",
+        "name": "Factories and construction",
+        "title": "Creation patterns and lifetime",
+        "interactive": false
+      },
+      {
+        "id": "lld:adapter",
+        "name": "Adapter and facade",
+        "title": "Adapter and facade",
+        "interactive": false
+      },
+      {
+        "id": "lld:decorator",
+        "name": "Decorator and middleware",
+        "title": "Layer behavior deliberately",
+        "interactive": false
+      },
+      {
+        "id": "lld:observer",
+        "name": "Observer and event delivery",
+        "title": "Observer and delivery boundaries",
+        "interactive": false
+      },
+      {
+        "id": "lld:state",
+        "name": "State machines",
+        "title": "Model transitions explicitly",
+        "interactive": false
+      },
+      {
+        "id": "lld:commands",
+        "name": "Commands and replay",
+        "title": "Commands, outcomes and replays",
+        "interactive": false
+      },
+      {
+        "id": "lld:repository",
+        "name": "Repository abstraction",
+        "title": "Design the repository around use cases",
+        "interactive": false
+      },
+      {
+        "id": "lld:errors",
+        "name": "Domain error contracts",
+        "title": "Design usable failure outcomes",
+        "interactive": false
+      },
+      {
+        "id": "lld:concurrency",
+        "name": "Concurrent domain objects",
+        "title": "Put synchronization around the invariant",
+        "interactive": false
+      },
+      {
+        "id": "lld:testing",
+        "name": "Testable designs",
+        "title": "Substitute time and external work",
+        "interactive": false
+      },
+      {
+        "id": "lld:reservation",
+        "name": "Reservation system lab",
+        "title": "Design a Parking Lot",
+        "interactive": true
+      },
+      {
+        "id": "lld:scheduler",
+        "name": "Task scheduler lab",
+        "title": "Design a bounded task scheduler",
+        "interactive": false
+      },
+      {
+        "id": "lld:refactoring",
+        "name": "Refactoring an overgrown model",
+        "title": "Refactor around a stable contract",
+        "interactive": false
+      },
+      {
+        "id": "lld:lld-interview",
+        "name": "Low-level design interview",
+        "title": "Run a low-level design interview",
+        "interactive": false
+      }
+    ]
+  },
+  {
+    "area": "hld",
+    "title": "High-Level Design",
+    "concepts": [
+      {
+        "id": "hld:requirements",
+        "name": "Functional and reliability requirements",
+        "title": "Turn requirements into numbers",
+        "interactive": false
+      },
+      {
+        "id": "hld:estimation",
+        "name": "Capacity estimation",
+        "title": "Estimate with units",
+        "interactive": false
+      },
+      {
+        "id": "hld:apis",
+        "name": "API contracts and compatibility",
+        "title": "Make contracts evolvable",
+        "interactive": false
+      },
+      {
+        "id": "hld:ownership",
+        "name": "Service and data ownership",
+        "title": "Assign data and invariants to owners",
+        "interactive": false
+      },
+      {
+        "id": "hld:balancing",
+        "name": "Routing and load balancing",
+        "title": "Pick the right routing boundary",
+        "interactive": false
+      },
+      {
+        "id": "hld:scaling",
+        "name": "Vertical and horizontal scaling",
+        "title": "Can Your Server Survive the Traffic?",
+        "interactive": true
+      },
+      {
+        "id": "hld:cache",
+        "name": "Cache placement",
+        "title": "Choose a caching boundary",
+        "interactive": false
+      },
+      {
+        "id": "hld:invalidation",
+        "name": "Cache invalidation and stampedes",
+        "title": "The Cache That Lied",
+        "interactive": true
+      },
+      {
+        "id": "hld:cdn",
+        "name": "CDNs and edge delivery",
+        "title": "Cache closer to the reader",
+        "interactive": false
+      },
+      {
+        "id": "hld:partitioning",
+        "name": "Data partitioning",
+        "title": "Partition for ownership and access",
+        "interactive": false
+      },
+      {
+        "id": "hld:replication",
+        "name": "Replication and consistency",
+        "title": "Choose what a reader may see",
+        "interactive": false
+      },
+      {
+        "id": "hld:multi-region",
+        "name": "Multi-region placement",
+        "title": "Design for a named region failure",
+        "interactive": false
+      },
+      {
+        "id": "hld:queues",
+        "name": "Message queues and delivery",
+        "title": "What Happens When a Service Fails?",
+        "interactive": true
+      },
+      {
+        "id": "hld:streaming",
+        "name": "Streams and consumer offsets",
+        "title": "Reason about replay and ordering",
+        "interactive": false
+      },
+      {
+        "id": "hld:outbox",
+        "name": "Transactional outbox",
+        "title": "Close the database-to-broker gap",
+        "interactive": false
+      },
+      {
+        "id": "hld:sagas",
+        "name": "Sagas and compensation",
+        "title": "Make partial progress recoverable",
+        "interactive": false
+      },
+      {
+        "id": "hld:rate-limit",
+        "name": "Rate limiting",
+        "title": "Allow bursts within a budget",
+        "interactive": false
+      },
+      {
+        "id": "hld:overload",
+        "name": "Load shedding and backpressure",
+        "title": "Reject before the queue owns you",
+        "interactive": false
+      },
+      {
+        "id": "hld:reliability",
+        "name": "SLIs SLOs and error budgets",
+        "title": "Measure a promise users can verify",
+        "interactive": false
+      },
+      {
+        "id": "hld:observability",
+        "name": "Distributed observability",
+        "title": "Connect symptoms to the failing boundary",
+        "interactive": false
+      },
+      {
+        "id": "hld:disaster-recovery",
+        "name": "Disaster recovery",
+        "title": "Plan recovery and test it",
+        "interactive": false
+      },
+      {
+        "id": "hld:feed",
+        "name": "Feed design case",
+        "title": "Design a feed around skew",
+        "interactive": false
+      },
+      {
+        "id": "hld:storage",
+        "name": "File delivery design case",
+        "title": "Design secure file delivery",
+        "interactive": false
+      },
+      {
+        "id": "hld:notifications",
+        "name": "Notification service case",
+        "title": "Separate submission from delivery",
+        "interactive": false
+      },
+      {
+        "id": "hld:hld-interview",
+        "name": "System design interview",
+        "title": "Design a URL Shortener",
+        "interactive": true
+      }
+    ]
+  },
+  {
+    "area": "devops",
+    "title": "DevOps and Cloud",
+    "concepts": [
+      {
+        "id": "devops:git",
+        "name": "Git history and integration",
+        "title": "Git history and integration",
+        "interactive": false
+      },
+      {
+        "id": "devops:build",
+        "name": "Reproducible build artifacts",
+        "title": "Reproducible build artifacts",
+        "interactive": false
+      },
+      {
+        "id": "devops:ci",
+        "name": "Continuous integration checks",
+        "title": "From Git Commit to Production",
+        "interactive": true
+      },
+      {
+        "id": "devops:deployment",
+        "name": "Environments and promotion",
+        "title": "Promote one tested release",
+        "interactive": false
+      },
+      {
+        "id": "devops:containers",
+        "name": "Container images and runtime",
+        "title": "What Is Actually Inside a Docker Container?",
+        "interactive": true
+      },
+      {
+        "id": "devops:image-security",
+        "name": "Image provenance and patching",
+        "title": "Build, patch and verify the image",
+        "interactive": false
+      },
+      {
+        "id": "devops:networking",
+        "name": "Cloud network boundaries",
+        "title": "Draw ingress and egress boundaries",
+        "interactive": false
+      },
+      {
+        "id": "devops:config",
+        "name": "Config and secrets",
+        "title": "Supply configuration at runtime",
+        "interactive": false
+      },
+      {
+        "id": "devops:iam",
+        "name": "Cloud identity and access",
+        "title": "Give each workload the right identity",
+        "interactive": false
+      },
+      {
+        "id": "devops:storage",
+        "name": "Cloud storage choices",
+        "title": "Choose storage by access pattern",
+        "interactive": false
+      },
+      {
+        "id": "devops:compute",
+        "name": "VM container and serverless choices",
+        "title": "Choose an execution and ownership model",
+        "interactive": false
+      },
+      {
+        "id": "devops:orchestration",
+        "name": "Orchestration and service discovery",
+        "title": "Follow a request to a changing fleet",
+        "interactive": false
+      },
+      {
+        "id": "devops:probes",
+        "name": "Startup readiness and liveness",
+        "title": "Kubernetes: Why Did My Application Restart?",
+        "interactive": true
+      },
+      {
+        "id": "devops:release",
+        "name": "Rolling canary and blue-green releases",
+        "title": "The Deployment That Went Wrong",
+        "interactive": true
+      },
+      {
+        "id": "devops:iac",
+        "name": "Infrastructure as code",
+        "title": "Make infrastructure changes reviewable",
+        "interactive": false
+      },
+      {
+        "id": "devops:observability",
+        "name": "Operations metrics and alerting",
+        "title": "Correlate logs, metrics and traces",
+        "interactive": false
+      },
+      {
+        "id": "devops:incident",
+        "name": "Incident response and rollback",
+        "title": "Use evidence to mitigate an incident",
+        "interactive": false
+      },
+      {
+        "id": "devops:backup",
+        "name": "Cloud backup and restore drills",
+        "title": "Rehearse recovery from an independent copy",
+        "interactive": false
+      },
+      {
+        "id": "devops:cost",
+        "name": "Cost and capacity decisions",
+        "title": "Estimate cost from measured usage",
+        "interactive": false
+      },
+      {
+        "id": "devops:devops-interview",
+        "name": "Delivery and operations interview",
+        "title": "Defend the delivery system",
+        "interactive": false
+      }
+    ]
+  }
+]

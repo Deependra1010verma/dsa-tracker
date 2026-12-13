@@ -1,0 +1,132 @@
+@import "../java/java-study.css";
+
+.db-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  margin-block: 10px;
+}
+.db-actions button[aria-pressed="true"] {
+  border-color: var(--primary);
+  font-weight: 700;
+}
+.db-actions select,
+.db-experiment select {
+  min-height: 44px;
+}
+.db-source-tables,
+.db-entity-board,
+.db-visibility {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.db-source-tables table,
+.db-experiment table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+}
+.db-experiment :is(th, td) {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.db-experiment caption {
+  text-align: left;
+  font-weight: 700;
+  padding-block: 4px;
+}
+.db-experiment tr[data-highlight] {
+  background: var(--tint);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.db-visibility,
+.db-entity-board,
+.db-query-bars {
+  color: #24352f;
+  background: #f0e5c7;
+  padding: clamp(12px, 3vw, 28px);
+}
+.film-stage :is(.db-visibility, .db-entity-board, .db-query-bars) {
+  margin: 0;
+}
+.db-flowline {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    #315c50 var(--db-progress),
+    #ab9f80 var(--db-progress)
+  );
+}
+.db-session,
+.db-entity-board > div {
+  background: #fffaf0;
+  border: 1px solid #315c50;
+  border-radius: 6px;
+  padding: 12px;
+  display: grid;
+  gap: 7px;
+}
+.db-session code {
+  overflow-wrap: anywhere;
+}
+.db-entity-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.db-query-bars > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 3ch;
+  gap: 8px;
+  align-items: center;
+  margin-block: 10px;
+}
+.db-bar {
+  background: #e1d7ba;
+}
+.db-bar i {
+  display: block;
+  height: 10px;
+  background: #315c50;
+}
+.db-experiment .prediction-choices label {
+  overflow-wrap: anywhere;
+}
+.theory-studio:has(.isolation-explore) {
+  color: var(--text);
+  background: var(--bg);
+}
+.isolation-explore .java-evidence {
+  color: var(--text);
+}
+@media (max-width: 520px) {
+  .db-source-tables {
+    gap: 8px;
+  }
+  .db-entity-board {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .db-entity-board > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+.database-path .film-modes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 12px;
+}
+.database-path a.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

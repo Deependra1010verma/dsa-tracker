@@ -1,0 +1,148 @@
+.learning-home,
+.home-settings {
+  max-width: 76rem;
+  margin: auto;
+}
+.learning-home h2,
+.home-settings h2 {
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+}
+.home-feature {
+  background: #163b34;
+  color: #f4f7ee;
+  border-radius: 0.8rem;
+  display: grid;
+  grid-template-columns: 2.4fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1.3rem, 3.6vw, 3.3rem);
+  margin: 1rem 0;
+}
+.home-feature h2 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-size: clamp(1.85rem, 3.8vw, 3.8rem);
+  max-width: 20ch;
+  margin: 0.6rem 0;
+}
+.home-feature small {
+  display: block;
+  color: #c3d8ce;
+  margin: 0.8rem 0;
+}
+.home-feature button,
+.home-feature a,
+.learning-home summary,
+.home-settings a {
+  font: inherit;
+  font-weight: 600;
+}
+.home-feature button {
+  padding: 0.67rem 1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #ddf1bf;
+  color: #153828;
+  margin-right: 0.6rem;
+  cursor: pointer;
+}
+.home-feature a {
+  color: #ddf1cf;
+}
+.home-feature aside {
+  border-inline-start: 1px solid #638176;
+  padding-left: 1.25rem;
+}
+.home-eyebrow {
+  font: 600 0.75rem/1.4 system-ui;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #c6e2b8;
+}
+.home-strip {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  border-block: 1px solid var(--line);
+  margin: 1.4rem 0;
+  padding: 0.5rem 0;
+  gap: 1.5rem;
+}
+.home-strip a,
+.home-settings a,
+.learning-home details a {
+  color: var(--accent);
+}
+.home-editions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.home-editions a {
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+.home-editions a:hover strong {
+  text-decoration: underline;
+}
+.home-editions svg {
+  width: 100%;
+  height: auto;
+  max-height: 10rem;
+  display: block;
+  border-radius: 0.45rem;
+}
+.home-editions strong,
+.home-editions span {
+  display: block;
+  margin-top: 0.45rem;
+}
+.home-editions span {
+  color: var(--muted);
+}
+.learning-home details,
+.home-settings {
+  padding: 1rem 0;
+}
+.home-settings nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.learning-home a:focus-visible,
+.learning-home button:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 690px) {
+  .home-feature {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .home-feature aside {
+    border: 0;
+    border-top: 1px solid #638176;
+    padding: 0.6rem 0 0;
+  }
+  .home-strip {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .home-editions {
+    grid-template-columns: 1fr;
+  }
+  .home-editions a {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    column-gap: 0.7rem;
+  }
+  .home-editions svg {
+    grid-row: span 2;
+  }
+  .home-editions span {
+    margin: 0;
+  }
+}

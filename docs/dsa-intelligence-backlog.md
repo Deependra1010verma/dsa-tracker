@@ -89,3 +89,14 @@ Build a small unpacked Manifest V3 prototype on disposable data. Limit the purpo
 Confidence calibration, a timed DSA interview bank, provider-verified verdict integration and optional local C++ execution remain distinct backlog items. The feasibility batch has no dependency on any of them.
 
 The Phase 4A theory initiative temporarily defers the 3D.3 pilot. Resume from the acceptance criteria above when the DSA track reopens. [Phase 4 status](phase-4-progress.md)
+
+## Sprint Batch 08 · Reviewed expansion
+
+Four additional Set 1 occurrences join the original twelve. Hosted installations retain their actual stored IDs. [Coverage and remaining gates](sprint-batch-08.md)
+
+| Catalog key | Standard seed ObjectId |
+| --- | --- |
+| `arrays:longest-substring-without-repeating-characters` | `678287a759568c329ece8b27` |
+| `binary-search:koko-eating-bananas` | `c62ba4e330af9e18e283c4d4` |
+| `trees:binary-tree-level-order-traversal` | `54014e49dec578077b3d9782` |
+| `greedy:non-overlapping-intervals` | `4b4a447c5a10f8c1cc6c3a14` |

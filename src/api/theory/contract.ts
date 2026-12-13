@@ -1,3 +1,5 @@
+import { isolationRef, isolationScenarios, isolationFrames } from "./isolationIdentity.js";
+export { isolationRef } from "./isolationIdentity.js";
 import {
   indexRef,
   isIndexQuery,
@@ -10,10 +12,21 @@ import {
   visualEdition,
   jvmVisualEdition,
   indexVisualEdition,
+  isolationVisualEdition,
+  locksVisualEdition,
+  springVisualEdition,
+  lldVisualEdition,
+  hldVisualEdition,
+  devopsVisualEdition,
   validVisual,
   type RecallAction,
   type VisualRecall,
 } from "./visualRecall.js";
+export const devopsRef = "devops.order-delivery@1";
+export const lldRef = "lld.design-interview@1";
+export const hldRef = "hld.design-interview@1";
+export const springRef = "spring.order-service@1";
+export const locksRef = "os.waiting-forever@1";
 export const ticketRef = "dbms.last-ticket@1";
 export const networkRef = "networks.journey-of-a-click@1";
 export const jvmRef = "java.retained-export@1";
@@ -28,7 +41,7 @@ export const heapFrames = [
   "evict",
 ] as const;
 export type EpisodeRef =
-  typeof ticketRef | typeof networkRef | typeof jvmRef | typeof indexRef;
+  typeof ticketRef | typeof networkRef | typeof jvmRef | typeof indexRef | typeof isolationRef | typeof locksRef | typeof springRef | typeof lldRef | typeof hldRef | typeof devopsRef;
 export type Position = { scene: string; scenario: string; frame: string };
 
 export const ticketScenes = [
@@ -54,6 +67,12 @@ export const networkFrames = {
 } as const;
 
 export const editions = {
+  [springRef]: { predictions: [], recall: [] },
+  [lldRef]: { predictions: [], recall: [] },
+  [hldRef]: { predictions: [], recall: [] },
+  [devopsRef]: { predictions: [], recall: [] },
+  [locksRef]: { predictions: [], recall: [] },
+  [isolationRef]: { predictions: isolationScenarios, recall: [] },
   [ticketRef]: { predictions: ["double-confirmation"], recall: ["invitation"] },
   [indexRef]: { predictions: ["separator-child", "next-leaf"], recall: [] },
   [jvmRef]: {
@@ -95,6 +114,9 @@ export function validPosition(
   if (!object(value) || !only(value, ["scene", "scenario", "frame"]))
     return false;
   const { scene, scenario, frame } = value;
+  if (ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
+  if (ref === isolationRef)
+    return scene === "trace" && includes(isolationScenarios, scenario) && includes(isolationFrames, frame);
   if (ref === indexRef)
     return (
       isIndexQuery(scenario) &&
@@ -125,6 +147,8 @@ export function validPosition(
   );
 }
 export function canFinish(ref: EpisodeRef, position: Position) {
+  if (ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
+  if (ref === isolationRef) return position.frame === "fresh";
   if (ref === indexRef) return position.frame === "result";
   if (ref === jvmRef) return position.frame === "evict";
   return ref === ticketRef
@@ -269,6 +293,12 @@ const recallEditions = {
   [networkRef]: visualEdition,
   [jvmRef]: jvmVisualEdition,
   [indexRef]: indexVisualEdition,
+  [isolationRef]: isolationVisualEdition,
+  [locksRef]: locksVisualEdition,
+  [springRef]: springVisualEdition,
+  [lldRef]: lldVisualEdition,
+  [hldRef]: hldVisualEdition,
+  [devopsRef]: devopsVisualEdition,
 } as const;
 export function recallEdition(ref: EpisodeRef) {
   return ref === ticketRef ? undefined : recallEditions[ref];

@@ -41,6 +41,7 @@ export function indexFeedback(
       const actual = responses[i]?.trim().toLowerCase();
       return (
         actual === value ||
+        (task === "diagram" && i === 0 && actual === "i0") ||
         (task === "transfer" && i === 0 && actual === "heap")
       );
     });

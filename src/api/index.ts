@@ -1,9 +1,20 @@
+import {patternNames} from "./dsaChallenge/insights.js";
+import {bank as careerQuestions} from "./career/domain.js";
+import {careerRoutes} from "./career/routes.js";
+import {memoryCareer} from "./career/model.js";
+import type {Journal} from "./career/contract.js";
 import { preferenceValues, sameStudyPreferences, studyPreferencesId, validPreferenceVersion, validStudyPreferences,
   type StoredStudyPreferences } from "./studyPreferences.js";
 import { sameAttempt, sameMistakeEdit, validNewAttempt, validMistakeInput, type Attempt, type MistakeEdit } from "./attempt.js";
 import { observationFrom, observationIdentity, observationKey, observationLimit, sameObservation,
   validEvidenceInput, type AttemptObservation } from "./attemptEvidence.js";
 import { pilotOccurrence, pilotOccurrences } from "./dsaPilot.js";
+import { tutorRoutes } from "./tutor/routes.js";
+import { memoryTutor } from "./tutor/session.js";
+import type { Session as TutorRecord } from "./tutor/contract.js";
+import { InterviewModel } from "./interview/model.js";
+import { TheoryProgress,withTheoryMaps } from "./theory/progress.js";
+import { evidenceSnapshot, patternMembers, problemAddress, type InsightSource } from "./dsaChallenge/insights.js";
 import { challengePacks, packForAnchor } from "./dsaChallenge/content.js";
 import { applyChallenge, challengeSummary, validChallengeCommand, validChallengeStart, viewChallenge,
   type ChallengeSession } from "./dsaChallenge/session.js";
@@ -25,6 +36,7 @@ import { validateWrite, literalSearch } from "./validation.js";
 import crypto from "crypto";
 import { existsSync } from "fs";
 import { connectDb } from "./db.js";
+import { checkExistingWorkspace, WorkspaceStartError } from "./localWorkspace.js";
 import mongoose from "mongoose";
 import { LearningModel } from "./learning/model.js";
 import { memoryTheory, theoryRoutes } from "./theory/progress.js";
@@ -338,20 +350,13 @@ const asyncHandler = (handler: RequestHandler): RequestHandler => {
 };
 
 async function initializeStorage() {
-  if (config.hosted && !config.configured) {
+  if (!config.temporary && config.missingPrivateSettings.length) {
     databaseReady = false;
-    console.error("Hosted storage requires a configured workspace login.");
+    console.error("Private workspace requires " + config.missingPrivateSettings.join(", ") + ".");
     return;
   }
   const currentMongoUri = config.mongoUri;
   if (!currentMongoUri) {
-    if (config.hosted) {
-      storageMode = "mongo";
-      databaseReady = false;
-      console.error(`Hosted storage requires ${config.mongoVariable}.`);
-      return;
-    }
-
     if (config.demo) seedLocalDemo(new Date());
     storageMode = "memory";
     databaseReady = true;
@@ -1232,7 +1237,7 @@ app.get(
 
     const problem = await Problem.findById(req.params.id).populate(
       "topic",
-      "name slug order targetCount description accent"
+      "name slug order targetCount description accent problemSet"
     );
 
     if (!problem) {
@@ -1706,6 +1711,40 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
   res.status(409).json({ message: "Mistake labels changed. Reopen this attempt before retrying." });
 }));
 
+async function loadDsaEvidence(){
+  return storageMode === "memory" ? memoryProblems : await Problem.find({})
+    .select("title platformUrl problemKey isSeeded topic status pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
+    .populate("topic", "slug name problemSet").lean<InsightSource[]>();
+}
+// Deliberately project only discovery fields. Interview reference material stays in its assessor.
+app.get("/api/discovery",asyncHandler(async(_req,res)=>{
+ const rows=storageMode==="memory"?memoryProblems.filter(p=>p.isSeeded):await Problem.find({isSeeded:true}).select("title problemKey topic").populate("topic","problemSet").lean<InsightSource[]>();
+ res.set("Cache-Control","private, no-store").json({
+  problems:rows.map(p=>({id:String(p._id),title:p.title,key:p.problemKey,set:p.topic?.problemSet??"set1"})),
+  patterns:patternNames,prompts:[...careerQuestions.values()].map(q=>({title:q.prompt,route:q.route.endsWith("/"+q.id)?q.route+"/interview":"#career/interviews/practice/"+q.id,id:q.id}))
+ });
+}));
+app.get("/api/dsa-evidence/summary", asyncHandler(async (_req, res) => {
+  res.set("Cache-Control","private, no-store").json(evidenceSnapshot(await loadDsaEvidence(), new Date(),res.locals.studyTimeZone));
+}));
+
+app.get("/api/dsa-evidence/pattern", asyncHandler(async (req,res) => {
+  const family=req.query.name;
+  if(typeof family!=="string" || family.length>80){res.status(400).json({message:"Choose a catalog family."});return;}
+  const rows=storageMode==="memory"?memoryProblems:await Problem.find({}).select("title topic pattern tags roadmapSection").populate("topic","name problemSet").lean<InsightSource[]>();
+  const members=patternMembers(rows,family);
+  if(!members){res.status(404).json({message:"Unknown catalog family."});return;}
+  res.set("Cache-Control","private, no-store").json({members});
+}));
+
+app.get("/api/dsa-evidence/lookup", asyncHandler(async (req, res) => {
+  const address = typeof req.query.url === "string" && problemAddress(req.query.url);
+  if (!address) { res.status(400).json({message:"Paste a full problem URL, including its path."}); return; }
+  const rows = storageMode === "memory" ? memoryProblems : await Problem.find({}).select("title platformUrl topic").populate("topic","name problemSet").lean<InsightSource[]>();
+  res.set("Cache-Control","private, no-store").json({ matches: rows.filter(row => problemAddress(row.platformUrl) === address)
+    .map(row => ({id:String(row._id), title:row.title, topic:row.topic?.name, set:row.topic?.problemSet ?? "set1"})) });
+}));
+
 app.get("/api/dsa-evidence/pilot", asyncHandler(async (_req, res) => {
   const problems = storageMode === "memory" ? memoryProblems : await Problem.find({
     $or: [
@@ -2158,6 +2197,12 @@ app.post(
   "/api/problems/:id/snooze",
   asyncHandler(async (req, res) => {
     const days = req.body?.days ?? 1;
+    const expected = req.body?.expectedNextRevisionAt;
+    if (expected !== undefined && (typeof expected !== "string" || !Number.isFinite(Date.parse(expected)) || new Date(expected).toISOString() !== expected)) {
+      res.status(400).json({message:"A saved ISO review date is required."});
+      return;
+    }
+    const dateChanged = (due: unknown) => expected !== undefined && expected !== toValidDate(due)?.toISOString();
 
     if (storageMode === "memory") {
       const problem = memoryProblems.find((entry) => entry._id === req.params.id);
@@ -2166,7 +2211,7 @@ app.post(
         return;
       }
 
-      if (req.body.expectedNextRevisionAt && req.body.expectedNextRevisionAt !== toValidDate(problem.nextRevisionAt)?.toISOString()) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
+      if (dateChanged(problem.nextRevisionAt)) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
       if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
@@ -2184,13 +2229,19 @@ app.post(
       return;
     }
 
-    if (req.body.expectedNextRevisionAt && req.body.expectedNextRevisionAt !== toValidDate(problem.nextRevisionAt)?.toISOString()) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
+    if (dateChanged(problem.nextRevisionAt)) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
       if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
       const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
     problem.nextRevisionAt = addDays(base, days);
-    await problem.save();
+    try {
+      await problem.save();
+    } catch (err) {
+      if (!(err instanceof mongoose.Error.VersionError)) throw err;
+      res.status(409).json({message:"This problem changed. Refresh its review date."});
+      return;
+    }
     const populated = await problem.populate("topic");
     res.json({ problem: populated });
   })
@@ -2538,8 +2589,20 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
 app.use("/api/interviews", interviewRoutes(() => storageMode === "memory"));
 app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 
+async function workspaceEvidence(){
+ const mem=storageMode==="memory";
+ const [problems,java,theory,interviews,preferences]=await Promise.all([
+   loadDsaEvidence(), mem?[...memoryLearning.values()]:LearningModel.find().select("-attempts.answer").lean<LearningRecord[]>(),
+   mem?[...memoryTheory.values()]:TheoryProgress.find().lean().then(rows=>rows.map(withTheoryMaps)),
+   mem?[...memoryInterviews.values()]:InterviewModel.find().select("-writes.answer").lean<InterviewRecord[]>(),loadStudyPreferences(),
+ ]);
+ return {problems,java,theory,interviews,preferences};
+}
+app.use("/api/career",careerRoutes(()=>storageMode==="memory",workspaceEvidence));
+app.use("/api/tutor",tutorRoutes(()=>storageMode==="memory",workspaceEvidence));
+
 function memoryRows():Rows {
-  return {topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
+  return {career:[...memoryCareer.values()],tutor:[...memoryTutor.values()],topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
     activities:memoryActivities.map(a=>({_id:a._id,problem:a.problemId,topic:a.topicId,kind:a.kind,occurredAt:a.occurredAt})),
     notes:memoryGeneralNotes,archives:memoryArchives,
     preferences: memoryStudyPreferences ? [memoryStudyPreferences] : [],
@@ -2558,6 +2621,8 @@ function applyMemoryBackup(add:Rows){
   if (add.preferences[0]) memoryStudyPreferences = add.preferences[0] as StoredStudyPreferences;
   for (const entry of add.learning as LearningRecord[]) memoryLearning.set(entry._id, entry);
   for (const entry of add.interviews as InterviewRecord[]) memoryInterviews.set(entry._id, entry);
+  for(const j of (add.career??[]) as Journal[])memoryCareer.set(j._id,j);
+  for(const entry of add.tutor as TutorRecord[])memoryTutor.set(entry._id,entry);
   for (const entry of add.theory as TheoryRecord[]) memoryTheory.set(entry._id, entry);
 }
 const backupStore=():Store=>storageMode==="mongo"?"mongo":config.demo?"demo":"memory";
@@ -2646,13 +2711,45 @@ app.use(
 );
 
 const isStandalone = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
-if (isStandalone && !config.vercel && process.env.NODE_ENV !== "test") {
-  const host = config.demo ? "127.0.0.1" : undefined;
+async function startStandalone() {
+  const existing = process.argv.includes("--workspace");
+  if (existing && (config.hosted || process.env.DSA_RESTORE_EMPTY === "1")) {
+    console.error("Use the existing-workspace launcher locally with DSA_RESTORE_EMPTY unset.");
+    process.exitCode = 1;
+    return;
+  }
+  if (!config.hosted && (existing || !config.temporary) && config.missingPrivateSettings.length) {
+    console.error("Private workspace requires " + config.missingPrivateSettings.join(", ") +
+      ". Restore the original values in the ignored .env and restart, or use npm run dev:demo for temporary practice.");
+    process.exitCode = 1;
+    return;
+  }
+  if (existing) {
+    try {
+      await checkExistingWorkspace(config.mongoUri, allTopicSeeds.map(topic => topic.slug));
+    } catch (error) {
+      // Driver errors can include the connection target. Only expose our diagnostics.
+      console.error(error instanceof WorkspaceStartError ? error.message : "Existing workspace check failed. Check connectivity and retry.");
+      process.exitCode = 1;
+      return;
+    }
+    await ensureStorage();
+    if (!databaseReady) {
+      console.error("Existing workspace initialization failed. Check database access, index privileges and connectivity.");
+      await mongoose.disconnect();
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const host = config.hosted ? undefined : "127.0.0.1";
   const listener = app.listen({ port, host }, (error?: Error) => {
-    if (error) { console.error("Could not start the API listener."); process.exitCode = 1; return; }
+    if (error) { console.error("Could not start the API listener. Check PORT and close any previous instance."); void mongoose.disconnect(); process.exitCode = 1; return; }
     const address = listener.address();
     if (address && typeof address === "object") console.log(`API running on port ${address.port}`);
   });
+}
+if (isStandalone && !config.vercel && process.env.NODE_ENV !== "test") {
+  void startStandalone().catch(() => { console.error("Workspace startup failed."); process.exitCode = 1; });
 }
 
 export default app;

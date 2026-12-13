@@ -1,0 +1,15 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Both readers initially see 12 available units.
+
+00:00:04.000 --> 00:00:08.000
+A second connection updates the quantity to 7.
+While the change is pending, both readers still see 12.
+
+00:00:08.000 --> 00:00:12.000
+After commit, Read Committed sees 7 on its next SELECT.
+Repeatable Read still sees 12 in its original snapshot.
+
+00:00:12.000 --> 00:00:16.000
+After starting a new transaction, both readers see 7.

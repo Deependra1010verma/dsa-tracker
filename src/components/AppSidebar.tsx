@@ -64,7 +64,7 @@ export function AppSidebar({
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <span className="mobile-title">DSA Tracker</span>
+        <span className="mobile-title">CareerOS</span>
         <div className="mobile-header-actions">
           <button className="icon-btn" onClick={onRefresh} title="Refresh">
             <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -88,22 +88,25 @@ export function AppSidebar({
           </button>
         </div>
 
-        <div className="wordmark"><img src="/favicon.svg" alt="" />DSA Tracker</div>
-        <p className="nav-label">Curriculum</p>
-        <div className="problem-set-picker">
-          <select aria-label="Curriculum" value={selectedProblemSet} onChange={(event) => onProblemSetChange(event.target.value)}>
-            <option value="set1">Core roadmap · Set 1</option>
-            <option value="set2">Topic drills · Set 2</option>
-            <option value="set3">Mixed practice · Set 3</option>
-          </select>
-        </div>
-
+        <div className="wordmark"><img src="/favicon.svg" alt="" />CareerOS</div>
+        <button className={"topic-card "+(selectedTopic==="home"?"active":"")} onClick={()=>onFocusTopic("home","all")}><span className="topic-name">Home</span></button>
         <button className={`topic-card all-topics ${selectedTopic === "all" ? "active" : ""}`} onClick={() => onFocusTopic("all", "all")}>
           <div>
-            <span className="topic-name">Study overview</span>
+            <span className="topic-name">DSA Intelligence</span><span className="topic-subtitle">Study overview</span>
 
           </div>
           <span className="topic-count">{problemCount}</span>
+        </button>
+
+        <button type="button" className={`topic-card ${selectedTopic === "theory" ? "active" : ""}`}
+          aria-current={selectedTopic === "theory" ? "page" : undefined} onClick={onOpenTheory}>
+          <div className="topic-copy"><span className="topic-name">Theory Studio</span>
+            <span className="topic-subtitle">Interactive episodes</span></div>
+        </button>
+        {[["career_interviews","Interview Lab"],["career_planner","Study planner"],["settings","Settings"]].map(([id,label])=><button key={id} className={"topic-card "+(selectedTopic===id?"active":"")} onClick={()=>onFocusTopic(id,"all")}><span className="topic-name">{label}</span></button>)}
+        <button className={`topic-card ${selectedTopic==="career_mission"?"active":""}`} onClick={()=>onFocusTopic("career_mission","all")}><div className="topic-copy"><span className="topic-name">Career mission control</span><span className="topic-subtitle">Goals, applications and projects</span></div></button>
+        <button className={`topic-card ${selectedTopic === "tutor" ? "active" : ""}`} aria-current={selectedTopic==="tutor"?"page":undefined} onClick={() => onFocusTopic("tutor","all")}>
+          <div className="topic-copy"><span className="topic-name">Study tutor</span><span className="topic-subtitle">Plan your next session</span></div>
         </button>
 
         <button className={`topic-card ${selectedTopic === "revision" ? "active" : ""}`} onClick={onOpenRevision}>
@@ -129,11 +132,6 @@ export function AppSidebar({
           </span>
         </button>
 
-        <button type="button" className={`topic-card ${selectedTopic === "theory" ? "active" : ""}`}
-          aria-current={selectedTopic === "theory" ? "page" : undefined} onClick={onOpenTheory}>
-          <div className="topic-copy"><span className="topic-name">Theory Studio</span>
-            <span className="topic-subtitle">Interactive episodes</span></div>
-        </button>
         <button type="button" className={`topic-card ${javaActive ? "active" : ""}`}
           aria-current={javaActive ? "page" : undefined} onClick={onOpenJava}>
           <div className="topic-copy"><span className="topic-name">Java Collections</span>
@@ -144,6 +142,15 @@ export function AppSidebar({
           <div className="topic-copy"><span className="topic-name">Core Java</span>
             <span className="topic-subtitle">Language foundations</span></div>
         </button>
+
+        <p className="nav-label">DSA curriculum</p>
+        <div className="problem-set-picker">
+          <select aria-label="Curriculum" value={selectedProblemSet} onChange={(event) => onProblemSetChange(event.target.value)}>
+            <option value="set1">Core roadmap · Set 1</option>
+            <option value="set2">Topic drills · Set 2</option>
+            <option value="set3">Mixed practice · Set 3</option>
+          </select>
+        </div>
 
         <p className="nav-label">Topics</p>
         <div className="topic-list">

@@ -1,0 +1,118 @@
+CareerOS local Batch 13 · Selected test-run output, 13 December 2026
+
+Application suite
+✔ browser and direct recovery rehearse exact snapshots below, at and above 3.8 MB (11481.500958ms)
+✔ two function instances serialize confirmed planner changes and revoke only the selected login (9896.042916ms)
+✔ every written prompt withholds its rubric until disclosure in the saved edition (1528.90725ms)
+ℹ tests 214
+ℹ suites 0
+ℹ pass 214
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45556.735375
+
+Before correction
+Written references present verbatim in browser assets: 215 of 223
+Fresh and exposed DSA transfer projections and idempotent receipts: 60
+Replay preserved input journal: false
+Export preserved original scheduled instant after move: false
+Export error after skip: Invalid career history or edition.
+
+Independent checker after correction
+Written references present verbatim in browser assets: 0 of 223
+Fresh and exposed DSA transfer projections and idempotent receipts: 60
+Replay preserved input journal: true
+Export preserved original scheduled instant after move: true
+
+Build boundary and tools
+✓ built in 632ms
+dist/web 81 files checked; 215 public teaching explanations; 0 of 223 protected rubric values or long sentences.
+dist/theory-lab 15 files checked; 0 public teaching explanations; 0 of 223 protected rubric values or long sentences.
+Browser build rejected the private-module positive control before emission.
+Both local frontend configurations exclude private source, server output, fixtures and operator documents.
+
+Durable operation
+Durable planner passed historical move, confirmed skip, stale desktop rejection, refresh and mobile v5 download.
+Two clean durable loopback launches and shutdowns, saved note identity, previous session and full application export verified.
+
+Cross-owner bindings
+2 distinct authenticated configurations / 2 isolated databases: private project read and full v5 export scoped for both; neither project name present in either discovery response
+
+Accessibility
+Watch loading-to-enabled, focus and hover passed at four theme/viewport combinations.
+
+Product browser
+desktop post-login Home ms 828
+desktop public prompt search ms 13
+Demo read measurements {"/api/career/home":{"bytes":3914,"warmMedianMs":2.699999988079071},"/api/discovery":{"bytes":178787,"warmMedianMs":0.9000000059604645}}
+Index animation 60 frame intervals ms {"median":16.69999999999891,"p95":16.700000000000728}
+tablet post-login Home ms 786
+tablet public prompt search ms 5
+mobile post-login Home ms 793
+mobile public prompt search ms 4
+Three viewport journeys passed Home action, curriculum search, case walkthrough, revision, interview deep link, pattern-to-occurrence navigation, continuation, backup dialog and module inspection.
+
+Theory sweep
+Film transport passed speed continuity, cue cancellation and stale speech events, pauses, mixed seeking, keyboard, fullscreen, fallback and speed persistence.
+Curriculum route audit passed 215 objectives, 26 Watch/Explore routes, 215 visual revisions and interview prompts, and 517 internal link instances.
+Authenticated theory workflows passed on desktop light and mobile dark, including stale merge, interrupted save, expiry and isolated draft recovery.
+
+DSA browser
+Quick log confirmed after three input actions in 425 ms of automation.
+Desktop and mobile passed pilot evidence, retry, refresh, conflict, session loss, filtering, linked follow-up and both challenge flows.
+
+C++17
+52 C++17 sample and boundary fixtures passed across 10 reference programs.
+
+Java 21
+16 capstone code prompts match runnable or diagnostic fixtures
+javac 21.0.13.1 · 178 fixtures matched, including 60 comparator configurations, 28 copy configurations and 11 iteration configurations, 27 pipeline configurations and 30 collector configurations, 144 reduction plans and 108 collector lifecycle plans
+48 collection internals configurations and 10 controlled handoff configurations matched
+javac 21.0.13.1 · 11 examples and 126 playground configurations matched
+javac 21.0.13.1 · 10 standard lessons and Core Java capstone, 82 executable examples and 10 negative-compilation fixtures matched in 22.39 s
+13 Core Java capstone code prompts match runnable or diagnostic fixtures
+
+PostgreSQL/Hibernate
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+
+Spring Boot
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+
+Technical models
+JDK 21 verified 24 fake-payment configurations, 20 parking trace states, 6 invalid-operation assertions and 16 coordinated capacity contests.
+
+Delivery fixtures
+Verified actual branch conflict and resolution, one compiler failure and success, SHA-256-matched JAR rebuild/promotion, five isolated runtime configuration cases, and one disposable file restore.
+
+Career workflows
+Passed desktop and mobile mission, project interview, private draft refresh, lost response retry, stale edit, expiration recovery, planned tutor launch, cross-device recovery, accessibility and viewport checks.
+
+Migrated-Mac configuration rehearsal
+✔ named Atlas SRV bindings keep the database and authentication options through the read-only preflight (10.077875ms)
+✔ the regression entry point clears private database and authentication settings before configuration loads (49.007042ms)
+✔ private startup explains missing configuration, refuses a partial login and redacts invalid bindings (7147.261042ms)
+✔ existing-workspace launcher refuses empty storage and reopens the same legacy records through a private dotenv (2552.714333ms)
+ℹ tests 218
+ℹ suites 0
+ℹ pass 218
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45832.813792
+The full suite used a newly created disposable loopback replica and isolated test credentials.
+The SRV parser fixture substituted local responses before DNS or network access.
+Fourteen Git exclusions passed. All root template assignments were blank. It was the only tracked dotenv file.
+Both production builds passed. Across 96 frontend files there were zero matches for the synthetic server credential.
+Content validation passed for 215 objectives and ten DSA packs. Lint, TypeScript and API compilation passed.
+The authenticated browser workflow and three-viewport product journey passed. The controlled Watch contrast check passed all four combinations.
+The isolated demo launcher stayed in memory with a synthetic private URI and login present.
+The original persistent workspace connection is pending owner configuration.
+
+Original Atlas workspace follow-up
+The configured URI failed hello during SRV lookup with querySrv ENOTFOUND because the password contained an unescaped @.
+Percent-encoding the password and selecting test restored connectivity from the Node.js driver. A read-only ping, topology check and curriculum query passed.
+Authenticated startup returned all 938 stored problem IDs and five stored note IDs. All five populated learning-data collections matched before and after.
+The disposable replica suite passed 220/220, zero failed or skipped, in 46.078 s. Lint, TypeScript and API compilation passed.

@@ -1,0 +1,25 @@
+import type { Plugin } from "vite";
+
+// Checked on the resolved graph, before tree shaking or bundling.
+export const privateModules = [
+  "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
+  "interview/banks", "interview/javaCollections", "interview/coreJava", "interview/dsa", "interview/record",
+  "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
+  "theory/*Feedback", "auth",
+];
+// The development frontend shares a checkout with compiled API files and operator evidence.
+export const privateFiles = [
+  "**/*.env", "**/*.env.*", "**/.envrc", "**/.envrc.*", "**/*.{key,p12,pfx}",
+  "**/dist/api/**", "**/docs/**", "**/tests/**", "**/scripts/**",
+  ...privateModules.map(path => "**/src/api/" + path + ".*"),
+];
+export function assessmentBoundary(): Plugin {
+  return {
+    name: "server-assessment-boundary",
+    moduleParsed(info) {
+      const path = info.id.replaceAll("\\", "/").split("/src/api/")[1]?.split("?")[0]?.replace(/\.[cm]?[jt]sx?$/, "");
+      if (path && (privateModules.includes(path) || /^theory\/[^/]*Feedback$/.test(path)))
+        this.error("Private assessment module included in a browser dependency graph: " + path);
+    },
+  };
+}

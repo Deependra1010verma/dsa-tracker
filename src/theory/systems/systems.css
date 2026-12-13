@@ -1,0 +1,107 @@
+@import "../java/java-study.css";
+
+.systems-path .db-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.systems-path label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.systems-path select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.systems-path :is(.java-study-references, .java-study-next) a {
+  color: var(--text);
+}
+.systems-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-block: 8px;
+}
+.systems-experiment .java-evidence .story-diagram {
+  margin-block: 10px;
+}
+.cpu-gantt {
+  margin: 12px 0;
+  padding: 16px;
+  background: #eee5cb;
+  color: #24352f;
+  border-radius: 8px;
+}
+.film-stage .cpu-gantt {
+  margin: 0;
+  border-radius: 0;
+  min-height: 150px;
+}
+.cpu-gantt figcaption {
+  color: #24352f;
+  font-weight: 650;
+  padding: 0 0 10px;
+}
+.cpu-segments {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+.cpu-segment {
+  flex-basis: 0;
+  min-width: 32px;
+  min-height: 56px;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  text-align: center;
+  background: #baddcf;
+  color: #24352f;
+}
+.cpu-segment[data-task="B"] {
+  background: #ffdb8e;
+}
+.cpu-segment[data-task="C"] {
+  background: #dcdee9;
+}
+.cpu-segment[data-task="Idle"] {
+  background: #d8d1bd;
+}
+.cpu-segment[data-selected] {
+  box-shadow: inset 0 0 0 2px #24352f;
+}
+.cpu-gantt progress {
+  width: 100%;
+  margin-top: 10px;
+  accent-color: #315c50;
+}
+.systems-table {
+  overflow-x: auto;
+  margin-block: 10px;
+}
+.systems-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.systems-table :is(td, th) {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+}
+.systems-table caption {
+  text-align: left;
+  font-weight: 650;
+}
+.net-evidence {
+  padding-left: 26px;
+}
+.net-evidence li {
+  margin-block: 6px;
+  overflow-wrap: anywhere;
+}
+.systems-experiment .prediction-choices label {
+  overflow-wrap: anywhere;
+}

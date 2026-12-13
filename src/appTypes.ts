@@ -7,6 +7,7 @@ export type Status = "unsolved" | "solved" | "revisit" | "skipped";
 export type SortByOption = "optimal" | "status" | "difficulty" | "rating" | "title";
 
 export type Topic = {
+  problemSet?:string;
   _id: string;
   name: string;
   slug: string;

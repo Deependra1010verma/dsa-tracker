@@ -18,12 +18,17 @@ export function resolveConfig(env: Environment) {
   const username = (env.USERNAME || env.LOGIN_USERNAME || "").trim();
   const password = env.PASSWORD || env.LOGIN_PASSWORD || "";
   const configured = Boolean(username && password);
-  const temporary = !hosted && !mongoUri;
   const demoRequested = env.DSA_DEMO === "1" ||
     (env.NODE_ENV === "development" && env.DSA_DEMO !== "0");
+  const demo = !hosted && !mongoUri && demoRequested && !username && !password && !env.JWT_SECRET && !env.SESSION_SECRET;
+  const temporary = !hosted && !mongoUri && (demo || env.NODE_ENV === "test");
+  const missingPrivateSettings = [
+    ...(!mongoUri ? [mongoVariable] : []),
+    ...(!username ? ["USERNAME or LOGIN_USERNAME"] : []),
+    ...(!password ? ["PASSWORD or LOGIN_PASSWORD"] : []),
+  ];
   return {
-    vercel, hosted, mongoUri, mongoVariable, username, password, configured, temporary,
-    demo: temporary && demoRequested && !username && !password,
+    vercel, hosted, mongoUri, mongoVariable, username, password, configured, temporary, demo, missingPrivateSettings,
     signingSecret: env.JWT_SECRET || env.SESSION_SECRET || password,
   };
 }

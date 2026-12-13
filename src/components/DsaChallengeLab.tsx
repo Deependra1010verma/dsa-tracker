@@ -16,7 +16,8 @@ const guidance = {
   transfer: "Transfer exercise", maintain: "Scheduled recall",
 };
 
-export function DsaChallengeLab({ onOpenProblem }: { onOpenProblem: (id: string) => void }) {
+export function DsaChallengeLab({ onOpenProblem, onEvidenceChange, preferred }: { preferred?:string; onEvidenceChange:()=>void; onOpenProblem: (id: string) => void }) {
+  const [filter,setFilter]=useState(preferred);
   const pointer = localKey("dsa-challenge-active");
   const startSlot = draftSlot("dsa-challenge-start");
   const [pending, setPending] = useState(() => readLocal<Start>(startSlot));
@@ -57,10 +58,10 @@ export function DsaChallengeLab({ onOpenProblem }: { onOpenProblem: (id: string)
   }
   useEffect(() => {
     const saved = readLocal<Location>(pointer);
-    if (saved) void open(saved);
+    if (saved && (!preferred || saved.problemId===preferred)) void open(saved);
     else void loadAnchors();
     return () => { request.current++; };
-  }, [pointer]);
+  }, [pointer,preferred]);
 
   async function start(input: Start) {
     if (busy) return;
@@ -95,8 +96,8 @@ export function DsaChallengeLab({ onOpenProblem }: { onOpenProblem: (id: string)
         void loadAnchors();
       }}>Back to challenge overview</button>
       <ChallengeSessionView key={active.location.problemId + active.location.id} location={active.location} view={active.view}
-        refresh={() => open(active.location)} onUpdate={(view) => setActive((current) => current?.view.id === view.id &&
-          current.view.revision <= view.revision ? { ...current, view } : current)} />
+        refresh={() => open(active.location)} onUpdate={(view) => {onEvidenceChange(); setActive((current) => current?.view.id === view.id &&
+          current.view.revision <= view.revision ? { ...current, view } : current); }} />
     </> : <>
       {pending && <div className="notebook-tools">
         <button type="button" disabled={busy} onClick={() => void start(pending)}>Retry challenge start</button>
@@ -105,9 +106,10 @@ export function DsaChallengeLab({ onOpenProblem }: { onOpenProblem: (id: string)
       {!anchors && !error && <p role="status">Loading challenge evidence…</p>}
       {error && <button type="button" disabled={busy} onClick={() => {
         const saved = readLocal<Location>(pointer);
-        if (saved) void open(saved); else void loadAnchors();
+        if (saved && (!preferred || saved.problemId===preferred)) void open(saved); else void loadAnchors();
       }}>Retry challenge overview</button>}
-      {anchors?.map((anchor) => <AnchorCard key={anchor.id} anchor={anchor} busy={busy || !!pending}
+      {filter && <button onClick={()=>setFilter(undefined)}>Show all challenge occurrences</button>}
+      {anchors?.filter(a=>!filter || a.id===filter).map((anchor) => <AnchorCard key={anchor.id} anchor={anchor} busy={busy || !!pending}
         onOpenProblem={onOpenProblem} onStart={(seed) => void start({
           problemId: anchor.id, id: crypto.randomUUID(), seed, attemptId: anchor.attempts[0].id,
         })} onResume={(id) => void open({ problemId: anchor.id, id })} />)}
@@ -152,7 +154,7 @@ function AnchorCard({ anchor, busy, onOpenProblem, onStart, onResume }: {
   </article>;
 }
 
-type AnswerDraft = { revision: number; choice: string; output: string; reasoning: string; pending?: ChallengeCommand };
+type AnswerDraft = { preAnswerConfidence?: ChallengeCommand["preAnswerConfidence"]; revision: number; choice: string; output: string; reasoning: string; pending?: ChallengeCommand };
 function ChallengeSessionView({ location, view, refresh, onUpdate }: {
   location: Location; view: ChallengeView; refresh: () => Promise<void>; onUpdate: (view: ChallengeView) => void;
 }) {
@@ -180,7 +182,7 @@ function ChallengeSessionView({ location, view, refresh, onUpdate }: {
     const answer = action === "blind-answer" || action === "transfer-answer";
     const cmd = draft?.pending ?? {
       operationId: crypto.randomUUID(), revision: values.revision, action,
-      ...(answer ? { choice: values.choice, reasoning: values.reasoning } : {}),
+      ...(answer ? { choice: values.choice, reasoning: values.reasoning, preAnswerConfidence: values.preAnswerConfidence } : {}),
       ...(action === "transfer-answer" ? { output: values.output.trim() } : {}),
     };
     store({ ...values, pending: cmd });
@@ -227,6 +229,11 @@ function ChallengeSessionView({ location, view, refresh, onUpdate }: {
           {text}
         </label>)}
       </fieldset>
+      <label>Confidence before feedback (optional)
+        <select disabled={blocked} value={values.preAnswerConfidence ?? ""} onChange={(event) => edit({ preAnswerConfidence: event.target.value as AnswerDraft["preAnswerConfidence"] || undefined })}>
+          <option value="">Skip rating</option><option value="confident">Confident</option><option value="uncertain">Uncertain</option>
+        </select>
+      </label>
       <label>Your reasoning (optional, ungraded)
         <textarea rows={2} maxLength={1200} disabled={blocked} value={values.reasoning} onChange={(event) => edit({ reasoning: event.target.value })} />
       </label>

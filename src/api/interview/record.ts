@@ -1,7 +1,9 @@
 import { isReviewOperationId } from "../reviewOutcome.js";
+import { pilotOccurrences } from "../dsaPilot.js";
+import { dsaBank, dsaQuestions } from "./dsa.js";
 import { lessons } from "../learning/lessons.js";
 import { assessExercise } from "../learning/record.js";
-import { capstoneRef, interviewAnswerLimit, isInterviewContent, modes, timeOptions, type Evaluation, type InterviewContent, type FinishInterview, type InterviewCompletion,
+import { capstoneRef, dsaInterviewRef, interviewAnswerLimit, isInterviewContent, modes, timeOptions, type Evaluation, type InterviewContent, type FinishInterview, type InterviewCompletion,
   type InterviewSettings, type InterviewSummary, type InterviewTopic, type InterviewView,
   type SaveAnswer, type SavedAnswer, type StartInterview } from "./contract.js";
 import { planQuestions, questionOptions } from "./bank.js";
@@ -43,15 +45,24 @@ export function validFinish(value: unknown): value is FinishInterview {
   return isObject(value) && only(value, ["operationId", "revision"]) &&
     isReviewOperationId(value.operationId) && isInteger(value.revision, maxWrites + 1);
 }
+function plan(content: InterviewContent, mode: InterviewSettings["mode"], seed:number, avoid:string[]) {
+  return content===dsaInterviewRef ? dsaQuestions(seed,avoid) : planQuestions(groupsFor(content),mode,seed,avoid);
+}
+function item(content:InterviewContent,id:string) {
+  return content===dsaInterviewRef ? dsaBank.get(id) : questionFor(content,id);
+}
+function topicLabel(content: InterviewContent, id:string) {
+  return content===dsaInterviewRef ? "Problem-solving interview" : lessons[questionFor(content,id)!.topic].content.title;
+}
 export function latestAnswers(record: InterviewRecord) {
-  return new Map(record.writes.map((write) => [write.questionId, write]));
+  return new Map(record.writes.filter(w => w.questionId !== "reflection").map((write) => [write.questionId, write]));
 }
 const deadlineOf = (record: InterviewRecord) => record.minutes ? Date.parse(record.startedAt) + record.minutes * minuteMs : null;
 function evaluate(record: InterviewRecord): Evaluation[] {
   const answers = latestAnswers(record);
   return record.questionIds.map((questionId) => {
     const answer = answers.get(questionId)?.answer;
-    return { questionId, evidence: answer?.trim() ? assessExercise(questionFor(record.content, questionId)!, answer) : "unanswered" };
+    return { questionId, evidence: answer?.trim() ? assessExercise(item(record.content, questionId)!, answer) : "unanswered" };
   });
 }
 export function startInterview(input: StartInterview, now: Date, recent: readonly InterviewRecord[], replay?: InterviewRecord): InterviewRecord {
@@ -59,6 +70,7 @@ export function startInterview(input: StartInterview, now: Date, recent: readonl
     throw new InterviewError("Choose a completed interview to replay.", 404);
   }
   const content = input.content ?? capstoneRef;
+  if(content===dsaInterviewRef && (input.mode!=="mixed" || !input.blind)) throw new InterviewError("DSA interviews use a blind problem-solving session.");
   if (replay && (replay.content !== content || !sameSettings(replay, input))) {
     throw new InterviewError("An exact replay uses the original curriculum, mode, seed and timer.");
   }
@@ -67,7 +79,7 @@ export function startInterview(input: StartInterview, now: Date, recent: readonl
   return {
     _id: input.id, content, mode: input.mode, minutes: input.minutes, blind: input.blind, seed: input.seed,
     startedAt: now.toISOString(), replayOf: input.replay ?? null, avoid,
-    questionIds: planQuestions(groupsFor(content), input.mode, input.seed, avoid), writes: [], revision: 0, completion: null,
+    questionIds: plan(content, input.mode, input.seed, avoid), writes: [], revision: 0, completion: null,
   };
 }
 const sameSettings = (record: InterviewRecord, input: InterviewSettings) =>
@@ -82,6 +94,13 @@ export function updateInterview(record: InterviewRecord, input: SaveAnswer | Fin
     throw new InterviewError("That operation was used with a different response.", 409);
   }
   if (record.completion?.operationId === input.operationId && !("questionId" in input)) return record;
+  if ("questionId" in input && input.questionId === "reflection" && record.content === dsaInterviewRef && record.completion) {
+    if (record.revision !== input.revision || record.writes.some(w=>w.questionId==="reflection") ||
+        !input.answer.trim() || record.completion.operationId===input.operationId) throw new InterviewError("Reflection changed or is empty.",409);
+    const {questionId,answer,operationId}=input;
+    const at=new Date(Math.max(+now,Date.parse(record.completion.at))).toISOString();
+    return {...record,revision:record.revision+1,writes:[...record.writes,{questionId,answer,operationId,at}]};
+  }
   if (record.completion) throw new InterviewError("This interview has already been completed.", 409);
   if (record.revision !== input.revision) throw new InterviewError("This interview changed in another tab. Reload before applying your draft.", 409);
   const started = Date.parse(record.startedAt);
@@ -101,25 +120,32 @@ export function updateInterview(record: InterviewRecord, input: SaveAnswer | Fin
 }
 
 function matchesAnswer(content: InterviewContent, questionId: string, answer: string) {
-  const options = questionFor(content, questionId)!.options;
+  const options = item(content, questionId)!.options;
   return answer === "" || (answer.trim() !== "" && (!options || options.includes(answer)));
 }
 
 export function validInterviewRecord(value: unknown): value is InterviewRecord {
   if (!isObject(value) || !only(value, ["_id", "content", "replayOf", ...settingsKeys, "startedAt", "revision", "avoid", "questionIds", "writes", "completion"]) ||
-    !isInterviewContent(value.content) || !isReviewOperationId(value._id) || !validSettings(value) || !iso(value.startedAt) ||
+    !isInterviewContent(value.content) || (value.content===dsaInterviewRef && (value.mode!=="mixed" || !value.blind)) || !isReviewOperationId(value._id) || !validSettings(value) || !iso(value.startedAt) ||
     !(value.replayOf === null || (isReviewOperationId(value.replayOf) && value.replayOf !== value._id)) ||
     !Array.isArray(value.avoid) || value.avoid.length > 24 || new Set(value.avoid).size !== value.avoid.length ||
-    !value.avoid.every((id) => typeof id === "string" && questionFor(value.content as InterviewContent, id)) ||
-    !Array.isArray(value.questionIds) || !Array.isArray(value.writes) || value.writes.length > maxWrites ||
+    !value.avoid.every((id) => typeof id === "string" && item(value.content as InterviewContent, id)) ||
+    !Array.isArray(value.questionIds) || !Array.isArray(value.writes) || value.writes.length > maxWrites + Number(value.content===dsaInterviewRef && value.writes.at(-1)?.questionId==="reflection") ||
     value.revision !== value.writes.length + Number(value.completion !== null)) return false;
   const record = value as unknown as InterviewRecord;
-  const selected = planQuestions(groupsFor(record.content), record.mode, record.seed, record.avoid);
+  const selected = plan(record.content, record.mode, record.seed, record.avoid);
   if (record.questionIds.length !== selected.length || selected.some((id, index) => id !== record.questionIds[index])) return false;
   const deadline = deadlineOf(record);
   const operations = new Set<string>();
   let last = Date.parse(record.startedAt);
   for (const write of value.writes) {
+    if (isObject(write) && write.questionId === "reflection") {
+      if (record.content!==dsaInterviewRef || !record.completion || write!==value.writes.at(-1) || !only(write,[...writeKeys,"at"]) ||
+        !hasWriteFields(write) || !iso(write.at) || write.at<record.completion.at || !(write.answer as string).trim() ||
+        operations.has(write.operationId as string)) return false;
+      operations.add(write.operationId as string);
+      continue;
+    }
     if (!isObject(write) || !only(write, [...writeKeys, "at"]) || !hasWriteFields(write) ||
       !iso(write.at) || Date.parse(write.at) < last || (deadline !== null && Date.parse(write.at) >= deadline) ||
       !record.questionIds.includes(write.questionId as string) || !matchesAnswer(record.content, write.questionId as string, write.answer as string) ||
@@ -145,9 +171,10 @@ export function summarizeInterview(record: InterviewRecord): InterviewSummary {
     answered: [...latestAnswers(record).values()].filter(({ answer }) => answer.trim()).length };
 }
 export function interviewTopics(record: InterviewRecord): InterviewTopic[] {
-  if (!record.completion) return [];
+  if (!record.completion || record.content === dsaInterviewRef) return [];
+  const curriculum=record.content;
   return record.completion.evaluation.map<InterviewTopic>(({ questionId, evidence }) => {
-    const { topic, title } = questionFor(record.content, questionId)!;
+    const { topic, title } = questionFor(curriculum, questionId)!;
     return {
       topic, label: lessons[topic].content.title,
       correct: Number(evidence === "correct"), incorrect: Number(evidence === "incorrect"),
@@ -166,20 +193,27 @@ export function interviewSuggestion(record: InterviewRecord) {
 export function viewInterview(record: InterviewRecord, now: Date): InterviewView {
   const deadline = deadlineOf(record);
   const questions = record.questionIds.map((id) => {
-    const question = questionFor(record.content, id)!;
-    return { id, prompt: question.prompt, kind: question.mode, source: question.source, options: questionOptions(question, record.seed),
-      ...(!record.blind || record.completion ? { title: question.title, topic: lessons[question.topic].content.title } : {}) };
+    const question = item(record.content, id)!;
+    return { id, ...("from" in question && question.from ? { publicPractice: true } : {}), prompt: question.prompt, kind: question.mode, source: question.source, options: questionOptions(question, record.seed),
+      ...(!record.blind || record.completion ? { title: question.title, topic: topicLabel(record.content,id) } : {}) };
   });
   const elapsedMs = record.completion?.elapsedMs ??
     Math.max(0, Math.min(now.getTime(), deadline ?? now.getTime()) - Date.parse(record.startedAt));
+  const practice = record.content===dsaInterviewRef && record.completion
+    ? pilotOccurrences.find(row=>row.title===dsaBank.get(record.questionIds[0])?.practice) : undefined;
   return {
+    ...(practice?{practiceProblem:{title:practice.title,url:practice.url}}:{}),
     ...summarizeInterview(record), revision: record.revision, serverNow: now.toISOString(), elapsedMs,
     deadline: deadline === null ? null : new Date(deadline).toISOString(), questions, answers: [...latestAnswers(record).values()],
+    ...(record.content===dsaInterviewRef && record.completion ? {
+      reflection:record.writes.find(w=>w.questionId==="reflection"),
+      firstAnswers:record.questionIds.flatMap(id=>record.writes.find(w=>w.questionId===id)??[]),
+    }:{}),
     ...(record.completion ? { results: {
       completion: record.completion, topics: interviewTopics(record), suggestion: interviewSuggestion(record),
       feedback: record.questionIds.map((id) => {
-        const question = questionFor(record.content, id)!;
-        return { title: question.title, topic: lessons[question.topic].content.title, expected: question.expected,
+        const question = item(record.content, id)!;
+        return { title: question.title, topic: topicLabel(record.content,id), expected: question.expected,
           explanation: question.explanation ?? question.recallAnswer ?? "Review the stated contract against the source.",
           mistake: question.mistake, followUps: question.followUps, sources: question.sourceUrls };
       }),

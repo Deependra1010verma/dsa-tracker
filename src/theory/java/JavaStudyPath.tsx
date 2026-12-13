@@ -1,0 +1,258 @@
+import {CasePreview} from "../CasePreview";
+import {useLessonMode} from "../useLessonMode";
+import { useConceptVisit } from "../conceptVisits";
+import { useEffect, useRef } from "react";
+import type { LearningReference } from "../../api/learning/identity";
+import { StandardLessonTrace } from "../../components/StandardLessonTrace";
+import { QuickSheet } from "../film/QuickSheet";
+import { StoryDiagram } from "../film/StoryDiagram";
+import WatchFilm from "../film/WatchFilm";
+import { conceptExamples, focusFixtures, focusLessons } from "./focusContent";
+import { javaConcepts, javaPath, javaPrerequisites } from "./pathContent";
+import "./java-study.css";
+
+type Mode = "visual" | "watch" | "explore" | "quick" | "interview";
+
+export default function JavaStudyPath({
+  id,
+  choose,
+  back,
+  onStudy,
+  onInterview,
+}: {
+  id: string;
+  choose: (id: string) => void;
+  back: () => void;
+  onStudy: (ref: LearningReference, section: "Learn" | "Practice") => void;
+  onInterview: (ref: LearningReference) => void;
+}) {
+  const found = javaConcepts.findIndex((concept) => concept.id === id);
+  const index = Math.max(0, found);
+  const concept = javaConcepts[index];
+  useConceptVisit(concept.id, concept.title);
+  const example = conceptExamples[concept.id];
+  const focus = concept.focus ? focusLessons[concept.focus] : undefined;
+  const modes: readonly (readonly [Mode, string])[] = [
+    ["visual", "Visual overview"],
+    ...(focus
+      ? ([
+          ["watch", "Watch & Learn"],
+          ["explore", "Explore & Experiment"],
+        ] as const)
+      : []),
+    ["quick", "Quick Revision"],
+    ["interview", "Interview Mode"],
+  ];
+  const [mode, setMode] = useLessonMode<Mode>(focus ? "watch" : "visual");
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "nearest" });
+  }, [concept.id]);
+
+  function select(offset: number) {
+    const entry = javaConcepts[index + offset];
+    if (entry) choose(entry.id);
+  }
+
+  const prerequisites = javaPrerequisites.get(concept.id) ?? [];
+  return (
+    <section
+      className="java-study-path"
+      aria-label="Core Java and OOPs visual path"
+    >
+      <div className="java-study-nav">
+        <button className="secondary-btn" onClick={back}>
+          All episodes
+        </button>
+        <label>
+          Concept
+          <select
+            aria-label="Concept"
+            value={concept.id}
+            onChange={(event) => choose(event.target.value)}
+          >
+            {javaPath.map((group) => (
+              <optgroup label={group.title} key={group.title}>
+                {group.concepts.map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <span>
+          {index + 1} of {javaConcepts.length} · Java 21
+        </span>
+      </div>
+
+      <h1 ref={heading} tabIndex={-1}>
+        {focus?.title ?? concept.title}
+      </h1>
+      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={concept.id} id={concept.id}/>}
+      {focus && <p className="java-study-opening">{focus.cue}</p>}
+      <nav aria-label="Concept modes" className="film-modes">
+        {modes.map(([value, label]) => (
+          <button
+            key={value}
+            aria-current={mode === value ? "page" : undefined}
+            onClick={() => setMode(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {mode === "watch" && focus && (
+        <WatchFilm
+          title={focus.title}
+          subject=""
+          embedded
+          hideHeading
+          showCode
+          chapters={focus.chapters}
+          visual={(chapter, progress, still) => (
+            <StoryDiagram
+              diagram={focus.chapters[chapter].diagram}
+              progress={still ? 1 : progress}
+            />
+          )}
+          ending={
+            <button className="primary-btn" onClick={() => setMode("explore")}>
+              Try a different case
+            </button>
+          }
+        />
+      )}
+
+      {mode === "visual" && (
+        <article className="java-study-overview">
+          <StoryDiagram diagram={concept.visual} />
+          <p>{concept.principle}</p>
+          <details>
+            <summary>Common mistake</summary>
+            <p>{concept.misconception}</p>
+          </details>
+          {example && (
+            <details>
+              <summary>Try a Java 21 prediction</summary>
+              <p>{example.question}</p>
+              <pre>
+                <code>{example.fixture.source}</code>
+              </pre>
+              <details>
+                <summary>Show worked result</summary>
+                <p>{example.reasoning}</p>
+                {example.fixture.expected.compile === "success" && (
+                  <pre>{example.fixture.expected.output}</pre>
+                )}
+              </details>
+            </details>
+          )}
+        </article>
+      )}
+
+      {mode === "explore" && focus && (
+        <>
+          <h2 className="theory-sr">Explore &amp; Experiment</h2>
+          <p className="java-study-opening">Worked predictions stay on this screen.</p>
+          <StandardLessonTrace
+            experiment={focus.experiment}
+            fixtures={focusFixtures}
+          />
+        </>
+      )}
+
+      {mode === "quick" && (
+        <QuickSheet
+          title="At a glance"
+          visual={<StoryDiagram diagram={concept.visual} />}
+          distinctions={[
+            ["Explain the rule", concept.principle],
+            ["Common mistake", concept.misconception],
+          ]}
+        />
+      )}
+
+      {mode === "interview" && (
+        <article className="java-study-overview">
+          <h2>Explain it in English</h2>
+          <p>{concept.prompt}</p>
+          <p>
+            Try a 60-second spoken answer. Give the rule, one concrete example
+            and a limitation.
+          </p>
+          <details>
+            <summary>Open a self-review guide</summary>
+            <p>{concept.principle}</p>
+            <p>{concept.misconception}</p>
+          </details>
+          <div className="java-study-actions">
+            <button
+              className="primary-btn"
+              onClick={() => onInterview(concept.reference)}
+            >
+              Open timed interview bank
+            </button>
+            <button
+              className="secondary-btn"
+              onClick={() => onStudy(concept.reference, "Practice")}
+            >
+              Open assessed practice
+            </button>
+          </div>
+        </article>
+      )}
+
+      <details className="java-study-references">
+        <summary>Written reference and sources</summary>
+        <button
+          className="secondary-btn"
+          onClick={() => onStudy(concept.reference, "Learn")}
+        >
+          Open written lesson
+        </button>
+        {prerequisites.length > 0 && (
+          <p>
+            Before this concept:{" "}
+            {prerequisites.map((ref) => (
+              <button
+                className="secondary-btn"
+                key={ref}
+                onClick={() => choose(ref)}
+              >
+                {javaConcepts.find(({ id }) => id === ref)?.title ?? ref}
+              </button>
+            ))}
+          </p>
+        )}
+        <ul>
+          {concept.sources.map(([label, url]) => (
+            <li key={url}>
+              <a href={url}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <nav
+        className="java-study-nav java-study-next"
+        aria-label="Concept sequence"
+      >
+        {index > 0 && (
+          <button className="secondary-btn" onClick={() => select(-1)}>
+            Previous concept
+          </button>
+        )}
+        {index < javaConcepts.length - 1 && (
+          <button className="primary-btn" onClick={() => select(1)}>
+            Next concept
+          </button>
+        )}
+      </nav>
+    </section>
+  );
+}

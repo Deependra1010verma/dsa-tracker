@@ -1,6 +1,12 @@
 import {
   jvmRef,
   indexRef,
+  isolationRef,
+  locksRef,
+  springRef,
+  lldRef,
+  hldRef,
+  devopsRef,
   networkRef,
   ticketRef,
   type EpisodeRef,
@@ -15,12 +21,27 @@ export type Suggestion = {
   reason: string;
 };
 const names = {
+  [devopsRef]: "DevOps delivery interview",
+  [lldRef]: "Low-Level Design interview",
+  [hldRef]: "High-Level Design interview",
+  [springRef]: "Spring Boot order service",
+  [locksRef]: "Waiting Forever",
   [ticketRef]: "The Last Ticket",
+  [isolationRef]: "Same Query, Different Answer",
   [indexRef]: "Finding One in a Million",
   [networkRef]: "The Journey of a Click",
   [jvmRef]: "Why is this object still reachable?",
 };
 const cues = {
+  [devopsRef]: { diagram: ["source identity","verification gate","immutable image identity","release promotion"], transfer: ["whether old readers can serve the schema","which recovery path to verify"] },
+  [lldRef]: { diagram: ["the availability check","the state transition","the stored loan","the result"], transfer: ["whether the second desk can claim","which recorded loan remains active"] },
+  [hldRef]: { diagram: ["durable staging","buffering","work ownership","completion signal"], transfer: ["the export effect count","what dead-letter status means"] },
+  [springRef]: { diagram: ["the security filters","handler dispatch","service transaction","database access"], transfer: ["the committed receipt for the current account","conflicting payload handling"] },
+  [locksRef]: { diagram: ["the held account lock", "the competing worker", "the cross-lock request", "the wait cycle"], transfer: ["the second lock requested by X", "whether Y can proceed while the cycle exists"] },
+  [isolationRef]: {
+    diagram: ["the first snapshot", "uncommitted visibility", "the second statement", "a fresh transaction"],
+    transfer: ["what the newly started transaction sees", "visibility after a rollback"],
+  },
   [indexRef]: {
     diagram: [
       "the root page",
@@ -28,7 +49,7 @@ const cues = {
       "right-leaf traversal",
       "a missing point key",
     ],
-    transfer: ["table-page locality", "index maintenance"],
+    transfer: ["where a non-covering index gets the payload", "index maintenance"],
   },
   [networkRef]: {
     diagram: [

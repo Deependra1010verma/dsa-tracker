@@ -204,6 +204,23 @@ try {
         [],
       );
     }
+    await page.goto(base.replace("episode=journey", "episode=indexes"));
+    await page.getByLabel("Access path").selectOption("index");
+    await page.getByLabel("Search scenario").selectOption("separator");
+    await button("Root").click();
+    await button("Narration and captions").click();
+    await page.getByLabel("Language").selectOption(mobile ? "hinglish" : "en");
+    await button("Play narration").click();
+    await caption.getByText(mobile ? /prediction karo/ : /make a prediction/).waitFor();
+    await page.getByRole("radio", { name: "L2", exact: true }).check();
+    await button("Check prediction").click();
+    await page.getByText(/Prediction matched/).waitFor();
+    assert.equal(await page.evaluate(() => speechSynthesis.item), null,
+      "Finishing the checkpoint must cancel its active prediction cue");
+    await caption.waitFor({ state: "detached" });
+    await page.evaluate(() => speechSynthesis.prior.onend());
+    await button("Play narration").click();
+    await caption.getByText(mobile ? /Root mein separators/ : /root stores separators/).waitFor();
     await context.close();
   }
   const failed = await browser.newPage();

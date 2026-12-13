@@ -1,0 +1,96 @@
+CareerOS Batch 14 | 13 December 2026 | selected independent run output
+Synthetic/disposable data only. The read-only owner finding is described separately in the audit.
+
+suite
+✔ browser and direct recovery rehearse exact snapshots below, at and above 3.8 MB (12414.805416ms)
+✔ two function instances serialize confirmed planner changes and revoke only the selected login (10527.01325ms)
+✔ every written prompt withholds its rubric until disclosure in the saved edition (1504.912083ms)
+✔ existing-workspace launcher refuses empty storage and reopens the same legacy records through a private dotenv (1838.141333ms)
+ℹ tests 220
+ℹ suites 0
+ℹ pass 220
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47306.74025
+
+source and production artifacts
+Written references present verbatim in browser assets: 0 of 223
+Fresh and exposed DSA transfer projections and idempotent receipts: 60
+Replay preserved input journal: true
+Export preserved original scheduled instant after move: true
+dist/web 81 files checked; 215 public teaching explanations; 0 of 223 protected rubric values or long sentences.
+dist/theory-lab 15 files checked; 0 public teaching explanations; 0 of 223 protected rubric values or long sentences.
+Browser build rejected the private-module positive control before emission.
+2499/2500 events readable, 2501 refused; 2000000 bytes readable, 2000001 refused.
+
+isolated workflow and restart
+Two devices, concurrent and repeated starts, two moves, skip, stale start, raw journal, exact re-export, duplicate restore and continued study on restored data passed.
+Database ready (mongo)
+Mobile click to confirmable seven-day preview (ms) 70
+Durable planner passed historical move, confirmed skip, stale desktop rejection, refresh and mobile v5 download.
+
+cold restart
+Two clean durable loopback launches and shutdowns, saved note identity, previous session and full application export verified.
+
+browser
+desktop post-login Home ms 783
+desktop public prompt search ms 5
+tablet post-login Home ms 793
+tablet public prompt search ms 4
+mobile post-login Home ms 789
+mobile public prompt search ms 4
+Three viewport journeys passed Home action, curriculum search, case walkthrough, revision, interview deep link, pattern-to-occurrence navigation, continuation, backup dialog and module inspection.
+Watch loading-to-enabled, focus and hover passed at four theme/viewport combinations.
+
+theory
+Film transport passed speed continuity, cue cancellation and stale speech events, pauses, mixed seeking, keyboard, fullscreen, fallback and speed persistence.
+Curriculum route audit passed 215 objectives, 26 Watch/Explore routes, 215 visual revisions and interview prompts, and 517 internal link instances.
+
+application journeys
+Passed authenticated desktop and mobile tutor flow, budget, alternatives, direct launch, reorder, cross-device pause/resume, retry, expiry, refresh and daily summary.
+Desktop and mobile passed pilot evidence, retry, refresh, conflict, session loss, filtering, linked follow-up and both challenge flows.
+Passed study settings migration, mobile and desktop sync, conflict recovery, refresh and session-expiry retry, planner recommendations, Java lesson through recall and backup, and existing workspace regressions.
+
+career and interviews
+Passed desktop and mobile mission, project interview, private draft refresh, lost response retry, stale edit, expiration recovery, planned tutor launch, cross-device recovery, accessibility and viewport checks.
+Java Collections passed desktop timing and blind presentation, interrupted saves, cross-device conflicts, reauthentication, mobile results and v5 export in 12.89 s.
+Core Java passed desktop timing and blind presentation, interrupted saves, cross-device conflicts, reauthentication, mobile results and v5 export in 12.13 s.
+
+compiler
+52 C++17 sample and boundary fixtures passed across 10 reference programs.
+
+JDK
+16 capstone code prompts match runnable or diagnostic fixtures
+javac 21.0.13.1 · 178 fixtures matched, including 60 comparator configurations, 28 copy configurations and 11 iteration configurations, 27 pipeline configurations and 30 collector configurations, 144 reduction plans and 108 collector lifecycle plans
+48 collection internals configurations and 10 controlled handoff configurations matched
+javac 21.0.13.1 · 11 examples and 126 playground configurations matched
+javac 21.0.13.1 · 10 standard lessons and Core Java capstone, 82 executable examples and 10 negative-compilation fixtures matched in 28.98 s
+13 Core Java capstone code prompts match runnable or diagnostic fixtures
+JDK 21 verified 24 fake-payment configurations, 20 parking trace states, 6 invalid-operation assertions and 16 coordinated capacity contests.
+Verified actual branch conflict and resolution, one compiler failure and success, SHA-256-matched JAR rebuild/promotion, five isolated runtime configuration cases, and one disposable file restore.
+
+Maven
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+
+type and content
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.api.json
+Found 0 warnings and 0 errors.
+Content contracts and prerequisite graph checked for 215 objective routes. Curriculum manifest and search index are current.
+10 DSA challenge packs structurally validated.
+
+production frontend distributions
+✓ built in 852ms
+✓ built in 408ms
+
+Standalone Theory Studio
+Desktop and mobile workflows passed. Five-run medians in ms { ready: 478.5, scene: 32.6, step: 33.3, frameP95: 16.8 }
+Networking desktop and mobile passed. Five-run medians in ms { ready: 783.3, scene: 33.3, step: 33.3 }
+Both formats completed synthetic browser sessions, including reload, seven-day assessment, export and deletion.
+Narration control fixtures passed on desktop and reduced-motion mobile.
+
+Initial tooling outcomes
+The first C++ invocation could not create a compiler temporary file inside the sandbox. The unchanged approved rerun passed.
+The first build inherited NODE_ENV=test. Artifact checks and reported bundle sizes use the subsequent NODE_ENV=production build.

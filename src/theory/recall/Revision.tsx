@@ -3,6 +3,12 @@ import {
   networkRef,
   jvmRef,
   indexRef,
+  isolationRef,
+  locksRef,
+  springRef,
+  lldRef,
+  hldRef,
+  devopsRef,
   recallEdition,
   type RecallEpisode,
   type Progress,
@@ -18,6 +24,10 @@ import {
 import { api, ApiError } from "../../utils/storageUtils";
 import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import "./revision.css";
+import { subjectRecall } from "./subjectRecall";
+import { springRecall } from "../spring/recall";
+import { locksRecall } from "../systems/locksRecall";
+import { isolationRecall } from "../database/isolationRecall";
 import { indexRecall } from "../indexes/recallContent";
 
 const titles = {
@@ -81,20 +91,36 @@ export default function Revision({
   choose,
   back,
 }: Props) {
+  const design = episode === lldRef ? subjectRecall.lld : episode === hldRef ? subjectRecall.hld : episode === devopsRef ? subjectRecall.devops : undefined;
+  const spring = episode === springRef;
+  const locks = episode === locksRef;
   const jvm = episode === jvmRef;
+  const isolation = episode === isolationRef;
   const indexing = episode === indexRef;
   const networking = episode === networkRef;
   const edition = recallEdition(episode)!;
-  const questions = indexing
-    ? indexRecall.questions
-    : jvm
-      ? jvmQuestions
-      : undefined;
-  const interviewRubric = indexing
-    ? indexRecall.rubric
-    : jvm
-      ? jvmRubric
-      : rubric;
+  const questions = design ? design.questions : spring
+    ? springRecall.questions
+    : locks
+      ? locksRecall.questions
+      : isolation
+        ? isolationRecall.questions
+        : indexing
+          ? indexRecall.questions
+          : jvm
+            ? jvmQuestions
+            : undefined;
+  const interviewRubric = design ? design.rubric : spring
+    ? springRecall.rubric
+    : locks
+      ? locksRecall.rubric
+      : isolation
+        ? isolationRecall.rubric
+        : indexing
+          ? indexRecall.rubric
+          : jvm
+            ? jvmRubric
+            : rubric;
   const path = "/api/theory/" + encodeURIComponent(episode);
   const attempt = record?.visual?.attempts[task];
   const due = record?.visual?.dueAt;
@@ -273,15 +299,33 @@ export default function Revision({
       </button>
       <header>
         <p className="recall-kicker">
-          {indexing
-            ? "Finding One in a Million"
-            : jvm
-              ? "Why is this object still reachable?"
-              : "The Journey of a Click"}{" "}
+          {design ? design.name : spring
+            ? "Spring Boot order service"
+            : locks
+              ? "Waiting Forever"
+              : isolation
+                ? "Same Query, Different Answer"
+                : indexing
+                  ? "Finding One in a Million"
+                  : jvm
+                    ? "Why is this object still reachable?"
+                    : "The Journey of a Click"}{" "}
           · Visual revision
         </p>
         <h2 ref={heading} tabIndex={-1}>
-          {(indexing ? indexRecall.titles : jvm ? jvmTitles : titles)[task]}
+          {
+            (design ? design.titles : spring
+              ? springRecall.titles
+              : locks
+                ? locksRecall.titles
+                : isolation
+                  ? isolationRecall.titles
+                  : indexing
+                    ? indexRecall.titles
+                    : jvm
+                      ? jvmTitles
+                      : titles)[task]
+          }
         </h2>
         <nav aria-label="Revision activities">
           {activities
@@ -332,16 +376,28 @@ export default function Revision({
             {isDiagram(task) ? (
               <>
                 <h3>
-                  {indexing
-                    ? "Put the route back together"
-                    : jvm
-                      ? "Follow the last external reference"
-                      : task === "delayed"
-                        ? "From memory, reconnect the four stages."
-                        : "Which protocols connect the address to the page?"}
+                  {design ? "Reconnect the four stages" : spring
+                    ? "Trace the request boundaries"
+                    : locks
+                      ? "Trace who is waiting for whom"
+                      : isolation
+                        ? "Read the quantity at each boundary"
+                        : indexing
+                          ? "Put the route back together"
+                          : jvm
+                            ? "Follow the last external reference"
+                            : task === "delayed"
+                              ? "From memory, reconnect the four stages."
+                              : "Which protocols connect the address to the page?"}
                 </h3>
                 <p>
-                  {indexing ? (
+                  {design ? design.diagram : spring ? (
+                    "A buyer sends a well-formed order request that succeeds. Identify the layers at each boundary."
+                  ) : locks ? (
+                    "Worker X holds Ledger and has requested Invoice. Worker Y holds Invoice and has requested Ledger."
+                  ) : isolation ? (
+                    "In PostgreSQL Read Committed, inventory starts at 24. A second connection changes it to 19 and then commits. The reader uses ordinary SELECTs."
+                  ) : indexing ? (
                     "Fill the blank stages for a rising B+ tree search. Use one term per stage, then say what an exact lookup returns for a missing key."
                   ) : jvm ? (
                     "Two locals alias one job. Its buffer points back to it. A live registry stores the job in its latest field. The method returns. Use only these strong paths."
@@ -356,11 +412,17 @@ export default function Revision({
                 </p>
                 <div className="recall-track">
                   <span>
-                    {indexing
-                      ? "Search key arrives"
-                      : jvm
-                        ? "Object lifetime"
-                        : "Browser reads URL"}
+                    {design ? "Follow the operation" : spring
+                      ? "Authenticated order request"
+                      : locks
+                        ? "Held locks and pending requests"
+                        : isolation
+                          ? "Reader and writer timeline"
+                          : indexing
+                            ? "Search key arrives"
+                            : jvm
+                              ? "Object lifetime"
+                              : "Browser reads URL"}
                   </span>
                   <ol>
                     {answers.map((v, i) => (
@@ -416,11 +478,17 @@ export default function Revision({
             ) : task === "interview" ? (
               <>
                 <h3>
-                  {indexing
-                    ? "How does an index find one order, and why might a broad query scan the table?"
-                    : jvm
-                      ? "Why can a job outlive its request, and when can its cycle be reclaimed?"
-                      : "What happens after you enter an HTTPS URL?"}
+                  {design ? design.interview : spring
+                    ? "How would you design an API that reserves stock and remains safe across a lost response?"
+                    : locks
+                      ? "How would you tell a deadlock from an ordinary lock wait in a service?"
+                      : isolation
+                        ? "Why can two identical reads inside one PostgreSQL transaction give different values?"
+                        : indexing
+                          ? "How does an index find one order, and why might a broad query scan the table?"
+                          : jvm
+                            ? "Why can a job outlive its request, and when can its cycle be reclaimed?"
+                            : "What happens after you enter an HTTPS URL?"}
                 </h3>
                 <p>
                   Write the explanation you would give an interviewer in 60–90
@@ -439,14 +507,63 @@ export default function Revision({
             ) : (
               <>
                 <h3>
-                  {indexing
-                    ? "Why does Dispatch export so many pages?"
-                    : jvm
-                      ? "The batch was cancelled. Its pages are still reachable."
-                      : "The small upload works. The large one doesn’t."}
+                  {design ? "What happens under these rules?" : spring
+                    ? "What should the shipment API do on each retry?"
+                    : locks
+                      ? "Can both dispatch workers finish?"
+                      : isolation
+                        ? "Which payment state does the reader see?"
+                        : indexing
+                          ? "Why does Dispatch export so many pages?"
+                          : jvm
+                            ? "The batch was cancelled. Its pages are still reachable."
+                            : "The small upload works. The large one doesn’t."}
                 </h3>
                 <div className="recall-trace">
-                  {indexing ? (
+                  {design ? design.trace.map((line) => <code key={line}>{line}</code>) : spring ? (
+                    <>
+                      <span>
+                        Warehouse service uses (tenant, key) and compares the
+                        full shipment command.
+                      </span>
+                      <code>
+                        Tenant A ships 2 boxes to Dock East with key Q4. It
+                        commits, but A loses the response.
+                      </code>
+                      <code>
+                        Tenant B has enough stock and sends the same command
+                        with key Q4.
+                      </code>
+                      <code>
+                        Tenant A retries key Q4 with destination Dock West. A
+                        payload mismatch maps to HTTP Conflict.
+                      </code>
+                    </>
+                  ) : locks ? (
+                    <>
+                      <span>Dispatch opens two exclusive lane locks</span>
+                      <code>X owns Amber, then requests Cobalt.</code>
+                      <code>Y owns Cobalt, then requests Amber.</code>
+                      <code>
+                        Each worker releases its held lock only after obtaining
+                        both.
+                      </code>
+                    </>
+                  ) : isolation ? (
+                    <>
+                      <span>Two sessions, initial payment state PENDING</span>
+                      <code>
+                        Reader: BEGIN REPEATABLE READ. No data statement yet.
+                      </code>
+                      <code>
+                        Writer: set PAID, COMMIT. Reader: first ordinary SELECT.
+                      </code>
+                      <code>
+                        Writer: in another transaction, set CANCELLED and
+                        ROLLBACK.
+                      </code>
+                    </>
+                  ) : indexing ? (
                     <>
                       <span>Dispatch export · nearly all rows qualify</span>
                       <code>
@@ -454,11 +571,12 @@ export default function Revision({
                         :cutoff;
                       </code>
                       <code>
-                        Index on created_at. Payloads are stored in the table
-                        and scattered across its pages.
+                        CREATE INDEX orders_by_time ON orders (created_at);
                       </code>
                       <code>
-                        The same team also imports many new orders every hour.
+                        This is the only index. Orders with nearby timestamps
+                        can sit on different pages. New orders arrive every
+                        hour.
                       </code>
                     </>
                   ) : jvm ? (
@@ -479,11 +597,17 @@ export default function Revision({
                   )}
                 </div>
                 <label>
-                  {indexing
-                    ? "Where must an index-driven plan fetch these payloads? Enter one word."
-                    : jvm
-                      ? "Which scheduler field should be unlinked? Enter its name."
-                      : "Which protocol produced the observed error? Enter its abbreviation."}
+                  {design ? design.fields[0] : spring
+                    ? "Can tenant B create its own shipment? Enter yes or no."
+                    : locks
+                      ? "Which lock is X waiting for? Enter one word."
+                      : isolation
+                        ? "What status does the first reader SELECT return? Enter one word."
+                        : indexing
+                          ? "Where must an index-driven plan fetch these payloads? Enter one word."
+                          : jvm
+                            ? "Which scheduler field should be unlinked? Enter its name."
+                            : "Which protocol produced the observed error? Enter its abbreviation."}
                   <input
                     maxLength={50}
                     value={answers[0]}
@@ -492,11 +616,17 @@ export default function Revision({
                   />
                 </label>
                 <label>
-                  {indexing
-                    ? "Do inserts also maintain this index? Enter yes or no."
-                    : jvm
-                      ? "Once unlinked, can the cycle alone keep the pages reachable? Enter yes or no."
-                      : "Does the trace alone identify which service enforced the limit? Enter yes or no."}
+                  {design ? design.fields[1] : spring
+                    ? "Which HTTP status should tenant A receive for the changed command? Enter the number."
+                    : locks
+                      ? "Can Y finish under these rules? Enter yes or no."
+                      : isolation
+                        ? "Can another ordinary SELECT see the rolled-back CANCELLED change? Enter yes or no."
+                        : indexing
+                          ? "Do inserts also maintain this index? Enter yes or no."
+                          : jvm
+                            ? "Once unlinked, can the cycle alone keep the pages reachable? Enter yes or no."
+                            : "Does the trace alone identify which service enforced the limit? Enter yes or no."}
                   <input
                     maxLength={8}
                     value={answers[1]}
@@ -505,11 +635,17 @@ export default function Revision({
                   />
                 </label>
                 <label>
-                  {indexing
-                    ? "Explain why the planner may prefer a scan for this export."
-                    : jvm
-                      ? "Explain why cancelling work and releasing ownership can differ."
-                      : "Which two records would you compare before changing a limit?"}{" "}
+                  {design ? design.fields[2] : spring
+                    ? "Explain why tenant and normalized payload both matter."
+                    : locks
+                      ? "Explain one policy change that would prevent this cycle."
+                      : isolation
+                        ? "Explain when the reader acquired its snapshot."
+                        : indexing
+                          ? "Explain why the planner may prefer a scan for this export."
+                          : jvm
+                            ? "Explain why cancelling work and releasing ownership can differ."
+                            : "Which two records would you compare before changing a limit?"}{" "}
                   (Optional, ungraded)
                   <textarea
                     maxLength={1200}

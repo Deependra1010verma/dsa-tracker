@@ -1,4 +1,5 @@
 // Server-only authored questions. Active views are explicit projections of this module.
+import { expandedPacks } from "./expanded.js";
 export const variantSeeds = [0, 1, 2] as const;
 export type VariantSeed = typeof variantSeeds[number];
 type Fixture = { input: string; output: string };
@@ -54,7 +55,7 @@ int main() {
 
 type Choice = { id: string; label: string };
 type Check = { choices: readonly Choice[]; expected: string; explanation: string; hint: string };
-type Pack = {
+export type Pack = {
   ref: string; anchor: string; label: string;
   blind: Check & { prompts: readonly [string, string, string] };
   transfer: Check & { prompt: string; samples: readonly [Fixture, Fixture, Fixture]; edgeCases: readonly Fixture[]; source: string; complexity: string };
@@ -133,6 +134,7 @@ export const challengePacks = [
       complexity: "O(nB) time and O(B) space for budget B. The transfer maximizes benefit within a budget instead of checking for an exact total.",
     },
   },
+  ...expandedPacks,
 ] satisfies Pack[];
 
 export const packForAnchor = (anchor: string) => challengePacks.find((pack) => pack.anchor === anchor);

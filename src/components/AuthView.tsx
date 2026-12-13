@@ -29,7 +29,7 @@ export function AuthView({
       <header>
         <span className="wordmark">
           <img src="/favicon.svg" alt="" />
-          DSA Tracker
+          CareerOS
         </span>
         <ThemeSwitch />
       </header>
@@ -37,12 +37,12 @@ export function AuthView({
         <section className="login-intro">
           <p className="overline">Interview preparation</p>
           <h1>
-            Your practice,
+            Your next lesson,
             <br />
             in focus.
           </h1>
           <p>
-            Work through a topic, keep the reasoning behind each solution, and
+            Trace an engineering concept, practice an interview, and
             return when it’s time to revise.
           </p>
           <div aria-hidden="true" className="binary-diagram">

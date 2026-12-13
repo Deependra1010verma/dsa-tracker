@@ -200,13 +200,14 @@ export default function IndexEpisode({
               " → " +
               model.child +
               "."
-          : active?.stopped !== undefined
-            ? "The scan reaches " +
-              active.stopped +
-              " beyond the requested key or bound."
-            : active?.matches.length
+          : (active?.matches.length
               ? "This page contributes " + active.matches.join(", ") + "."
-              : "This page contributes no matching keys.";
+              : "This page contributes no matching keys.") +
+            (active?.stopped === undefined
+              ? ""
+              : active.stopped === ("high" in query ? query.high : query.key)
+                ? " Stop at the excluded upper bound " + active.stopped + "."
+                : " Stop at " + active.stopped + ", past the search bound.");
   function page(
     id: Page,
     heading: string,
@@ -330,9 +331,9 @@ export default function IndexEpisode({
               "I0 routes by separator. Equal keys go to the right-hand interval here."
             ) : mark.startsWith("L") ? (
               <>
-                {mark} stores keys and row locators ·{" "}
+                {mark} row locators (page:slot) ·{" "}
                 {leaves[mark as keyof typeof leaves].rows
-                  .map((r) => r.key + " → " + r.page)
+                  .map((r) => r.key + " → " + r.page + ":" + r.slot)
                   .join(", ")}
               </>
             ) : (
@@ -368,8 +369,8 @@ export default function IndexEpisode({
           {frame === "result" && (
             <p>
               {plan === "index"
-                ? "This trace returns keys from leaf entries. A query projecting other columns may also visit table pages."
-                : "The scan visits all four table pages in this model. Try the index for the same query."}
+                ? "The leaves supply these IDs in order. PostgreSQL may still visit the heap to check row visibility or fetch other columns."
+                : "The scan visits all four table pages. ORDER BY sorts the matching IDs for display. Sorting work is outside the counters."}
             </p>
           )}
           {step < frames.length - 1 ? (
@@ -463,7 +464,7 @@ export default function IndexEpisode({
               <Suspense fallback={<p>Opening narration…</p>}>
                 <Narration
                   lines={[cues[cue]]}
-                  scope={cueVersion + plan + queryId + frame}
+                  scope={[cueVersion, plan, queryId, frame, cue].join("/")}
                   interrupted={interrupt}
                   stopVisual={controls.pause}
                 />

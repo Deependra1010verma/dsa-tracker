@@ -1,3 +1,4 @@
+import { assessmentBoundary, privateFiles } from "./private-assessments.ts";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -8,8 +9,9 @@ export default defineConfig({
   envDir: false,
   envPrefix: [],
   publicDir: false,
-  plugins: [react()],
+  plugins: [react(), assessmentBoundary()],
   base: "./",
-  server: { host: "127.0.0.1", port: 4176, strictPort: true },
+  server: {
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", ...privateFiles] }, host: "127.0.0.1", port: 4176, strictPort: true },
   build: { outDir: "../../dist/theory-lab", emptyOutDir: true },
 });

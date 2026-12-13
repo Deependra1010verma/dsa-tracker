@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:workspace": "node scripts/dev.mjs --workspace",
+    "dev:local": "node scripts/dev.mjs --local",
+    "local:db": "node scripts/local-db.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:demo": "node scripts/dev.mjs --demo",
     "dev:api": "tsx watch src/api/index.ts",
@@ -12,7 +15,7 @@
     "build:web": "vite build",
     "vercel-build": "npm run build",
     "start": "node dist/api/index.js",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "node --import ./tests/fixtures/test-environment.mjs --import tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.api.json",
     "lint": "oxlint --deny-warnings src api scripts tests vite.config.ts",
     "audit:catalog": "node --import tsx scripts/audit-catalog.ts",

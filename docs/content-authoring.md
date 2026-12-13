@@ -121,3 +121,23 @@ The [Graphs and Dynamic Programming evidence pilot](dsa-intelligence-backlog.md#
 5. Use native controls and text descriptions for visual state. Verify keyboard navigation, accessible names and status announcement, mobile reflow and contrast. Record which physical devices or assistive technologies were exercised.
 6. Label objective evidence, self-assessment and ungraded reflection separately. Create revision suggestions only from explicit learner actions. Never infer mastery from lesson visits.
 7. Verify same-version replay, invalid payload rejection, normal and failed persistence, backup compatibility and exact restore before shipping another durable record shape.
+
+## Hybrid visual lessons
+
+Choose the medium from the observable change a learner should understand. The V1 indexing pilot provides worked examples of an original vector cover, a six-chapter bilingual trace, an optional simulator and a visual revision sheet using one episode identity. Follow the format-selection table, source and license checks, accessibility checks and learner-approval gate before adapting another lesson. [V1 authoring workflow and bounded packs](careeros-v1-pilot.md#authoring-the-next-packs)
+
+For final sprint batches, use the generated theory concept map to locate prerequisites and published coverage. The four episode films and two Java visual lessons provide reusable definitions for narrated traces, diagrams, technical comparisons and code walkthroughs. The existing simulations and assessment routes supply experiments and independent evidence. [Batch workflow and format selection](sprint-batch-01.md#curriculum-and-authoring) · [Curriculum map](curriculum-manifest.md#careeros-theory-concept-map)
+
+### Subject visual paths
+
+Use the Java/OOP path as the model for subject-level packs. Keep stable objective IDs and prerequisite links shared with the manifest, pair shorter objectives with a diagram and a concrete misconception, and reserve the player and a scenario selector for behavior that changes over time. Verify exact outputs with the existing Java fixture runner. Link written references and existing assessment topics. [Batch 02 coverage and cases](sprint-batch-02.md#curriculum-and-visual-coverage)
+
+Database lessons use the same visual, quick revision and interview patterns. Keep statement order explicit for concurrency examples and pin the engine version. Preserve a distinction between SQL statement count, returned rows and elapsed time. Add executable assertions under the test-only database verifier or use a documented engine source when a concept has no runtime fixture. [Database path and reproduction commands](sprint-batch-03.md)
+
+For systems packs, state the simulated machine or protocol assumptions alongside each lab. Check each model using an independent arithmetic or state-transition oracle. Link existing episodes when they already teach the mechanism. Keep protected transfer keys server-side. [OS and networking examples](sprint-batch-04.md)
+
+For framework packs, pin the framework, JDK and database versions and state which examples execute. The Spring fixture asserts the same JSON statuses, outcomes and row counts used by the browser labs. Check overlap at the database boundary with a bounded wait and use fixed synthetic inputs. Keep the JVM dependencies in the test-only Maven module. [Spring verification and authoring example](sprint-batch-05.md#reproduction-and-results)
+
+For design packs, keep lab inputs and units explicit, give each model a failure scenario and link the assumptions to the decision the learner is making. The LLD fixture compares Java results with the browser trace. HLD models are checked against independent calculations or explicit failure timelines. Use the existing protected interview and rubric for open-ended reasoning. [Design models and evidence](sprint-batch-06.md#verification-and-limits)
+
+Regenerate the curriculum manifest and its lazy search index with `npm run content:manifest` after changing objective metadata. Availability reflects the learner-facing modes. The browser audit checks each route’s diagram, Quick Revision and interview prompt and verifies internal link targets. For infrastructure lessons, clearly record actual tool execution, checked deterministic models and vendor documentation as separate evidence. [DevOps authoring and integrated release checks](sprint-batch-07.md#verification-and-model-boundaries)

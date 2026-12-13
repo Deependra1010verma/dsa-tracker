@@ -1,0 +1,237 @@
+import {CasePreview} from "../CasePreview";
+import {useLessonMode} from "../useLessonMode";
+import { useConceptVisit } from "../conceptVisits";
+import { useEffect, useRef } from "react";
+import { QuickSheet } from "../film/QuickSheet";
+import { StoryDiagram } from "../film/StoryDiagram";
+import { springConcepts, springGroups } from "./content";
+import { SpringExperiment, SpringFilm } from "./Labs";
+import "./spring.css";
+
+const names: Record<string, readonly [string, string]> = {
+  "oop:classes": ["Java classes and instances", "#theory/java/oop:classes"],
+  "oop:composition": [
+    "Composition and delegation",
+    "#theory/java/oop:composition",
+  ],
+  "net:http": ["HTTP semantics and cookies", "#theory/net/net:http"],
+  "net:url": ["URLs and origins", "#theory/net/net:url"],
+  "net:timeouts": ["Network deadlines and retries", "#theory/net/net:timeouts"],
+  "db:transactions": ["Transactions and ACID", "#theory/db/db:transactions"],
+  "db:pagination": ["Stable database pagination", "#theory/db/db:pagination"],
+  "java:executors": ["Executor ownership", "#theory/java/java:executors"],
+};
+const related: Record<string, readonly [string, string]> = {
+  "spring:mvc": ["Watch The Journey of a Click", "#theory/journey/watch"],
+  "spring:repositories": [
+    "Explore Hibernate entity state",
+    "#theory/hibernate/hibernate:states",
+  ],
+  "spring:transactions": [
+    "Compare PostgreSQL isolation",
+    "#theory/isolation/watch",
+  ],
+  "spring:security-boundary": [
+    "Review Java API contracts",
+    "#theory/java/oop:interfaces",
+  ],
+  "spring:idempotency": [
+    "Compare a conditional database write",
+    "#theory/last-ticket/watch",
+  ],
+  "spring:resilience": [
+    "Diagnose a network boundary",
+    "#theory/net/net:net-interview",
+  ],
+};
+
+type Mode = "overview" | "watch" | "explore" | "quick" | "interview";
+export default function SpringPath({
+  id,
+  choose,
+  back,
+}: {
+  id: string;
+  choose: (id: string) => void;
+  back: () => void;
+}) {
+  const index = Math.max(
+    0,
+    springConcepts.findIndex((item) => item.id === id),
+  );
+  const item = springConcepts[index];
+  useConceptVisit(item.id, item.title);
+  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [item.id]);
+  const modes: readonly (readonly [Mode, string])[] = [
+    ["overview", "Visual overview"],
+    ...(item.lab
+      ? ([
+          ["watch", "Watch & Learn"],
+          ["explore", "Explore & Experiment"],
+        ] as const)
+      : []),
+    ["quick", "Quick Revision"],
+    ["interview", "Interview Mode"],
+  ];
+  return (
+    <section
+      className="java-study-path spring-path"
+      aria-label="Spring Boot and backend visual path"
+    >
+      <nav className="java-study-nav" aria-label="Spring study navigation">
+        <button className="secondary-btn" onClick={back}>
+          All episodes
+        </button>
+        <label>
+          Concept
+          <select
+            aria-label="Concept"
+            value={item.id}
+            onChange={(event) => choose(event.target.value)}
+          >
+            {springGroups.map((group) => (
+              <optgroup key={group.title} label={group.title}>
+                {group.concepts.map((concept) => (
+                  <option key={concept.id} value={concept.id}>
+                    {concept.title}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <span>
+          {index + 1} of {springConcepts.length} · Boot 3.5
+        </span>
+      </nav>
+      <h1 ref={heading} tabIndex={-1}>
+        {item.title}
+      </h1>
+      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={item.id} id={item.id}/>}
+      <nav className="film-modes" aria-label="Concept modes">
+        {modes.map(([key, label]) => (
+          <button
+            key={key}
+            aria-current={mode === key ? "page" : undefined}
+            onClick={() => setMode(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      {mode === "overview" && (
+        <article className="java-study-overview">
+          <StoryDiagram diagram={item.diagram} />
+          <p>{item.explanation}</p>
+          <details>
+            <summary>In the order service</summary>
+            <p>{item.example}</p>
+          </details>
+          <details>
+            <summary>Common mistake</summary>
+            <p>{item.mistake}</p>
+          </details>
+        </article>
+      )}
+      {mode === "watch" && item.lab && (
+        <SpringFilm
+          title={item.title}
+          lab={item.lab}
+          onExplore={() => setMode("explore")}
+        />
+      )}
+      {mode === "explore" && item.lab && (
+        <section className="spring-experiment">
+          <SpringExperiment lab={item.lab} />
+        </section>
+      )}
+      {mode === "quick" && (
+        <QuickSheet
+          title="At a glance"
+          visual={<StoryDiagram diagram={item.diagram} />}
+          distinctions={[
+            ["Explain the principle", item.explanation],
+            ["Use it in the order service", item.example],
+            ["Avoid the mistake", item.mistake],
+          ]}
+        />
+      )}
+      {mode === "interview" && (
+        <article className="java-study-overview">
+          <h2>Explain it in English</h2>
+          <p>{item.interview}</p>
+          <p>
+            Give one example and describe how you would verify the outcome. The
+            spoken response is ungraded.
+          </p>
+          <details>
+            <summary>Open self-review guide</summary>
+            <p>{item.explanation}</p>
+            <p>{item.mistake}</p>
+          </details>
+          {item.lab && (
+            <a href="#theory/recall/spring/transfer">
+              Open protected order transfer
+            </a>
+          )}
+        </article>
+      )}
+      <details className="java-study-references">
+        <summary>Prerequisites and sources</summary>
+        {item.prerequisites.length > 0 && (
+          <ul>
+            {item.prerequisites.map((prereq) => {
+              const [label, url] = names[prereq] ?? [
+                springConcepts.find((entry) => entry.id === prereq)?.title ??
+                  prereq,
+                "#theory/spring/" + prereq,
+              ];
+              return (
+                <li key={prereq}>
+                  <a href={url}>{label}</a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <ul>
+          {item.sources.map(([label, url]) => (
+            <li key={url}>
+              <a href={url}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      {related[item.id] && (
+        <nav className="spring-related" aria-label="Related lesson">
+          <a href={related[item.id][1]}>{related[item.id][0]}</a>
+        </nav>
+      )}
+      <nav
+        className="java-study-nav java-study-next"
+        aria-label="Concept sequence"
+      >
+        {index > 0 && (
+          <button
+            className="secondary-btn"
+            onClick={() => choose(springConcepts[index - 1].id)}
+          >
+            Previous concept
+          </button>
+        )}
+        {index < springConcepts.length - 1 && (
+          <button
+            className="primary-btn"
+            onClick={() => choose(springConcepts[index + 1].id)}
+          >
+            Next concept
+          </button>
+        )}
+      </nav>
+    </section>
+  );
+}

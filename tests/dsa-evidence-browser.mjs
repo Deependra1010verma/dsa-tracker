@@ -62,7 +62,10 @@ async function a11y(page, name, target) {
     assert.deepEqual(await page.evaluate(async (selector) => (await window.axe.run(selector)).violations
       .map(({ id, nodes }) => ({ id, selectors: nodes.map(({ target }) => target) })), target), []);
   }
-  if (process.env.DSA_JAVA_SCREENSHOTS) await page.screenshot({ path: process.env.DSA_JAVA_SCREENSHOTS + "/" + name });
+  if (process.env.DSA_JAVA_SCREENSHOTS) {
+    await page.locator(target).evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.screenshot({ path: process.env.DSA_JAVA_SCREENSHOTS + "/" + name });
+  }
 }
 
 try {
@@ -79,11 +82,14 @@ try {
   let summaryRequests = 0;
   page.on("request", (request) => { if (request.url().endsWith("/api/dsa-evidence/pilot")) summaryRequests++; });
   await page.goto(base);
-  await signIn(page);
+  await page.getByLabel("Username").fill("dsa-evidence-browser");
+  await page.getByLabel("Password",{exact:true}).fill(password);
+  await page.locator(".auth-form button").click();
+  await page.getByRole("button",{name:/DSA Intelligence Study overview/}).click();
   assert.equal(summaryRequests, 0);
-  await overview(page).locator("summary").focus();
+  await overview(page).locator(":scope > summary").focus();
   await page.keyboard.press("Enter");
-  await overview(page).getByText(/0 of 12 available/).waitFor();
+  await overview(page).getByText(/0 of 16 available/).waitFor();
   assert.equal(summaryRequests, 1);
   await enter(page, graph);
   await practice(page).getByRole("button", { name: "Start attempt" }).click();
@@ -116,7 +122,7 @@ try {
   await mistakes(page).getByText("Mistake labels saved.", { exact: true }).waitFor();
   await a11y(page, "pilot-graph-desktop.png", ".attempt-mistakes");
 
-  await phone.goto(base);
+  await phone.goto(base+"/#dsa");
   await signIn(phone);
   await enter(phone, graph);
   await openMistakes(phone);
@@ -180,8 +186,8 @@ try {
   await mistakes(phone).getByRole("button", { name: "Retry mistake save" }).click();
   await mistakes(phone).getByText("Mistake labels saved.", { exact: true }).waitFor();
   await phone.getByRole("button", { name: "Back to list" }).click();
-  await overview(phone).locator("summary").click();
-  await overview(phone).getByText(/2 of 12 available/).waitFor();
+  await overview(phone).locator(":scope > summary").click();
+  await overview(phone).getByText(/2 of 16 available/).waitFor();
   await overview(phone).getByLabel("Filter confirmed mistakes").selectOption("edge");
   await overview(phone).getByText(/was confirmed on 2 separate attempts/).waitFor();
   await a11y(phone, "pilot-overview-mobile.png", ".pilot-overview");
@@ -225,6 +231,7 @@ try {
     const pick = challenge(tab).getByRole("radio", { name: pattern, exact: true });
     if (tab === page) { await pick.focus(); await tab.keyboard.press("Space"); }
     else await pick.check();
+    await challenge(tab).getByLabel("Confidence before feedback (optional)").selectOption("confident");
     await challenge(tab).getByLabel("Your reasoning (optional, ungraded)").fill("Reasoning draft survives interruption.");
     if (tab === page) await tab.route("**/api/problems/*/challenges/*", (request) =>
       request.request().method() === "POST" ? request.abort("internetdisconnected") : request.continue());
@@ -259,6 +266,60 @@ try {
     await challenge(tab).getByLabel("C++ reference").waitFor();
     await a11y(tab, tab === page ? "challenge-graph-desktop.png" : "challenge-dp-mobile.png", ".dsa-challenge-lab");
   }
+  for(const [tab,layout] of [[page,"desktop"],[phone,"mobile"]]){
+    await tab.goto(base + "/#dsa");
+    await tab.reload();
+    const insights=tab.getByRole("region",{name:"DSA Intelligence overview"});
+    await insights.getByText("Tracked occurrences").waitFor();
+    await insights.getByText("Find my external practice problem",{exact:true}).click();
+    await insights.getByLabel("Problem URL").fill("https://leetcode.com/problems/number-of-islands/description/?source=test");
+    await insights.getByRole("button",{name:"Find catalog matches"}).click();
+    assert.ok(await insights.getByRole("button",{name:/Number of Islands · set/}).first().waitFor().then(()=>true));
+    const map=insights.getByText("Pattern knowledge map",{exact:true});
+    await map.click();
+    await insights.getByText("Browse sliding window",{exact:true}).click();
+    await insights.locator(".dsa-map").getByRole("button",{name:/ · set/}).first().waitFor();
+    await map.click();
+    await insights.getByText("Recognition, retention and confidence",{exact:true}).click();
+    await insights.getByText(/2 rated first-pass answers/).waitFor();
+    await a11y(tab,"intelligence-"+layout+".png",".dsa-insights");
+    await insights.getByRole("button",{name:"Open timed DSA interview"}).click();
+    const lab=tab.getByRole("region",{name:"DSA Problem Solving interview lab"});
+    await lab.getByRole("button",{name:"Start interview"}).click();
+    await lab.getByLabel("Your response",{exact:true}).fill("First clarify the input bounds.");
+    await lab.getByRole("button",{name:"Save answer"}).click();
+    await lab.getByText(/1 saved ·/).waitFor();
+    await tab.reload();
+    await lab.getByRole("heading",{name:/Question [12] of 5/}).waitFor();
+    await lab.getByLabel("Show timed checkpoints").check();
+    await lab.getByText(/Suggested checkpoint/).waitFor();
+    await a11y(tab,"interview-"+layout+".png",".interview-session");
+    await lab.getByRole("button",{name:"Finish interview",exact:true}).click();
+    await lab.getByRole("button",{name:"Complete interview"}).click();
+    await lab.getByLabel("One thing to try next time").fill("Try an empty input before coding.");
+    await lab.getByRole("button",{name:"Save reflection"}).click();
+    await lab.getByText("Try an empty input before coding.",{exact:true}).waitFor();
+    await tab.reload();
+    await lab.getByText("Try an empty input before coding.",{exact:true}).waitFor();
+  }
+  await page.goto(base+"/#dsa");
+  await page.reload();
+  await enter(page,"Koko Eating Bananas");
+  await practice(page).getByRole("button",{name:"Quick log"}).click();
+  await practice(page).getByLabel("Outcome",{exact:true}).selectOption("Unsuccessful");
+  await practice(page).getByRole("button",{name:"Record outcome"}).click();
+  await practice(page).getByText("Attempt recorded.",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Back to list"}).click();
+  await reopenLab(page);
+  if(await challenge(page).isVisible())await lab(page).getByRole("button",{name:"Back to challenge overview"}).click();
+  await lab(page).getByRole("button",{name:"Start Koko Eating Bananas challenge"}).click();
+  await challenge(page).getByRole("radio",{name:"Binary search a monotone feasibility predicate"}).check();
+  await challenge(page).getByRole("button",{name:"Submit pattern answer"}).click();
+  await challenge(page).getByRole("button",{name:"Open transfer exercise"}).click();
+  await challenge(page).getByRole("radio",{name:/Greedily fill days/}).check();
+  await challenge(page).getByLabel("Predicted integer output").fill("5");
+  await challenge(page).getByRole("button",{name:"Submit transfer answer"}).click();
+  await challenge(page).getByText(/Held-out objective evidence/).waitFor();
   assert.deepEqual(errors, []);
   console.log("Desktop and mobile passed pilot evidence, retry, refresh, conflict, session loss, filtering, linked follow-up and both challenge flows.");
 } finally {

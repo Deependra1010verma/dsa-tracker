@@ -1,0 +1,57 @@
+// Shared objective IDs and prerequisites are also consumed by the generated manifest.
+export const javaTracks = [
+  [
+    "java",
+    "Core Java",
+    25,
+    `
+types|Primitive and reference types|Distinguish stored primitives from reference values|micro|foundation||values
+scope|Variables and scope|Decide where a variable name can be used|micro|foundation|types|values
+reference-copy|Aliasing and pass by value|Predict shared mutation and parameter reassignment|trace|practical|types|values
+method-calls|Methods and return values|Trace argument binding and return values across a call|trace|foundation|scope,reference-copy|values
+null|Null and boxing|Predict a null dereference and failed unboxing|comparison|practical|types|values
+strings|String identity and equality|Choose value equality and explain interning boundaries|comparison|practical|types|strings
+string-building|Building strings|Choose a technique for constructing text incrementally|code|practical|strings|strings
+exceptions|Exception contracts|Explain propagation and checked versus unchecked exceptions|flow|practical|method-calls|exceptions
+resources|Resource ownership|Use try-with-resources and interpret suppressed exceptions|code|practical|exceptions|exceptions
+generics|Generics and wildcards|Choose a producer or consumer bound for a collection API|code|practical|types|generics
+collections|Collection selection|Select a collection from ordering and lookup requirements|comparison|practical|generics|collections
+equality|Java equality and hashing|Explain lookup failures from mutable hash keys|simulation|practical|collections|equality
+comparators|Ordering contracts|Construct a comparator that avoids overflow and handles ties|simulation|practical|collections|comparators
+views|Collection views and copies|Predict whether source modifications appear in a view|simulation|practical|collections|views
+iteration|Iteration and mutation|Choose a safe mutation strategy during traversal|simulation|practical|collections|iteration
+lambdas|Lambdas and method references|Describe the target functional interface and capture|code|practical|method-calls|lambdas
+optional|Optional at API boundaries|Model absence and reason about lazy fallback|comparison|practical|lambdas|lambdas
+streams|Stream pipelines|Trace transformations and terminal consumption|trace|practical|lambdas,collections|streams
+collectors|Aggregation and reduction|Combine records with grouping and duplicate-key handling|simulation|practical|streams|collectors
+class-loading|Bytecode and class loading|Explain source compilation and the role of class loading|flow|advanced|method-calls|jvm
+reachability|Object reachability|Trace a retained object from a live root|simulation|advanced|reference-copy|heap
+memory-model|Visibility and happens-before|Identify which synchronization actions publish writes|simulation|advanced|reference-copy|visibility
+atomicity|Atomic updates and locks|Reproduce a lost update with a controlled interleaving|simulation|advanced|memory-model|visibility
+executors|Tasks and executor ownership|Choose submission and shutdown boundaries|trace|practical|resources|executors
+cancellation|Cancellation and virtual threads|Explain cooperative interruption and workload fit|simulation|advanced|executors|executors
+`,
+  ],
+  [
+    "oop",
+    "OOPs",
+    15,
+    `
+classes|Classes and instances|Locate instance state and shared static members|comparison|foundation|java:types|records
+constructors|Construction and invariants|Construct only valid objects and explain rejection boundaries|code|practical|classes|records
+encapsulation|Access and encapsulation|Choose an access level and protect internal state|code|practical|classes|records
+records|Records and defensive copying|Explain why a record containing a mutable list can change|trace|practical|constructors|records
+interfaces|Interface contracts|Describe a stable boundary independently of its implementation|code|practical|classes|interfaces
+composition|Composition and delegation|Replace subclass coupling with a composed collaborator|comparison|practical|interfaces|interfaces
+inheritance|Inheritance and substitutability|Evaluate whether a subclass satisfies its parent contract|comparison|practical|interfaces
+dispatch|Overloading and overriding|Predict compile-time overload and runtime dispatch choices|trace|advanced|inheritance
+abstract-types|Abstract classes versus interfaces|Choose a shared-state base or contract-only boundary|comparison|practical|interfaces,inheritance
+enum-models|Enums and closed alternatives|Model an explicit finite set with state-specific behavior|code|practical|constructors|enums
+sealed-models|Sealed hierarchies|Constrain extensions and design exhaustive cases|code|advanced|interfaces|enums
+object-contracts|Equals and hashCode as object contracts|Separate logical identity from reference identity|comparison|practical|classes|equality
+dependency-direction|Dependency direction|Point policy code toward a stable dependency boundary|flow|advanced|composition
+behavior-refactor|Behavioral refactoring|Move responsibilities without breaking public behavior|story|practical|encapsulation,composition
+model-interview|Object model review|Explain invariant placement and extension trade-offs in an interview|interview|advanced|constructors,abstract-types
+`,
+  ],
+] as const;

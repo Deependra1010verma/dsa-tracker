@@ -407,3 +407,17 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
   max-inline-size:100%; padding:.45rem; border:1px solid var(--line); border-radius:6px;
   color:var(--text); background:var(--panel-2);
 }
+
+.dsa-insights {display:grid; gap:.8rem; margin:1rem 0;}
+.dsa-insights > button {justify-self:start;}
+.dsa-insights details {min-width:0; padding:.45rem 0;}
+.dsa-insights details summary {cursor:pointer; font-weight:600;}
+.dsa-totals,.dsa-map {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.7rem;}
+.dsa-totals div,.dsa-map li {padding:.65rem;border:1px solid var(--line);border-radius:.5rem;}
+.dsa-totals strong,.dsa-map small,.dsa-totals small {display:block;}
+.dsa-totals strong {font-size:1.35rem;font-variant-numeric:tabular-nums;}
+.dsa-map {list-style:none;padding:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));}
+.dsa-insights input {max-width:100%;width:24rem;display:block;margin:.4rem 0;}
+.dsa-insights button {white-space:normal;overflow-wrap:anywhere;}
+.finder-launch,.workspace-finder button,.workspace-finder input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:.45rem;padding:.55rem .7rem}.finder-launch{cursor:pointer}.finder-launch kbd{font-size:.7rem;color:var(--muted)}.workspace-finder{width:min(40rem,calc(100vw - 2rem));height:min(70vh,40rem);padding:1.2rem;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:.8rem}.workspace-finder::backdrop{background:#101c1ac9}.workspace-finder header{display:flex;align-items:center;justify-content:space-between}.workspace-finder input{width:100%;box-sizing:border-box}.finder-results{list-style:none;padding:0}.finder-results button{display:grid;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:.25rem;cursor:pointer}.finder-results small{color:var(--muted)}.session-return{padding:.4rem 0}.session-return a{color:var(--accent);font-weight:600}
+@media(max-width:650px){.finder-launch kbd{display:none}.workspace-head{flex-wrap:wrap}.finder-launch{min-height:40px}}

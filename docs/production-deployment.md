@@ -13,7 +13,8 @@ Branch and pull request Previews can deploy on the same GitHub integration. To u
 | Environment | Command or target | Database | Login and session |
 | --- | --- | --- | --- |
 | Local demo | `npm run dev` with an empty environment, or `npm run dev:demo` | In-memory sample progress, notes and review history. The dedicated command starts its own loopback API on an OS-assigned port and ignores inherited database variables. | Use **Open Demo Workspace**. The dedicated command also ignores dotenv and local login values. |
-| Local development | `npm run dev` | Set `MONGODB_URI` to a disposable development database. Leave it blank for temporary memory storage. | Use a local username and password. The launcher reads the ignored `.env`; environment variables already set in the shell take precedence. |
+| Original private workspace on a new Mac | `npm run dev:workspace` | Use the exact original Atlas or replica URI and explicit database name. A read-only preflight checks for existing curriculum and a transaction-capable topology. | Restore the original application login and previously configured signing material in an ignored server-side file. Set `DOTENV_CONFIG_PATH` explicitly to use only that file for database, login and signing settings. The default lookup retains shell precedence. |
+| Isolated development | `npm run dev` | An explicitly supplied disposable Mongo URI uses normal insert-only startup. An empty environment enables the demo. | Private development requires a database and a login pair. |
 | Automated tests | `npm test` and `npm run test:e2e` | In-memory by default. `DSA_TEST_MONGO_PORT` enables uniquely named fixture databases on loopback for `npm test`. | Test processes replace the workspace credentials with fixtures. The Vercel handler tests spawn processes with isolated environments. |
 | Vercel Preview and custom targets | Environment-scoped Vercel settings | Set `PREVIEW_MONGODB_URI` to a disposable database. The account should have access to that database only. | Set a separate preview login pair. Use a separate signing key if configured. Sessions require HTTPS. |
 | Vercel Production | Vercel Production settings | Keep the existing `MONGODB_URI` and its database name and user. | Keep the existing login pair and optional secret. Sessions require HTTPS. Sign in once after the upgrade. |
@@ -34,6 +35,9 @@ Preview and Production can both run with `NODE_ENV=production`. The API uses `VE
 | `PORT` | Standalone API and development launcher | Optional. Defaults to 4000. The development launcher configures Vite to proxy to its API's actual listener. Vercel owns its HTTP listener. |
 | `DSA_DEMO` | Local development | Optional. The dedicated demo command sets it to `1`. Ordinary development enables demo with no database URI or login values. Set `DSA_DEMO=0` to disable that default. Hosted runtimes always disable demo. |
 | `DOTENV_CONFIG_PATH` | Local development | Optional path override for the local server dotenv file. The demo and test runners isolate themselves from local dotenv. |
+| `DSA_BACKUP_MONGODB_URI`, `DSA_BACKUP_DATABASE` | Direct backup CLI | Both required for that command only. Provide explicitly to its process. |
+| `DSA_RESTORE_EMPTY` | Recovery rehearsal | Optional switch for a separate empty destination. The existing-workspace launcher refuses this switch. |
+| `MONGOD_BINARY`, `CAREEROS_LOCAL_DB_PORT`, `CAREEROS_LOCAL_DB_DIR` | Optional local replica helper | Overrides for an explicitly chosen separate replica. Atlas requires none. |
 | `DSA_TEST_MONGO_PORT`, `CHROME_PATH` | Local and CI testing | Optional disposable MongoDB port and Chromium executable override. |
 
 A Production deployment with a configured login pair can keep its credentials and signing settings. The original server also allowed access without a complete login pair. If the current deployment used that mode, set one username and one password using the existing variable names before upgrading. Phase 1 replaced browser bearer tokens with cookies, which requires a fresh sign-in. Phase 2 restored the original alias precedence so a deployment with both names populated continues using the same effective credentials. The only new app variable is the separate Preview MongoDB binding. There are no required `VITE_*` variables. Vite's frontend build loads neither dotenv files nor prefixed environment variables for browser use.
@@ -117,3 +121,21 @@ npm run workspace:backup -- apply /safe/local/workspace-v5.json PREVIEW_TOKEN
 ```
 
 Set the variables to the intended **destination** before preview and apply. Use the token from the preview for that destination. Provide a new export filename when verifying the restore. The CLI bypasses Vercel HTTP entirely. It accepts up to 32 MB and uses the same database transaction as browser recovery. The verified large round trip used 8 MB. Optional plans or cloud services are unnecessary. [Format, limits and recovery semantics](data-reliability.md) · [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+
+### Tutor session compatibility
+
+Batch 09 uses the existing authenticated workspace database and environment variables. Before an approved rollout, verify on a disposable Preview database that the `tutorsessions` collection can initialize its partial unique active-session index, create and resume a session, handle a competing edit, and restore a marked v5 backup. Keep a reader that understands `tutor-sessions-v1` with any escrowed tutor backup. A pre-tutor reader rejects snapshots containing that marker. The local verification used isolated deployment configurations. Live Vercel configuration and performance remain a separate release gate. [Batch 09 evidence](sprint-batch-09.md)
+
+### Batch 10 compatibility check
+
+- The new modules use the existing single-owner authentication and MongoDB bindings. Verify the intended workspace and database isolation for each deployment target. This change adds no mandatory secret or migration command.
+- Before an owner-approved upgrade, rehearse a marked v5 export, import preview and exact restore into an empty disposable replica. Include a confirmed plan, its tutor session, a saved interview draft, application history and a completed mock with a linked native section. Use the Batch 10 reader for exports carrying `career-workspace-v1`.
+- Check the career journal limits and ensure the account has the existing create/read/update/restore privileges for the new `careerjournals` collection. Inspect actual hosted latency and configuration only during an approved release. [Local evidence and limits](sprint-batch-10.md)
+
+## Batch 13 release candidate
+
+The corrected local daily-use path can reopen the original configured Atlas workspace. Verification used disposable loopback replicas. The owner-authorized local Atlas connection was verified after fixing credential URL encoding and selecting the existing database name. Hosted verification remains a separate step. [Mac recovery commands](../README.md#daily-study-on-a-mac) Planned tutor starts, full snapshot exports and full restores require MongoDB transactions. A stale planner should show a conflict with an option to refresh. The owner should rehearse a moved and skipped block and an interrupted planned start in an isolated Preview before authorizing an internet-facing release.
+
+Login now creates one operational `workspaceloginsessions` document with a token digest and an expiry index. Allow read, insert, delete and index creation for this collection in the intended database. Its TTL index removes expired rows. The server also checks the signed expiry on each use. Current aliases and signing configuration still apply. Previously issued cookies require one new login. Other devices keep their independent sessions after one device signs out. Application snapshots exclude operational logins.
+
+The deployment still assumes one owner per database binding. Login throttling is per process and cannot enforce a global limit across serverless replicas. Verify shared edge throttling, owner/database isolation, Preview bindings, HTTPS, operational recovery and current advisories before a hosted release. The local rehearsal grants no deployment approval.

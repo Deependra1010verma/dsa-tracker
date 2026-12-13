@@ -11,7 +11,7 @@ const only = (value: Obj, keys: string[]) => Object.keys(value).every((key) => k
 const iso = (value: unknown): value is string =>
   typeof value === "string" && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
 const startKeys = ["version", "id", "seed", "attemptId"];
-const answerKeys = ["choice", "output", "reasoning"];
+const answerKeys = ["choice", "output", "reasoning", "preAnswerConfidence"];
 const eventKeys = ["operationId", "action", ...answerKeys];
 const actions: ChallengeAction[] = ["blind-hint", "blind-answer", "open-transfer", "transfer-hint", "show-solution", "transfer-answer"];
 
@@ -27,7 +27,7 @@ export function validChallengeCommand(value: unknown): value is ChallengeCommand
   if (value.action !== "blind-answer" && value.action !== "transfer-answer") {
     return answerKeys.every((key) => !Object.hasOwn(value, key));
   }
-  return typeof value.choice === "string" && /^[a-z]{1,16}$/.test(value.choice) &&
+  return (value.preAnswerConfidence === undefined || value.preAnswerConfidence === "confident" || value.preAnswerConfidence === "uncertain") && typeof value.choice === "string" && /^[a-z]{1,16}$/.test(value.choice) &&
     (value.reasoning === undefined || (typeof value.reasoning === "string" && value.reasoning.length <= 1200)) &&
     (value.action === "blind-answer" ? value.output === undefined :
       typeof value.output === "string" && /^-?(0|[1-9]\d{0,8})$/.test(value.output));

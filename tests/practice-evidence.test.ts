@@ -8,8 +8,8 @@ import { problemSeeds } from "../src/api/seed";
 import { summarizePractice } from "../src/api/practiceEvidence";
 import { mistakeFollowUps } from "../src/utils/studyRecommendations";
 
-test("pilot entries resolve to twelve existing Set 1 occurrences and exclude URL and custom copies", () => {
-  assert.equal(new Set(pilotOccurrences.map(({ key }) => key)).size, 12);
+test("pilot entries resolve to sixteen existing Set 1 occurrences and exclude URL and custom copies", () => {
+  assert.equal(new Set(pilotOccurrences.map(({ key }) => key)).size, 16);
   for (const topic of ["graph", "dynamic-programming"]) assert.equal(pilotOccurrences.filter((row) => row.topic === topic).length, 6);
   const published = readFileSync(new URL("../docs/dsa-intelligence-backlog.md", import.meta.url), "utf8");
   for (const entry of pilotOccurrences) {
@@ -85,7 +85,7 @@ test("future provenance has a portable shape and never substitutes for a learner
   const stored = { topics: [{ _id: "topic", name: "Graph", slug: "graph" }], problems: [{
     _id: "problem", title: "Number of Islands", topic: "topic", status: "unsolved", difficulty: "Medium", tags: [],
     platformName: "LeetCode", platformUrl: "https://leetcode.com/problems/number-of-islands/", attempts: [observed],
-  }], archives: [], activities: [], notes: [], preferences: [], learning: [], interviews: [], theory: [] };
+  }], archives: [], activities: [], notes: [], tutor: [], preferences: [], learning: [], interviews: [], theory: [] };
   const snapshot = makeBackup(stored, "memory");
   assert.deepEqual(snapshot.features, ["attempt-observations-v1"]);
   assert.deepEqual(decodeBackup(snapshot, "memory"), stored);

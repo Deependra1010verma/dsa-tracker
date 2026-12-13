@@ -1,3 +1,4 @@
+import {SubjectShelf} from "./CasePreview";
 import {
   lazy,
   Suspense,
@@ -11,6 +12,12 @@ import {
   networkRef,
   jvmRef,
   indexRef,
+  isolationRef,
+  locksRef,
+  springRef,
+  lldRef,
+  hldRef,
+  devopsRef,
   type RecallEpisode,
   ticketRef,
   validPosition,
@@ -19,9 +26,42 @@ import {
   type Progress,
   type Write,
 } from "../api/theory/contract";
-import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
+import { draftSlot, localKey, readLocal, writeLocal } from "../utils/drafts";
 import { api, ApiError } from "../utils/storageUtils";
 import "./catalog.css";
+import {
+  coreLessonCatalog,
+  type CoreLessonReference,
+} from "../api/learning/coreCatalog";
+import type { LearningReference } from "../api/learning/identity";
+import { CoverArt } from "./film/CoverArt";
+const Curriculum = lazy(() => import("./Curriculum"));
+const DevopsPath = lazy(() => import("./devops/DevopsPath"));
+const DesignPath = lazy(() => import("./design/DesignPath"));
+const SpringPath = lazy(() => import("./spring/SpringPath"));
+const SystemsPath = lazy(() => import("./systems/SystemsPath"));
+const DatabasePath = lazy(() => import("./database/DatabasePath"));
+const JavaStudyPath = lazy(() => import("./java/JavaStudyPath"));
+const IndexFilm = lazy(() => import("./film/IndexFilm"));
+const IsolationExplore = lazy(() =>
+  import("./database/IsolationPlayer").then((module) => ({
+    default: module.IsolationExplore,
+  })),
+);
+const IsolationFilm = lazy(() =>
+  import("./database/IsolationPlayer").then((module) => ({
+    default: module.IsolationFilm,
+  })),
+);
+const EpisodeFilm = lazy(() => import("./film/EpisodeFilm"));
+type Mode = "watch" | "explore" | "quick";
+function modeFromHash(): Mode {
+  const [, slug, mode] = location.hash.split("/");
+  return Object.values(paths).some((path) => path === slug) &&
+    (mode === "watch" || mode === "quick")
+    ? mode
+    : "explore";
+}
 
 import type { Suggestion } from "../api/theory/recommend";
 const IndexEpisode = lazy(() => import("./indexes/IndexEpisode"));
@@ -85,6 +125,17 @@ const collection = [
     related: "Query plans and storage pages",
     minutes: "5–7 min",
   },
+  {
+    ref: isolationRef,
+    subject: "Databases",
+    title: "Same Query, Different Answer",
+    cover: "indexes",
+    cue: "Same SELECT. Why did inventory change?",
+    objective: "Compare snapshot boundaries across two PostgreSQL connections.",
+    prerequisite: "A transaction can commit or roll back",
+    related: "MVCC and visibility",
+    minutes: "4–6 min",
+  },
 ] as const;
 type Episode = (typeof collection)[number];
 const load = (signal?: AbortSignal) =>
@@ -107,49 +158,70 @@ const status = (record?: Progress) =>
       ? "In progress"
       : "Not started";
 
-function Cover({ episode }: { episode: Episode }) {
-  return (
-    <div className={"theory-cover " + episode.cover} aria-hidden="true">
-      {episode.cover === "ticket" ? (
-        <div className="theory-pass">
-          <span>Nightline Express</span>
-          <strong>14A</strong>
-          <span>Coach 02</span>
-        </div>
-      ) : episode.ref === indexRef ? (
-        <div className="heap-cover-graph">
-          <span>I0</span> → <b>L1</b>
-          <b>L2</b>
-          <b>L3</b>
-        </div>
-      ) : episode.ref === jvmRef ? (
-        <div className="heap-cover-graph">
-          <span>Registry</span> → <b>J1</b> ⇄ <b>B1</b>
-        </div>
-      ) : (
-        <div className="theory-packets">
-          <i />
-          <i />
-          <i />
-          <span>↵</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const paths = { [jvmRef]: "jvm", [indexRef]: "indexes" } as const;
+const paths = {
+  [jvmRef]: "jvm",
+  [indexRef]: "indexes",
+  [ticketRef]: "last-ticket",
+  [isolationRef]: "isolation",
+  [networkRef]: "journey",
+  [locksRef]: "locks",
+  [springRef]: "spring",
+  [lldRef]: "lld",
+  [hldRef]: "hld",
+  [devopsRef]: "devops",
+} as const;
 function episodeFromHash() {
-  return collection.find(
-    (item) =>
-      item.ref in paths &&
-      location.hash === "#theory/" + paths[item.ref as keyof typeof paths],
-  );
+  const [, slug] = location.hash.split("/");
+  return collection.find((episode) => paths[episode.ref] === slug);
+}
+function databaseFromHash() {
+  const [, segment, id] = location.hash.split("/");
+  if (segment !== "db" && segment !== "hibernate") return null;
+  return {
+    subject: segment,
+    id: id || (segment === "db" ? "db:relational" : "hibernate:entities"),
+  } as const;
+}
+const systemsStarts = { os: "os:processes", net: "net:layers" };
+const systemsTitles = { os: "Operating Systems", net: "Computer Networks" };
+function systemsFromHash() {
+  const [, subject, id] = location.hash.split("/");
+  if (subject !== "os" && subject !== "net") return null;
+  return { subject, id: id || systemsStarts[subject] } as const;
+}
+const designStarts = { lld: "lld:requirements", hld: "hld:requirements" };
+const designTitles = { lld: "Low-Level Design", hld: "High-Level Design" };
+type DesignSubject = keyof typeof designStarts;
+function designFromHash() {
+  const [, subject, id] = location.hash.split("/");
+  if (subject !== "lld" && subject !== "hld") return null;
+  return { subject, id: id || designStarts[subject] } as const;
+}
+function devopsFromHash() {
+  const [, subject, id] = location.hash.split("/");
+  return subject === "devops" ? id || "devops:git" : null;
+}
+function showCurriculumFromHash() {
+  return location.hash === "#theory/curriculum";
+}
+function springFromHash() {
+  const [, subject, id] = location.hash.split("/");
+  return subject === "spring" ? id || "spring:boot" : null;
+}
+function javaFromHash(): string | null {
+  const [, segment, id] = location.hash.split("/");
+  return segment === "java" ? id || "java:types" : null;
 }
 function recallFromHash(): RecallEpisode {
   const [, segment, subject] = location.hash.split("/");
   if (segment === "recall" && subject === "jvm") return jvmRef;
   if (segment === "recall" && subject === "indexes") return indexRef;
+  if (segment === "recall" && subject === "isolation") return isolationRef;
+  if (segment === "recall" && subject === "locks") return locksRef;
+  if (segment === "recall" && subject === "spring") return springRef;
+  if (segment === "recall" && subject === "lld") return lldRef;
+  if (segment === "recall" && subject === "hld") return hldRef;
+  if (segment === "recall" && subject === "devops") return devopsRef;
   return networkRef;
 }
 function revisionFromHash(): Activity | undefined {
@@ -165,9 +237,15 @@ function revisionFromHash(): Activity | undefined {
 
 export default function WorkspaceStudio({
   onWritten,
+  onCoreLesson,
+  onPathStudy,
+  onPathInterview,
   refresh,
 }: {
   onWritten: (subject: "core" | "collections") => void;
+  onCoreLesson: (ref: CoreLessonReference) => void;
+  onPathStudy: (ref: LearningReference, section: "Learn" | "Practice") => void;
+  onPathInterview: (ref: LearningReference) => void;
   refresh: number;
 }) {
   const [records, setRecords] = useState<Progress[]>();
@@ -177,7 +255,99 @@ export default function WorkspaceStudio({
   const [recallRef, setRecallRef] = useState(recallFromHash);
   const [suggestion, setSuggestion] = useState<Suggestion>();
   const [dismissed, setDismissed] = useState("");
-  function openEpisode(item?: Episode) {
+  const [mode, setMode] = useState(modeFromHash);
+  const [study, setStudy] = useState(javaFromHash);
+  const [designStudy, setDesignStudy] = useState(designFromHash);
+  const [recentDesign, setRecentDesign] = useState(() => ({
+    lld: readLocal<string>(localKey("lld-visual-concept")),
+    hld: readLocal<string>(localKey("hld-visual-concept")),
+  }));
+  function openDesignStudy(subject: DesignSubject, id: string) {
+    writeLocal(localKey(subject + "-visual-concept"), id);
+    setRecentDesign((previous) => ({ ...previous, [subject]: id }));
+    setDesignStudy({ subject, id });
+    history.replaceState(null, "", location.pathname + location.search + "#theory/" + subject + "/" + id);
+  }
+  const [showCurriculum, setShowCurriculum] = useState(showCurriculumFromHash);
+  const [devopsStudy, setDevopsStudy] = useState(devopsFromHash);
+  const devopsKey = localKey("devops-visual-concept");
+  const [recentDevops, setRecentDevops] = useState(() => readLocal<string>(devopsKey));
+  function openDevopsStudy(id: string) {
+    writeLocal(devopsKey, id);
+    setRecentDevops(id);
+    setDevopsStudy(id);
+    history.replaceState(null, "", location.pathname + location.search + "#theory/devops/" + id);
+  }
+  const [springStudy, setSpringStudy] = useState(springFromHash);
+  const springKey = localKey("spring-visual-concept");
+  const [recentSpring, setRecentSpring] = useState(() =>
+    readLocal<string>(springKey),
+  );
+  function openSpringStudy(id: string) {
+    writeLocal(springKey, id);
+    setRecentSpring(id);
+    setSpringStudy(id);
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#theory/spring/" + id,
+    );
+  }
+  const [systemsStudy, setSystemsStudy] = useState(systemsFromHash);
+  const [recentSystems, setRecentSystems] = useState(() => ({
+    os: readLocal<string>(localKey("os-visual-concept")),
+    net: readLocal<string>(localKey("net-visual-concept")),
+  }));
+  function openSystemsStudy(subject: "os" | "net", id: string) {
+    setRecentSystems((previous) => ({ ...previous, [subject]: id }));
+    writeLocal(localKey(subject + "-visual-concept"), id);
+    setSystemsStudy({ subject, id });
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#theory/" + subject + "/" + id,
+    );
+  }
+  const [databaseStudy, setDatabaseStudy] = useState(databaseFromHash);
+  const [recentDb, setRecentDb] = useState(() =>
+    readLocal<string>(localKey("db-visual-concept")),
+  );
+  const [recentOrm, setRecentOrm] = useState(() =>
+    readLocal<string>(localKey("hibernate-visual-concept")),
+  );
+  function openDatabaseStudy(subject: "db" | "hibernate", id: string) {
+    (subject === "db" ? setRecentDb : setRecentOrm)(id);
+    writeLocal(localKey(subject + "-visual-concept"), id);
+    setDatabaseStudy({ subject, id });
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#theory/" + subject + "/" + id,
+    );
+  }
+  const studyKey = localKey("java-visual-concept");
+  const [recentConcept, setRecentConcept] = useState(() =>
+    readLocal<string>(studyKey),
+  );
+  function openJavaStudy(id: string) {
+    setRecentConcept(id);
+    writeLocal(studyKey, id);
+    setStudy(id);
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#theory/java/" + id,
+    );
+  }
+  function openEpisode(item?: Episode, nextMode: Mode = "explore") {
+    setMode(nextMode);
+    setStudy(null);
+    setShowCurriculum(false);
+    setDevopsStudy(null);
+    setSpringStudy(null);
+    setDesignStudy(null);
+    setSystemsStudy(null);
+    setDatabaseStudy(null);
     setRevision(undefined);
     setActive(item);
     history.replaceState(
@@ -186,8 +356,10 @@ export default function WorkspaceStudio({
       location.pathname +
         location.search +
         ("#theory" +
-          (item && item.ref in paths
-            ? "/" + paths[item.ref as keyof typeof paths]
+          (item
+            ? "/" +
+              paths[item.ref] +
+              (nextMode !== "explore" ? "/" + nextMode : "")
             : "")),
     );
     if (!item) setReload((n) => n + 1);
@@ -195,8 +367,16 @@ export default function WorkspaceStudio({
   const [revision, setRevision] = useState(revisionFromHash);
   useEffect(() => {
     const navigate = () => {
+      setStudy(javaFromHash());
+      setShowCurriculum(showCurriculumFromHash());
+      setDevopsStudy(devopsFromHash());
+      setSpringStudy(springFromHash());
+      setDesignStudy(designFromHash());
+      setSystemsStudy(systemsFromHash());
+      setDatabaseStudy(databaseFromHash());
       setRevision(revisionFromHash());
       setActive(episodeFromHash());
+      setMode(modeFromHash());
       setRecallRef(recallFromHash());
       setRecords(undefined);
       setReload((n) => n + 1);
@@ -251,7 +431,13 @@ export default function WorkspaceStudio({
     if (!active) title.current?.focus();
   }, [active]);
   const olderEditions = records?.some(
-    (record) => !collection.some((item) => item.ref === record._id),
+    (record) =>
+      record._id !== locksRef &&
+      record._id !== springRef &&
+      record._id !== lldRef &&
+      record._id !== hldRef &&
+      record._id !== devopsRef &&
+      !collection.some((item) => item.ref === record._id),
   );
   const latest = records
     ?.filter(
@@ -280,6 +466,71 @@ export default function WorkspaceStudio({
       : (activities.find(
           (task) => task !== "delayed" && !visual?.attempts[task]?.exposedAt,
         ) ?? "diagram"));
+  if (showCurriculum)
+    return <Suspense fallback={<p role="status">Opening the curriculum…</p>}><Curriculum /></Suspense>;
+  if (devopsStudy)
+    return <Suspense fallback={<p role="status">Opening DevOps and Cloud…</p>}>
+      <DevopsPath key={devopsStudy} id={devopsStudy} choose={openDevopsStudy} back={() => openEpisode()} />
+    </Suspense>;
+  if (designStudy)
+    return (
+      <Suspense fallback={<p role="status">Opening design path…</p>}>
+        <DesignPath
+          key={designStudy.id}
+          {...designStudy}
+          choose={(id) => openDesignStudy(designStudy.subject, id)}
+          back={() => openEpisode()}
+        />
+      </Suspense>
+    );
+  if (springStudy)
+    return (
+      <Suspense fallback={<p role="status">Opening Spring Boot…</p>}>
+        <SpringPath
+          key={springStudy}
+          id={springStudy}
+          choose={openSpringStudy}
+          back={() => openEpisode()}
+        />
+      </Suspense>
+    );
+  if (systemsStudy)
+    return (
+      <Suspense fallback={<p role="status">Opening the visual study path…</p>}>
+        <SystemsPath
+          key={systemsStudy.id}
+          {...systemsStudy}
+          choose={openSystemsStudy}
+          back={() => openEpisode()}
+        />
+      </Suspense>
+    );
+  if (databaseStudy)
+    return (
+      <Suspense
+        fallback={<p role="status">Opening the database visual path…</p>}
+      >
+        <DatabasePath
+          key={databaseStudy.id}
+          {...databaseStudy}
+          choose={openDatabaseStudy}
+          back={() => openEpisode()}
+        />
+      </Suspense>
+    );
+  if (study)
+    return (
+      <Suspense fallback={<p role="status">Opening the Java visual path…</p>}>
+        <JavaStudyPath
+          key={study}
+          id={study}
+          choose={openJavaStudy}
+          back={() => openEpisode()}
+          onStudy={onPathStudy}
+          onInterview={onPathInterview}
+        />
+      </Suspense>
+    );
   if (revision && records)
     return (
       <Suspense fallback={<p role="status">Opening revision…</p>}>
@@ -299,28 +550,48 @@ export default function WorkspaceStudio({
       <PlayerSession
         key={active.ref}
         episode={active}
+        mode={mode}
+        onMode={(next) => openEpisode(active, next)}
+        onInterview={() =>
+          active.ref !== ticketRef && openRevision("interview", active.ref)
+        }
         initial={records?.find((record) => record._id === active.ref) ?? null}
         onSaved={received}
         onRecall={() =>
-          openRevision("diagram", active.ref === indexRef ? indexRef : jvmRef)
+          active.ref !== ticketRef && openRevision("diagram", active.ref)
         }
         onBack={() => openEpisode()}
       />
     );
   return (
     <section className="theory-catalog" aria-labelledby="theory-catalog-title">
-      <header className="theory-catalog-head">
-        <p>CareerOS Theory Studio</p>
-        <h2 id="theory-catalog-title" tabIndex={-1} ref={title}>
-          Follow the story.
-          <br />
-          Understand the system.
-        </h2>
-        <p>
-          Step through real engineering problems, make a prediction, and explain
-          what changed.
-        </p>
+      <header className="studio-feature">
+        <div className="studio-feature-copy">
+          <p>Database indexes · Illustrated episode</p>
+          <h2 id="theory-catalog-title" tabIndex={-1} ref={title}>
+            Finding One
+            <br />
+            <em>in a Million</em>
+          </h2>
+          <p>
+            One order number. Ten scattered records. Can a database find the
+            right page without opening every drawer?
+          </p>
+          <button
+            className="studio-watch"
+            disabled={!records}
+            onClick={() => openEpisode(collection[3], "watch")}
+          >
+            ▶ Watch the episode
+          </button>
+        </div>
+        <CoverArt kind="indexes" />
       </header>
+      <nav className="theory-curriculum-entry" aria-label="Curriculum discovery">
+        <a href="#theory/curriculum">Browse and search the curriculum</a>
+        <span>10 subjects · 4 guided paths</span>
+      </nav>
+      <SubjectShelf/>
       {!records && !error && <p role="status">Loading saved episodes…</p>}
       {error && (
         <p role="alert">
@@ -341,40 +612,6 @@ export default function WorkspaceStudio({
               current edition to begin a new bookmark.
             </p>
           )}
-          {suggestion && dismissed !== JSON.stringify(suggestion) && (
-            <section
-              className="theory-resume"
-              aria-label="Suggested next activity"
-            >
-              <div>
-                <small>Suggested next activity</small>
-                <h3>{suggestion.title}</h3>
-                <p>{suggestion.reason}</p>
-              </div>
-              <div>
-                <button
-                  className="secondary-btn"
-                  onClick={() =>
-                    suggestion.task && suggestion.episode !== ticketRef
-                      ? openRevision(suggestion.task, suggestion.episode)
-                      : openEpisode(
-                          collection.find(
-                            (item) => item.ref === suggestion.episode,
-                          ),
-                        )
-                  }
-                >
-                  Open suggestion
-                </button>{" "}
-                <button
-                  className="secondary-btn"
-                  onClick={() => setDismissed(JSON.stringify(suggestion))}
-                >
-                  Dismiss
-                </button>
-              </div>
-            </section>
-          )}
           {resume && latest && (
             <section className="theory-resume" aria-label="Continue learning">
               <div>
@@ -391,6 +628,12 @@ export default function WorkspaceStudio({
               >
                 Resume episode
               </button>
+              <button
+                className="secondary-btn"
+                onClick={() => openEpisode(resume, "watch")}
+              >
+                Watch from bookmark
+              </button>
             </section>
           )}
           <div className="theory-catalog-tools">
@@ -403,6 +646,11 @@ export default function WorkspaceStudio({
               >
                 {[
                   "All subjects",
+                  "Hibernate",
+                  "Operating Systems",
+                  "Spring Boot",
+                  "DevOps and Cloud",
+                  ...Object.values(designTitles),
                   ...new Set(collection.map((item) => item.subject)),
                 ].map((name) => (
                   <option key={name}>{name}</option>
@@ -420,7 +668,7 @@ export default function WorkspaceStudio({
                 const record = records.find((row) => row._id === item.ref);
                 return (
                   <article key={item.ref} className="theory-card">
-                    <Cover episode={item} />
+                    <CoverArt kind={item.cover} />
                     <div className="theory-card-copy">
                       <p className="theory-card-meta">
                         {item.subject} · {item.minutes} estimated{" "}
@@ -428,13 +676,22 @@ export default function WorkspaceStudio({
                       </p>
                       <h3>{item.title}</h3>
                       <p className="theory-story">{item.cue}</p>
-                      <p>{item.objective}</p>
-                      <dl>
-                        <dt>Before you begin</dt>
-                        <dd>{item.prerequisite}</dd>
-                        <dt>Related concepts</dt>
-                        <dd>{item.related}</dd>
-                      </dl>
+                      <details className="episode-details">
+                        <summary>Lesson details</summary>
+                        <p>{item.objective}</p>
+                        <dl>
+                          <dt>Before you begin</dt>
+                          <dd>{item.prerequisite}</dd>
+                          <dt>Related concepts</dt>
+                          <dd>{item.related}</dd>
+                        </dl>
+                      </details>
+                      <button
+                        className="primary-btn"
+                        onClick={() => openEpisode(item, "watch")}
+                      >
+                        Watch {item.title}
+                      </button>
                       <button
                         className="secondary-btn"
                         onClick={() => openEpisode(item)}
@@ -478,6 +735,172 @@ export default function WorkspaceStudio({
                 );
               })}
           </div>
+
+          {(["lld", "hld"] as const)
+            .filter((area) => subject === "All subjects" || subject === designTitles[area])
+            .map((area) => (
+              <section key={area} className="theory-java-links" aria-labelledby={"theory-" + area + "-link"}>
+                <h3 id={"theory-" + area + "-link"}>{designTitles[area]}{area === "lld" && " and Design Patterns"}</h3>
+                <button className="secondary-btn" onClick={() => openDesignStudy(area, recentDesign[area] ?? designStarts[area])}>
+                  {(recentDesign[area] ? "Continue " : "Open ") + designTitles[area]}
+                </button>
+              </section>
+            ))}
+          {(subject === "All subjects" || subject === "DevOps and Cloud") && (
+            <section className="theory-java-links" aria-labelledby="theory-devops-link">
+              <h3 id="theory-devops-link">DevOps and Cloud</h3>
+              <button className="secondary-btn" onClick={() => openDevopsStudy(recentDevops ?? "devops:git")}>
+                {recentDevops ? "Continue DevOps and Cloud" : "Open DevOps and Cloud"}
+              </button>
+            </section>
+          )}
+          {(subject === "All subjects" || subject === "Spring Boot") && (
+            <section
+              className="theory-java-links"
+              aria-labelledby="theory-spring-link"
+            >
+              <h3 id="theory-spring-link">
+                Spring Boot and Backend Engineering
+              </h3>
+              <button
+                className="secondary-btn"
+                onClick={() => openSpringStudy(recentSpring ?? "spring:boot")}
+              >
+                {recentSpring ? "Continue Spring Boot" : "Open Spring Boot"}
+              </button>
+            </section>
+          )}
+          {(subject === "All subjects" ||
+            subject === "Operating Systems" ||
+            subject === "Networking") && (
+            <section
+              className="theory-java-links"
+              aria-labelledby="theory-systems-links"
+            >
+              <h3 id="theory-systems-links">Systems and networking</h3>
+              {(["os", "net"] as const)
+                .filter(
+                  (area) =>
+                    subject === "All subjects" ||
+                    subject ===
+                      (area === "os" ? "Operating Systems" : "Networking"),
+                )
+                .map((area) => (
+                  <button
+                    className="secondary-btn"
+                    key={area}
+                    onClick={() =>
+                      openSystemsStudy(
+                        area,
+                        recentSystems[area] ?? systemsStarts[area],
+                      )
+                    }
+                  >
+                    {recentSystems[area] ? "Continue " : "Open "}
+                    {systemsTitles[area]}
+                  </button>
+                ))}
+            </section>
+          )}
+          {(subject === "All subjects" ||
+            subject === "Databases" ||
+            subject === "Hibernate") && (
+            <section
+              className="theory-java-links"
+              aria-labelledby="theory-data-links-title"
+            >
+              <h3 id="theory-data-links-title">Database learning paths</h3>
+              {subject !== "Hibernate" && (
+                <button
+                  className="primary-btn"
+                  onClick={() =>
+                    openDatabaseStudy("db", recentDb ?? "db:relational")
+                  }
+                >
+                  {recentDb ? "Continue DBMS and SQL" : "Open DBMS and SQL"}
+                </button>
+              )}
+              {subject !== "Databases" && (
+                <button
+                  className="secondary-btn"
+                  onClick={() =>
+                    openDatabaseStudy(
+                      "hibernate",
+                      recentOrm ?? "hibernate:entities",
+                    )
+                  }
+                >
+                  {recentOrm
+                    ? "Continue Hibernate and ORM"
+                    : "Open Hibernate and ORM"}
+                </button>
+              )}
+            </section>
+          )}
+          {(subject === "All subjects" || subject === "Core Java") && (
+            <section
+              className="theory-java-links"
+              aria-labelledby="theory-java-links-title"
+            >
+              <h3 id="theory-java-links-title">Core Java and OOPs</h3>
+              <button
+                className="primary-btn"
+                onClick={() => openJavaStudy(recentConcept ?? "java:types")}
+              >
+                {recentConcept
+                  ? "Continue Java visual path"
+                  : "Open Java visual path"}
+              </button>
+              {(
+                [
+                  [coreLessonCatalog.values.ref, "One order, two names"],
+                  [coreLessonCatalog.records.ref, "Freeze an order snapshot"],
+                ] as const
+              ).map(([ref, title]) => (
+                <button
+                  className="secondary-btn"
+                  key={ref}
+                  onClick={() => onCoreLesson(ref)}
+                >
+                  {title}
+                </button>
+              ))}
+            </section>
+          )}
+          {suggestion && dismissed !== JSON.stringify(suggestion) && (
+            <section
+              className="theory-resume"
+              aria-label="Suggested next activity"
+            >
+              <div>
+                <small>Suggested next activity</small>
+                <h3>{suggestion.title}</h3>
+                <p>{suggestion.reason}</p>
+              </div>
+              <div>
+                <button
+                  className="secondary-btn"
+                  onClick={() =>
+                    suggestion.task && suggestion.episode !== ticketRef
+                      ? openRevision(suggestion.task, suggestion.episode)
+                      : openEpisode(
+                          collection.find(
+                            (item) => item.ref === suggestion.episode,
+                          ),
+                        )
+                  }
+                >
+                  Open suggestion
+                </button>{" "}
+                <button
+                  className="secondary-btn"
+                  onClick={() => setDismissed(JSON.stringify(suggestion))}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </section>
+          )}
         </>
       )}
       <section className="theory-written">
@@ -500,12 +923,18 @@ export default function WorkspaceStudio({
 
 function PlayerSession({
   episode,
+  mode,
+  onMode,
+  onInterview,
   initial,
   onSaved,
   onBack,
   onRecall,
 }: {
   onRecall: () => void;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+  onInterview: () => void;
   episode: Episode;
   initial: Progress | null;
   onSaved: (record: Progress) => void;
@@ -642,11 +1071,168 @@ function PlayerSession({
         ? HeapEpisode
         : episode.ref === indexRef
           ? IndexEpisode
-          : Network;
+          : episode.ref === isolationRef
+            ? IsolationExplore
+            : Network;
   const blocked = busy || !!local.pending;
   const reloadComparison = conflict && !!notice;
+  const immersive = mode !== "explore";
+  function changeMode(
+    next: Mode,
+    start: Position | null = position ?? openingAt,
+  ) {
+    if (next === mode) return;
+    setOpeningAt(start);
+    onMode(next);
+  }
+  const saveControls = (
+    <div className="theory-save" aria-label="Progress controls">
+      <button
+        className="primary-btn"
+        disabled={blocked || !position}
+        onClick={() => position && save({ position })}
+      >
+        Save progress
+      </button>
+      {position && canFinish(episode.ref, position) && !record?.completedAt && (
+        <button
+          className="secondary-btn"
+          disabled={blocked}
+          onClick={() => save({ position, finish: true })}
+        >
+          Mark episode complete
+        </button>
+      )}
+      {record?.position && !reset && (
+        <button
+          className="secondary-btn"
+          disabled={blocked}
+          onClick={() => setReset(true)}
+        >
+          Reset bookmark
+        </button>
+      )}
+      {reset && (
+        <div>
+          <p>
+            Reset the saved position. Your recall drafts, completion and answer
+            exposure will be kept.
+          </p>
+          <button
+            className="secondary-btn"
+            disabled={blocked}
+            onClick={() => {
+              setReset(false);
+              save({ position: null });
+            }}
+          >
+            Confirm reset
+          </button>{" "}
+          <button className="secondary-btn" onClick={() => setReset(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
+      {incompatible && (
+        <p role="status">
+          The saved scene is unavailable in this edition. The episode opened
+          from its beginning.
+        </p>
+      )}
+      {busy && <p role="status">Saving or checking progress…</p>}
+      {notice && (
+        <p role="status">
+          {immersive &&
+          notice === "Progress saved." &&
+          record?.position &&
+          position &&
+          (record.position.frame !== position.frame ||
+            record.position.scene !== position.scene ||
+            record.position.scenario !== position.scenario)
+            ? "The bookmark is saved at an earlier chapter."
+            : notice}
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {storageWarning && (
+        <p role="alert">
+          Browser draft storage is unavailable. Keep this tab open until the
+          server confirms the save.
+        </p>
+      )}
+      {Object.keys(local.recall).length > 0 && !local.pending && (
+        <p>Recall edits are on this device. Save to sync them.</p>
+      )}
+      {local.pending && !busy && !conflict && (
+        <button
+          className="secondary-btn"
+          onClick={() => void send(local.pending!, local)}
+        >
+          Retry saved draft
+        </button>
+      )}
+      {conflict && !reloadComparison && (
+        <button
+          className="secondary-btn"
+          disabled={busy}
+          onClick={() => void compare()}
+        >
+          Compare saved progress
+        </button>
+      )}
+      {reloadComparison && (
+        <div className="theory-conflict">
+          <p>
+            Server bookmark ·{" "}
+            {record?.position
+              ? record.position.scene + " / " + record.position.frame
+              : "No bookmark"}
+          </p>
+          <p>
+            Your pending bookmark ·{" "}
+            {local.pending?.change.position
+              ? local.pending.change.position.scene +
+                " / " +
+                local.pending.change.position.frame
+              : "No new bookmark"}
+          </p>
+          {Object.keys(local.pending?.change.recall ?? {}).length > 0 && (
+            <details>
+              <summary>Compare recall edits</summary>
+              {Object.entries(local.pending?.change.recall ?? {}).map(
+                ([id, value]) => (
+                  <div key={id}>
+                    <strong>{id}</strong>
+                    <p>Saved answer · {record?.recall[id] || "Empty"}</p>
+                    <p>Pending answer · {value || "Empty"}</p>
+                  </div>
+                ),
+              )}
+            </details>
+          )}
+          <button
+            className="secondary-btn"
+            disabled={busy}
+            onClick={() => resolve(true)}
+          >
+            Keep my edits
+          </button>{" "}
+          <button
+            className="secondary-btn"
+            disabled={busy}
+            onClick={() => resolve(false)}
+          >
+            Use saved version
+          </button>
+        </div>
+      )}
+    </div>
+  );
   return (
-    <section className="theory-session" aria-label={episode.title}>
+    <section
+      className={"theory-session" + (immersive ? " film-session" : "")}
+      aria-label={episode.title}
+    >
       <header className="theory-player-bar">
         <button className="secondary-btn" onClick={onBack}>
           All episodes
@@ -659,185 +1245,137 @@ function PlayerSession({
               : "Private viewing progress"}
           </span>
         </div>
-        <button
-          className="secondary-btn"
-          disabled={blocked || !position}
-          onClick={() => position && save({ position }, true)}
-        >
-          Save and exit
-        </button>
+        {mode !== "quick" && (
+          <button
+            className="secondary-btn"
+            disabled={blocked || !position}
+            onClick={() => position && save({ position }, true)}
+          >
+            Save and exit
+          </button>
+        )}
       </header>
-      <div className="theory-save" aria-label="Progress controls">
-        <button
-          className="primary-btn"
-          disabled={blocked || !position}
-          onClick={() => position && save({ position })}
-        >
-          Save progress
-        </button>
-        {position &&
-          canFinish(episode.ref, position) &&
-          !record?.completedAt && (
-            <button
-              className="secondary-btn"
-              disabled={blocked}
-              onClick={() => save({ position, finish: true })}
-            >
-              Mark episode complete
-            </button>
-          )}
-        {record?.position && !reset && (
+      {!immersive && saveControls}
+      <nav className="film-modes" aria-label="Learning modes">
+        {(
+          [
+            ["watch", "Watch & Learn"],
+            ["explore", "Explore & Experiment"],
+            ["quick", "Quick Revision"],
+          ] as const
+        ).map(([value, label]) => (
           <button
-            className="secondary-btn"
+            key={value}
+            aria-current={value === mode ? "page" : undefined}
             disabled={blocked}
-            onClick={() => setReset(true)}
+            onClick={() => changeMode(value)}
           >
-            Reset bookmark
+            {label}
+          </button>
+        ))}
+        {episode.ref !== ticketRef && (
+          <button disabled={blocked} onClick={onInterview}>
+            Interview Mode
           </button>
         )}
-        {reset && (
-          <div>
-            <p>
-              Reset the saved position. Your recall drafts, completion and
-              answer exposure will be kept.
-            </p>
-            <button
-              className="secondary-btn"
-              disabled={blocked}
-              onClick={() => {
-                setReset(false);
-                save({ position: null });
-              }}
-            >
-              Confirm reset
-            </button>{" "}
-            <button className="secondary-btn" onClick={() => setReset(false)}>
-              Cancel
-            </button>
-          </div>
-        )}
-        {incompatible && (
-          <p role="status">
-            The saved scene is unavailable in this edition. The episode opened
-            from its beginning.
-          </p>
-        )}
-        {busy && <p role="status">Saving or checking progress…</p>}
-        {notice && <p role="status">{notice}</p>}
-        {error && <p role="alert">{error}</p>}
-        {storageWarning && (
-          <p role="alert">
-            Browser draft storage is unavailable. Keep this tab open until the
-            server confirms the save.
-          </p>
-        )}
-        {Object.keys(local.recall).length > 0 && !local.pending && (
-          <p>Recall edits are on this device. Save to sync them.</p>
-        )}
-        {local.pending && !busy && !conflict && (
-          <button
-            className="secondary-btn"
-            onClick={() => void send(local.pending!, local)}
-          >
-            Retry saved draft
-          </button>
-        )}
-        {conflict && !reloadComparison && (
-          <button
-            className="secondary-btn"
-            disabled={busy}
-            onClick={() => void compare()}
-          >
-            Compare saved progress
-          </button>
-        )}
-        {reloadComparison && (
-          <div className="theory-conflict">
-            <p>
-              Server bookmark ·{" "}
-              {record?.position
-                ? record.position.scene + " / " + record.position.frame
-                : "No bookmark"}
-            </p>
-            <p>
-              Your pending bookmark ·{" "}
-              {local.pending?.change.position
-                ? local.pending.change.position.scene +
-                  " / " +
-                  local.pending.change.position.frame
-                : "No new bookmark"}
-            </p>
-            {Object.keys(local.pending?.change.recall ?? {}).length > 0 && (
-              <details>
-                <summary>Compare recall edits</summary>
-                {Object.entries(local.pending?.change.recall ?? {}).map(
-                  ([id, value]) => (
-                    <div key={id}>
-                      <strong>{id}</strong>
-                      <p>Saved answer · {record?.recall[id] || "Empty"}</p>
-                      <p>Pending answer · {value || "Empty"}</p>
-                    </div>
-                  ),
-                )}
-              </details>
-            )}
-            <button
-              className="secondary-btn"
-              disabled={busy}
-              onClick={() => resolve(true)}
-            >
-              Keep my edits
-            </button>{" "}
-            <button
-              className="secondary-btn"
-              disabled={busy}
-              onClick={() => resolve(false)}
-            >
-              Use saved version
-            </button>
-          </div>
-        )}
-      </div>
+      </nav>
       <fieldset className="theory-player-field" disabled={blocked}>
         <legend className="theory-sr">Episode controls and practice</legend>
-        <div className="theory-studio">
+        <div className={immersive ? "film-surface" : "theory-studio"}>
           <Suspense fallback={<p role="status">Opening the episode…</p>}>
-            <Player
-              key={mounted}
-              onRecall={onRecall}
-              practice={{
-                initial: openingAt,
-                recall: { ...record?.recall, ...local.recall },
-                predictions: record?.predictions ?? {},
-                recallExposed: !!record?.recallExposedAt,
-                onPosition,
-                onRecall: (id, value) => {
-                  setNotice("");
-                  retain({
-                    ...local,
-                    recall: { ...local.recall, [id]: value },
-                  });
-                },
-                onPredict: (id, choice) => {
-                  if (position) save({ position, prediction: { id, choice } });
-                },
-                onRevealRecall: () => {
-                  if (position) save({ position, revealRecall: true });
-                },
-              }}
-            />
+            {immersive ? (
+              episode.ref === isolationRef ? (
+                <IsolationFilm
+                  key={mounted + mode}
+                  initial={openingAt}
+                  quick={mode === "quick"}
+                  onPosition={onPosition}
+                  onExplore={() => changeMode("explore")}
+                  onRecall={onRecall}
+                />
+              ) : episode.ref === indexRef ? (
+                <IndexFilm
+                  key={mounted + mode}
+                  initial={openingAt}
+                  quick={mode === "quick"}
+                  onPosition={onPosition}
+                  onExplore={() =>
+                    changeMode("explore", {
+                      scene: "index",
+                      scenario: "gap",
+                      frame: "intro",
+                    })
+                  }
+                  onRecall={onRecall}
+                />
+              ) : (
+                <EpisodeFilm
+                  id={episode.ref}
+                  title={episode.title}
+                  subject={episode.subject}
+                  key={mounted + mode}
+                  initial={openingAt}
+                  quick={mode === "quick"}
+                  onPosition={onPosition}
+                  onExplore={() =>
+                    changeMode(
+                      "explore",
+                      episode.ref === ticketRef
+                        ? { scene: "race", scenario: "B", frame: "start" }
+                        : episode.ref === networkRef
+                          ? { scene: "trace", scenario: "warm", frame: "url" }
+                          : {
+                              scene: "trace",
+                              scenario: "local",
+                              frame: "empty",
+                            },
+                    )
+                  }
+                  onRecall={onRecall}
+                />
+              )
+            ) : (
+              <Player
+                key={mounted}
+                onRecall={onRecall}
+                practice={{
+                  initial: openingAt,
+                  recall: { ...record?.recall, ...local.recall },
+                  predictions: record?.predictions ?? {},
+                  recallExposed: !!record?.recallExposedAt,
+                  onPosition,
+                  onRecall: (id, value) => {
+                    setNotice("");
+                    retain({
+                      ...local,
+                      recall: { ...local.recall, [id]: value },
+                    });
+                  },
+                  onPredict: (id, choice) => {
+                    if (position)
+                      save({ position, prediction: { id, choice } });
+                  },
+                  onRevealRecall: () => {
+                    if (position) save({ position, revealRecall: true });
+                  },
+                }}
+              />
+            )}
           </Suspense>
         </div>
       </fieldset>
-      <div className="theory-bottom-actions">
-        <button
-          className="secondary-btn"
-          disabled={blocked || !position}
-          onClick={() => position && save({ position }, true)}
-        >
-          Save and return to episodes
-        </button>
-      </div>
+      {immersive && (mode === "watch" || !!local.pending) && saveControls}
+      {!immersive && (
+        <div className="theory-bottom-actions">
+          <button
+            className="secondary-btn"
+            disabled={blocked || !position}
+            onClick={() => position && save({ position }, true)}
+          >
+            Save and return to episodes
+          </button>
+        </div>
+      )}
     </section>
   );
 }

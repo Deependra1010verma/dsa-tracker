@@ -2,7 +2,7 @@
 export type ChallengeAction = "blind-hint" | "blind-answer" | "open-transfer" | "transfer-hint" | "show-solution" | "transfer-answer";
 export type ChallengeCommand = {
   operationId: string; revision: number; action: ChallengeAction;
-  choice?: string; output?: string; reasoning?: string;
+  preAnswerConfidence?: "confident" | "uncertain"; choice?: string; output?: string; reasoning?: string;
 };
 export type ChallengeStage = "blind" | "ready" | "transfer" | "complete";
 export type ChallengeSummary = {

@@ -42,7 +42,7 @@ export const table = {
 export type TablePage = keyof typeof table;
 export const tableIds = Object.keys(table) as TablePage[];
 export type Leaf = "L1" | "L2" | "L3";
-type Entry = { key: number; page: TablePage };
+type Entry = { key: number; page: TablePage; slot: number };
 export const root = {
   id: "I0",
   separators: [50, 73],
@@ -51,26 +51,26 @@ export const root = {
 export const leaves: Record<Leaf, { rows: Entry[]; next?: Leaf }> = {
   L1: {
     rows: [
-      { key: 12, page: "T0" },
-      { key: 25, page: "T1" },
-      { key: 33, page: "T3" },
-      { key: 42, page: "T2" },
+      { key: 12, page: "T0", slot: 2 },
+      { key: 25, page: "T1", slot: 3 },
+      { key: 33, page: "T3", slot: 1 },
+      { key: 42, page: "T2", slot: 1 },
     ],
     next: "L2",
   },
   L2: {
     rows: [
-      { key: 50, page: "T1" },
-      { key: 60, page: "T2" },
-      { key: 65, page: "T0" },
+      { key: 50, page: "T1", slot: 1 },
+      { key: 60, page: "T2", slot: 3 },
+      { key: 65, page: "T0", slot: 3 },
     ],
     next: "L3",
   },
   L3: {
     rows: [
-      { key: 73, page: "T0" },
-      { key: 84, page: "T2" },
-      { key: 96, page: "T1" },
+      { key: 73, page: "T0", slot: 1 },
+      { key: 84, page: "T2", slot: 2 },
+      { key: 96, page: "T1", slot: 2 },
     ],
   },
 };

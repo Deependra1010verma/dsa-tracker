@@ -1,0 +1,147 @@
+.tutor {
+  max-width: 64rem;
+  display: grid;
+  gap: 1rem;
+  margin: 1rem auto 3rem;
+  color: var(--text);
+}
+.tutor-controls,
+.tutor-next,
+.tutor-plan,
+.tutor-summary {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(1rem, 2.4vw, 1.7rem);
+  min-width: 0;
+}
+.tutor-controls,
+.tutor-selects,
+.tutor-actions {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.tutor-controls legend,
+.tutor-meta,
+.tutor-plan small {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.tutor label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.tutor label,
+.tutor select,
+.tutor input {
+  max-width: 100%;
+  min-width: 0;
+}
+.tutor-controls details {
+  align-self: center;
+}
+.tutor-selects {
+  margin-top: 1rem;
+}
+.tutor-intent {
+  justify-self: start;
+}
+.tutor summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tutor-next {
+  border-left: 4px solid var(--accent);
+  background: var(--panel);
+}
+.tutor-next h2 {
+  margin: 0.5rem 0;
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
+  line-height: 1.25;
+}
+.tutor-next p {
+  max-width: 72ch;
+  line-height: 1.55;
+}
+.tutor-actions {
+  margin-top: 0.9rem;
+  align-items: center;
+}
+.tutor button {
+  white-space: normal;
+}
+.tutor dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.55rem;
+}
+.tutor dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tutor-plan ol {
+  padding-inline-start: 1.5rem;
+}
+.tutor-plan li {
+  border-bottom: 1px solid var(--line);
+  padding: 0.8rem 0.25rem;
+}
+.tutor-plan small {
+  display: block;
+  margin: 0.25rem 0;
+}
+@media (max-width: 600px) {
+  .tutor-controls label,
+  .tutor-controls details {
+    width: 100%;
+  }
+  .tutor dl {
+    display: block;
+  }
+  .tutor dd {
+    margin-bottom: 0.55rem;
+  }
+  .tutor-actions button {
+    min-height: 40px;
+  }
+}
+.tutor {
+  width: 100%;
+}
+.tutor button:not(.primary-btn),
+.tutor select,
+.tutor input {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+.tutor button:not(:disabled),
+.tutor select {
+  cursor: pointer;
+}
+.tutor button:disabled {
+  opacity: 0.65;
+}
+.tutor-next {
+  background: var(--panel);
+  padding-block: clamp(1.25rem, 3vw, 2.2rem);
+}
+.tutor-preview svg {
+  display: block;
+  width: min(100%, 25rem);
+  height: auto;
+  margin: 0.5rem 0;
+  background: #f7f2e7;
+  border-radius: 8px;
+}
+.tutor-preview {
+  margin-bottom: 0.65rem;
+}
+.tutor .tutor-next h2{font:500 clamp(1.65rem,3.1vw,2.65rem)/1.12 Georgia,serif;letter-spacing:-.025em}.tutor nav a{color:var(--accent)}.tutor .tutor-plan li::marker{color:var(--muted);font-variant-numeric:tabular-nums}

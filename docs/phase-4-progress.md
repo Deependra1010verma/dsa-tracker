@@ -319,3 +319,81 @@ Five Chromium runs used the same settings as 4G, with a cold browser cache at th
 The dedicated indexing chunk adds 5,444 bytes of JS and 1,334 bytes of CSS at gzip level 9. Login JS changed 67,823 → 67,825 bytes and eager workspace JS 50,314 → 50,313 bytes. Optional catalog JS plus CSS rose 6,917 → 7,424 bytes. The lazy revision JS rose 4,970 → 5,636 bytes. The episode shares the opt-in narrator and carries no audio assets. This run does not measure query speed, real disk reads or educational outcomes.
 
 The model omits live planner behavior, storage timings, page splits in motion and collector-style telemetry. Physical-device and human screen-reader accessibility, naturalness of narration, real learner outcomes and delayed retention remain pending. The independent Astra review is the next gate. Follow it with the bounded PostgreSQL isolation episode. Phase 3D.3, confidence calibration, DSA interview simulation and optional local C++ execution remain tracked separately. [Audit prompt](theory-indexing.md#independent-audit-packet) · [Transaction-isolation plan](theory-learning-architecture.md#phase-4h1-indexing-episode)
+
+## 4H.2 · Independent indexing audit
+
+**Technical gate — PASS for the next local database episode. Educational effectiveness awaits learner observation.** The clean 4H.1 baseline reproduced 141 passing tests. The audit corrected a false recall miss for I0, an over-cued dispatch question and recommendation, an incomplete range stopping explanation, omitted sort and visibility qualifications, page-only row locators, and narration that could continue the wrong cue after a prediction. No durable record schema changed. [Severity-ranked findings, reproductions and release evidence](phase-4h2-audit.md)
+
+The final disposable suite passed 144/144 with zero skips. An independent SQL engine checked 2,328 queries against both paths; separate fixtures checked all nine inspection sequences. Desktop and emulated mobile recovery, both narration languages, exact backup restore and late failure rollback passed. Five local Chrome runs measured 363.0 ms to the index, 62.9 ms for the first page step and 128.4 ms to confirm the bookmark. The index episode added 122 gzip bytes versus 4H.1. [Desktop stopping boundary](images/phase-4h2/excluded-bound-desktop.png) · [Mobile row locator](images/phase-4h2/cached-leaf-mobile.png)
+
+**Next implementation — 4H.3, PostgreSQL 17 transaction isolation.** Use two disposable connections and a deterministic reader → writer commit → reader sequence, then contrast Read Committed and Repeatable Read. The supplied audit used the previously reserved 4H.2 number. Physical-device and screen-reader checks, learner retention and voluntary exploration remain open. Phase 3D.3 and the deferred DSA evidence, calibration, interview and local execution work remain separately tracked. [Exact bounded prompt](phase-4h2-audit.md#next-bounded-codex-prompt) · [DSA backlog](dsa-intelligence-backlog.md)
+
+## CareerOS V1 · Hybrid learning pilot
+
+The primary learner reported that the four technically verified episodes did not motivate study. **Phase 4H.3 is paused pending direct approval of the new experience.** The catalog now offers illustrated discovery and the indexing episode has a continuous six-chapter film, a linked simulator, a visual revision sheet and a route into the existing protected interview. Watch and Explore share the existing v5 episode bookmark. The pilot adds no durable record type.
+
+December 12–13 release work centers on the local experience, explicit learner feedback and one bounded correction. The local suite passed 145/145 with a disposable database. All 22 Java lessons, both interview curricula and the separate DSA roadmap remain in scope for regression. [Local demo](http://127.0.0.1:4186/#theory/indexes/watch) · [Screenshots, verification, two-day decision and next prompt](careeros-v1-pilot.md)
+
+### V1 playback follow-up
+
+The learner reviewed the indexing pilot positively and requested adjustable speed. The shared Watch & Learn clock now drives seven speeds, seek, keyboard skips and chapter transitions. Native narration is chapter-aligned and can pause until the next cue after transport changes. Speed is stored per browser and workspace. [Playback behavior and next Core Java pack](careeros-v1-pilot.md#playback-controls)
+
+## Final completion sprint · Batch 01
+
+All four original episodes have Watch and Quick Revision presentations with links to their verified simulations. The two Core Java visual lessons reuse the player and the original Java practice and interview routes. The curriculum manifest tracks 215 objectives, with 44 mapped to reviewed local material and 171 planned. The next sprint batch completes Core Java and OOPs coverage. [Batch 01 routes, authoring and next brief](sprint-batch-01.md)
+
+## Final completion sprint · Batch 02
+
+The visual path covers all 25 Core Java and 15 OOPs objectives. Six previously unmapped OOP concepts are now taught through diagrams, explanations and interview practice. Four narrated walkthroughs pair with runnable Java 21 scenarios. The wider manifest now maps 50 of 215 objectives to reviewed material. [Coverage, local routes and Batch 03 brief](sprint-batch-02.md)
+
+## Final completion sprint · Batch 03
+
+DBMS and SQL covers all 25 objectives and Hibernate covers all 15. Four focused experiments add join provenance, PostgreSQL isolation, Hibernate entity lifecycle and measured SQL request counts. The isolation episode uses the existing authenticated evidence and backup v5 contracts. [Batch 03 verification and next operating systems and networking brief](sprint-batch-03.md)
+
+## Final completion sprint · Batch 04
+
+The OS and networks paths cover all 40 objectives with visual teaching material. Four guided labs cover CPU scheduling, address translation, lock ordering and network diagnosis. The network path reuses Journey traces and protected review, and the lock lab adds a separate protected transfer edition in backup v5. The wider manifest now maps 120 of 215 objectives to reviewed local material. [Verification and Batch 05 brief](sprint-batch-04.md)
+
+## Final completion sprint · Batch 05
+
+Spring Boot covers all 30 objectives with diagrams, engineering examples, Quick Revision and interview practice. Four narrated labs cover request dispatch, rejection, rollback and concurrent retries. Eight Spring fixture tests passed on JDK 21 and disposable PostgreSQL. All 160 application regressions passed, including v5 restoration of the new protected order-service edition. The theory map now has 150 of 215 reviewed objectives. [Local lessons, browser and fixture evidence, and Batch 06 brief](sprint-batch-05.md)
+
+## Final completion sprint · Batch 06
+
+Low-Level Design covers 20 objectives and High-Level Design covers 25. Six narrated labs use verified Java or bounded deterministic models. Two protected design interview editions use the existing recovery and backup v5 contracts. The theory map has 195 of 215 reviewed objectives. [Local lessons, evidence and Batch 07 brief](sprint-batch-06.md)
+
+## Final completion sprint · Batch 07
+
+DevOps and Cloud covers all 20 objectives. The complete Theory Studio map has 215 reviewed visual objectives, 26 Watch and Explore routes, 215 Quick Revision diagrams and 215 interview prompts. A searchable index provides ten subject filters, four learning paths and browser-local continuation. The isolated Git and JDK fixture passed, the existing Spring fixture passed eight tests, and the disposable application regression suite passed 174/174. [Coverage, technical and browser evidence, and Batch 08 acceptance gates](sprint-batch-07.md)
+
+## Final completion sprint · Batch 08
+
+DSA Intelligence is locally verified across 938 catalog occurrences, 23 navigable families, 16 enhanced logging occurrences and ten protected recognition/transfer pairs. Four timed interview cases use the existing interview and v5 recovery contracts. Calibration counts explicit first-pass predictions. Manual URL matching is the approved product path for external practice. Local verification passed 179 application tests and 52 C++17 fixture runs. [Coverage matrix, screenshots, integration decisions and exact Batch 09 prompt](sprint-batch-08.md)
+
+## Final completion sprint · Batch 09
+
+The authenticated study tutor now plans a time-bounded session across DSA, Java, Theory Studio and interviews. It offers evidence-linked reasons, alternatives, scheduled recall, voluntary prerequisites, device-aware continuation, daily summaries and server-confirmed session recovery. A plan completion is learner-reported. Existing assessors retain ownership of grading and mastery. The full local suite passed 198/198 with disposable MongoDB, including marked v5 recovery above the browser limit. The next batch combines Interview Lab discovery, working-professional availability and private career goals. [Implementation, verification, screenshots and Batch 10 acceptance criteria](sprint-batch-09.md)
+
+## Final completion sprint · Batch 10
+
+Interview Lab, Working Professional Planner and Career Mission Control are available in the authenticated local workspace. Career requirements can drive a tutor proposal, confirmed time blocks open the corresponding tutor session, projects open private interview rounds, and completed native assessments can be linked to a mixed mock. Local verification passed 207/207 regression tests with no skips, both production builds, accessibility checks and browser workflows on desktop and emulated mobile. The marked v5 restore rehearsal included a saved draft, private career records and exact native assessment references. The next milestone is Batch 11 cross-product navigation, accessibility and learning-continuity refinement. [Capability inventory, screenshots, performance measurements, limits and Batch 11 acceptance brief](sprint-batch-10.md)
+
+## Final completion sprint · Batch 11
+
+The local workspace now opens with an evidence-based study action, lesson continuation, confirmed blocks and due reviews. Global search connects the curriculum, DSA occurrences and written interview prompts. Two confirmed study windows launch separate tutor sessions. Ten subject cases, direct revision links, a focused interview debrief, readable diagram captions and a locally recorded PostgreSQL comparison support the changes. The disposable regression suite passed 210/210. The next milestone is the independent Batch 12 audit, including physical-device accessibility and an owner-led study session. [Implementation status, screenshots, measurements, limitations and Batch 12 acceptance brief](sprint-batch-11.md)
+
+## Final completion sprint · Batch 12
+
+**Independent release verdict — FAIL, 13 December 2026.** All 210 application regressions and all 215 objective routes passed locally. Normal planner moves changed the original plan time in a successful backup. A confirmed skip blocked the full export, and a stale second device could start the skipped block. The built frontend also contained 215 of 223 written interview references verbatim. The unchanged product browser suite failed its catalog contrast assertion in two runs. MongoDB retained the original events in the disposable rehearsal.
+
+The audit added evidence and documentation only. Batch 13 starts with replay/backup fidelity and protected references, followed by planner concurrency and the remaining security and learner-facing gates. [Independent report, screenshots and exact Batch 13 prompt](sprint-batch-12-audit.md)
+
+## Final completion sprint · Batch 13
+
+**Conditional pass for single-owner local daily use, 13 December 2026.** Immutable planner replay, revision-checked transactional starts, post-skip exports, field-equivalent restores and per-device logout passed on disposable MongoDB. New written rounds distinguish 215 public-stem practices from eight protected cases, with 223 server-delivered rubrics. The original accessibility suite and the controlled Watch transition passed. The original corrective run passed 214/214. After adding the migrated-Mac startup checks, the disposable replica suite passed 218/218 with zero failures or skips. All 215 curriculum routes, 26 narrated lab entries and 517 internal links passed. The temporary demo needs no database configuration. The corrected existing-workspace launcher was verified first against disposable legacy records and then against the original Atlas workspace. Authenticated reads matched all 938 problem IDs and five note IDs, with identical before-and-after learning data. Hosted deployment, human accessibility and owner experience remain separate acceptance gates. [Release decision, evidence, screenshots, operating instructions and focused re-audit](sprint-batch-13-release.md)
+
+## Final completion sprint · Batch 14
+
+**Independent local-use verdict — FAIL, 13 December 2026. Internet release — hold.** A fresh read-only snapshot of the owner's 938 problems, five notes and associated records failed full backup validation. Three historical shapes are incompatible with the current export contract: 14 fourth-set topics, four problem statuses outside the current enum and 24 activities referring to 19 absent problem IDs. No learner records were changed. The earlier conditional pass is superseded for this workspace.
+
+All 220 application tests, 52 C++ fixtures, both frontend production builds, the three disposable restore boundaries, 215 curriculum routes and 26 narrated lab entries passed. A separate two-device rehearsal verified immutable history, stale-start rejection, exact re-export and continued study after restore. The next release gate is lossless recovery for mixed-generation records and exclusion of operator backups from Git and deployment inputs. [Final audit, operating instructions, owner checklist and focused correction prompt](sprint-batch-14-final-audit.md)

@@ -1,7 +1,7 @@
 import { ThemeSwitch } from "./ThemeSwitch";
 
 type Props = {
-  heading: string;
+  heading: string;onFind:()=>void;
   showProblemActions?: boolean;
   editMode: boolean;
   exportingData: boolean;
@@ -13,7 +13,7 @@ type Props = {
   onLogout: () => void;
 };
 export function AppHero({
-  heading,
+  heading,onFind,
   showProblemActions = true,
   editMode,
   exportingData,
@@ -26,11 +26,11 @@ export function AppHero({
   return (
     <header className="workspace-head">
       <div>
-        <p className="overline">Practice workspace</p>
+        <p className="overline">CareerOS</p>
         <h1>{heading}</h1>
       </div>
       <div className="head-actions">
-        <ThemeSwitch />
+        <button className="finder-launch" onClick={onFind} aria-label="Search workspace">Search <kbd>⌘/Ctrl K</kbd></button><ThemeSwitch />
         <details className="workspace-menu">
           <summary aria-label="Workspace actions">•••</summary>
           <div>

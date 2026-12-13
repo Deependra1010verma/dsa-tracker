@@ -1,3 +1,4 @@
+import { Schema, model } from "mongoose";
 import crypto from "node:crypto";
 import type { Express, Request, Response } from "express";
 
@@ -33,26 +34,39 @@ function equal(a: string, b: string) {
   return crypto.timingSafeEqual(digest(a), digest(b));
 }
 
-function authenticated(req: Request) {
-  if (!configured && !demo) return false;
-  const cookie = req.headers.cookie
-    ?.split(/;\s*/)
-    .find((part) => part.startsWith(cookieName + "="));
-  const parts = cookie?.slice(cookieName.length + 1).split(".");
-  if (!parts || parts.length !== 3) return false;
+// Active sessions are operational credentials. They never enter study backups.
+const LoginSession = model("WorkspaceLoginSession", new Schema(
+  { _id: String, expiresAt: { type: Date, required: true, expires: 0 } },
+  { versionKey: false },
+));
+const localSessions = new Map<string, number>();
+const tokenId = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
+
+function signedToken(req: Request) {
+  if (!configured && !demo) return;
+  const cookie = req.headers.cookie?.split(/;\s*/).find(part => part.startsWith(cookieName + "="));
+  const token = cookie?.slice(cookieName.length + 1);
+  const parts = token?.split(".");
+  if (!parts || parts.length !== 3) return;
   const [expires, nonce, mac] = parts;
   const remaining = Number(expires) - Date.now();
-  return (
-    remaining > 0 &&
-    remaining <= lifetime &&
-    equal(signature(expires + "." + nonce), mac)
-  );
+  if (remaining > 0 && remaining <= lifetime && equal(signature(expires + "." + nonce), mac))
+    return token;
 }
 
-function startSession(res: Response) {
-  const payload = Date.now() + lifetime + "." + crypto.randomBytes(18).toString("base64url");
+async function startSession(res: Response) {
+  const expires = Date.now() + lifetime;
+  const payload = expires + "." + crypto.randomBytes(18).toString("base64url");
+  const token = payload + "." + signature(payload);
+  const id = tokenId(token);
+  if (temporary) {
+    for (const [key, end] of localSessions) if (end <= Date.now()) localSessions.delete(key);
+    localSessions.set(id, expires);
+  } else {
+    await LoginSession.create({ _id: id, expiresAt: new Date(expires) });
+  }
   res
-    .cookie(cookieName, payload + "." + signature(payload), {
+    .cookie(cookieName, token, {
       ...cookieOptions,
       maxAge: lifetime,
     })
@@ -60,6 +74,14 @@ function startSession(res: Response) {
 }
 
 export function registerAuth(app: Express, storageReady: () => Promise<boolean>) {
+  async function authenticated(req: Request) {
+    const token = signedToken(req);
+    if (!token) return false;
+    const id = tokenId(token);
+    if (temporary) return localSessions.has(id);
+    if (!await storageReady()) throw Object.assign(new Error("Session storage unavailable"), {name: "MongoNetworkError"});
+    return Boolean(await LoginSession.exists({ _id: id, expiresAt: { $gt: new Date() } }));
+  }
   const failures = new Map<string, { count: number; until: number }>();
   app.use("/api", (req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
@@ -82,13 +104,14 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
     }
     next();
   });
-  app.get("/api/auth/status", (req, res) => {
+  app.get("/api/auth/status", async (req, res) => {
+    const valid = await authenticated(req);
     res.json({
       isConfigured: configured,
       demo,
       temporary,
-      authenticated: authenticated(req),
-      draftScope: authenticated(req) ? draftScope : undefined,
+      authenticated: valid,
+      draftScope: valid ? draftScope : undefined,
     });
   });
   app.post("/api/auth/demo", async (_req, res) => {
@@ -100,7 +123,7 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       res.status(503).json({ message: "Could not start the demo workspace." });
       return;
     }
-    startSession(res);
+    await startSession(res);
   });
   app.post("/api/auth/login", async (req, res) => {
     if (!configured) {
@@ -138,17 +161,29 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       return;
     }
     failures.delete(id);
-    if (hosted && !(await storageReady())) {
+    if (!temporary && !(await storageReady())) {
       res.status(503).json({ message: "Workspace storage is unavailable." });
       return;
     }
-    startSession(res);
+    await startSession(res);
   });
-  app.post("/api/auth/logout", (_req, res) =>
-    res.clearCookie(cookieName, cookieOptions).json({ success: true }),
-  );
-  app.use("/api", (req, res, next) => {
-    if (req.path === "/health" || authenticated(req)) return next();
+  app.post("/api/auth/logout", async (req, res) => {
+    const token = signedToken(req);
+    if (token) {
+      const id = tokenId(token);
+      if (temporary) localSessions.delete(id);
+      else {
+        if (!await storageReady()) {
+          res.status(503).json({ message: "Cannot confirm sign-out. Retry when storage is available." });
+          return;
+        }
+        await LoginSession.deleteOne({ _id: id }, { writeConcern: { w: "majority" } });
+      }
+    }
+    res.clearCookie(cookieName, cookieOptions).json({ success: true });
+  });
+  app.use("/api", async (req, res, next) => {
+    if (req.path === "/health" || await authenticated(req)) return next();
     res
       .status(configured || demo ? 401 : 503)
       .json({

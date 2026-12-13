@@ -1,3 +1,11 @@
+import { checkDevopsPaths, checkEveryConcept } from "./theory-devops-browser.mjs";
+import { checkDesignPaths } from "./theory-design-browser.mjs";
+import { checkSpringPath } from "./theory-spring-browser.mjs";
+import { checkSystemsPaths } from "./theory-systems-browser.mjs";
+import { checkDatabasePath } from "./theory-database-browser.mjs";
+import { checkJavaVisualPath } from "./java-visual-path-browser.mjs";
+import {checkHybrid} from "./hybrid-curriculum-browser.mjs";
+import {checkFilm} from "./theory-film-browser.mjs";
 import {checkIndexes} from "./theory-indexes-browser.mjs";
 import {checkHeapEpisode} from "./theory-heap-browser.mjs";
 import {checkVisualRecall} from "./theory-visual-browser.mjs";
@@ -98,7 +106,7 @@ try {
   first.on("request", (r) => requests.push(r.url()));
   await open(first, "/");
   await first
-    .getByRole("heading", { name: "Study overview", exact: true })
+    .getByRole("heading", { name: "Today", exact: true })
     .waitFor();
   assert.ok(
     !requests.some((url) =>
@@ -106,7 +114,7 @@ try {
     ),
   );
   await button(first, "Theory Studio Interactive episodes").click();
-  const catalog = first.getByRole("region", { name: /Follow the story/ });
+  const catalog = first.getByRole("region", { name: /Finding One/ });
   await catalog
     .getByRole("button", { name: "Start The Last Ticket" })
     .waitFor();
@@ -181,6 +189,8 @@ try {
   await button(first, "All episodes").click();
 
   await second.reload();
+  assert.ok(second.url().endsWith("#theory/last-ticket"));
+  await button(second, "All episodes").click();
   await button(second, "Start The Journey of a Click").click();
   await second.getByRole("button", { name: /Press Enter/ }).click();
   await second.getByLabel("Scenario").selectOption("warm");
@@ -236,7 +246,7 @@ try {
   await button(second, "Retry saved draft").click();
   await second.getByLabel("Username").waitFor();
   await login(second);
-  await button(second, "Resume episode").click();
+  assert.ok(second.url().endsWith("#theory/journey"));
   assert.equal(
     await recall.inputValue(),
     "Recovered from the same private draft.",
@@ -265,7 +275,16 @@ try {
   await first.getByText(/Inspect certificate deployment/).waitFor();
   await checkVisualRecall({first,second,mobile,base,button,login});
   await checkHeapEpisode({first,second,mobile,base,button,login});
+  await checkFilm({first,second,base,button});
   await checkIndexes({first,second,mobile,base,button,login});
+  await checkHybrid({first,second,base,button});
+  await checkJavaVisualPath({ first, second, base, button });
+  await checkDatabasePath({ first, second, base, button });
+  await checkSystemsPaths({ first, second, base, button });
+  await checkSpringPath({ first, second, base, button });
+  await checkDesignPaths({ first, second, base, button });
+  await checkDevopsPaths({ first, second, base, button });
+  await checkEveryConcept(first, base, button);
   assert.deepEqual(errors, []);
   console.log(
     "Authenticated theory workflows passed on desktop light and mobile dark, including stale merge, interrupted save, expiry and isolated draft recovery.",

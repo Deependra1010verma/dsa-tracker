@@ -1,0 +1,139 @@
+.career-hub {
+  max-width: 65rem;
+  margin: 1rem auto 4rem;
+  color: var(--text);
+}
+.career-hub nav,
+.career-buttons,
+.career-grid,
+.career-hub section header {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.career-hub nav {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.9rem;
+}
+.career-hub a {
+  color: var(--accent);
+}
+.career-hub nav a {
+  padding: 0.55rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.career-hub nav a[aria-current="page"] {
+  border-bottom: 3px solid var(--accent);
+}
+.career-hub section,
+.career-hub .career-form {
+  padding: clamp(1rem, 2.3vw, 1.65rem);
+  margin: 1rem 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.career-hub .career-lead {
+  border-inline-start: 4px solid var(--accent);
+}
+.career-hub h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  margin: 0.4rem 0;
+}
+.career-hub h3 {
+  margin: 0.6rem 0;
+}
+.career-hub p,
+.career-hub dd {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.career-body {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.career-hub label {
+  display: grid;
+  margin: 0.5rem 0;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.career-hub label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.4rem 0.7rem 0.4rem 0;
+}
+.career-hub
+  :is(
+    input:not([type="checkbox"]),
+    select,
+    textarea,
+    button:not(.primary-btn)
+  ) {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.55rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.career-hub textarea {
+  min-height: 7rem;
+  width: 100%;
+}
+.career-hub button,
+.career-hub summary {
+  cursor: pointer;
+}
+.career-hub details {
+  margin: 0.8rem 0;
+}
+.career-hub button {
+  margin: 0.25rem;
+}
+.career-hub small,
+.career-hub dt {
+  color: var(--muted);
+}
+.career-hub dt {
+  font-weight: 600;
+}
+.career-hub dd {
+  margin: 0;
+}
+.career-hub article {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+.career-hub fieldset:not(.career-body) {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.career-hub .answer {
+  white-space: pre-wrap;
+}
+.career-hub .career-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.6rem;
+}
+.career-form :is(h3, p, fieldset) {
+  grid-column: 1/-1;
+}
+.career-hub :focus-visible {
+  outline-offset: 3px;
+}
+.career-hub .round-debrief{background:var(--panel-2);border-inline-start:4px solid var(--accent)}.career-hub article:has(textarea) h3{font:500 clamp(1.3rem,2.5vw,1.9rem)/1.25 Georgia,serif;max-width:42ch}.career-hub article textarea{font-size:1rem;line-height:1.55}.career-hub:has(button[aria-pressed=true]) article textarea{min-height:30vh}
+
+.app-shell:has(.career-hub button[aria-pressed="true"]) .sidebar,
+.career-hub:has(button[aria-pressed="true"]) > nav {display:none}
+.app-shell:has(.career-hub button[aria-pressed="true"]) {grid-template-columns:1fr}
+.app-shell:has(.career-hub button[aria-pressed="true"]) > .content {width:min(100%,60rem);margin-inline:auto}

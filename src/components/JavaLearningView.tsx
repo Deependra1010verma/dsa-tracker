@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "../api/learning/identity";
 import { lessons, standardLessonByRef } from "../api/learning/lessons";
-import { coreLessonEntries } from "../api/learning/coreCatalog";
+import { coreLessonCatalog, coreLessonEntries } from "../api/learning/coreCatalog";
 import { StandardLessonTrace } from "./StandardLessonTrace";
 import { ComparatorPlayground } from "./ComparatorPlayground";
 import { CopyPlayground, IterationPlayground } from "./CollectionExperiment";
@@ -18,7 +18,9 @@ import { useJavaLearning } from "../hooks/useJavaLearning";
 import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
 import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
 
-export type Section = "Learn" | "Practice" | "Notes" | "Review";
+const JavaMicroLesson = lazy(() => import("../theory/film/JavaMicroLesson"));
+
+export type Section = "Learn" | "Visual" | "Practice" | "Notes" | "Review";
 const sections: Section[] = ["Learn", "Practice", "Notes", "Review"];
 const evidenceLabel = { correct: "Correct", incorrect: "Incorrect", "self-assessed": "Self-assessed", ungraded: "Ungraded response" } as const;
 const displayTime = (at: string) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -49,7 +51,7 @@ function WorkedTrace({ example }: { example: typeof lessons[LearningReference]["
   </figure>;
 }
 
-function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPractice: () => void }) {
+function Learn({ lessonRef, onPractice, onVisual }: { lessonRef: LearningReference; onPractice: () => void; onVisual?: () => void }) {
   const { content, workedCases } = lessons[lessonRef];
   const standard = standardLessonByRef.get(lessonRef);
   const collections = lessonRef === javaCollectionsRef;
@@ -88,6 +90,7 @@ function Learn({ lessonRef, onPractice }: { lessonRef: LearningReference; onPrac
       <p className="java-kicker">Part {stage + 1} of {content.stages.length}</p>
       <h2 id="java-stage-heading" tabIndex={-1} ref={heading}>{concept.title}</h2>
       <p>{concept.intro}</p>
+      {onVisual && <button className="primary-btn" onClick={onVisual}>Open visual lesson</button>}
       <div className="java-concept-pair">
         <section><h3>In practice</h3><p>{concept.example}</p></section>
         <section><h3>Trade-offs</h3><p>{concept.tradeoff}</p></section>
@@ -400,6 +403,8 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, ref
     ...coreLessonEntries.map(({ ref, title }) => ({ ref, label: "Open " + title })),
     ...(standard.relatedRefs ?? []).map((ref) => ({ ref, label: "Open " + lessons[ref].content.title })),
   ] : collectionsCompanions;
+  const hasVisual = lessonRef === coreLessonCatalog.values.ref || lessonRef === coreLessonCatalog.records.ref;
+  const available: Section[] = hasVisual ? ["Learn", "Visual", "Practice", "Notes", "Review"] : sections;
   const activePanel = useRef<HTMLDivElement>(null);
   const focusOnChange = useRef(false);
   function open(next: Section) { if (next !== section) { focusOnChange.current = true; setSection(next); } }
@@ -412,12 +417,15 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, ref
           <button key={ref} type="button" className="secondary-btn" onClick={() => onOpenLesson(ref)}>{label}</button>)}</div>
         <button type="button" className="secondary-btn" onClick={onOpenInterview}>Open {standard ? "Core Java" : "Collections"} interview lab</button>
       </div>
-      <nav className="java-nav" aria-label="Java lesson sections">{sections.map((item) =>
+      <nav className="java-nav" aria-label="Java lesson sections">{available.map((item) =>
         <button type="button" key={item} aria-current={item === section ? "page" : undefined} onClick={() => open(item)}>{item}</button>)}</nav>
     </header>
     {learning.error && <div className="banner error" role="alert">{learning.error} <button onClick={() => void learning.reload()}>Retry loading evidence</button></div>}
     <div ref={activePanel} tabIndex={-1} role="region" aria-label={section + " " + content.title} className="java-active-section">
-      {section === "Learn" && <Learn lessonRef={lessonRef} onPractice={() => open("Practice")} />}
+      {section === "Learn" && <Learn lessonRef={lessonRef} onPractice={() => open("Practice")} onVisual={hasVisual ? () => open("Visual") : undefined} />}
+      {section === "Visual" && hasVisual && <Suspense fallback={<p role="status">Opening the visual lesson…</p>}>
+        <JavaMicroLesson lessonRef={lessonRef} onPractice={() => open("Practice")} onInterview={onOpenInterview} />
+      </Suspense>}
       {section === "Practice" && <Practice lessonRef={lessonRef} learning={learning} short={short} />}
       {section === "Review" && <Review lessonRef={lessonRef} learning={learning} now={now} timeZone={timeZone} onPractice={() => open("Practice")} />}
       {section === "Notes" && <article className="java-panel java-review">

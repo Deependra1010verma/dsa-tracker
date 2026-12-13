@@ -23,6 +23,12 @@ export const mistakeCategories = {
   edge: ["Boundary or edge-case failure", "Write the missed case and its expected result before reattempting."],
   complexity: ["Time or space complexity issue", "Count the dominant operations and compare them with the limits."],
   implementation: ["Implementation error", "Trace a minimal failing input and isolate the first incorrect assignment."],
+  constraints: ["Missed constraint", "Try the largest permitted input and check what the limits rule out."],
+  boundary: ["Off-by-one error", "Trace the first and last valid index, including an empty range."],
+  invariant: ["Broken invariant", "Write what must stay true before and after each update."],
+  overflow: ["Numeric overflow", "Bound the largest intermediate value before choosing its type."],
+  recursion: ["Incorrect recursion", "Check the base case and show how every call reduces the remaining work."],
+  time: ["Time management", "Choose one checkpoint for switching from exploration to implementation."],
   hint: ["Hint dependency", "Hide the hint and reconstruct the first useful step from the constraints."],
 } as const;
 

@@ -1,0 +1,724 @@
+import { Router } from "express";
+import { bank, check, replay } from "./domain.js";
+import { Career, memoryCareer } from "./model.js";
+import { localDate, dayOffset, windows } from "./calendar.js";
+import {
+  areas,
+  plannerContexts,
+  type Journal,
+  type ScheduleChange,
+  type Event,
+  type State,
+  type Block,
+  type Command,
+} from "./contract.js";
+import curriculum from "../tutor/catalog.js";
+import { checksum } from "../checksum.js";
+import {
+  defaults,
+  fillPlan,
+  contexts,
+  subjects,
+  type Settings,
+  type Destination,
+} from "../tutor/contract.js";
+import { recallFeedback } from "../theory/recallFeedback.js";
+import type { Activity } from "../theory/visualRecall.js";
+import { episodeMap, recommend, type Evidence } from "../tutor/engine.js";
+import { memoryTutor, TutorSession } from "../tutor/session.js";
+import { assessMastery } from "../dsaChallenge/mastery.js";
+import type { Session } from "../tutor/contract.js";
+const id = "career@1";
+export function propose(
+  s: State,
+  input: Evidence,
+  now: Date,
+  days: number,
+  context: string,
+  override: number,
+  existing: Session[],
+  subjectOverride = "",
+  split = false,
+) {
+  const a = s.availability,
+    date = localDate(now, a.zone);
+  const free = windows(a, date, days, +now),
+    blocks: Block[] = [];
+  const ctx: Settings["context"] =
+    context === "busy"
+      ? "light"
+      : ["weekend", "holiday"].includes(context)
+        ? "mixed"
+        : context in contexts
+          ? (context as Settings["context"])
+          : "focused";
+  const priority = s.items.find((i) => i.kind === "profile")?.values.Priority;
+  const base: Settings = {
+    ...defaults,
+    context: ctx,
+    subject:
+      subjectOverride && Object.hasOwn(subjects, subjectOverride)
+        ? (subjectOverride as Settings["subject"])
+        : priority && Object.hasOwn(subjects, priority)
+          ? (priority as Settings["subject"])
+          : "any",
+  };
+  const seen = new Set<string>();
+  const future = s.blocks.filter(
+    (b) =>
+      b.state === "planned" && Date.parse(b.start) + b.minutes * 60000 > +now,
+  );
+  const reserved = new Set(future.flatMap((b) => b.keys));
+  for (let i = 0; i < days && blocks.length < 7; i++) {
+    const day = dayOffset(date, i);
+    const booked = s.blocks.filter(
+      (b) =>
+        b.state === "planned" && localDate(new Date(b.start), a.zone) === day,
+    );
+    let budget =
+      Math.min(override || 240, ctx === "light" ? a.light : a.minutes) -
+      booked.reduce((n, b) => n + b.minutes, 0);
+    const gaps: { start: number; minutes: number }[] = [];
+    for (const w of free.filter((w) => w.day === day)) {
+      let cursor = w.start;
+      for (const b of booked
+        .slice()
+        .sort((x, y) => x.start.localeCompare(y.start))) {
+        const start = Date.parse(b.start),
+          end = start + b.minutes * 60000;
+        if (start >= w.end || end <= cursor) continue;
+        if (start - cursor >= 300000)
+          gaps.push({ start: cursor, minutes: (start - cursor) / 60000 });
+        cursor = Math.max(cursor, end);
+      }
+      if (w.end - cursor >= 300000)
+        gaps.push({ start: cursor, minutes: (w.end - cursor) / 60000 });
+    }
+    for (const [index, g] of gaps.entries()) {
+      if (budget < 5 || blocks.length === 7) break;
+      const minutes = Math.min(
+        g.minutes,
+        split && budget >= 10 && index === 0 && gaps.length > 1
+          ? Math.ceil(budget / 2)
+          : budget,
+      );
+      const settings = { ...base, minutes };
+      const candidates = recommend(input, settings, now, a.zone, existing, [
+        ...reserved,
+      ]).cards;
+      for (const c of candidates) if (reserved.has(c.key)) seen.add(c.target);
+      const all = candidates.filter(
+        (c) => !reserved.has(c.key) && !seen.has(c.target),
+      );
+      const chosen = fillPlan(all, minutes, ctx === "mixed");
+      if (!chosen.length) continue;
+      for (const c of chosen) {
+        seen.add(c.target);
+        reserved.add(c.key);
+      }
+      blocks.push({
+        id: crypto.randomUUID(),
+        start: new Date(g.start).toISOString(),
+        minutes,
+        settings,
+        keys: chosen.map((c) => c.key),
+        titles: chosen.map((c) => c.title),
+        state: "planned",
+      });
+      budget -= minutes;
+      if (!split) break;
+    }
+  }
+  return { blocks, windows: free, date };
+}
+export function skillMap(s: State, e: Evidence) {
+  const rows = Object.fromEntries(
+    Object.entries(areas)
+      .filter(([k]) => !["any", "theory"].includes(k))
+      .map(([k]) => [
+        k,
+        [] as {
+          label: string;
+          source: string;
+          route: string;
+          destination?: Destination;
+          round?: string;
+        }[],
+      ]),
+  );
+  const add = (
+    key: string,
+    label: string,
+    source: string,
+    route: string,
+    destination?: Destination,
+    round?: string,
+  ) => rows[key]?.push({ label, source, route, destination, round });
+  for (const p of e.problems) {
+    const m = assessMastery(
+      p.attempts,
+      p.reviewOutcomes,
+      p.challengeSessions,
+      new Date(),
+    );
+    if (m.counts.independent || m.counts.delayedRecall || m.counts.transfer)
+      add(
+        "dsa",
+        m.counts.transfer
+          ? "Held-out transfer demonstrated"
+          : m.counts.delayedRecall
+            ? "Delayed recall reported"
+            : "Independent practice reported",
+        p.title + " · " + p._id,
+        "#dsa",
+        { kind: "problem", id: String(p._id) },
+      );
+  }
+  for (const j of e.java) {
+    const a = j.attempts.at(-1);
+    if (a)
+      add(
+        "java",
+        "Exercise · " + a.evidence,
+        j._id + " / " + a.operationId,
+        "#career/interviews",
+        { kind: "java", ref: j._id, section: "Practice" },
+      );
+    const review = j.reviews.at(-1);
+    if (review)
+      add(
+        "java",
+        "Recall reported · " + review.outcome,
+        j._id + " / " + review.operationId,
+        "#career/interviews",
+        { kind: "java", ref: j._id, section: "Review" },
+      );
+  }
+  const episodeAreas: Record<string, string> = {
+    dbms: "db",
+    networks: "net",
+    java: "java",
+    spring: "spring",
+    hld: "hld",
+    lld: "lld",
+    os: "os",
+    devops: "devops",
+  };
+  for (const t of e.theory) {
+    const key = episodeAreas[t._id.split(".")[0]];
+    const dest = "#theory/" + episodeMap[t._id][0];
+    if (t.position || t.completedAt) add(key, "Material explored", t._id, dest);
+    for (const [task, a] of Object.entries(t.visual?.attempts ?? {})) {
+      if (!a.submittedAt) continue;
+      const guided = !!(
+        a.hintAt ||
+        a.choicesAt ||
+        (a.exposedAt && a.exposedAt < a.submittedAt)
+      );
+      const checks = recallFeedback(t._id, task as Activity, a).matches;
+      const demonstrated = !guided && checks?.length && checks.every(Boolean);
+      const label =
+        demonstrated && task === "transfer"
+          ? "Transfer demonstrated"
+          : demonstrated && task === "delayed"
+            ? "Delayed recall demonstrated"
+            : (guided ? "Assisted " : "Submitted ") + task + " response";
+      add(key, label, a.id, dest);
+    }
+  }
+  for (const r of e.interviews)
+    if (r.completion)
+      add(
+        "interview",
+        "Interview submitted",
+        r.content + " / " + r._id,
+        "#career/interviews",
+      );
+  for (const r of s.rounds)
+    for (const [q, a] of Object.entries(r.answers)) {
+      const key = q.split(":")[0];
+      add(
+        key === "behavior" ? "communication" : key,
+        a.assisted || a.exposed
+          ? "Guided or previously exposed response"
+          : bank.get(q)?.kind === "public-practice" ? "Unaided public practice" : "Independent written response",
+        r.id + " / " + q,
+        "#career/interviews",
+        undefined,
+        r.id,
+      );
+    }
+  for (const i of s.items.filter((i) => !i.archived)) {
+    if (i.kind === "project")
+      add("project", "Self-reported project", i.values.Name, "#career/mission");
+    if (i.kind === "skill")
+      add(
+        i.values.Subject,
+        i.values["Self-assessment"],
+        i.values.Experience ||
+          i.values["Improvement area"] ||
+          "Learner assessment",
+        "#career/mission",
+      );
+  }
+  return rows;
+}
+// Called only after the journal has passed replay validation. No derived history is stored.
+function scheduleHistory(journal: Journal) {
+  const byBlock: Record<string, ScheduleChange[]> = {};
+  for (const {at, command: {action, data}} of journal.events) {
+    if (action === "plan") {
+      for (const block of data.blocks as Block[]) byBlock[block.id] = [{action, at, scheduled:block.start}];
+    } else if (action === "end-day") {
+      for (const key of data.keys as string[]) byBlock[key].push({action, at});
+    } else if (action === "move") {
+      byBlock[String(data.key)].push({action, at, scheduled:String(data.start)});
+    } else if (action === "skip" || action === "start-block") {
+      byBlock[String(data.key)].push({action, at});
+    }
+  }
+  return byBlock;
+}
+export function careerRoutes(
+  mem: () => boolean,
+  evidence: () => Promise<Evidence>,
+) {
+  const router = Router();
+  const load = async (): Promise<Journal> =>
+    (mem()
+      ? memoryCareer.get(id)
+      : await Career.findById(id).lean<Journal>()) ?? { _id: id, events: [] };
+  const sessions = async (): Promise<Session[]> =>
+    mem()
+      ? [...memoryTutor.values()]
+      : TutorSession.find().select("-receipts").lean<Session[]>();
+  router.use((_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
+  router.get("/home", async (_req, res) => {
+    const [journal, input, history] = await Promise.all([
+      load(),
+      evidence(),
+      sessions(),
+    ]);
+    const s = replay(journal),
+      now = new Date(),
+      day = localDate(now, s.availability.zone);
+    const active = history.find((r) => r.active);
+    const last = history
+      .slice()
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    const priority = s.items.find((i) => i.kind === "profile")?.values.Priority;
+    const settings = active?.settings ?? {
+      ...(last?.settings ?? {...defaults,minutes:input.preferences?.sessionSize==="short"?10:20}),
+      ...(priority && Object.hasOwn(subjects, priority)
+        ? { subject: priority as Settings["subject"] }
+        : {}),
+    };
+    const { cards } = recommend(
+      input,
+      settings,
+      now,
+      res.locals.studyTimeZone,
+      history,
+      active?.items.map((i) => i.key),
+    );
+    const item = active?.items.find((i) => i.state === "pending");
+    const next = active ? cards.find((c) => c.key === item?.key) : cards[0];
+    const dates = s.items
+      .filter((i) => !i.archived)
+      .flatMap((i) =>
+        [
+          ["Interview", i.values["Interview date"]],
+          ...(i.kind === "milestone" && i.values.State !== "Learner-confirmed"
+            ? [["Milestone", i.values["Target date"]]]
+            : []),
+        ]
+          .filter(([, date]) => date && date >= day)
+          .map(([kind, date]) => ({
+            kind,
+            date,
+            title:
+              i.values.Name ||
+              i.values.Company ||
+              i.values["Target roles"] ||
+              kind,
+          })),
+      );
+    if (
+      input.preferences?.interviewDate &&
+      input.preferences.interviewDate >= day
+    )
+      dates.push({
+        kind: "Interview",
+        date: input.preferences.interviewDate,
+        title: "Preparation target",
+      });
+    const recent = input.theory
+      .filter((t) => t.position)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    res.json({
+      next,
+      session: active
+        ? {
+            phase: active.phase,
+            title: item?.title,
+            completed: active.items.filter((i) => i.state === "done").length,
+            total: active.items.length,
+          }
+        : null,
+      recent: recent
+        ? {
+            title:
+              curriculum.find((c) => c.id === episodeMap[recent._id][1])
+                ?.name ?? "Saved episode",
+            hash: "#theory/" + episodeMap[recent._id][0],
+          }
+        : null,
+      blocks: s.blocks
+        .filter(
+          (b) =>
+            b.state === "planned" &&
+            localDate(new Date(b.start), s.availability.zone) === day,
+        )
+        .map((b) => ({
+          start: b.start,
+          titles: b.titles,
+          phase: history.find((r) => r._id === b.id)?.phase ?? "planned",
+        })),
+      zone: s.availability.zone,
+      due: cards.filter((c) => c.category === "due").length,
+      reviews: cards.filter((c) => c.category === "due").slice(0, 5),
+      date: dates.sort((a, b) => a.date.localeCompare(b.date))[0],
+    });
+  });
+  router.get("/", async (_req, res) => {
+    const [j, e, records] = await Promise.all([load(), evidence(), sessions()]);
+    const s = replay(j),
+      now = new Date();
+    // An open round on another device can gain exposure after this round began.
+    const reviewed = new Set(s.rounds.flatMap(r =>
+      [...r.hints, ...r.reveals, ...Object.keys(r.answers), ...(r.finished ? r.ids : [])]));
+    const roundViews = s.rounds.map((r) => ({
+      ...r,
+      questions: r.ids.map((k) => {
+        const q = bank.get(k)!;
+        return {
+          id: k,
+          prompt: q.prompt,
+          kind: q.kind,
+          previouslyPracticed: reviewed.has(k),
+          ...(r.hints.includes(k)
+            ? {
+                hint: "State the constraint, compare two choices, then test an edge case.",
+              }
+            : {}),
+          ...(r.finished || r.reveals.includes(k) || (r.rubricEdition === 1 && r.answers[k])
+            ? {
+                reference: r.rubricEdition === 1 && q.legacyTeaching ? q.legacyTeaching : q.referenceText,
+                route: q.route,
+                prerequisites: q.prereqs.flatMap((id) =>
+                  bank.get(id)?.route
+                    ? [{ id, route: bank.get(id)!.route }]
+                    : [],
+                ),
+                follow:
+                  "How would your decision change if " +
+                  (q.id.startsWith("hld:")
+                    ? "traffic doubled during a regional outage?"
+                    : q.id.startsWith("lld:")
+                      ? "two clients retried the same command?"
+                      : q.id.startsWith("project:")
+                        ? "your team had to reverse the decision?"
+                        : q.id.startsWith("behavior:")
+                          ? "your colleague described the situation differently?"
+                          : r.config["Experience lens"] === "Technical lead"
+                            ? "two teams shared ownership?"
+                            : r.config["Experience lens"] === "Working engineer"
+                              ? "the assumption failed in production?"
+                              : "one input or constraint changed?"),
+              }
+            : {}),
+        };
+      }),
+    }));
+    const profile = s.items.find((i) => i.kind === "profile");
+    const priority = profile?.values.Priority as
+      Settings["subject"] | undefined;
+    const tutor = recommend(
+      e,
+      { ...defaults, subject: priority ?? "any" },
+      now,
+      s.availability.zone,
+      records,
+    );
+    res.json({
+      ...s,
+      native: e.interviews.map((i) => ({
+        id: i._id,
+        content: i.content,
+        at: i.startedAt,
+        finished: i.completion?.at,
+        correct: i.completion?.evaluation.filter(
+          (q) => q.evidence === "correct",
+        ).length,
+        incorrect: i.completion?.evaluation.filter(
+          (q) => q.evidence === "incorrect",
+        ).length,
+      })),
+      rounds: roundViews,
+      scheduleHistory: scheduleHistory(j),
+      capacity: {
+        events: j.events.length,
+        maxEvents: 2500,
+        bytes: Buffer.byteLength(JSON.stringify(j)),
+        maxBytes: 2000000,
+      },
+      revision: j.events.length,
+      skills: skillMap(s, e),
+      next: tutor.cards[0],
+      due: tutor.cards.filter((c) => c.category === "due").length,
+      revisions: [
+        ...tutor.cards
+          .filter((c) => c.category === "due" && c.due)
+          .map((c) => ({ title: c.title, due: c.due })),
+        ...tutor.upcoming,
+      ],
+      scheduledInterview: e.preferences?.interviewDate,
+      study: records.map((r) => ({
+        id: r._id,
+        phase: r.phase,
+        items: r.items,
+      })),
+      today: localDate(now, s.availability.zone),
+    });
+  });
+  router.get("/plan", async (req, res) => {
+    const { days, context, minutes, subject } = req.query;
+    if (
+      !["1", "7"].includes(String(days)) ||
+      !Object.hasOwn(plannerContexts, String(context)) ||
+      !Number.isInteger(Number(minutes)) ||
+      Number(minutes) < 0 ||
+      Number(minutes) > 240 ||
+      (subject && !Object.hasOwn(subjects, String(subject))) ||
+      (req.query.split !== undefined &&
+        !["0", "1"].includes(String(req.query.split)))
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+    const [j, e, h] = await Promise.all([load(), evidence(), sessions()]);
+    res.json({
+      ...propose(
+        replay(j),
+        e,
+        new Date(),
+        Number(days),
+        String(context),
+        Number(minutes),
+        h,
+        String(subject ?? ""),
+        req.query.split === "1",
+      ),
+      revision: j.events.length,
+    });
+  });
+  router.get("/prompt/:id", (req, res) => {
+    const q = bank.get(req.params.id);
+    if (!q) {
+      res.sendStatus(404);
+      return;
+    }
+    res.json({ id: q.id, title: q.prompt });
+  });
+  router.post("/", async (req, res) => {
+    // Store an explicit practice selection in the existing versioned selection field.
+    let cmd = req.body as Command;
+    if (cmd?.action === "start-block") {
+      res.status(400).json({ message: "Start a planned block through the tutor." });
+      return;
+    }
+    let requested: string | undefined;
+    if (
+      cmd?.action === "round" &&
+      cmd.data &&
+      Object.hasOwn(cmd.data, "question")
+    ) {
+      const { question, ...data } = cmd.data;
+      if (
+        typeof question !== "string" ||
+        !bank.has(question) ||
+        typeof data.config !== "object" ||
+        data.config === null ||
+        (data.config as Record<string, unknown>).Mode !== "Question practice" ||
+        (data.config as Record<string, unknown>).Questions !== "1"
+      ) {
+        res
+          .status(400)
+          .json({ message: "Choose one available practice question." });
+        return;
+      }
+      requested = question;
+      cmd = { ...cmd, data };
+    }
+    const sameOperation = (e: Event) =>
+      checksum(e.command) === checksum(cmd) &&
+      (!requested || e.selected?.[0] === requested);
+    const j = await load();
+    const prior = j.events.find((e) => e.command.id === cmd?.id);
+    if (prior) {
+      if (!sameOperation(prior)) {
+        res.status(409).json({ message: "Operation already used." });
+        return;
+      }
+      res.json({ revision: j.events.length });
+      return;
+    }
+    if (cmd?.expected !== j.events.length) {
+      res.status(409).json({
+        message:
+          "Another device saved a change. Compare the confirmed workspace before retrying.",
+      });
+      return;
+    }
+    const event: Event = {
+      command: cmd,
+      ...(cmd.action === "round" ? { rubricEdition: 2 as const } : {}),
+      ...(requested ? { selected: [requested] } : {}),
+      at: new Date(
+        Math.max(Date.now(), Date.parse(j.events.at(-1)?.at ?? "1970-01-01")),
+      ).toISOString(),
+    };
+    const next: Journal = { _id: id, events: [...j.events, event] };
+    try {
+      if (["skip", "move", "end-day"].includes(cmd.action)) {
+        const keys =
+          cmd.action === "end-day"
+            ? (cmd.data.keys as string[])
+            : [String(cmd.data.key)];
+        if (Array.isArray(keys) && (await sessions()).some(r => keys.includes(r._id))) {
+          res.status(409).json({ message: "This block already has a study session. Refresh and manage it in the tutor." });
+          return;
+        }
+      }
+      const s = replay(next);
+      if (cmd.action === "round") {
+        event.selected = [...s.rounds.at(-1)!.ids];
+        check(
+          Buffer.byteLength(JSON.stringify(next)) <= 2_000_000,
+          "Career history is full.",
+        );
+      }
+      if (cmd.action === "link") {
+        const r = s.rounds.find((r) => r.id === cmd.data.round)!;
+        const i = (await evidence()).interviews.find(
+          (i) => i._id === cmd.data.session,
+        );
+        check(
+          i?.completion &&
+            i.startedAt >= r.start &&
+            (!r.end || i.completion.at <= r.end),
+          "Select a completed section from this mock window.",
+        );
+      }
+      if (cmd.action === "plan") {
+        const e = await evidence();
+        const added = cmd.data.blocks as Block[];
+        check(!(await sessions()).some(r => added.some(b => b.id === r._id)), "A study session already uses this block ID.");
+        const keys = new Set(
+          s.blocks
+            .slice(0, -added.length)
+            .filter(
+              (b) =>
+                b.state === "planned" &&
+                Date.parse(b.start) + 60000 * b.minutes > Date.now(),
+            )
+            .flatMap((b) => b.keys),
+        );
+        const targets = new Set<string>();
+        for (const b of s.blocks.slice(-(cmd.data.blocks as Block[]).length)) {
+          check(
+            s.blocks
+              .filter(
+                (x) =>
+                  x.state === "planned" &&
+                  localDate(new Date(x.start), s.availability.zone) ===
+                    localDate(new Date(b.start), s.availability.zone),
+              )
+              .reduce((n, x) => n + x.minutes, 0) <=
+              (b.settings.context === "light"
+                ? s.availability.light
+                : s.availability.minutes),
+            "Daily budget exceeded.",
+          );
+          const candidates = recommend(
+            e,
+            b.settings,
+            new Date(),
+            s.availability.zone,
+            [],
+            [...keys],
+          ).cards;
+          for (const c of candidates)
+            if (keys.has(c.key)) targets.add(c.target);
+          const selected = b.keys.map((k) =>
+            candidates.find((c) => c.key === k),
+          );
+          check(
+            b.keys.every((k) => !keys.has(k)) &&
+              selected.every((c) => !targets.has(c?.target ?? "")),
+            "Activity already scheduled. Generate a fresh plan.",
+          );
+          b.keys.forEach((k) => keys.add(k));
+          selected.forEach((c) => c && targets.add(c.target));
+          check(
+            selected.every((c, i) => c && c.title === b.titles[i]) &&
+              new Set(selected.map((c) => c?.target)).size ===
+                selected.length &&
+              selected.reduce((n, c) => n + (c?.minutes ?? 0), 0) <= b.minutes,
+            "Activities changed. Generate a fresh plan.",
+          );
+        }
+      }
+    } catch (err) {
+      res.status(400).json({
+        message: err instanceof Error ? err.message : "Invalid change.",
+      });
+      return;
+    }
+    let saved = false;
+    if (mem()) {
+      if ((memoryCareer.get(id)?.events.length ?? 0) === cmd.expected) {
+        memoryCareer.set(id, next);
+        saved = true;
+      }
+    } else if (!cmd.expected) {
+      try {
+        await Career.create(next);
+        saved = true;
+      } catch (err) {
+        if ((err as { code?: number }).code !== 11000) throw err;
+      }
+    } else
+      saved =
+        (
+          await Career.updateOne(
+            { _id: id, events: { $size: cmd.expected } },
+            { $push: { events: event } },
+          )
+        ).modifiedCount === 1;
+    if (!saved) {
+      const current = await load();
+      if (!current.events.some(sameOperation)) {
+        res.status(409).json({
+          message: "Workspace changed. Reload the confirmed version.",
+        });
+        return;
+      }
+    }
+    res.json({ revision: next.events.length });
+  });
+  return router;
+}

@@ -47,3 +47,7 @@ Phase 3D.2 adds a separate server-graded challenge transcript on two existing pi
 ## Future local C++ lab
 
 Keep it optional and user-run with reviewed inputs, explicit compile and run actions, and a scoped local runner. A paired runner can submit only versioned run summaries with an opaque run ID. Label these as local reported facts. Keep compiler output, source code and test fixtures local by default. A future implementation needs isolation, network and filesystem limits, deadlines, output caps, fixtures, and a security review before connecting arbitrary code execution to the workspace. CareerOS and Vercel take no execution role in this design.
+
+## Batch 08 · Read-only learning evidence
+
+Authenticated GET /api/dsa-evidence/summary exposes projection version 1. Its action list comes from the existing occurrence-level mastery evaluator. An optional preAnswerConfidence value commits in the same immutable, idempotent answer event as the choice. It accepts confident or uncertain. Hinted answers and exposed replays cannot enter the four calibration buckets. Ordinary browser sessions still have learner and workspace authority only. Manual URL lookup reads catalog metadata and does not issue observations. [Verified scope and recovery rehearsal](sprint-batch-08.md)

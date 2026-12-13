@@ -2,8 +2,14 @@
 export const visualEdition = "journey.visual-recall@1";
 export const jvmVisualEdition = "retained-export.recall@1";
 export const indexVisualEdition = "finding-one.recall@1";
+export const isolationVisualEdition = "same-query.recall@1";
+export const locksVisualEdition = "waiting-forever.recall@1";
+export const springVisualEdition = "order-service.recall@1";
+export const lldVisualEdition = "design.lending.recall@1";
+export const hldVisualEdition = "design.reporting.recall@1";
+export const devopsVisualEdition = "delivery.versioned-rollback@1";
 export type RecallEdition =
-  typeof visualEdition | typeof jvmVisualEdition | typeof indexVisualEdition;
+  typeof visualEdition | typeof jvmVisualEdition | typeof indexVisualEdition | typeof isolationVisualEdition | typeof locksVisualEdition | typeof springVisualEdition | typeof lldVisualEdition | typeof hldVisualEdition | typeof devopsVisualEdition;
 export const activities = [
   "diagram",
   "interview",

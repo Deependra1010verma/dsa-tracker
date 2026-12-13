@@ -1,0 +1,36 @@
+.curriculum-browser {
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 10px 0 36px;
+}
+.curriculum-browser a { color: var(--primary); text-underline-offset: .15em; }
+.curriculum-browser h1 { margin-bottom: 6px; }
+.curriculum-browser h2 { font-size: 1.25rem; margin: 20px 0 8px; }
+.curriculum-resume {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  background: var(--panel-2); padding: 9px 13px; border: 1px solid var(--line); border-radius: 6px;
+}
+.curriculum-resume h2 { margin: 3px 0; }
+.curriculum-resume small { color: var(--muted); }
+.curriculum-journeys {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; align-items: start;
+}
+.curriculum-journeys details { border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
+.curriculum-journeys summary { cursor: pointer; font-weight: 650; }
+.curriculum-journeys :is(p,li) { margin-block: 5px; }
+.curriculum-journeys ol { padding-inline-start: 24px; }
+.curriculum-journeys li span { color: var(--muted); font-size: .9rem; }
+.curriculum-controls { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.curriculum-controls label { display: grid; gap: 5px; }
+.curriculum-controls :is(input,select) { width: 100%; min-height: 44px; }
+.curriculum-results { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--line); }
+.curriculum-results li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+  padding: 8px 3px; border-bottom: 1px solid var(--line);
+}
+.curriculum-results li a { display: inline-block; font-weight: 650; padding-block: 4px; }
+.curriculum-results li small { display: block; color: var(--muted); }
+.curriculum-results li span { color: var(--muted); font-size: .9rem; }
+@media (max-width: 520px) {
+  .curriculum-controls, .curriculum-journeys { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  capstoneRef, interviewCurricula, interviewAnswerLimit, modes, timeOptions, type FinishInterview, type InterviewMode, type InterviewContent,
+  capstoneRef, dsaInterviewRef, interviewCurricula, interviewAnswerLimit, modes, timeOptions, type FinishInterview, type InterviewMode, type InterviewContent,
   type InterviewSummary, type InterviewView, type SaveAnswer, type StartInterview,
 } from "../api/interview/contract";
 import type { LearningReference } from "../api/learning/identity";
@@ -20,6 +20,36 @@ const evidenceLabels = {
 };
 const errorText = (error: unknown) => error instanceof Error ? error.message : "Could not reach the workspace. Try again.";
 type OpenLesson = (topic: LearningReference, section: "Practice" | "Review") => void;
+
+function InterviewReflection({ interview, onSaved }: { interview: InterviewView; onSaved:(v:InterviewView)=>void }) {
+  const slot=draftSlot("interview-reflection:"+interview.id);
+  const [draft,setDraft]=useState(()=>readLocal<{text:string;operationId:string}>(slot));
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const receipt=interview.reflection;
+  async function save(){
+    if(!draft?.text.trim() || busy)return;
+    setBusy(true);setError("");
+    try{
+      const {interview:next}=await api<{interview:InterviewView}>(route+"/"+interview.id+"/answer",{method:"POST",
+        body:JSON.stringify({operationId:draft.operationId,revision:interview.revision,questionId:"reflection",answer:draft.text})});
+      writeLocal(slot);setDraft(undefined);onSaved(next);
+    }catch(cause){setError(errorText(cause));}finally{setBusy(false);}
+  }
+  return <div className="java-recap"><h3>Post-session reflection</h3>
+    {receipt && <p className="attempt-reflection">{receipt.answer}</p>}
+    {(!receipt || (draft && draft.text!==receipt.answer)) && <>
+      <label>One thing to try next time<textarea rows={3} value={draft?.text??""} maxLength={interviewAnswerLimit}
+        readOnly={busy || !!receipt} onChange={e=>{
+          const next={text:e.target.value,operationId:crypto.randomUUID()};
+          setDraft(next);setError(writeLocal(slot,next)?"":"Browser storage unavailable. Keep this tab open.");
+        }}/></label>
+      {receipt ? <p>A different reflection was saved. Your local draft is available to copy.</p> :
+        <button disabled={busy || !draft?.text.trim()} onClick={()=>void save()}>{busy?"Saving…":"Save reflection"}</button>}
+    </>}
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}
 
 function Results({ interview, onLesson, onReplay, unsaved, onDiscard }: {
   interview: InterviewView; onLesson: OpenLesson; onReplay: () => void;
@@ -48,12 +78,13 @@ function Results({ interview, onLesson, onReplay, unsaved, onDiscard }: {
         <button type="button" className="ghost-btn" onClick={() => onLesson(results.suggestion!.topic, "Review")}>Open lesson review</button>
       </div>
     </div>}
-    <h3>Evidence by topic</h3>
+    {interview.content===dsaInterviewRef ? <p>Compare your saved reasoning and edge cases with each review prompt. Your code was recorded as text.</p> : <h3>Evidence by topic</h3>}
     <ul className="interview-topic-list">{results.topics.map((topic) =>
       <li key={topic.topic}><strong>{topic.label}</strong><span>{topic.status === "insufficient" ? "Insufficient scored evidence"
         : topic.status === "practice" ? "Practice suggested · 1 incorrect" : "1 correct answer observed"}</span>
         <button type="button" className="ghost-btn" onClick={() => onLesson(topic.topic, "Practice")}>Practice <span className="sr-only">{topic.label}</span></button>
       </li>)}</ul>
+    {interview.practiceProblem && <p>Independent follow-up · <a href={interview.practiceProblem.url} target="_blank" rel="noreferrer">{interview.practiceProblem.title}</a></p>}
     <h3>Answer review</h3>
     {results.feedback.map((feedback, index) => {
       const question = interview.questions[index];
@@ -64,13 +95,15 @@ function Results({ interview, onLesson, onReplay, unsaved, onDiscard }: {
         <p>{question.prompt}</p>
         {question.source && <SyntaxCodeBlock language="java" code={question.source} />}
         {answer ? <><p>Your response</p><pre className="java-output">{answer}</pre></> : <p>No saved answer.</p>}
+        {interview.firstAnswers?.some(w=>w.questionId===question.id && w.answer!==answer) && <details><summary>Original saved response</summary>
+          <pre>{interview.firstAnswers.find(w=>w.questionId===question.id)?.answer}</pre></details>}
         {feedback.expected !== undefined && <><p>Expected answer</p><pre className="java-output">{feedback.expected}</pre></>}
         <p>{feedback.explanation}</p>
         {outcome === "incorrect" && feedback.mistake && <p><strong>Common trap.</strong> {feedback.mistake}</p>}
         {feedback.followUps && <ul>{feedback.followUps.map((followUp) => <li key={followUp}>{followUp}</li>)}</ul>}
-        <details className="java-details"><summary>Source references</summary>
+        {!!feedback.sources.length && <details className="java-details"><summary>Source references</summary>
           <ul>{feedback.sources.map((source, i) => <li key={source}><a href={source}>Reference {i + 1}</a></li>)}</ul>
-        </details>
+        </details>}
       </details>;
     })}
     <div className="java-actions"><button type="button" className="secondary-btn" onClick={onReplay}>Replay these questions</button></div>
@@ -101,6 +134,7 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
   const [confirm, setConfirm] = useState(false);
   const [persisted, setPersisted] = useState(true);
   const [remaining, setRemaining] = useState(() => interview.deadline ? Date.parse(interview.deadline) - Date.parse(interview.serverNow) : 0);
+  const [checkpoints,setCheckpoints]=useState(false);
   const [confirmed, setConfirmed] = useState("");
   useEffect(() => {
     if (navigate.current) title.current?.focus();
@@ -120,7 +154,7 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
     const answers = new Map(interview.answers.map(({ questionId, answer }) => [questionId, answer]));
     const unsaved = Object.entries(draft.answers).flatMap(([id, { value }]) =>
       value.trim() && value !== answers.get(id) ? [value] : []);
-    return <Results interview={interview} onLesson={onLesson} onReplay={onReplay} unsaved={unsaved} onDiscard={() => store({ answers: {} })} />;
+    return <>{interview.content===dsaInterviewRef && <InterviewReflection interview={interview} onSaved={setInterview}/>}<Results interview={interview} onLesson={onLesson} onReplay={onReplay} unsaved={unsaved} onDiscard={() => store({ answers: {} })} /></>;
   }
   const saved = interview.answers.find(({ questionId }) => questionId === question.id);
   const local = draft.answers[question.id];
@@ -196,10 +230,15 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
       {interview.deadline ? <span className="interview-clock" role="timer" aria-label="Time remaining">{timeLabel(remaining)} remaining</span>
         : <span>Untimed</span>}
     </div>
+    {interview.content===dsaInterviewRef && interview.deadline && <div>
+      <label><input type="checkbox" checked={checkpoints} onChange={e=>setCheckpoints(e.target.checked)}/> Show timed checkpoints</label>
+      {checkpoints && <p>Suggested checkpoint · {["Clarify the requirements","Choose an approach","Bound the cost","Draft code","Test edge cases"][Math.min(4,Math.max(0,Math.floor(5*(1-remaining/(interview.minutes*60000)))))]}. Move at your own pace.</p>}
+    </div>}
     <p>{interview.answered} saved · {question.kind === "response" ? "Ungraded written response" : question.kind === "rubric" ? "Self-assessment" : "Objective question"}</p>
     {expired && <p role="status">Time has ended. Finish to score your saved answers.</p>}
     {question.topic && <p>{question.topic}</p>}
     {question.title && <h3>{question.title}</h3>}
+    {question.publicPractice && <small>Previously published lesson exercise · Practice</small>}
     <p className="interview-prompt">{question.prompt}</p>
     {question.source && <SyntaxCodeBlock language="java" code={question.source} />}
     {question.options ? <fieldset className="interview-options" disabled={busy || !!draft.pending || expired}>
@@ -347,19 +386,19 @@ export function InterviewLab({ content, onLesson, refreshKey }: { content: Inter
         if (/^\d{1,10}$/.test(seed)) void start({ id: crypto.randomUUID(), seed: Number(seed), mode, minutes, blind });
       }}>
         <h2>Set up an interview</h2>
-        <p>Answer {questionCount} questions, one from each {title} lesson. Use a new seed for a retake or replay an exact session from its results.</p>
+        {content===dsaInterviewRef ? <p>Work through one original case in five checkpoints. Clarify the requirements, explain your approach and cost, draft code and test edge cases. Feedback opens after submission.</p> : <p>Answer {questionCount} questions, one from each {title} lesson. Use a new seed for a retake or replay an exact session from its results.</p>}
         <div className="comparator-controls">
-          <label>Assessment mode <select value={mode} onChange={(event) => {
+          {content!==dsaInterviewRef && <label>Assessment mode <select value={mode} onChange={(event) => {
             const next = event.target.value as InterviewMode;
             setMode(next);
             setBlind(next === "mixed");
-          }}>{Object.entries(modes).map(([key, title]) => <option value={key} key={key}>{title}</option>)}</select></label>
+          }}>{Object.entries(modes).map(([key, title]) => <option value={key} key={key}>{title}</option>)}</select></label>}
           <label>Time limit <select value={minutes} onChange={(event) => setMinutes(Number(event.target.value))}>
             {timeOptions.map((option) => <option value={option} key={option}>{option ? option + " minutes" : "Untimed"}</option>)}
           </select></label>
           <label>Question seed <input type="number" value={seed} onChange={(event) => setSeed(event.target.value)}
             required min={0} max={2_147_483_647} step={1} /></label>
-          <label className="interview-check"><input type="checkbox" checked={blind} onChange={(event) => setBlind(event.target.checked)} /> Blind interview</label>
+          {content!==dsaInterviewRef && <label className="interview-check"><input type="checkbox" checked={blind} onChange={(event) => setBlind(event.target.checked)} /> Blind interview</label>}
         </div>
         <p>Save each answer to include it in results. You can resume a saved session. A timed session keeps running when you leave or sign out.</p>
         <button className="primary-btn" type="submit" disabled={busy || !!pending}>Start interview</button>

@@ -1,0 +1,30 @@
+.devops-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 10px 14px;
+  margin: 12px 0 18px;
+}
+.devops-controls label:has(input[type="checkbox"]) {
+  display: flex; min-height: 44px; align-items: center; gap: 8px;
+}
+.devops-controls input[type="checkbox"] {
+  flex: 0 0 auto; width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--primary);
+}
+.devops-steps, .devops-pods {
+  list-style: none; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(163px, 100%), 1fr)); gap: 7px;
+}
+.devops-steps li, .devops-pods li {
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; display: grid; gap: 4px;
+}
+.devops-steps [data-state="passed"], .devops-pods [data-ready="true"] { border-color: var(--primary); }
+.devops-steps [data-state="awaiting"], .devops-steps [data-state="failed"] { border-style: dashed; border-width: 2px; }
+.devops-steps [data-state="skipped"], .devops-pods small { color: var(--muted); }
+.devops-steps strong { text-transform: capitalize; font-size: .9rem; }
+.devops-trace { border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin: 10px 0 16px; }
+.devops-trace h3, .devops-trace h4 { margin-top: 0; }
+.devops-trace h4 + ul { padding-inline-start: 19px; }
+.devops-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.devops-metrics { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.devops-metrics td, .devops-metrics th { text-align: left; padding: 5px; border-bottom: 1px solid var(--line); }
+.devops-lab .film-code { white-space: pre-wrap; overflow-wrap: anywhere; }

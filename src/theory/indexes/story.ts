@@ -1,12 +1,12 @@
 export const indexTitle = "Finding One in a Million";
-export const cueVersion = "dbms.finding-one-in-a-million@1/narration@1";
+export const cueVersion = "dbms.finding-one-in-a-million@1/narration@2";
 export const cues = {
   intro: [
     "A merchant calls about one order in a table with a million rows. Follow the query through ten sample orders to see what the index changes.",
     "Merchant ko lakhon orders mein se ek order chahiye. Das sample orders par query chala kar dekho index raasta kaise badalta hai.",
   ],
   table: [
-    "A table page holds several rows. Without this index, the chosen plan checks each table page for qualifying rows. One page visit can lead to several key inspections.",
+    "A table page holds several rows. The sequential plan checks each table page for qualifying rows. One page visit can lead to several key inspections.",
     "Ek table page mein kai rows hain. Is scan mein har table page khulta hai aur har row ki key check hoti hai.",
   ],
   root: [
@@ -22,8 +22,8 @@ export const cues = {
     "Leaf mein sorted keys aur row locators hain. Is window mein key milegi ya pata chalega ki woh maujood nahin hai.",
   ],
   range: [
-    "Start at the first qualifying position. When the leaf runs out, follow its right link if the upper bound has not stopped the scan.",
-    "Pehli qualifying position se shuru karo. Leaf khatam ho jaaye aur upper bound abhi baaki ho, toh right link follow karo.",
+    "This model checks keys from the start of each leaf. Keep the keys inside the range. Follow the right link only if more keys could qualify.",
+    "Is model mein har leaf ki pehli key se jaanch shuru hoti hai. Range ke andar waali keys rakho. Leaf khatam ho jaaye aur aage match mil sakta ho, toh right link follow karo.",
   ],
   result: [
     "The same rows can come from very different paths. A page already in memory can still count as a logical visit. A broad query can make a sequential scan the better plan.",

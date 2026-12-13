@@ -3,8 +3,10 @@ import type { Evidence } from "../learning/record.js";
 
 export const capstoneRef = "java-collections-interview@1";
 export const coreCapstoneRef = "core-java-interview@1";
+export const dsaInterviewRef = "dsa-problem-solving@1";
 export const interviewCurricula = {
   [capstoneRef]: { title: "Java Collections", questionCount: 12 },
+  [dsaInterviewRef]: { title: "DSA Problem Solving", questionCount: 5 },
   [coreCapstoneRef]: { title: "Core Java", questionCount: 10 },
 } as const;
 export type InterviewContent = keyof typeof interviewCurricula;
@@ -37,7 +39,7 @@ export type InterviewTopic = InterviewSuggestion & {
 };
 export type InterviewQuestion = {
   id: string; prompt: string; kind: "choice" | "output" | "response" | "rubric";
-  title?: string; topic?: string; source?: string; options?: readonly string[];
+  publicPractice?: boolean; title?: string; topic?: string; source?: string; options?: readonly string[];
 };
 export type InterviewFeedback = {
   title: string; topic: string; expected?: string; explanation: string; mistake?: string;
@@ -46,5 +48,6 @@ export type InterviewFeedback = {
 export type InterviewView = InterviewSummary & {
   revision: number; serverNow: string; deadline: string | null; elapsedMs: number;
   questions: InterviewQuestion[]; answers: SavedAnswer[];
+  practiceProblem?:{title:string;url:string}; reflection?: SavedAnswer; firstAnswers?: SavedAnswer[];
   results?: { completion: InterviewCompletion; feedback: InterviewFeedback[]; topics: InterviewTopic[]; suggestion?: InterviewSuggestion };
 };

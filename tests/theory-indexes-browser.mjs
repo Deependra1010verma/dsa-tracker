@@ -55,6 +55,7 @@ export async function checkIndexes({
   assert.match(await visited(first).innerText(), /Visited T0/);
   await button(first, "Result").click();
   await first.getByText("Matching order IDs: 73.", { exact: true }).waitFor();
+  await first.getByText(/Sorting work is outside the counters/).waitFor();
   assert.match(await visited(first).innerText(), /T0 → T1 → T2 → T3/);
   await button(first, "Compare index lookup").click();
   await first.getByLabel("Search scenario").selectOption("separator");
@@ -83,7 +84,11 @@ export async function checkIndexes({
   await first.getByRole("radio", { name: "Read the linked leaf L2" }).check();
   await button(first, "Check prediction").click();
   await first.getByText(/Prediction matched/).waitFor();
+  await button(first, "Last leaf").click();
+  await first.getByText("This page contributes 73. Stop at the excluded upper bound 84.", { exact: true }).waitFor();
+  await inspect(first, "excluded-bound-desktop", ".index-layout");
   await button(first, "Right link").click();
+  await first.getByText(/65 → T0:3/).waitFor();
   assert.match(await visited(first).innerText(), /I0 → L1 → L2/);
   const receipt = first.waitForResponse(
     (response) =>
@@ -155,6 +160,8 @@ export async function checkIndexes({
   await second.getByText(/Server version loaded/).waitFor();
   await button(second, "Use server response").tap();
   await button(first, "Transfer").click();
+  await first.getByText("CREATE INDEX orders_by_time ON orders (created_at);", { exact: true }).waitFor();
+  assert.equal(await first.getByText(/Payloads are stored in the table/).count(), 0);
   const reference = first.getByText(/dispatch job projects payloads/);
   assert.equal(await reference.count(), 0);
   const withheld = await first.evaluate(

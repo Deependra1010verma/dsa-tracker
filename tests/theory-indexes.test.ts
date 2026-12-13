@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import {
@@ -81,8 +82,8 @@ test("leaf chain, row locators, separator intervals and integer range sweep", ()
   const flattened = root.children.flatMap((leaf, i) => {
     assert.equal(leaves[leaf].next, root.children[i + 1]);
     if (i > 0) assert.equal(leaves[leaf].rows[0].key, root.separators[i - 1]);
-    for (const { key, page } of leaves[leaf].rows)
-      assert.ok((table[page] as readonly number[]).includes(key));
+    for (const { key, page, slot } of leaves[leaf].rows)
+      assert.equal(table[page][slot - 1], key);
     return leaves[leaf].rows.map((r) => r.key);
   });
   assert.deepEqual(flattened, sorted);
@@ -170,4 +171,62 @@ test("index edition validates provenance and contributes only visible, relevant 
   assert.equal(recommendTheory([ticket], +now).episode, indexRef);
   const empty = indexFeedback("transfer");
   assert.deepEqual(empty, {});
+});
+
+test("displayed SQL and both access paths agree with a separate relational oracle", () => {
+  const boundaries = [-2147483648, 0, 11, 12, 13, 41, 42, 43, 49, 50, 51, 64, 65, 66, 72, 73, 74, 83, 84, 85, 95, 96, 97, 2147483647];
+  const probes: Query[] = boundaries.map(key => ({ key }));
+  for (const low of boundaries)
+    for (const high of boundaries)
+      for (const includeLow of [false, true])
+        for (const includeHigh of [false, true])
+          probes.push({ low, high, includeLow, includeHigh });
+
+  // Exercise the exact SQL shown in the episode. This engine checks relational
+  // results only. Page visits and inspection order have separate fixture checks.
+  const actual = JSON.parse(execFileSync("python3", ["-c", `
+import json, sqlite3, sys
+queries = json.load(sys.stdin)
+with sqlite3.connect(":memory:") as db:
+    db.execute("CREATE TABLE orders(order_id INTEGER)")
+    db.executemany("INSERT INTO orders VALUES (?)", [(n,) for n in [73,12,65,50,96,25,42,84,60,33]])
+    print(json.dumps([[r[0] for r in db.execute(q)] for q in queries]))
+`], { input: JSON.stringify(probes.map(sql)), encoding: "utf8" })) as number[][];
+  for (const [i, query] of probes.entries()) {
+    assert.deepEqual(actual[i], oracle(query), sql(query));
+    for (const plan of ["table", "index"] as const)
+      assert.deepEqual(trace(query, plan).rows, actual[i], sql(query));
+  }
+});
+
+test("every displayed inspection is a fixture key, ending at the first decisive entry", () => {
+  const inspected = {
+    hit: [[50, 73], [73]],
+    gap: [[50, 73], [50, 60]],
+    separator: [[50, 73], [50]],
+    min: [[50], [12]],
+    max: [[50, 73], [73, 84, 96]],
+    empty: [[50, 73], [50, 60]],
+    single: [[50, 73], [50, 60, 65]],
+    range: [[50], [12, 25, 33, 42], [50, 60, 65], [73, 84]],
+    exclusive: [[50, 73], [50, 60]],
+  };
+  for (const id of indexQueries) {
+    const result = trace(queries[id].query, "index");
+    assert.deepEqual(result.visits.map(v => v.checked), inspected[id]);
+    assert.equal(result.comparisons, inspected[id].flat().length);
+  }
+});
+
+test("the pictured root ID and its role give the same recall evidence", () => {
+  for (const [name, correct] of [[" I0 ", true], ["root", true], ["L1", false]] as const) {
+    const submitted = applyProgress(indexRef, null, { operation: randomUUID(), expected: null,
+      change: { visual: { task: "diagram", action: "submit", edition: indexVisualEdition,
+        answers: [name, "leaf", "right", "no"] } } }, new Date())!;
+    const attempt = submitted.visual!.attempts.diagram!;
+    assert.deepEqual(indexFeedback("diagram", attempt).matches, [correct, true, true, true]);
+    assert.deepEqual(indexFeedback("diagram", attempt, ["L1", "leaf", "right", "no"]).matches, [false, true, true, true]);
+    assert.equal(recommendTheory([submitted], Date.now()).task, correct ? "transfer" : "diagram");
+    assert.equal(attempt.answers[0], name);
+  }
 });

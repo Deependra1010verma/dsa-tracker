@@ -47,7 +47,7 @@ try {
     await loadingGate;
     await route.continue();
   });
-  await p.goto(base);
+  await p.goto(base+"/#dsa");
   await p.getByLabel("Username").fill("browser-test");
   await p.getByLabel("Password", { exact: true }).fill(password);
   await p.locator(".auth-form button").click();
@@ -63,7 +63,7 @@ try {
   const deviceContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await deviceContext.addInitScript(() => localStorage.setItem("dsa-weekly-target", "14"));
   const device = await deviceContext.newPage();
-  await device.goto(base);
+  await device.goto(base+"/#dsa");
   await device.getByLabel("Username").fill("browser-test");
   await device.getByLabel("Password", { exact: true }).fill(password);
   await device.locator(".auth-form button").click();
@@ -505,7 +505,7 @@ try {
   const javaMobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   try {
     const phone = await javaMobileContext.newPage();
-    await phone.goto(base);
+    await phone.goto(base+"/#dsa");
     await phone.getByLabel("Username").fill("browser-test");
     await phone.getByLabel("Password", { exact: true }).fill(password);
     await phone.locator(".auth-form button").click();

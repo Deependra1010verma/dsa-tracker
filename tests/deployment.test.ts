@@ -1,3 +1,4 @@
+import { isolationRef, locksRef, springRef, lldRef, hldRef, devopsRef } from "../src/api/theory/contract";
 import assert from "node:assert/strict";
 import { execFile, fork } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -12,13 +13,16 @@ import { coreLessons } from "../src/api/learning/coreLessons";
 import { resolveStandardExercise } from "../src/api/learning/standardLesson";
 import { standardLessonWorkflows } from "./fixtures/standard-lesson-workflows.mjs";
 import { questionFor } from "../src/api/interview/banks";
-import { capstoneRef, coreCapstoneRef } from "../src/api/interview/contract";
+import { capstoneRef, coreCapstoneRef, dsaInterviewRef } from "../src/api/interview/contract";
 import { observationFrom, type EvidenceInput } from "../src/api/attemptEvidence";
 import { challengePacks } from "../src/api/dsaChallenge/content";
 import { type ChallengeSession } from "../src/api/dsaChallenge/session";
 import { pilotOccurrences } from "../src/api/dsaPilot";
 import { networkRef, ticketRef, jvmRef, indexRef } from "../src/api/theory/contract";
 import { applyProgress } from "../src/api/theory/progress";
+import {changeSession} from "../src/api/tutor/session";
+import {defaults} from "../src/api/tutor/contract";
+import {recommend} from "../src/api/tutor/engine";
 import { makeBackup, type Rows } from "../src/api/backup";
 import { once } from "node:events";
 import { createHash, randomUUID } from "node:crypto";
@@ -187,6 +191,7 @@ test("production cold starts preserve legacy records and Preview uses a separate
     for (const [name, rows] of Object.entries(records)) await db.collection(name).insertMany(rows);
     await db.collection("topics").createIndex({ name: 1 });
     let cookie = "", firstCount = 0;
+    const tutorId=randomUUID(), careerId=randomUUID();
     for (let pass = 0; pass < 2; pass++) {
       const host = await startFunction({ ...settings, VERCEL_ENV: "production" });
       try {
@@ -195,6 +200,17 @@ test("production cold starts preserve legacy records and Preview uses a separate
         assert.equal((await health.json()).storageMode, "mongo");
         assert.equal((await fetch(host.base + "/auth/demo", { method: "POST" })).status, 404);
         if (!cookie) cookie = await signIn(host.base);
+        const plan=await (await fetch(host.base+"/tutor",{headers:{cookie}})).json();
+        assert.ok(plan.cards.some((c:{key:string})=>c.key==="review/"+problem));
+        if(pass===0){
+          const created=await fetch(host.base+"/career",{method:"POST",headers:{cookie,"content-type":"application/json"},body:JSON.stringify({id:randomUUID(),expected:0,action:"item",data:{key:careerId,kind:"profile",archived:false,values:{"Target roles":"Fixture backend"}}})});
+          assert.equal(created.status,200);
+          const saved=await fetch(host.base+"/tutor",{method:"POST",headers:{cookie,"content-type":"application/json"},body:JSON.stringify({session:tutorId,operation:randomUUID(),expected:0,action:"start",keys:["review/"+problem],settings:plan.settings})});
+          assert.equal(saved.status,200);
+        }else{assert.equal(plan.session._id,tutorId);assert.equal(plan.session.items[0].state,"pending");}
+        const career=await (await fetch(host.base+"/career",{headers:{cookie}})).json();
+        assert.equal(career.items[0].id,careerId);
+        assert.equal(career.items[0].values["Target roles"],"Fixture backend");
         // A fresh function instance must accept the previous instance's session.
         const list = await fetch(host.base + "/problems?set=set1&search=Palindrome%20Number", { headers: { cookie } });
         assert.equal(list.status, 200);
@@ -229,7 +245,13 @@ test("production cold starts preserve legacy records and Preview uses a separate
       assert.equal((await fetch(preview.base + "/auth/demo", { method: "POST" })).status, 404);
       assert.equal((await fetch(preview.base + "/auth/check", { headers: { cookie } })).status, 401);
       assert.equal((await fetch(preview.base + "/theory", { headers: { cookie } })).status, 401);
+      assert.equal((await fetch(preview.base+"/tutor",{headers:{cookie}})).status,401);
       const previewCookie = await signIn(preview.base);
+      assert.equal((await fetch(preview.base+"/career",{headers:{cookie}})).status,401);
+      assert.deepEqual((await (await fetch(preview.base+"/career",{headers:{cookie:previewCookie}})).json()).items,[]);
+      const isolatedTutor=await (await fetch(preview.base+"/tutor",{headers:{cookie:previewCookie}})).json();
+      assert.equal(isolatedTutor.session,null);
+      assert.ok(!isolatedTutor.cards.some((c:{source:string})=>c.source.includes(String(problem))));
       assert.deepEqual((await (await fetch(preview.base + "/theory", { headers: { cookie: previewCookie } })).json()).records, []);
       assert.equal((await (await fetch(preview.base + "/study-preferences", { headers: { cookie: previewCookie } })).json()).preferences, null);
       assert.equal((await (await fetch(preview.base + "/learning/" + javaCollectionsRef, { headers: { cookie: previewCookie } })).json()).record, null);
@@ -470,6 +492,10 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     const replay = startInterview({ ...settings, id: randomUUID(), replay: finished._id }, due, [], finished);
     return [finished, replay];
   });
+  const scenario = startInterview({...interviewSettings,mode:"mixed",content:dsaInterviewRef,id:randomUUID()},now,[]);
+  const draft = updateInterview(scenario,{operationId:randomUUID(),revision:0,questionId:scenario.questionIds[3],answer:"Private independent code"},now);
+  const complete = updateInterview(draft,{operationId:randomUUID(),revision:1},due);
+  interviews.push(updateInterview(complete,{operationId:randomUUID(),revision:2,questionId:"reflection",answer:"Trace the empty case."},due));
   assert.deepEqual([...lessonRefs].sort(), [...learningReferences].sort());
   let recoveredNetwork = applyProgress(networkRef, null, {expected:null,operation:randomUUID(),change:{
     position:{scene:"trace",scenario:"warm",frame:"lookup"},prediction:{id:"dns-warm",choice:0},
@@ -484,7 +510,41 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
   }
   recoveredNetwork = applyProgress(networkRef,recoveredNetwork,{expected:recoveredNetwork.revision,operation:randomUUID(),
     change:{visual:{edition:"journey.visual-recall@1",task:"delayed",action:"draft",answers:["DNS","","",""]}}},new Date(recoveredNetwork.visual!.dueAt!))!;
+  const tutorCards=recommend({problems:[],theory:[],java:[],interviews:[],preferences:null},defaults,now).cards;
+  const plannedSessionId=randomUUID(), plannedOperation=randomUUID();
+  const journal:import("../src/api/career/contract").Journal={_id:"career@1",events:[]};
+  const record=(action:string,data:Record<string,unknown>,time=now)=>{
+    const id=randomUUID();journal.events.push({at:time.toISOString(),command:{id,action,data,expected:journal.events.length}});return id;
+  };
+  const projectKey=randomUUID();
+  record("item",{key:projectKey,kind:"project",archived:false,values:{Name:"Recovery project",Visibility:"Private"}});
+  record("item",{key:randomUUID(),kind:"application",archived:false,values:{Company:"Recovery fixture",Role:"Engineer",Status:"Interview"}});
+  record("item",{key:randomUUID(),kind:"profile",archived:false,values:{"Target roles":"Backend engineer",Priority:"db"}});
+  const future=new Date(now.getTime()+86400000);future.setUTCHours(19,0,0,0);
+  record("availability",{zone:"UTC",minutes:30,light:10,blackouts:[],rules:[{day:future.getUTCDay(),kind:"Study",start:"19:00",end:"20:00"}]});
+  record("plan",{blocks:[{id:plannedSessionId,start:future.toISOString(),minutes:20,keys:["java-start"],titles:[tutorCards.find(c=>c.key==="java-start")!.title],settings:defaults,state:"planned"}]});
+  const changeable=randomUUID(), spareDate=new Date(+future+86400000);
+  record("availability",{zone:"UTC",minutes:60,light:10,blackouts:[],rules:[future,spareDate].map(d=>({day:d.getUTCDay(),kind:"Study",start:"19:00",end:"21:00"}))});
+  const plannedStart=spareDate.toISOString();
+  record("plan",{blocks:[{id:changeable,start:plannedStart,minutes:20,keys:["java-start"],titles:["Java practice"],settings:defaults,state:"planned"}]});
+  record("move",{key:changeable,start:new Date(+spareDate+600000).toISOString()});
+  record("move",{key:changeable,start:new Date(+spareDate+1200000).toISOString()});
+  record("skip",{key:changeable});
+  const studySession=changeSession(null,{session:plannedSessionId,operation:plannedOperation,action:"start",expected:0,planRevision:journal.events.length,settings:defaults,keys:["java-start"]},tutorCards,now);
+  journal.events.push({at:now.toISOString(),command:{id:studySession.receipts[0].id,expected:journal.events.length,action:"start-block",data:{key:studySession._id}}});
+  const roundId=record("round",{project:projectKey,config:{Subjects:"project",Level:"Any","Experience lens":"Working engineer",Minutes:"20",Questions:"1",Mode:"Project deep dive",Guidance:"Independent"}});
+  const {replay}=await import("../src/api/career/domain");
+  const key=replay(journal).rounds[0].ids[0];
+  record("hint",{round:roundId,key});record("answer",{round:roundId,key,text:"I measured queue depth.",confidence:"Uncertain"});
+  const mockId=record("round",{project:"",config:{Subjects:"hld,lld",Level:"Any","Experience lens":"Technical lead",Minutes:"0",Questions:"2",Mode:"Full mock",Guidance:"Independent"}});
+  journal.events.at(-1)!.rubricEdition = 2;
+  const mockQuestions=replay(journal).rounds.at(-1)!.ids;
+  journal.events.at(-1)!.selected=[...mockQuestions];
+  const draftVersion=record("draft",{round:mockId,key:mockQuestions[0],text:"Clarify the throughput target.",confidence:"Uncertain",base:""});
+  record("link",{round:mockId,session:scenario._id},due);
   const rows: Rows = {
+    career:[journal],
+    tutor:[changeSession(studySession,{session:studySession._id,operation:randomUUID(),action:"pause",expected:1},[],now)],
     interviews,
     theory: [
       applyProgress(ticketRef, null, { expected: null, operation: randomUUID(), change: {
@@ -492,6 +552,26 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       } }, now)!,
       applyProgress(jvmRef,null,{expected:null,operation:randomUUID(),change:{visual:{edition:"retained-export.recall@1",task:"transfer",action:"submit",answers:["pending","no","Drop the cancelled callback."]}}},now)!,
       applyProgress(indexRef,null,{expected:null,operation:randomUUID(),change:{visual:{edition:"finding-one.recall@1",task:"diagram",action:"submit",answers:["root","leaf","right","no"]}}},now)!,
+      applyProgress(isolationRef, null, { expected: null, operation: randomUUID(), change: {
+        position: { scene: "trace", scenario: "repeatable-read:commit", frame: "second" },
+        prediction: { id: "repeatable-read:commit", choice: 0 },
+        visual: { edition: "same-query.recall@1", task: "transfer", action: "submit", answers: ["paid","no","The first SELECT starts the snapshot."] },
+      } }, now)!,
+      applyProgress(locksRef, null, { expected:null, operation:randomUUID(), change:{
+        visual:{edition:"waiting-forever.recall@1",task:"transfer",action:"submit",answers:["cobalt","no","Give both lanes a stable lock order."]},
+      } }, now)!,
+      applyProgress(springRef, null, { expected:null, operation:randomUUID(), change:{
+        visual:{edition:"order-service.recall@1",task:"transfer",action:"submit",answers:["yes","409","Scope requests by tenant and compare payload."]},
+      } }, now)!,
+      applyProgress(lldRef, null, { expected:null, operation:randomUUID(), change:{
+        visual:{edition:"design.lending.recall@1",task:"transfer",action:"submit",answers:["no","8","Use shared storage constraints."]},
+      } }, now)!,
+      applyProgress(hldRef, null, { expected:null, operation:randomUUID(), change:{
+        visual:{edition:"design.reporting.recall@1",task:"interview",action:"submit",answers:["Keep completed export metadata authoritative."]},
+      } }, now)!,
+      applyProgress(devopsRef, null, { expected:null, operation:randomUUID(), change:{
+        visual:{edition:"delivery.versioned-rollback@1",task:"transfer",action:"submit",answers:["no","yes","Recover through a compatible reader."]},
+      } }, now)!,
       recoveredNetwork,
     ],
     learning: [learning, equalityReview, orderingReview, genericsReview, copiesReview, iterationReview,
@@ -512,7 +592,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       document: { _id: problemId, topic: topicId, title: "Archived occurrence", longNote: "Stored archive" },
     }],
   };
-  const pilotGroups = ["graph", "dynamic-programming"].map((slug) => ({
+  const pilotGroups = [...new Set(pilotOccurrences.map(p=>p.topic))].map((slug) => ({
     _id: new mongoose.Types.ObjectId(), name: slug, slug, problemSet: "set1",
   }));
   const duplicateTopic = { _id: new mongoose.Types.ObjectId(), name: "Other graphs", slug: "graph-set2", problemSet: "set2" };
@@ -526,8 +606,8 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       { operationId: randomUUID(), revision: 1, at: due.toISOString(), source: "learner", categories: ["edge"], note: "Corrected label" },
     ],
   };
-  const annotated = pilotGroups.map((topic, index) => {
-    const pack = challengePacks[index];
+  const annotated = challengePacks.map((pack, index) => {
+    const topic=pilotGroups.find(t=>pack.anchor.startsWith(t.slug+":"))!;
     const seed = pilotOccurrences.find((row) => row.key === pack.anchor)!;
     const id = randomUUID();
     const inputs: [EvidenceInput["kind"], Parameters<typeof observationFrom>[1]["source"], string, EvidenceInput["result"]?][] = [
@@ -544,7 +624,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     const start = { version: 1, id: randomUUID(), attemptId: id, seed: 0, content: pack.ref,
       startedAt: now.toISOString(), practiceOnly: false } as const;
     const challenge: ChallengeSession = { ...start, events: index === 0 ? [
-      { action: "blind-answer", operationId: randomUUID(), at: now.toISOString(), choice: pack.blind.expected },
+      { action: "blind-answer", operationId: randomUUID(), at: now.toISOString(), preAnswerConfidence:"confident", choice: pack.blind.expected },
       { action: "open-transfer", operationId: randomUUID(), at: now.toISOString() },
       { action: "transfer-answer", operationId: randomUUID(), at: due.toISOString(), choice: pack.transfer.expected, output: pack.transfer.samples[0].output },
     ] : [] };
@@ -565,7 +645,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     ...originalAttempt.mistakeEdits,
     { operationId: randomUUID(), revision: 2, at: due.toISOString(), source: "learner", categories: [], note: "" },
   ] }];
-  const collections = { topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences", interviews: "interviewassessments", theory: "theoryprogress" } as const;
+  const collections = { career:"careerjournals",tutor:"tutorsessions",topics: "topics", problems: "problems", activities: "activities", notes: "generalnotes", archives: "deletedproblems", preferences: "studypreferences", learning: "learningevidences", interviews: "interviewassessments", theory: "theoryprogress" } as const;
 
   const cli = (database: string, ...args: string[]) =>
     exec(process.execPath, ["--import", "tsx", "scripts/workspace-backup.ts", ...args], {
@@ -598,7 +678,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
       assert.equal(contents.length, size);
       const snapshot = JSON.parse(contents.toString("utf8"));
       assert.equal(snapshot.version, 5);
-      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1", "dsa-challenge-sessions-v1", "theory-progress-v1", "theory-visual-recall-v1"]);
+      assert.deepEqual(snapshot.features, ["learner-attempt-evidence-v1", "attempt-observations-v1", "dsa-challenge-sessions-v1", "career-workspace-v1", "career-confirmations-v2", "tutor-sessions-v1", "theory-progress-v1", "theory-visual-recall-v1"]);
       const source = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + sourceName, DSA_RESTORE_EMPTY: "1" });
       const target = await startFunction({ VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri + "/" + targetName, DSA_RESTORE_EMPTY: "1" });
       const request = (host: typeof source, cookie: string, route: string, body?: unknown) =>
@@ -638,6 +718,8 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
             }
             const { features: _marker, checksum: _checksum, ...unmarked } = structuredClone(backup);
             delete unmarked.records.theory;
+            delete unmarked.records.tutor;
+            delete unmarked.records.career;
             const malformed = { ...unmarked, checksum: createHash("sha256").update(JSON.stringify(canonicalJson(unmarked))).digest("hex") };
             const denied = await request(target, targetCookie, "/backup/apply", { backup: malformed, token });
             assert.equal(denied.status, 400);
@@ -650,7 +732,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
             assert.equal(apply.status, 200);
             await rejectUnknownVersion("notes", "learningItem", javaInternalsRef, "java-internals@9", /Unsupported notebook lesson identity or version/);
             const coreRefs = new Set(coreLessons.map(({ ref }) => ref));
-            const legacyRows = { ...sourceRows, interviews: [], theory: [],
+            const legacyRows = { ...sourceRows, career:[],tutor:[],interviews: [], theory: [],
               problems: [sourceRows.problems[0], duplicate],
               archives: [],
               learning: sourceRows.learning.filter(({ _id }) => !coreRefs.has(_id)),
@@ -698,6 +780,24 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           const repeated = JSON.parse((await cli(targetName, "apply", file, again.token)).stdout);
           assert.equal(repeated.report.added, 0);
         }
+        const careerResponse=await request(target,targetCookie,"/career");
+        assert.equal(careerResponse.status,200);
+        const career=await careerResponse.json();
+        assert.equal(career.revision,journal.events.length);assert.equal(career.blocks[0].id,studySession._id);
+        assert.equal(career.blocks[1].state,"skipped");
+        assert.equal(career.blocks[1].start,new Date(+spareDate+1200000).toISOString());
+        const savedJournal=await targetDb.collection("careerjournals").findOne({});
+        assert.equal(savedJournal!.events.find((e:typeof journal.events[number])=>e.command.action==="plan" && (e.command.data.blocks as {id:string}[])[0].id===changeable).command.data.blocks[0].start,plannedStart);
+        assert.deepEqual(career.items,replay(journal).items);assert.equal(career.rounds[0].project,projectKey);
+        assert.equal(career.rounds[0].answers[key].text,"I measured queue depth.");assert.equal(career.rounds[0].answers[key].assisted,true);
+        assert.equal(career.rounds[0].rubricEdition,1);assert.equal(career.rounds[1].rubricEdition,2);
+        assert.deepEqual(career.rounds[1].sections,[scenario._id]);
+        assert.deepEqual(career.rounds[1].ids,mockQuestions);
+        assert.equal(career.rounds[1].drafts[mockQuestions[0]].version,draftVersion);
+        assert.equal(career.rounds[1].drafts[mockQuestions[0]].text,"Clarify the throughput target.");
+        const restoredTutor=await request(target,targetCookie,"/tutor");
+        assert.equal(restoredTutor.status,200);
+        assert.deepEqual((await restoredTutor.json()).session,rows.tutor[0]);
         for (const expected of [...annotated, duplicate]) {
           const found = await request(target, targetCookie, "/problems/" + expected._id);
           const { problem } = await found.json();
@@ -715,7 +815,7 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
           }
         }
         const pilotSummary = await (await request(target, targetCookie, "/dsa-evidence/pilot")).json();
-        assert.equal(pilotSummary.occurrences.length, 2);
+        assert.equal(pilotSummary.occurrences.length, 10);
         assert.ok(pilotSummary.occurrences.every((row: { reports: number; mistakes: { category: string }[] }) =>
           row.reports === 1 && row.mistakes.length === 1 && row.mistakes[0].category === "edge"));
         assert.deepEqual(await targetDb.collection("deletedproblems").findOne({ _id: rows.archives[0]._id }), rows.archives[0]);
@@ -771,4 +871,121 @@ test("browser and direct recovery rehearse exact snapshots below, at and above 3
     await admin.close();
     if (directory) await rm(directory, { recursive: true });
   }
+});
+
+test("two function instances serialize confirmed planner changes and revoke only the selected login", {skip: !localPort}, async () => {
+    for (const order of ["skip-first", "move-first", "start-first", "race-skip", "race-move"]) {
+  const uri = "mongodb://127.0.0.1:" + localPort + "/qa_claim_" + randomUUID().replaceAll("-", "");
+  const settings = { VERCEL_ENV: "preview", PREVIEW_MONGODB_URI: uri };
+  const a = await startFunction(settings), b = await startFunction(settings);
+  const conn = await mongoose.createConnection(uri).asPromise();
+  try {
+    const ca = await signIn(a.base), cb = await signIn(b.base);
+    const call = (host: typeof a, cookie: string, route: string, body?: unknown) => fetch(host.base + route, {
+      method: body === undefined ? "GET" : "POST", headers: {cookie, "content-type": "application/json"},
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const state = async () => (await call(a, ca, "/career")).json();
+    const edit = (expected: number, action: string, data: unknown) =>
+      call(a, ca, "/career", {expected, action, data, id:randomUUID()});
+    const nextDay = new Date(Date.now() + 86400000).getUTCDay();
+    assert.equal((await edit(0, "availability", {zone:"UTC", rules:[{day:nextDay,kind:"Study",start:"09:00",end:"15:00"}], blackouts:[], minutes:120, light:10})).status,200);
+    {
+      const plan = await (await call(a, ca, "/career/plan?days=7&context=office&minutes=20")).json();
+      const block = plan.blocks[0]; assert.ok(block, order);
+      assert.equal((await edit((await state()).revision, "plan", {blocks:[block]})).status,200);
+      const rev = (await state()).revision;
+      const command = { session:block.id, operation:randomUUID(), expected:0, planRevision:rev, action:"start", keys:block.keys, settings:block.settings };
+      const start = () => call(b, cb, "/tutor", command);
+      const action = order.includes("move") ? "move" : "skip";
+      const change = () => edit(rev, action, {key:block.id,...(action === "move" ? { start:new Date(Date.parse(block.start)+60000).toISOString()} : {})});
+      let started: boolean;
+      if (order.endsWith("-first") && order !== "start-first") {
+        assert.equal((await change()).status,200);
+        const stale = await start(); assert.equal(stale.status,409); assert.match((await stale.json()).message,/refresh/i);
+        started = false;
+      } else if (order === "start-first") {
+        const other = randomUUID();
+        const ordinary = {session:other,operation:randomUUID(),expected:0,action:"start",settings:block.settings,keys:block.keys};
+        assert.equal((await call(a, ca, "/tutor", ordinary)).status,200);
+        assert.equal((await start()).status,409);
+        assert.equal((await state()).revision,rev);
+        assert.equal(await conn.db!.collection("tutorsessions").countDocuments({_id:block.id}),0);
+        assert.equal((await call(a, ca, "/tutor",{action:"end",operation:randomUUID(),session:other,expected:1})).status,200);
+        assert.deepEqual((await Promise.all([start(), start()])).map(r=>r.status),[200,200]);
+        assert.equal((await start()).status,200);
+        assert.equal((await change()).status,409);
+        assert.equal((await edit((await state()).revision, "move", {key:block.id,start:block.start})).status,409);
+        started = true;
+      } else {
+        const [x,y] = await Promise.all([start(),change()]);
+        assert.deepEqual([x.status,y.status].sort(),[200,409],order);
+        started = x.status === 200;
+      }
+      const db = conn.db!;
+      assert.equal(await db.collection("tutorsessions").countDocuments({_id:block.id}),Number(started));
+      const journal = await db.collection("careerjournals").findOne({}); assert.ok(journal);
+      const claims = journal.events.filter((e: {command:{action:string,data:{key?:string}}}) => e.command.action==="start-block" && e.command.data.key===block.id);
+      assert.equal(claims.length,Number(started));
+      const saved = await call(a, ca, "/backup"); assert.equal(saved.status,200);
+      assert.deepEqual((await saved.json()).records.career[0].events,journal.events);
+      if (started) assert.equal((await call(b, cb, "/tutor",{action:"end",operation:randomUUID(),session:block.id,expected:1})).status,200);
+      else if (action === "move") assert.equal((await edit((await state()).revision,"skip",{key:block.id})).status,200);
+    }
+    assert.equal((await call(a, ca, "/auth/logout",{})).status,200);
+    assert.equal((await call(b, ca, "/career")).status,401);
+    assert.equal((await call(a, cb, "/career")).status,200);
+    if (order !== "start-first") continue;
+    const cold = await startFunction(settings);
+    try {
+      assert.equal((await call(cold, ca, "/auth/check")).status,401);
+      assert.equal((await call(cold, cb, "/auth/check")).status,200);
+    } finally {await cold.close();}
+  } finally {await a.close();await b.close();await conn.close();}
+  }
+});
+
+test("every written prompt withholds its rubric until disclosure in the saved edition", {skip:!localPort}, async () => {
+  const uri="mongodb://127.0.0.1:"+localPort+"/qa_disclosure_"+randomUUID().replaceAll("-","");
+  const db=await mongoose.createConnection(uri).asPromise();
+  const host=await startFunction({VERCEL_ENV:"preview",PREVIEW_MONGODB_URI:uri});
+  try {
+    const {bank}=await import("../src/api/career/domain");
+    const journal:import("../src/api/career/contract").Journal={_id:"career@1",events:[]};
+    const entries=[...bank.values()];
+    const at="2026-01-01T00:00:00.000Z";
+    const append=(action:string,data:Record<string,unknown>)=>{
+      const event:import("../src/api/career/contract").Event={at,command:{id:randomUUID(),expected:journal.events.length,action,data}};
+      journal.events.push(event);return event;
+    };
+    const ids=entries.map(q=>{
+      const e=append("round",{project:"",config:{Subjects:q.id.split(":")[0],Mode:"Question practice",Minutes:"0",Level:"Any",Questions:"1",Guidance:"Independent","Experience lens":"Working engineer"}});
+      e.rubricEdition=2;e.selected=[q.id];return e.command.id;
+    });
+    const store=db.collection<import("../src/api/career/contract").Journal>("careerjournals");
+    await store.insertOne(journal);
+    const cookie=await signIn(host.base);
+    const read=async()=>{const r=await fetch(host.base+"/career",{headers:{cookie}});assert.equal(r.status,200);return r.json();};
+    assert.equal((await fetch(host.base+"/career")).status,401);
+    assert.equal(entries.length,223);
+    for(const stage of ["initial","locked","opened"]) {
+      if(stage!=="initial") {
+        entries.forEach((q,i)=>stage==="locked" ? append("answer",{round:ids[i],key:q.id,text:"Original independent response",confidence:"Unrated"}) : append("reveal",{round:ids[i],key:q.id}));
+        await store.updateOne({_id:"career@1"},{$set:{events:journal.events}});
+      }
+      const state=await read();assert.equal(state.rounds.length,223);
+      for(const [i,round] of state.rounds.entries()){
+        const q=round.questions[0];
+        assert.equal(q.id,entries[i].id);assert.equal(q.prompt,entries[i].prompt);
+        assert.equal(q.kind,entries[i].kind);
+        assert.equal(q.reference,stage==="opened"?entries[i].referenceText:undefined);
+        if(stage!=="initial")assert.equal(round.answers[q.id].exposed,false);
+      }
+    }
+    const fresh=append("round",{project:"",config:{Subjects:"behavior",Mode:"Question practice",Minutes:"0",Level:"Any",Questions:"1",Guidance:"Independent","Experience lens":"Working engineer"}});
+    fresh.rubricEdition=2;fresh.selected=["behavior:conflict"];
+    await store.updateOne({_id:"career@1"},{$set:{events:journal.events}});
+    const retake=(await read()).rounds.at(-1);
+    assert.deepEqual(retake.prior,["behavior:conflict"]);assert.equal(retake.questions[0].reference,undefined);
+  } finally {await host.close();await db.close();}
 });

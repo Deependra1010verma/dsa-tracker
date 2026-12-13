@@ -80,6 +80,7 @@ export function BackupDialog({
     a.download =
       "dsa-workspace-v" + data.version + "-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
+    setResult("Workspace backup prepared. Check your browser downloads for " + a.download + ".");
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function inspect(f: File) {
@@ -161,8 +162,7 @@ export function BackupDialog({
         </header>
         <div className="gnote-modal-form">
           <p>
-            Download all curricula, notes, attempts, review schedules, activity,
-            archived records, and Java lesson evidence. Keep this private file somewhere safe.
+            Download your study records, notes, revisions, interviews, tutor sessions and career history together. Keep this private file somewhere safe.
           </p>
           <p>
             This browser supports workspace files up to 3.8 MB. Larger MongoDB
