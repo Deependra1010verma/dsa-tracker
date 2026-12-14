@@ -557,3 +557,77 @@ test("an exposed retake cannot explain away the original confident miss", () => 
   );
   assert.ok(!result.some((c) => c.destination.kind === "challenge"));
 });
+
+test("historical flags and linked activity guide practice outside assessment pilots", () => {
+  const problems = Array.from({ length: 65 }, (_, i) => ({
+    ...graph,
+    _id: "historical-" + i,
+    problemKey: undefined,
+    title: "Non-pilot " + i,
+    status: i < 45 ? "solved" : "unsolved",
+    topic: { slug: "history", problemSet: "set4" },
+  }));
+  const input: Evidence = {
+    ...empty,
+    problems,
+    historicalActivity: [
+      { id: "historical-55", at: at(8) },
+      { id: "absent", at: at(9) },
+    ],
+  };
+  const result = recommend(input, defaults, now, "UTC");
+  assert.equal(result.cards[0].key, "next-problem/historical-55");
+  assert.equal(result.summary.independentChecks, 0);
+  assert.ok(!result.cards.some((c) => c.key.endsWith("/absent")));
+  input.problems.push({
+    ...problems[0],
+    _id: "flagged",
+    status: "shaky",
+    nextRevisionAt: new Date(at(5)),
+  });
+  assert.equal(
+    recommend(input, defaults, now, "UTC").cards[0].key,
+    "review/flagged",
+  );
+  const mixed = fillPlan(
+    recommend(input, { ...defaults, minutes: 30, context: "mixed" }, now).cards,
+    30,
+    true,
+  );
+  assert.ok(new Set(mixed.map((c) => c.domain)).size >= 2);
+});
+
+test("duplicate curriculum URLs share plan space while practice opens the selected occurrence", () => {
+  const rows = [
+    { ...graph, status: "shaky", nextRevisionAt: new Date(at(4)) },
+    {
+      ...graph,
+      _id: "other-occurrence",
+      status: "shaky",
+      nextRevisionAt: new Date(at(5)),
+    },
+  ];
+  const candidates = cards({ problems: rows }, { minutes: 30 });
+  const reviews = candidates.filter((c) => c.category === "due");
+  assert.equal(reviews.length, 2);
+  assert.deepEqual(reviews[0].destination, { kind: "problem", id: "graph-id" });
+  assert.deepEqual(reviews[1].destination, {
+    kind: "problem",
+    id: "other-occurrence",
+  });
+  assert.equal(
+    fillPlan(candidates, 30, false).filter((c) => c.category === "due").length,
+    1,
+  );
+});
+
+test("an explicit subject can lead a focused session even with an unrelated overdue review", () => {
+  const problems = [
+    { ...graph, status: "shaky", nextRevisionAt: new Date(at(5)) },
+  ];
+  assert.match(cards({ problems }, { subject: "db" })[0].key, /^concept\/db:/);
+  assert.equal(
+    cards({ problems }, { subject: "db", context: "dsa" })[0].key,
+    "review/graph-id",
+  );
+});

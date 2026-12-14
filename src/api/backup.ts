@@ -108,7 +108,7 @@ function identifier(v: unknown, store: Store) {
     ? v instanceof mongoose.Types.ObjectId
     : typeof v === "string" && v.length > 0 && v.length <= 512;
 }
-function fields(row: Row, schema: Schema, store: Store) {
+function fields(row: Row, schema: Schema, store: Store, allowLegacy = false) {
   for (const [key, value] of Object.entries(row)) {
     const field = schema.path(key) as any;
     if (!field) reject("Unknown field in backup: " + key);
@@ -187,7 +187,8 @@ function fields(row: Row, schema: Schema, store: Store) {
     else if (
       field.instance === "String" &&
       (typeof value !== "string" ||
-        (field.enumValues?.length && !field.enumValues.includes(value)))
+        (field.enumValues?.length && !field.enumValues.includes(value) &&
+          !(allowLegacy && schema === Problem.schema && key === "status" && value === "shaky")))
     )
       reject("Invalid text for " + key);
     else if (
@@ -204,7 +205,7 @@ function fields(row: Row, schema: Schema, store: Store) {
       reject("Invalid timestamp for " + key);
   }
 }
-function validateRows(rows: Rows, store: Store) {
+function validateRows(rows: Rows, store: Store, allowLegacy = false) {
   for (const table of tables) {
     if (table === "career") {
       if (rows.career === undefined) continue;
@@ -288,7 +289,7 @@ function validateRows(rows: Rows, store: Store) {
       if (!record(row) || !identifier(row._id, store) || seen.has(id(row._id)))
         reject("Missing or duplicate identity in " + table);
       seen.add(id(row._id));
-      fields(row, models[table].schema, store);
+      fields(row, models[table].schema, store, allowLegacy);
       if (table === "notes" && row.learningItem !== undefined && !isLearningReference(row.learningItem))
         reject("Unsupported notebook lesson identity or version. Restore with a release that supports every lesson in this backup.");
       const required: Record<Exclude<Table, "career" | "tutor" | "preferences" | "learning" | "interviews" | "theory">, string[]> = {
@@ -327,7 +328,7 @@ function validateRows(rows: Rows, store: Store) {
       if (
         table === "topics" &&
         row.problemSet &&
-        !["set1", "set2", "set3"].includes(row.problemSet)
+        !["set1", "set2", "set3"].includes(row.problemSet) && !(allowLegacy && row.problemSet === "set4")
       )
         reject("Invalid curriculum.");
       if (
@@ -376,7 +377,7 @@ function validateRows(rows: Rows, store: Store) {
           fields(doc.topic, models.topics.schema, store);
           doc.topic = doc.topic._id;
         }
-        fields(doc, models.problems.schema, store);
+        fields(doc, models.problems.schema, store, allowLegacy);
         if (doc._id && id(doc._id) !== row.originalId)
           reject("Archive identity mismatch.");
       }
@@ -404,10 +405,21 @@ function validateRows(rows: Rows, store: Store) {
   if (
     rows.problems.some((p) => !topics.has(id(p.topic))) ||
     rows.activities.some(
-      (a) => !parents.has(id(a.problem)) || !topics.has(id(a.topic)),
+      (a) => (!allowLegacy && !parents.has(id(a.problem))) || !topics.has(id(a.topic)),
     )
   )
     reject("Broken backup relationship.");
+}
+// Bind each exception to the exact affected identity. This is recovery metadata,
+// never a new grade, synthetic parent, or write permission.
+function legacyInventory(rows: Rows) {
+  const parents = new Set([...rows.problems.map(p => id(p._id)), ...rows.archives.map(a => a.originalId)]);
+  const topics = rows.topics.filter(t => t.problemSet === "set4").map(t => id(t._id)).sort();
+  const statuses = [...rows.problems, ...rows.archives.map(a => a.document)]
+    .filter(p => p.status === "shaky").map(p => id(p._id)).sort();
+  const unresolved = rows.activities.filter(a => !parents.has(id(a.problem)))
+    .map(a => [id(a._id), id(a.problem)]).sort(([a], [b]) => a.localeCompare(b));
+  return topics.length || statuses.length || unresolved.length ? { topics, statuses, unresolved } : undefined;
 }
 const digest = (data: unknown) => checksum(ejson.serialize(data));
 const tooLarge = () => new BackupError(
@@ -419,10 +431,13 @@ const practiceEvidenceFeature = "learner-attempt-evidence-v1";
 const observationsFeature = "attempt-observations-v1";
 const challengeFeature = "dsa-challenge-sessions-v1";
 const theoryFeature = "theory-progress-v1";
+const mixedFeature="dsa-mixed-v1";
+const pilotFeature = "java-transfer-v1";
 const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
-const supportedFeatures = [journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature];
+const legacyFeature = "historical-mongo-records-v1";
+const supportedFeatures = [legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature];
 function featuresFor(rows: Rows) {
   const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
@@ -434,6 +449,8 @@ function featuresFor(rows: Rows) {
     ...(rows.career?.some(row => (row as Journal).events.some(e => e.rubricEdition === 2 || e.command.action === "start-block")) ? [journalFeature] : []),
     ...(rows.tutor.length ? [tutorFeature] : []),
     ...(rows.theory.length ? [theoryFeature] : []),
+    ...(rows.theory.some(row => row.mixed) ? [mixedFeature] : []),
+    ...(rows.theory.some(row => row.pilot) ? [pilotFeature] : []),
     ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
   ];
 }
@@ -443,8 +460,11 @@ export function makeBackup(rows: Rows, store: Store, options: {
 } = {}) {
   rows={...rows,tutor:rows.tutor??[]};
   const { version = currentBackupVersion, limit = browserBackupBytes, devicePreferences } = options;
-  validateRows(rows, store);
+  const legacyAllowed = store === "mongo" && version === 5;
+  validateRows(rows, store, legacyAllowed);
+  const historical = legacyAllowed ? legacyInventory(rows) : undefined;
   const features = featuresFor(rows);
+  if (historical) features.push(legacyFeature);
   if (version < 5 && features.includes(theoryFeature))
     throw new BackupError("Theory progress requires a marked version 5 backup.", 409);
   if(version<5 && rows.career?.length)throw new BackupError("Career history requires a marked version 5 backup.",409);
@@ -484,6 +504,7 @@ export function makeBackup(rows: Rows, store: Store, options: {
     store,
     exportedAt: new Date().toISOString(),
     ...(features.length ? { features } : {}),
+    ...(historical ? { historical } : {}),
     records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews, ...(career?.length?{career}:{}), ...(tutor.length?{tutor}:{}), ...(theory.length ? { theory } : {}) }
       : version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
     ...(devicePreferences === undefined ? {} : { devicePreferences }),
@@ -492,6 +513,10 @@ export function makeBackup(rows: Rows, store: Store, options: {
   // Match the reader's limits and validate the exact portable representation.
   decodeBackup(backup, store, limit);
   return backup;
+}
+
+function versionedLegacy(file: Row, store: Store) {
+  return store === "mongo" && file.version === 5 && file.features?.includes(legacyFeature);
 }
 
 export function decodeBackup(file: unknown, store: Store, limit = browserBackupBytes): Rows {
@@ -506,6 +531,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     new Set(file.features).size !== file.features.length || file.features.some((feature) => !supportedFeatures.includes(feature)))) {
     reject("Unsupported backup feature. Restore with a compatible application release.");
   }
+  const historical = versionedLegacy(file, store);
+  if (historical) allowed.push("historical");
   if (Object.keys(file).some((key) => !allowed.includes(key))) reject("Unexpected backup metadata.");
   if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge();
   if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
@@ -517,6 +544,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if (!record(file.records) || Object.keys(file.records).length !== tableNames.length ||
     Object.keys(file.records).some((key) => !tableNames.includes(key as Table))) reject("Unexpected backup tables.");
   checkShape(file.records);
+  if (historical) checkShape(file.historical);
   if (file.version >= 2) {
     const { checksum: expected, ...payload } = file;
     if (typeof expected !== "string" || expected !== checksum(payload)) {
@@ -533,14 +561,22 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     if (Array.isArray(rows.notes) && rows.notes.some((row) => record(row) && Object.hasOwn(row, "learningItem")))
       reject("Notebook links require a version 4 backup.");
   }
-  validateRows(rows, store);
+  validateRows(rows, store, historical);
   const features = featuresFor(rows);
+  if (historical) {
+    const expected = legacyInventory(rows);
+    if (!expected || !record(file.historical) || checksum(file.historical) !== checksum(expected))
+      reject("Historical recovery inventory does not match the records.");
+    features.push(legacyFeature);
+  }
   if (features.includes(challengeFeature) && (version < 5 || !file.features?.includes(challengeFeature)))
     reject("DSA challenge histories require a marked version 5 backup.");
   if (features.includes(observationsFeature) && (version < 5 || !file.features?.includes(observationsFeature)))
     reject("Versioned attempt observations require a marked version 5 backup.");
   if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
     reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
+  if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
+  if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");
   if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");
   if ((file.features?.length ?? 0) !== features.length) reject("Backup declares a feature without its records.");
   return rows;
@@ -553,17 +589,25 @@ export function compareBackup(current: Rows, incoming: Rows, destination?: strin
   const slugs = new Map(current.topics.map((r) => [r.slug, id(r._id)]));
   const archived = new Set(current.archives.map((r) => r.originalId));
   const live = new Set(current.problems.map((r) => id(r._id)));
+  const unresolvedCurrent = new Set(legacyInventory(current)?.unresolved.map(pair => pair[1]));
+  const unresolvedIncoming = new Set(legacyInventory(incoming)?.unresolved.map(pair => pair[1]));
   for (const table of tables) {
     additions[table] = [];
     const existing = new Map((current[table]??[]).map((r) => [id(r._id), r]));
     for (const row of incoming[table]??[]) {
       const previous = existing.get(id(row._id));
-      if (previous && digest(previous) === digest(row)) {
+      const attachesHistory = table === "activities" && unresolvedIncoming.has(id(row.problem)) &&
+        (live.has(id(row.problem)) || archived.has(id(row.problem)));
+      if (!attachesHistory && previous && digest(previous) === digest(row)) {
         skipped++;
         continue;
       }
       if (
-        previous || (table==="tutor" && row.active && current.tutor?.some(r=>r.active)) ||
+        previous ||
+        attachesHistory ||
+        (table === "problems" && unresolvedCurrent.has(id(row._id))) ||
+        (table === "archives" && unresolvedCurrent.has(row.originalId)) ||
+        (table==="tutor" && row.active && current.tutor?.some(r=>r.active)) ||
         (table === "topics" && slugs.has(row.slug)) ||
         (table === "problems" && archived.has(id(row._id))) ||
         (table === "archives" && live.has(row.originalId))

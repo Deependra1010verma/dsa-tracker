@@ -1,3 +1,4 @@
+import favicon from "../assets/favicon.svg";
 import type { FormEvent } from "react";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -28,7 +29,7 @@ export function AuthView({
     <main className="login-page">
       <header>
         <span className="wordmark">
-          <img src="/favicon.svg" alt="" />
+          <img src={favicon} alt="" />
           CareerOS
         </span>
         <ThemeSwitch />

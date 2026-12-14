@@ -1,7 +1,15 @@
+import { MixedReminder } from "./MixedReminder";
 import { useEffect, useRef, useState } from "react";
 import type { DsaSnapshot } from "../api/dsaChallenge/insights";
 import { api } from "../utils/storageUtils";
-type Match = { id: string; title: string; set: string; topic: string };
+import type { Classification } from "../api/dsaChallenge/classification";
+type Match = {
+  info?: Classification;
+  id: string;
+  title: string;
+  set: string;
+  topic: string;
+};
 const ratings = {
   correctConfident: "Correct and confident",
   correctUncertain: "Correct and uncertain",
@@ -54,12 +62,43 @@ function FamilyProblems({
       )}
       {members && (
         <>
-          <ul>
+          <ul className="family-placements">
             {members.slice(0, limit).map((m) => (
               <li key={m.id}>
                 <button onClick={() => onOpen(m.id)}>
                   {m.title} · {m.set}
                 </button>
+                {m.info && (
+                  <details>
+                    <summary>
+                      {m.info.status} · {m.info.primary ?? "Unknown"}
+                      {m.info.secondary.length
+                        ? " + " + m.info.secondary.join(", ")
+                        : ""}
+                    </summary>
+                    {m.info.primary && (
+                      <small>
+                        Suggested foundation · {m.info.prerequisites.join(", ")}
+                      </small>
+                    )}
+                    <p>
+                      {m.info.technique && (
+                        <strong>{m.info.technique} · </strong>
+                      )}
+                      {m.info.insight}
+                    </p>
+                    {m.info.constraint && (
+                      <p>Condition · {m.info.constraint}</p>
+                    )}
+                    {m.info.structure && <p>Structure · {m.info.structure}</p>}
+                    {m.info.alternative && (
+                      <p>Alternative · {m.info.alternative}</p>
+                    )}
+                    <small>
+                      Linked exercise · {m.info.address} · {m.topic}
+                    </small>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
@@ -151,6 +190,14 @@ export function DsaInsights({
       {!snapshot && !error && <p role="status">Loading practice evidence…</p>}
       {snapshot && (
         <>
+          <button
+            className="secondary-btn"
+            onClick={() => {
+              location.hash = "dsa/mixed";
+            }}
+          >
+            Open mixed practice
+          </button>
           <div className="dsa-totals">
             {[
               [snapshot.total, "Tracked occurrences"],
@@ -166,8 +213,10 @@ export function DsaInsights({
             ))}
           </div>
           <small>
-            All three sets · {snapshot.uniqueLinks} distinct linked problems · Enhanced logging on 16 reviewed occurrences · 10 protected pattern packs. ¹Distinct occurrences with a learner report. A problem
-            can appear in both groups.
+            {snapshot.uniqueLinks} distinct provider addresses · Enhanced
+            logging on 16 curriculum placements · 10 linked challenge packs
+            and 3 mixed practice packs. ¹Distinct occurrences with a learner report. A problem can
+            appear in both groups.
           </small>
           {!target && (
             <p>
@@ -198,6 +247,7 @@ export function DsaInsights({
           </button>
           <details>
             <summary>Recognition, retention and confidence</summary>
+            <MixedReminder summary />
             <p>
               {snapshot.recognized} independent pattern checks passed ·{" "}
               {snapshot.delayed} qualifying delayed recalls ·{" "}
@@ -248,16 +298,22 @@ export function DsaInsights({
           <details>
             <summary>Pattern knowledge map</summary>
             <p>
-              Each row links a suggested prerequisite to a catalog family.
-              Practice counts record attempts on mapped occurrences. Objective
-              checks are available in the challenge lab.
+              {snapshot.coverage.reviewed} reviewed placements ·{" "}
+              {snapshot.coverage.inferred} inferred from curriculum notes ·{" "}
+              {snapshot.coverage.unverified} unverified. Families describe the
+              linked exercise. Local titles can differ and a placement can
+              appear in multiple families. Practice counts record attempts on
+              mapped occurrences. Objective checks are available in the
+              challenge lab.
             </p>
+            <FamilyProblems name="Unverified" onOpen={onOpen} />
             <ul className="dsa-map">
               {snapshot.patterns.map((p) => (
                 <li key={p.name}>
                   <strong>{p.name}</strong>
                   <small>
-                    After {p.prerequisite} · {p.occurrences} mapped ·{" "}
+                    After {p.prerequisite} · {p.occurrences} mapped (
+                    {p.reviewed} reviewed) ·{" "}
                     {p.practiced
                       ? p.practiced + " practiced"
                       : "No recorded practice"}

@@ -1,3 +1,5 @@
+import {mixedRef} from "../api/dsaChallenge/mixed";
+import { isPilotRef } from "../api/theory/javaPilot";
 import {SubjectShelf} from "./CasePreview";
 import {
   lazy,
@@ -432,7 +434,7 @@ export default function WorkspaceStudio({
   }, [active]);
   const olderEditions = records?.some(
     (record) =>
-      record._id !== locksRef &&
+      !isPilotRef(record._id) && record._id !== locksRef &&
       record._id !== springRef &&
       record._id !== lldRef &&
       record._id !== hldRef &&
@@ -881,7 +883,7 @@ export default function WorkspaceStudio({
                 <button
                   className="secondary-btn"
                   onClick={() =>
-                    suggestion.task && suggestion.episode !== ticketRef
+                    suggestion.task && suggestion.episode!==mixedRef && !isPilotRef(suggestion.episode) && suggestion.episode !== ticketRef
                       ? openRevision(suggestion.task, suggestion.episode)
                       : openEpisode(
                           collection.find(

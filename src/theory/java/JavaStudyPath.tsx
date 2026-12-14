@@ -1,5 +1,10 @@
-import {CasePreview} from "../CasePreview";
-import {useLessonMode} from "../useLessonMode";
+import { pilotFor, pilotRoutes } from "../../api/theory/javaPilot";
+import { stories } from "./pilot/stories";
+import { Plate } from "./pilot/Plates";
+import { Lab } from "./pilot/Lab";
+import { Transfer } from "./pilot/Transfer";
+import { CasePreview } from "../CasePreview";
+import { useLessonMode } from "../useLessonMode";
 import { useConceptVisit } from "../conceptVisits";
 import { useEffect, useRef } from "react";
 import type { LearningReference } from "../../api/learning/identity";
@@ -11,7 +16,7 @@ import { conceptExamples, focusFixtures, focusLessons } from "./focusContent";
 import { javaConcepts, javaPath, javaPrerequisites } from "./pathContent";
 import "./java-study.css";
 
-type Mode = "visual" | "watch" | "explore" | "quick" | "interview";
+type Mode = "transfer" | "visual" | "watch" | "explore" | "quick" | "interview";
 
 export default function JavaStudyPath({
   id,
@@ -32,18 +37,23 @@ export default function JavaStudyPath({
   useConceptVisit(concept.id, concept.title);
   const example = conceptExamples[concept.id];
   const focus = concept.focus ? focusLessons[concept.focus] : undefined;
+  const pilot = pilotFor(concept.id);
+  const story = pilot && stories[pilot];
   const modes: readonly (readonly [Mode, string])[] = [
     ["visual", "Visual overview"],
-    ...(focus
+    ...(focus || pilot
       ? ([
           ["watch", "Watch & Learn"],
           ["explore", "Explore & Experiment"],
         ] as const)
       : []),
+    ...(pilot ? ([["transfer", "Try unseen case"]] as const) : []),
     ["quick", "Quick Revision"],
     ["interview", "Interview Mode"],
   ];
-  const [mode, setMode] = useLessonMode<Mode>(focus ? "watch" : "visual");
+  const [mode, setMode] = useLessonMode<Mode>(
+    focus || pilot ? "watch" : "visual",
+  );
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -92,8 +102,14 @@ export default function JavaStudyPath({
       <h1 ref={heading} tabIndex={-1}>
         {focus?.title ?? concept.title}
       </h1>
-      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={concept.id} id={concept.id}/>}
-      {focus && <p className="java-study-opening">{focus.cue}</p>}
+      {mode === "interview" ||
+      mode === "quick" ||
+      mode === "watch" ||
+      mode === "explore" ? null : (
+        <CasePreview key={concept.id} id={concept.id} />
+      )}
+      {story && <p className="java-study-opening">{story.opening}</p>}
+      {focus && !pilot && <p className="java-study-opening">{focus.cue}</p>}
       <nav aria-label="Concept modes" className="film-modes">
         {modes.map(([value, label]) => (
           <button
@@ -106,7 +122,29 @@ export default function JavaStudyPath({
         ))}
       </nav>
 
-      {mode === "watch" && focus && (
+      {mode === "watch" && pilot && story && (
+        <WatchFilm
+          title={concept.title}
+          subject=""
+          embedded
+          hideHeading
+          resumeKey={pilot}
+          chapters={story.scenes}
+          visual={(i, progress, still) => (
+            <Plate edition={pilot} i={i} progress={progress} still={still} />
+          )}
+          ending={
+            <button className="primary-btn" onClick={() => setMode("explore")}>
+              Run the experiment
+            </button>
+          }
+        />
+      )}
+      {mode === "explore" && pilot && <Lab edition={pilot} />}
+      {mode === "transfer" && pilot && (
+        <Transfer edition={pilot} explore={() => setMode("explore")} />
+      )}
+      {mode === "watch" && focus && !pilot && (
         <WatchFilm
           title={focus.title}
           subject=""
@@ -158,7 +196,9 @@ export default function JavaStudyPath({
       {mode === "explore" && focus && (
         <>
           <h2 className="theory-sr">Explore &amp; Experiment</h2>
-          <p className="java-study-opening">Worked predictions stay on this screen.</p>
+          <p className="java-study-opening">
+            Worked predictions stay on this screen.
+          </p>
           <StandardLessonTrace
             experiment={focus.experiment}
             fixtures={focusFixtures}
@@ -207,6 +247,22 @@ export default function JavaStudyPath({
         </article>
       )}
 
+      {story && (
+        <div className="pilot-bridge">
+          {(mode === "quick" || mode === "interview") && (
+            <p>
+              <strong>Recall aloud · </strong>
+              {story.recall}
+            </p>
+          )}
+          <button
+            className="secondary-btn"
+            onClick={() => choose(pilotRoutes[story.link][1])}
+          >
+            {story.bridge} →
+          </button>
+        </div>
+      )}
       <details className="java-study-references">
         <summary>Written reference and sources</summary>
         <button

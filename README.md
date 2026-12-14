@@ -18,31 +18,35 @@ Open the localhost URL printed by Vite, usually `http://localhost:5173/`. The AP
 
 ### Daily study on a Mac
 
+**Daily startup:** From the project directory in Terminal, run `npm run dev:workspace` and open the printed Local URL. Press Ctrl+C there after saves finish.
+
+The workspace launcher restarts the local API when backend source changes and keeps the printed URL stable. If the page reports a version mismatch, refresh it. If the API stays unavailable, check the Terminal output, stop the launcher with Ctrl+C, and run the same command again. Keep the same browser profile and origin to recover unsaved drafts. A second launcher in the same checkout exits with a lock message. After a hard crash, check that the PID in `.env.workspace.pid` has stopped before removing the lock.
+
 On this Mac, the restored private configuration has been verified against the original Atlas workspace. For a fresh clone, retrieve the original configuration using the steps below. Atlas-hosted records remain on their original database. Running the app against Atlas requires no local database installation.
 
 1. Retrieve the original server-side configuration from the old laptop, private secret store or authorized deployment configuration. Confirm the original cluster **and database name**. If the old URI omitted the database path, establish which database the old application actually used before putting that name in the path. Preserve the original database user, encoded credentials, TLS and connection options. If adding a database name would change the default authentication database, keep the original effective authentication database via `authSource`.
-2. In the repository directory, prepare a private config file. These commands preserve any existing copy and keep this file apart from the clone's existing `.env`.
+2. On a fresh clone, create the ignored root configuration file. The existing Mac already has this file.
 
    ```sh
    umask 077
-   cp -n .env.example .env.workspace.local
-   chmod 600 .env.workspace.local
-   nano .env.workspace.local
+   cp -n .env.example .env
+   chmod 600 .env
+   nano .env
    ```
 
 3. Fill in `MONGODB_URI`, **one** of `USERNAME` / `LOGIN_USERNAME`, and **one** of `PASSWORD` / `LOGIN_PASSWORD`. The app login and the MongoDB account serve different purposes. Restore `JWT_SECRET` or `SESSION_SECRET` if the original application used it. Legacy `USERNAME`, `PASSWORD` and `JWT_SECRET` take precedence per field. Both signing variables may stay blank if the original used the login-password fallback. Keep secrets in the private file. Percent-encode reserved characters in the MongoDB credentials inside the URI, for example `@` as `%40`. Dotenv quoting alone does not encode URI characters. Quote a standalone application password if it contains a literal `#`. Leave `DSA_RESTORE_EMPTY` unset.
 4. Start in an ordinary local terminal. When you explicitly select a private file, the launcher takes the database, login and signing settings from that file alone. A missing or unreadable file stops startup. Run this from the checkout:
 
    ```sh
-   DOTENV_CONFIG_PATH=.env.workspace.local npm run dev:workspace
+   npm run dev:workspace
    ```
 
-   If you restored the values directly in the ignored `.env`, select it with `DOTENV_CONFIG_PATH=.env npm run dev:workspace`. Without an explicit file selection, `npm run dev:workspace` uses the usual shell-over-dotenv precedence. The launcher first checks the database topology and reads a known curriculum topic before model initialization. It stops on an empty or unrecognized database. Two legitimate CareerOS databases can contain the same topics, so the owner must still confirm the intended binding. After normal initialization, sign in and check a familiar saved note, problem status and revision date.
+   The root `.env` supplies the database and authentication configuration. To use a different private file, set `DOTENV_CONFIG_PATH` explicitly. Both paths ignore stale database and login aliases in the shell. The launcher first checks the database topology and reads a known curriculum topic before model initialization. It stops on an empty or unrecognized database. Two legitimate CareerOS databases can contain the same topics, so the owner must still confirm the intended binding. After normal initialization, sign in and check a familiar saved note, problem status and revision date.
 5. Finish pending saves, then press **Ctrl+C** in the app terminal. After a Mac restart, repeat step 4. The Atlas service stays under its existing management. The app runs independently of Codex. Browser-only drafts require the same browser profile, origin and account. Reopen an interrupted edit, compare the confirmed version, and retry. Drafts on the old laptop require that browser profile.
 
 **If startup stops.** A missing-variable message names the required setting. An access refusal calls for checking the database account, authentication database and permissions. The launcher reports the failing operation and a safe driver code. A `querySrv` error during `hello` means connection discovery stopped at DNS. Check the complete hostname and MongoDB credential encoding. A failure during `topics.findOne` means the driver reached the server but could not read the curriculum. An unrecognized curriculum calls for checking the original binding before retrying. An occupied API port can be changed with `PORT`; keep a consistent frontend origin for browser drafts. For temporary study while retrieving credentials use `npm run dev:demo`.
 
-**Backup and recovery.** Once signed in to the intended workspace, **Settings → Backup and restore** downloads a dated snapshot up to 3,800,000 bytes. Keep a private copy outside this checkout. For larger snapshots up to 32,000,000 bytes use the explicit backup CLI binding. Rehearse preview, confirmed restore and re-export on a separate disposable destination. A laptop move using the same original database needs no import, reset or manual migration. [Recovery and size limits](docs/data-reliability.md) · [Direct commands and deployment checklist](docs/production-deployment.md)
+**Backup and recovery.** Historical Set 4, the retired Shaky status and historical activity with unavailable problems require the Batch 15 reader. The owner restore rehearsal and independent BSON recovery instructions are in the [legacy compatibility report](docs/sprint-batch-15-legacy-compatibility.md). Once signed in to the intended workspace, **Settings → Backup and restore** downloads a dated snapshot up to 3,800,000 bytes. Keep a private copy outside this checkout. For larger snapshots up to 32,000,000 bytes use the explicit backup CLI binding. Rehearse preview, confirmed restore and re-export on a separate disposable destination. A laptop move using the same original database needs no import, reset or manual migration. [Recovery and size limits](docs/data-reliability.md) · [Direct commands and deployment checklist](docs/production-deployment.md)
 
 The optional `local:db` and `dev:local` tools operate a **separate** helper-managed replica. They are for an explicitly chosen local database. The existing-workspace workflow above connects directly to the owner's configured database.
 

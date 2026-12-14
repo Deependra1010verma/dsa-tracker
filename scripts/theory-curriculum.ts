@@ -1,3 +1,4 @@
+import { pilotFor } from "../src/api/theory/javaPilot.js";
 import { devopsConcepts } from "../src/theory/devops/content.js";
 import { conceptRoute, curriculumPort, learningPaths } from "../src/theory/curriculumRoutes.js";
 import { devopsTrack } from "../src/theory/devops/manifest.js";
@@ -162,7 +163,7 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
           throw new Error("Unknown reviewed source for " + id);
         const lesson = devops ?? design ?? spring ?? systems ?? database ?? visual;
         if (!lesson) throw new Error("Missing accessible visual lesson " + id);
-        const interactive = Boolean(devops?.lab ?? design?.lab ?? spring?.lab ?? systems?.lab ?? visual?.focus) || databaseLabs.has(id);
+        const interactive = Boolean(devops?.lab ?? design?.lab ?? spring?.lab ?? systems?.lab ?? visual?.focus) || databaseLabs.has(id) || !!pilotFor(id);
         return {
           id, name, title: database?.name ?? ("title" in lesson ? lesson.title : name),
           prompt: "prompt" in lesson ? lesson.prompt : lesson.interview, referenceText: "principle" in lesson ? lesson.principle : "lesson" in lesson ? lesson.lesson : lesson.explanation,

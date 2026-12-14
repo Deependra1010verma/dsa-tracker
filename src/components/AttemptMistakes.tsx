@@ -82,6 +82,7 @@ export function AttemptMistakes({ attempt, problemId, onUpdate }: {
     <summary>Mistake labels{latest?.categories.length ? " (" + latest.categories.length + ")" : ""}</summary>
     <p className="attempt-meta">Learner-confirmed · {latest ? new Date(latest.at).toLocaleString() : "No labels confirmed"}</p>
     {latest?.categories.length ? <p>{latest.categories.map((category) => mistakeCategories[category][0]).join(" · ")}</p> : null}
+    {latest?.categories.map(category=><p className="attempt-meta" key={category}>{mistakeCategories[category][1]}</p>)}
     {latest?.note && <p className="attempt-reflection">{latest.note}</p>}
     {revision >= mistakeEditLimit && !draft?.pending ? <p>This attempt has reached its label edit limit.</p> :
       <fieldset disabled={saving || stale || !!draft?.pending} className="mistake-fieldset">

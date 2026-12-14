@@ -13,8 +13,9 @@ export function assessMastery(
   now: Date,
 ): MasteryAssessment {
   const reports = attempts.filter((row) => row.report?.source === "learner" && Date.parse(row.finishedAt) <= +now);
-  const independent = reports.filter(({ outcome }) => outcome === "Solved independently");
-  const dependent = reports.filter(({ outcome }) => outcome === "Solved with hints" || outcome === "Solved after explanation");
+  const exposed = (attempt:Attempt)=>attempt.mistakeEdits?.at(-1)?.categories.includes("exposure");
+  const independent = reports.filter(a=>a.outcome==="Solved independently"&&!exposed(a));
+  const dependent = reports.filter(a=>exposed(a)||a.outcome==="Solved with hints"||a.outcome==="Solved after explanation");
   const attemptsAt = (rows: Attempt[]) => rows.map(({ finishedAt }) => Date.parse(finishedAt));
   const liveRecalls = recalls.filter(({ reviewedAt }) => +new Date(reviewedAt) <= +now);
   const latestRecall = liveRecalls.reduce<RecordedReviewOutcome<string | Date> | undefined>(

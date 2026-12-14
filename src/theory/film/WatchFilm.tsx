@@ -27,6 +27,7 @@ export default function WatchFilm({
   subject,
   label,
   chapters,
+  resumeKey,
   initialChapter = 0,
   onChapter,
   visual,
@@ -41,6 +42,7 @@ export default function WatchFilm({
   subject: string;
   label?: string;
   chapters: readonly Chapter[];
+  resumeKey?: string;
   initialChapter?: number;
   onChapter?: (chapter: number) => void;
   visual: (chapter: number, progress: number, reduced: boolean) => ReactNode;
@@ -54,8 +56,18 @@ export default function WatchFilm({
   const [timeline] = useState(() => filmTimeline(chapters));
   const runtime = timeline[timeline.length - 1];
   const player = useRef<HTMLElement>(null);
-  const playback = useFilmPlayback(runtime, timeline[initialChapter]);
+  const [resumeWarning, setResumeWarning] = useState(false);
+  const [slot] = useState(() => resumeKey && localKey("film:" + resumeKey));
+  const [start] = useState(() => {
+    const saved = slot ? readLocal<number>(slot) : undefined;
+    return typeof saved === "number" && saved >= 0 && saved <= runtime ? saved : timeline[initialChapter];
+  });
+  const playback = useFilmPlayback(runtime, start);
   const { playing, speed, revision, seconds } = playback;
+  const bookmark = playing ? Math.floor(seconds) : seconds;
+  useLayoutEffect(() => {
+    if (slot) setResumeWarning(!writeLocal(slot, bookmark));
+  }, [slot, bookmark]);
   const { chapter, offset, progress } = filmFrame(timeline, seconds);
   const [languageKey] = useState(() => localKey("watch-language"));
   const [captionKey] = useState(() => localKey("watch-captions"));
@@ -229,6 +241,7 @@ export default function WatchFilm({
           Subtitles
         </label>
       </div>
+      {resumeWarning && <p role="status">Playback position is available in this tab only.</p>}
       {voiceError && (
         <p className="film-help" role="status">
           {voiceError}

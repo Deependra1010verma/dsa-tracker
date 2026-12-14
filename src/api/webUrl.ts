@@ -12,3 +12,25 @@ export function safeWebUrl(value: unknown): string | undefined {
     /* A relative or malformed URL cannot identify an external exercise. */
   }
 }
+
+// Lookup only. No provider request or write. Preserve Codeforces' case-sensitive path.
+export function problemAddress(input: string) {
+  if (input.length > 2048) return;
+  try {
+    const u = new URL(input);
+    if (
+      !["https:", "http:"].includes(u.protocol) ||
+      u.username ||
+      u.password ||
+      u.port
+    )
+      return;
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    let path = u.pathname.replace(/\/+$/, "");
+    if (host === "leetcode.com")
+      path = path.match(/^\/problems\/[a-z0-9-]+(?=\/|$)/)?.[0] ?? "";
+    return path.length > 1 ? host + path : undefined;
+  } catch {
+    return;
+  }
+}

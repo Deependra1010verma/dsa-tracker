@@ -1,3 +1,4 @@
+import {mixedRoutes} from "./dsaChallenge/mixedRoutes.js";
 import {patternNames} from "./dsaChallenge/insights.js";
 import {bank as careerQuestions} from "./career/domain.js";
 import {careerRoutes} from "./career/routes.js";
@@ -30,6 +31,7 @@ import { pathToFileURL } from "node:url";
 import express, { type RequestHandler } from "express";
 import path from "path";
 import { registerAuth } from "./auth.js";
+import { workspaceApiVersion, workspaceVersionHeader, workspaceVersionMismatch } from "./workspaceProtocol.js";
 import { studyDayKey, studyDaySearchWindow, validStudyTimeZone } from "./studyCalendar.js";
 import { demoNotes, demoPractice } from "./demo.js";
 import { validateWrite, literalSearch } from "./validation.js";
@@ -330,6 +332,15 @@ let storageMode: "mongo" | "memory" = "mongo";
 let databaseReady = false;
 let databaseInitPromise: Promise<void> | null = null;
 app.disable("x-powered-by");
+if (process.env.CAREEROS_WORKSPACE_DEV === "1") {
+  app.get("/api/workspace-version", (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ version: workspaceApiVersion });
+  });
+  app.use("/api", (req, res, next) => {
+    if (req.get(workspaceVersionHeader) === workspaceApiVersion) next();
+    else res.status(412).json({ message: workspaceVersionMismatch });
+  });
+}
 app.use((_req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -370,7 +381,7 @@ async function initializeStorage() {
 
     // Reference notes are starter content. Editing a title or deleting a note should survive a restart.
     const recoveryTarget = !config.hosted || config.mongoVariable === "PREVIEW_MONGODB_URI";
-    if (!(recoveryTarget && process.env.DSA_RESTORE_EMPTY === "1")) {
+    if (!process.argv.includes("--workspace") && !(recoveryTarget && process.env.DSA_RESTORE_EMPTY === "1")) {
       if (!(await Topic.exists({})) && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
       await ensureSeedTopics();
       await ensureSeedProblems();
@@ -458,7 +469,12 @@ function isRevisionActiveStatus(status: unknown): status is "solved" | "revisit"
   return status === "solved" || status === "revisit";
 }
 
+function hasHistoricalSchedule(problem: {status?:unknown; nextRevisionAt?:unknown}) {
+  return problem.status === "shaky" && Boolean(problem.nextRevisionAt);
+}
+
 function syncRevisionScheduleForStatus(problem: any, previousStatus: unknown, now: Date, intervals?: number[]) {
+  if (problem.status === "shaky" && previousStatus === "shaky") return;
   const statusChangedToRevisit = problem.status === "revisit" && previousStatus !== "revisit";
   const statusChangedToUnscheduled = !isRevisionActiveStatus(problem.status);
   const statusChangedFromUnscheduled = isRevisionActiveStatus(problem.status) && !isRevisionActiveStatus(previousStatus);
@@ -520,12 +536,13 @@ function applyRevisionProgressPatch(problem: any, next: Record<string, unknown>)
 }
 
 function canCompleteRevisionToday(problem: {
+  nextRevisionAt?: unknown;
   status?: unknown;
   revisionCount?: number;
   revisionCompletedAt?: unknown;
   lastRevisionAt?: unknown;
 }, now: Date, timeZone?: string) {
-  if (!isRevisionActiveStatus(problem.status)) {
+  if (!isRevisionActiveStatus(problem.status) && !hasHistoricalSchedule(problem)) {
     return false;
   }
 
@@ -730,6 +747,7 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
   const hasNotes = hasUserProblemNotes(problem);
   const response: Record<string, unknown> = {
     _id: problem._id,
+    problemKey: problem.problemKey,
     title: problem.title,
     platformName: problem.platformName,
     platformUrl: problem.platformUrl,
@@ -1062,7 +1080,8 @@ app.get(
       return;
     }
 
-    const [topics, counts] = await Promise.all([
+    const [hasLegacySet, topics, counts] = await Promise.all([
+      Topic.exists({ problemSet: "set4" }),
       Topic.find(curriculumFilter(problemSet)).sort({ order: 1 }).lean(),
       Problem.aggregate([
         {
@@ -1097,7 +1116,7 @@ app.get(
       };
     });
 
-    res.json({ topics: topicsWithCounts });
+    res.json({ topics: topicsWithCounts, hasLegacySet: Boolean(hasLegacySet) });
   })
 );
 
@@ -1173,7 +1192,7 @@ app.get(
       // The note content fields are deleted from the response before sending — they are
       // fetched purely to compute the boolean flag and never reach the client.
       query.select(
-        "problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating confidence revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt tags priority isPinned updatedAt reviewOutcomes attempts.id attempts.outcome attempts.finishedAt prerequisites.title prerequisites.platformUrl prerequisites.kind"
+        "__v problemKey isSeeded title topic platformName platformUrl roadmapSection roadmapSectionOrder roadmapOrder difficulty status shortNote longNote codeSnippet codeSnippetLang mistakeLog mistakeTrigger mistakeReason mistakeFix invariant compareBruteForce compareOptimized compareWhyBetter pattern rating confidence revisionCount revisionStage solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt tags priority isPinned updatedAt reviewOutcomes attempts.id attempts.outcome attempts.finishedAt prerequisites.title prerequisites.platformUrl prerequisites.kind"
       );
     }
 
@@ -1295,14 +1314,22 @@ app.get(
     const activities = await Activity.find(filter)
       .sort({ occurredAt: -1, _id: -1 })
       .limit(limit)
-      .populate("problem", "_id title difficulty platformName")
+      .populate({ path: "problem", select: "_id title difficulty platformName", transform: (doc, id) => doc ?? { _id: id, unresolved: true } })
       .populate("topic", "_id name")
       .lean();
 
     const last = activities.at(-1);
     const nextCursor = activities.length === limit && last
       ? last.occurredAt.toISOString() + "|" + last._id : null;
-    res.json({ activities: activities.filter((activity) => activity.problem && activity.topic), nextCursor });
+    const visible = activities.filter(activity => activity.topic && activity.problem);
+    res.json({
+      activities: visible.filter(activity => !activity.problem.unresolved),
+      historicalActivities: visible.filter(activity => activity.problem.unresolved).map(activity => ({
+        _id: activity._id, problemId: activity.problem._id, topic: activity.topic,
+        kind: activity.kind, occurredAt: activity.occurredAt,
+      })),
+      nextCursor,
+    });
   })
 );
 
@@ -1713,7 +1740,7 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
 
 async function loadDsaEvidence(){
   return storageMode === "memory" ? memoryProblems : await Problem.find({})
-    .select("title platformUrl problemKey isSeeded topic status pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
+    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
     .populate("topic", "slug name problemSet").lean<InsightSource[]>();
 }
 // Deliberately project only discovery fields. Interview reference material stays in its assessor.
@@ -1731,7 +1758,7 @@ app.get("/api/dsa-evidence/summary", asyncHandler(async (_req, res) => {
 app.get("/api/dsa-evidence/pattern", asyncHandler(async (req,res) => {
   const family=req.query.name;
   if(typeof family!=="string" || family.length>80){res.status(400).json({message:"Choose a catalog family."});return;}
-  const rows=storageMode==="memory"?memoryProblems:await Problem.find({}).select("title topic pattern tags roadmapSection").populate("topic","name problemSet").lean<InsightSource[]>();
+  const rows=storageMode==="memory"?memoryProblems:await Problem.find({}).select("title topic platformUrl").populate("topic","name problemSet").lean<InsightSource[]>();
   const members=patternMembers(rows,family);
   if(!members){res.status(404).json({message:"Unknown catalog family."});return;}
   res.set("Cache-Control","private, no-store").json({members});
@@ -1867,16 +1894,34 @@ function rememberStudyVersion(problem:any,next:Record<string,unknown>) {
   const fields=Object.fromEntries(keys.map(k=>[k,problem[k]??(k==="codeSnippetLang"?"cpp":"")]));
   problem.studyVersions=[...(problem.studyVersions??[]),{at:problem.updatedAt??new Date(),fields}].slice(-5);
 }
+const studyPatchFields = new Set<string>(["isPinned", "tags", ...problemNoteFields, "prerequisites", "pattern", "invariant", "codeSnippetLang"]);
+function currentStudyField(problem: Record<string,unknown>, field: string) {
+  if (problem[field] != null) return problem[field];
+  if (field === "prerequisites" || field === "tags") return [];
+  if (field === "isPinned") return false;
+  return field === "codeSnippetLang" ? "cpp" : "";
+}
+function confirmedStudyPatch(problem: Record<string,unknown>, body: Record<string,unknown>) {
+  if (!body.expectedFields) return false;
+  return Object.entries(body).every(([field,value])=>field==="expectedFields" ||
+    (studyPatchFields.has(field) && JSON.stringify(currentStudyField(problem,field))===JSON.stringify(value)));
+}
 function staleProblem(problem: any, body: Record<string, any>) {
   if (body.expectedVersion !== undefined && body.expectedVersion !== (problem.__v??0)) return true;
   if (body.expectedUpdatedAt && new Date(problem.updatedAt).toISOString() !== body.expectedUpdatedAt) return true;
-  const editable = [...problemNoteFields, "prerequisites", "pattern", "invariant", "codeSnippetLang"];
   return Object.entries(body.expectedFields ?? {}).some(([field, base]) => {
-    if (!editable.includes(field)) return true;
-    const current = problem[field] ?? (field === "prerequisites" ? [] : "");
+    if (!studyPatchFields.has(field)) return true;
+    const current = currentStudyField(problem,field);
     return JSON.stringify(current) !== JSON.stringify(base) && JSON.stringify(current) !== JSON.stringify(body[field]);
   });
 }
+
+function isVersionedBookmarkPatch(body: Record<string, unknown>) {
+  return typeof body.isPinned === "boolean" &&
+    Number.isSafeInteger(body.expectedVersion) &&
+    Object.keys(body).every(key => ["isPinned", "expectedVersion", "expectedUpdatedAt"].includes(key));
+}
+
 app.patch(
   "/api/problems/:id",
   asyncHandler(async (req, res) => {
@@ -1890,6 +1935,7 @@ app.patch(
       const problem = memoryProblems[problemIndex];
       const next = req.body ?? {};
       if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
+      if (confirmedStudyPatch(problem,next)) {res.json({problem:toMemoryProblemResponse(problem)});return;}
       const previousStatus = problem.status;
       const now = new Date();
 
@@ -1928,7 +1974,7 @@ app.patch(
         updatedAt: now,
       });
 
-      syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
+      if (next.status !== undefined && next.status !== previousStatus) syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
 
       applyRevisionProgressPatch(problem, next);
       if (problem.status === "solved" && previousStatus !== "solved") {
@@ -1959,6 +2005,22 @@ app.patch(
 
     const next = req.body ?? {};
       if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
+    if (isVersionedBookmarkPatch(next)) {
+      // Preserve sparse historical fields and keep note history and activity out of a star toggle.
+      const saved = next.isPinned === problem.isPinned ? problem : await Problem.findOneAndUpdate(
+        { _id: problem._id, __v: problem.__v ?? null, updatedAt: problem.updatedAt ?? null },
+        { $set: { isPinned: next.isPinned }, $inc: { __v: 1 } },
+        { new: true },
+      );
+      if (!saved) {
+        res.status(409).json({ message: "The record changed. Refresh and try again." });
+        return;
+      }
+      const detail = (await saved.populate("topic")).toObject();
+      res.json({ problem: { ...detail, hasNotes: hasUserProblemNotes(detail) } });
+      return;
+    }
+    if (confirmedStudyPatch(problem.toObject(),next)) {res.json({problem:await problem.populate("topic")});return;}
     const previousStatus = problem.status;
     const now = new Date();
 
@@ -2003,7 +2065,7 @@ app.patch(
       isPinned: typeof next.isPinned === "boolean" ? next.isPinned : problem.isPinned,
     });
 
-    syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
+    if (next.status !== undefined && next.status !== previousStatus) syncRevisionScheduleForStatus(problem, previousStatus, now, next.srsIntervals);
 
     applyRevisionProgressPatch(problem, next);
     if (problem.status === "solved" && previousStatus !== "solved") {
@@ -2212,7 +2274,7 @@ app.post(
       }
 
       if (dateChanged(problem.nextRevisionAt)) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
-      if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
+      if ((!isRevisionActiveStatus(problem.status) && !hasHistoricalSchedule(problem)) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
       const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
@@ -2230,7 +2292,7 @@ app.post(
     }
 
     if (dateChanged(problem.nextRevisionAt)) {res.status(409).json({message:"Review date already changed. Refresh the queue."});return;}
-      if (!isRevisionActiveStatus(problem.status) || problem.revisionCompletedAt) {
+      if ((!isRevisionActiveStatus(problem.status) && !hasHistoricalSchedule(problem)) || problem.revisionCompletedAt) {
         res.status(409).json({ message: "No active revision schedule." }); return;
       }
       const base = new Date(Math.max(Date.now(), toValidDate(problem.nextRevisionAt)?.getTime() ?? 0));
@@ -2587,6 +2649,7 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
 }));
 
 app.use("/api/interviews", interviewRoutes(() => storageMode === "memory"));
+app.use("/api/dsa-evidence/mixed",mixedRoutes(()=>storageMode==="memory"));
 app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 
 async function workspaceEvidence(){
@@ -2598,8 +2661,17 @@ async function workspaceEvidence(){
  ]);
  return {problems,java,theory,interviews,preferences};
 }
-app.use("/api/career",careerRoutes(()=>storageMode==="memory",workspaceEvidence));
-app.use("/api/tutor",tutorRoutes(()=>storageMode==="memory",workspaceEvidence));
+
+async function tutorEvidence() {
+  const [input, events] = await Promise.all([workspaceEvidence(), storageMode === "memory"
+    ? memoryActivities.map(event => ({ _id: event.problemId, at: event.occurredAt }))
+    : Activity.aggregate<{_id: unknown; at: Date}>([{ $group: { _id: "$problem", at: { $max: "$occurredAt" } } }])]);
+  const historicalActivity = events.map(event => ({ id: String(event._id), at: new Date(event.at).toISOString() }))
+    .sort((a,b) => a.at.localeCompare(b.at));
+  return {...input, historicalActivity};
+}
+app.use("/api/career",careerRoutes(()=>storageMode==="memory",tutorEvidence));
+app.use("/api/tutor",tutorRoutes(()=>storageMode==="memory",tutorEvidence));
 
 function memoryRows():Rows {
   return {career:[...memoryCareer.values()],tutor:[...memoryTutor.values()],topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
@@ -2733,13 +2805,8 @@ async function startStandalone() {
       process.exitCode = 1;
       return;
     }
-    await ensureStorage();
-    if (!databaseReady) {
-      console.error("Existing workspace initialization failed. Check database access, index privileges and connectivity.");
-      await mongoose.disconnect();
-      process.exitCode = 1;
-      return;
-    }
+    // Preflight has already read this database. Initialize models on authenticated use
+    // so merely launching the existing workspace cannot create indexes or replay writes.
   }
   const host = config.hosted ? undefined : "127.0.0.1";
   const listener = app.listen({ port, host }, (error?: Error) => {
@@ -2747,6 +2814,18 @@ async function startStandalone() {
     const address = listener.address();
     if (address && typeof address === "object") console.log(`API running on port ${address.port}`);
   });
+  if (existing) {
+    let draining = false;
+    const shutdown = () => {
+      if (draining) return;
+      draining = true;
+      listener.close(async () => {
+        try { await mongoose.disconnect(); } catch { process.exitCode = 1; }
+      });
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+  }
 }
 if (isStandalone && !config.vercel && process.env.NODE_ENV !== "test") {
   void startStandalone().catch(() => { console.error("Workspace startup failed."); process.exitCode = 1; });

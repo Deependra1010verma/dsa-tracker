@@ -1,9 +1,12 @@
+import {cases} from "../../src/api/dsaChallenge/mixedFeedback.ts";
 // Build both browser targets first. Check every emitted file, including maps and copied public assets.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { bank } from "../../src/api/career/domain.ts";
 import { privateModules } from "../../scripts/private-assessments.ts";
+import { caseFile } from "../../src/api/theory/javaFeedback.ts";
+import { pilotRoutes } from "../../src/api/theory/javaPilot.ts";
 const entries = [...bank.values()];
 assert.equal(entries.length,223);
 assert.equal(new Set(entries.map(q=>q.referenceText)).size,223);
@@ -33,6 +36,21 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
     for(const fragment of q.referenceText.split(/(?<=[.!?])\s+/).filter(s=>s.length>=60))
       assert.equal(includes(fragment),false,"Private rubric sentence "+q.id+" in "+dir);
   }
+  for(const ref of Object.keys(pilotRoutes)) {
+    for(const stage of ["initial","delayed"]) {
+      for(let mechanism=0;mechanism<3;mechanism++) {
+        const attempt={at:new Date(0).toISOString(),first:{mechanism,prediction:0}};
+        const {prompt,review}=caseFile(ref,stage,{pilot:{initial:attempt,delayed:attempt}},Date.now());
+        for(const fragment of [prompt.question,review.detail,review.revisit]) {
+          assert.equal(includes(fragment),false,"Protected Java case in "+dir+" ("+ref+"/"+stage+")");
+        }
+      }
+    }
+  }
+  console.log(dir,"no Java pilot prompts, explanations or remediation strings from 8 private cases");
+  for(const item of cases)for(const fragment of [item.prompt,...item.choices,item.worked,item.complexity,item.repair])
+    assert.equal(includes(fragment),false,"Mixed practice private material in "+dir);
+  console.log(dir,"9 mixed prompts, options, worked explanations, costs and remediation withheld");
   const publicCount=entries.filter(q=>q.teaching && includes(q.teaching)).length;
   console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 223 protected rubric values or long sentences.");
   if(dir === "dist/web") assert.equal(publicCount,215);

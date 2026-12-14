@@ -31,7 +31,7 @@ let browser;
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const read = (p) =>
   p.evaluate(async () => await (await fetch("/api/tutor")).json());
-async function login(p,ready=".tutor-next") {
+async function login(p, ready = ".tutor-next") {
   await p.getByLabel("Username").fill(username);
   await p.getByLabel("Password", { exact: true }).fill(password);
   await p.locator(".auth-form button").click();
@@ -157,9 +157,9 @@ try {
   await p.getByRole("button", { name: /^Study tutor/ }).click();
   await p.getByRole("button", { name: "Pause session" }).waitFor();
   await m.goto(base + "/#home");
-  await login(m,".home-feature");
-  await button(m,"Open activity").click();
-  await m.getByRole("link",{name:"← Return to study session"}).click();
+  await login(m, ".home-feature");
+  await button(m, "Open activity").click();
+  await m.getByRole("link", { name: "← Return to study session" }).click();
   await m.locator(".tutor-next").waitFor();
   assert.equal((await read(m)).session._id, v.session._id);
   await picture(m, "tutor-mobile");
@@ -237,17 +237,58 @@ try {
     return response.status;
   });
   assert.equal(evidence, 200);
+  // Recreate the exact refresh boundary from Batch 15. Observe the request,
+  // loading state, failed read and retry before attempting to select an intent.
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await m.route("**/api/tutor", async (route) => {
+    await gate;
+    await route.fulfill({
+      status: 503,
+      json: { message: "Fixture evidence temporarily unavailable" },
+    });
+  });
+  const requested = m.waitForRequest((r) => r.url().endsWith("/api/tutor"));
   await m.reload();
+  await requested;
+  await m.getByText("Loading learning evidence…", { exact: true }).waitFor();
+  assert.equal(await m.getByLabel("Find an activity").count(), 0);
+  release();
+  await m
+    .getByRole("alert")
+    .filter({ hasText: "Fixture evidence temporarily unavailable" })
+    .waitFor();
+  await m.unroute("**/api/tutor");
+  await button(m, "Reload tutor").click();
+
   await m.getByLabel("Find an activity").selectOption("prerequisite");
+  const prerequisiteView = await read(m);
+  assert.ok(
+    prerequisiteView.cards.some(
+      (card) => card.category === "prerequisite" && card.preview,
+    ),
+    "Submitted transfer miss must yield a visual prerequisite after earlier session work: " +
+      JSON.stringify({
+        active: !!prerequisiteView.session,
+        done: prerequisiteView.ended.flatMap((s) =>
+          s.items.map((i) => [i.key, i.state]),
+        ),
+        available: prerequisiteView.cards.map((c) => [c.category, c.key]),
+      }),
+  );
   await m.getByText("Preview the visual lesson", { exact: true }).click();
   await m.locator(".tutor-preview svg").waitFor();
+  // This caption belongs to the Tutor preview. Batch 19A opens the cart film.
+  await m.locator(".tutor-preview").getByText("Shared object, separate parameters", { exact: true }).waitFor();
   await picture(m, "prerequisite-mobile");
   await button(m, "Open activity only").click();
   await m.waitForURL("**/#theory/java/java:reference-copy");
-  await m
-    .getByText("Shared object, separate parameters", { exact: true })
-    .first()
-    .waitFor();
+  await m.locator(".java-study-path .pilot-frame svg").waitFor();
+  assert.equal(await m.getByLabel("Concept", { exact: true }).inputValue(), "java:reference-copy");
+  await m.getByText("The café adds lime and ice. Why does only lime reach your cart?", { exact: true }).waitFor();
+  assert.equal(await m.locator(".pilot-code [aria-current=step]").count(), 1);
   assert.deepEqual(errors, []);
   console.log(
     "Passed authenticated desktop and mobile tutor flow, budget, alternatives, direct launch, reorder, cross-device pause/resume, retry, expiry, refresh and daily summary.",

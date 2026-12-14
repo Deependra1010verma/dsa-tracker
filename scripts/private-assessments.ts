@@ -4,12 +4,14 @@ import type { Plugin } from "vite";
 export const privateModules = [
   "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
   "interview/banks", "interview/javaCollections", "interview/coreJava", "interview/dsa", "interview/record",
-  "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
+  "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
   "theory/*Feedback", "auth",
 ];
 // The development frontend shares a checkout with compiled API files and operator evidence.
 export const privateFiles = [
   "**/*.env", "**/*.env.*", "**/.envrc", "**/.envrc.*", "**/*.{key,p12,pfx}",
+  "**/{backups,dump,local-db,CareerOS-Recovery}/**", "**/*.{bson,wt,archive,partial}", "**/*.{bson,archive}.gz",
+  "**/dsa-tracker-backup-*.json", "**/dsa-workspace-v*.json", "**/workspace-v*.json", "**/WiredTiger*", "**/mongod.log*",
   "**/dist/api/**", "**/docs/**", "**/tests/**", "**/scripts/**",
   ...privateModules.map(path => "**/src/api/" + path + ".*"),
 ];

@@ -1,3 +1,6 @@
+import { mixedRef } from "../dsaChallenge/mixed.js";
+import { isPilotRef, delay, type Pilot } from "./javaPilot.js";
+import { caseFile } from "./javaFeedback.js";
 import { isActivity, validAnswers, updateVisual } from "./visualRecall.js";
 import { recommendTheory } from "./recommend.js";
 import { recallFeedback } from "./recallFeedback.js";
@@ -30,6 +33,8 @@ export const TheoryProgress = model<Progress>(
       recall: Schema.Types.Mixed,
       recallExposedAt: String,
       visual: Schema.Types.Mixed,
+      pilot: Schema.Types.Mixed,
+      mixed: Schema.Types.Mixed,
     },
     { versionKey: false, minimize: false, collection: "theoryprogress" },
   ),
@@ -43,6 +48,7 @@ export function applyProgress(
   input: Write,
   now: Date,
 ) {
+  if(ref===mixedRef)return null;
   const fingerprint = checksum(input);
   if (current?.revision === input.operation) {
     // Pre-4G operations hashed the exact wire serialization.
@@ -57,6 +63,23 @@ export function applyProgress(
     Math.max(+now, current ? Date.parse(current.updatedAt) : 0),
   ).toISOString();
   const { change } = input;
+  let pilot: Pilot | undefined;
+  if (isPilotRef(ref)) {
+    const action = change.transfer;
+    if (!action || !validWrite(ref, input)) return null;
+    const { stage, first, after } = action;
+    const saved = current?.pilot;
+    if (stage === "delayed" && (!saved || +now < Date.parse(saved.initial.at) + delay)) return null;
+    const previous = saved?.[stage];
+    if (first) {
+      if (previous) return null;
+      const attempt = { first, at };
+      pilot = saved ? { ...saved, delayed: attempt } : { initial: attempt };
+    } else {
+      if (!previous || !saved || previous.after !== undefined) return null;
+      pilot = { ...saved, [stage]: { ...previous, after } };
+    }
+  }
   const visual = change.visual
     ? updateVisual(current?.visual, change.visual, input.operation, at)
     : current?.visual;
@@ -73,6 +96,7 @@ export function applyProgress(
     current?.recallExposedAt ?? (change.revealRecall ? at : undefined);
   return {
     _id: ref,
+    ...(pilot ? { pilot } : {}),
     ...(visual ? { visual } : {}),
     revision: input.operation,
     fingerprint,
@@ -103,9 +127,17 @@ export function theoryRoutes(memory: () => boolean) {
       ? [...memoryTheory.values()]
       : (await TheoryProgress.find().lean()).map(withTheoryMaps);
     response.json({
-      records,
+      records:records.filter(r=>r._id!==mixedRef),
       suggestion: recommendTheory(records, Date.now()),
     });
+  });
+  routes.get("/:edition/transfer/:stage", async (request, response) => {
+    const { edition, stage } = request.params;
+    if (!isPilotRef(edition) || (stage !== "initial" && stage !== "delayed")) return void response.sendStatus(404);
+    const row = memory() ? memoryTheory.get(edition) : await TheoryProgress.findById(edition).lean();
+    const file = caseFile(edition, stage, row, Date.now());
+    if (!file) return void response.sendStatus(404);
+    response.json(file);
   });
   routes.post("/:edition/feedback/:task", async (request, response) => {
     const { edition, task } = request.params;

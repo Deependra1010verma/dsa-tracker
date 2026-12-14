@@ -19,7 +19,7 @@
         "id": "java:reference-copy",
         "name": "Aliasing and pass by value",
         "title": "Aliasing and pass by value",
-        "interactive": false
+        "interactive": true
       },
       {
         "id": "java:method-calls",
@@ -133,7 +133,7 @@
         "id": "java:memory-model",
         "name": "Visibility and happens-before",
         "title": "Visibility and happens-before",
-        "interactive": false
+        "interactive": true
       },
       {
         "id": "java:atomicity",
@@ -181,7 +181,7 @@
         "id": "oop:records",
         "name": "Records and defensive copying",
         "title": "Records and defensive copies",
-        "interactive": false
+        "interactive": true
       },
       {
         "id": "oop:interfaces",

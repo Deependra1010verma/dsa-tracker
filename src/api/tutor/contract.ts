@@ -81,6 +81,7 @@ export function validSettings(v: unknown): v is Settings {
   );
 }
 export type Destination =
+  | { kind:"mixed"; review?:number }
   | { kind: "problem" | "challenge"; id: string }
   | { kind: "java"; ref: LearningReference; section: "Practice" | "Review" }
   | { kind: "theory"; hash: string }

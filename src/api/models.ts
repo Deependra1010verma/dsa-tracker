@@ -130,6 +130,14 @@ const problemSchema = new mongoose.Schema(
   { timestamps: true, optimisticConcurrency: true }
 );
 
+// Retired values can survive an unrelated document save. New or changed statuses
+// still go through the enum and the request validator.
+problemSchema.pre("validate", function () {
+  const storedStatus: unknown = this.get("status");
+  if (!this.isNew && storedStatus === "shaky" && !this.isModified("status"))
+    this.$ignore("status");
+});
+
 problemSchema.index({ "pendingActivity._id": 1 }, { sparse: true });
 problemSchema.index({ title: "text", shortNote: "text", longNote: "text", platformName: "text" });
 // Compound index for the most common list query: filter by set+topic, sort by roadmap order.

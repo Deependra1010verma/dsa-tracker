@@ -25,7 +25,8 @@ for (const [change, message] of [
 ]) {
   const rows = fixture();
   change(rows);
-  assert.throws(() => makeBackup(rows, "mongo"),
+  // The original unmarked contract remains strict. Current marked files are covered in legacy-recovery.test.ts.
+  assert.throws(() => makeBackup(rows, "mongo", { version: 4 }),
     error => error instanceof BackupError && error.status === 400 && error.message === message);
 }
-console.log("A current workspace exported. All three synthetic legacy variants reproduced their distinct export refusals.");
+console.log("A current workspace exported. The older unmarked format still rejects each legacy variant explicitly.");

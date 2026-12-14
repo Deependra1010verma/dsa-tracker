@@ -15,7 +15,9 @@ const acronyms: Record<string, string> = {
   IPv4: "I P version four",
 };
 export const spokenText = (text: string) =>
-  text.replace(
+  text.replace(/\bAtomicInteger\b/g, "atomic integer")
+    .replace(/\bhappens-before\b/gi, "happens before")
+    .replace(/\bincrementAndGet\b/g, "increment and get").replace(
     /\b(JVM|GC|J1|B1|DNS|TCP|TLS|HTTPS?|SQL|OS|HTML|IPv4)\b/g,
     (token) => acronyms[token],
   );

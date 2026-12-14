@@ -27,6 +27,17 @@ try {
   git("config","user.name","CareerOS Fixture");
   git("config","user.email","fixture@example.invalid");
   git("config","core.hooksPath","/dev/null");
+  // Each branch parses alone. Distant edits introduce duplicate lexical declarations.
+  const base = "const left = 1;\n" + "// unchanged\n".repeat(12) + "const right = 2;\n";
+  for (const name of ["base", "left", "right"]) {
+    writeFileSync(join(repo, name + ".mjs"), base.replace(name, "shared"));
+    run(process.execPath, ["--check", name + ".mjs"]);
+  }
+  const merged = git("merge-file", "-p", "left.mjs", "base.mjs", "right.mjs");
+  assert.equal(merged.match(/const shared/g)?.length, 2);
+  writeFileSync(join(repo, "merged.mjs"), merged);
+  run(process.execPath, ["--check", "merged.mjs"], 1);
+  git("clean","-f","--","base.mjs","left.mjs","right.mjs","merged.mjs");
   const policy = join(repo,"order-policy.txt");
   const root = dirname(fileURLToPath(import.meta.url));
   copyFileSync(join(root,"devops-verification","OrderCheck.java"),join(repo,"OrderCheck.java"));
@@ -78,7 +89,7 @@ try {
   copyFileSync(recovery,policy);
   assert.equal(readFileSync(policy,"utf8"),"max-units=9\n");
   console.log(gitVersion + " · " + compiler + " · " + process.platform + " " + process.arch);
-  console.log("Verified actual branch conflict and resolution, one compiler failure and success, SHA-256-matched JAR rebuild/promotion, five isolated runtime configuration cases, and one disposable file restore.");
+  console.log("Verified a clean text merge with invalid syntax, actual branch conflict and resolution, one compiler failure and success, SHA-256-matched JAR rebuild/promotion, five isolated runtime configuration cases, and one disposable file restore.");
 } finally {
   rmSync(repo,{recursive:true,force:true});
 }

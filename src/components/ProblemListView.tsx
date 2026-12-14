@@ -1,6 +1,14 @@
 import { focusLabels } from "../utils/interviewFocus";
 import { Fragment, type Dispatch, type SetStateAction } from "react";
-import type { Difficulty, Problem, RatingFilterOption, RevisionState, SortByOption, Status } from "../appTypes";
+import type {
+  Difficulty,
+  Problem,
+  RatingFilterOption,
+  RevisionState,
+  SortByOption,
+  Status,
+} from "../appTypes";
+import type { LibraryFilters } from "../appTypes";
 import { SectionBlock } from "./SectionBlock";
 
 type SectionGroup = {
@@ -21,7 +29,14 @@ export type ProblemTopicGroup = {
 };
 
 type ProblemListViewProps = {
-  focusFilter:string; setFocusFilter:(s:string)=>void;
+  filters: LibraryFilters;
+  onFilter: (part: Partial<LibraryFilters>) => void;
+  companies: string[];
+  patterns: string[];
+  onClear: () => void;
+  setStatusFilter: (value: Status | "all") => void;
+  focusFilter: string;
+  setFocusFilter: (s: string) => void;
   search: string;
   sortByFilter: SortByOption;
   difficultyFilter: Difficulty | "all";
@@ -29,6 +44,7 @@ type ProblemListViewProps = {
   selectedTopic: string;
   selectedTopicName: string | null;
   statusFilter: Status | "all" | "revisit";
+  sortedProblems: Problem[];
   filteredProblemCount: number;
   groupedByTopicAndSection: ProblemTopicGroup[];
   loading: boolean;
@@ -36,7 +52,6 @@ type ProblemListViewProps = {
   expandedTopics: Set<string>;
   deferredSearch: string;
   revisionStateMap: Map<string, RevisionState>;
-  problemCategoryMap: Map<string, string[]>;
   nowDate: Date;
   justSolvedIds: Set<string>;
   kbFocusedId: string | null;
@@ -52,12 +67,19 @@ type ProblemListViewProps = {
   onToggleStatus: (problem: Problem, nextStatus: Status) => void;
   onOpenEdit: (problem: Problem) => void;
   onTogglePin: (problem: Problem) => void;
-  onOpenLink: (problem: Problem) => void;
   onDelete: (problemId: string) => void;
 };
 
 export function ProblemListView({
-  search,focusFilter,setFocusFilter,
+  search,
+  focusFilter,
+  setFocusFilter,
+  filters,
+  onFilter,
+  companies,
+  patterns,
+  onClear,
+  setStatusFilter,
   sortByFilter,
   difficultyFilter,
   ratingFilter,
@@ -65,13 +87,13 @@ export function ProblemListView({
   selectedTopicName,
   statusFilter,
   filteredProblemCount,
+  sortedProblems,
   groupedByTopicAndSection,
   loading,
   editMode,
   expandedTopics,
   deferredSearch,
   revisionStateMap,
-  problemCategoryMap,
   nowDate,
   justSolvedIds,
   kbFocusedId,
@@ -87,22 +109,37 @@ export function ProblemListView({
   onToggleStatus,
   onOpenEdit,
   onTogglePin,
-  onOpenLink,
   onDelete,
 }: ProblemListViewProps) {
   const isGroupedView = selectedTopic === "all" || selectedTopic === "revision";
 
+  const flat = Boolean(
+    deferredSearch.trim() ||
+    statusFilter !== "all" ||
+    difficultyFilter !== "all" ||
+    ratingFilter !== "all" ||
+    focusFilter ||
+    Object.values(filters).some(Boolean) ||
+    sortByFilter !== "optimal",
+  );
   return (
     <>
       <section className="filters">
         <input
-          aria-label="Search problems" className="search-input"
-          placeholder="Search title, pattern, platform or tag…"
+          aria-label="Search problems"
+          className="search-input"
+          placeholder="Search problems, IDs or companies…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        <select value={sortByFilter} onChange={(event) => setSortByFilter(event.target.value as SortByOption)} title="Sort solving order">
+        <select
+          value={sortByFilter}
+          onChange={(event) =>
+            setSortByFilter(event.target.value as SortByOption)
+          }
+          title="Sort solving order"
+        >
           <option value="optimal">Roadmap order</option>
           <option value="status">Unsolved first</option>
           <option value="difficulty">Difficulty</option>
@@ -110,21 +147,123 @@ export function ProblemListView({
           <option value="title">Title A–Z</option>
         </select>
 
-        <select aria-label="Difficulty" value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value as Difficulty | "all")}>
+        <select
+          aria-label="Difficulty"
+          value={difficultyFilter}
+          onChange={(event) =>
+            setDifficultyFilter(event.target.value as Difficulty | "all")
+          }
+        >
           <option value="all">All difficulty</option>
           <option value="Easy">Easy</option>
           <option value="Medium">Medium</option>
           <option value="Hard">Hard</option>
         </select>
 
-        <select value={ratingFilter} onChange={(event) => setRatingFilter(event.target.value as RatingFilterOption)} title="Filter problems by rating">
-          <option value="all">All ratings ⭐</option>
-          <option value="10">10 ⭐ (Top Priority)</option>
-          <option value="8-9">8-9 ⭐ (High Priority)</option>
-          <option value="5-7">5-7 ⭐ (Medium)</option>
+        <select
+          aria-label="Problem status filter"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as Status | "all")}
+        >
+          {Object.entries({
+            all: "All statuses",
+            unsolved: "Unsolved",
+            solved: "Solved",
+            shaky: "Shaky (historical)",
+            skipped: "Skipped",
+            revisit: "Bookmarked",
+          }).map(([v, l]) => (
+            <option value={v} key={v}>
+              {l}
+            </option>
+          ))}
         </select>
+        <select
+          aria-label="Company"
+          value={filters.company}
+          onChange={(e) => onFilter({ company: e.target.value })}
+        >
+          <option value="">All companies</option>
+          {filters.company && !companies.includes(filters.company) && (
+            <option value={filters.company}>{filters.company}</option>
+          )}
+          {companies.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <details className="more-filters">
+          <summary>More filters</summary>
+          <div>
+            <select
+              aria-label="Pattern"
+              value={filters.pattern}
+              onChange={(e) => onFilter({ pattern: e.target.value })}
+            >
+              <option value="">All patterns</option>
+              {patterns.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <label>
+              <input
+                type="checkbox"
+                checked={filters.due}
+                onChange={(e) => onFilter({ due: e.target.checked })}
+              />{" "}
+              Due for revision
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={filters.notes}
+                onChange={(e) => onFilter({ notes: e.target.checked })}
+              />{" "}
+              Has notes
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={filters.bookmarked}
+                onChange={(e) => onFilter({ bookmarked: e.target.checked })}
+              />{" "}
+              Bookmarked only
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={filters.revisit}
+                onChange={(e) => onFilter({ revisit: e.target.checked })}
+              />{" "}
+              Flagged for revision
+            </label>
+            <select
+              value={ratingFilter}
+              onChange={(event) =>
+                setRatingFilter(event.target.value as RatingFilterOption)
+              }
+              title="Filter problems by rating"
+            >
+              <option value="all">All ratings ⭐</option>
+              <option value="10">10 ⭐ (Top Priority)</option>
+              <option value="8-9">8-9 ⭐ (High Priority)</option>
+              <option value="5-7">5-7 ⭐ (Medium)</option>
+            </select>
 
-        <select aria-label="Interview focus" value={focusFilter} onChange={e=>setFocusFilter(e.target.value)}><option value="">All interview focus</option>{[...focusLabels,"Unclassified"].map(f=><option key={f}>{f}</option>)}</select>
+            <select
+              aria-label="Interview focus"
+              value={focusFilter}
+              onChange={(e) => setFocusFilter(e.target.value)}
+            >
+              <option value="">All interview focus</option>
+              {[...focusLabels, "Unclassified"].map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </div>
+        </details>
+        <button className="ghost-btn clear-library-filters" onClick={onClear}>
+          Clear filters
+        </button>
         <button className="ghost-btn" onClick={onQuickAdd}>
           Quick add
         </button>
@@ -133,103 +272,169 @@ export function ProblemListView({
       <section className="problem-list">
         <div className="section-heading">
           <div>
-            <h3>Problem library</h3>
-            <span className="section-note">{filteredProblemCount} problems</span>
+            <h2>Problem library</h2>
+            <span className="section-note">
+              {filteredProblemCount}{" "}
+              {filteredProblemCount === 1 ? "problem" : "problems"}
+            </span>
           </div>
-          <span className="section-note">{selectedTopicName ?? (selectedTopic === "revision" ? "Revision Queue" : "All")}</span>
+          <span className="section-note">
+            {selectedTopicName ??
+              (selectedTopic === "revision" ? "Revision Queue" : "All")}
+          </span>
         </div>
 
         {loading ? (
-          <div className="empty-state loading-state" role="status">Loading problems…</div>
+          <div className="empty-state loading-state" role="status">
+            Loading problems…
+          </div>
         ) : filteredProblemCount === 0 ? (
-          <div className="empty-state">No matching problems. Try another search or adjust the filters.</div>
+          <div className="empty-state">
+            No matching problems. Try another search or adjust the filters.
+          </div>
         ) : (
           <div className="problem-table-container">
-            <table className="dsa-table">
+            <table className="dsa-table library-table">
               <thead>
                 <tr>
-                  <th style={{ width: "90px" }}>Status</th>
-                  <th>Problem</th>
-                  <th style={{ width: "120px" }}>Importance</th>
-                  <th style={{ width: "100px" }}>Workspace</th>
-                  <th style={{ width: "80px" }}>Notes</th>
-                  <th style={{ width: "150px" }}>Interview focus</th>
-                  <th style={{ width: "120px" }}>Difficulty</th>
-                  <th style={{ width: "200px" }}>Study flags</th>
+                  {[
+                    "Star",
+                    "Status",
+                    "Problem",
+                    "Difficulty",
+                    "Companies",
+                    "Revision",
+                    "Workspace",
+                    "Notes",
+                  ].map((label) => (
+                    <th key={label} scope="col">
+                      {label}
+                    </th>
+                  ))}
                   {editMode ? <th style={{ width: "90px" }}>Actions</th> : null}
                 </tr>
               </thead>
               <tbody>
-                {isGroupedView
-                  ? groupedByTopicAndSection.map((group) => {
-                      const isExpanded = expandedTopics.has(group.topicId) || Boolean(deferredSearch.trim());
-                      return (
-                        <Fragment key={group.topicId}>
-                          <tr className="table-topic-header-row">
-                            <td colSpan={editMode ? 9 : 8} className="table-topic-header-cell">
-                              <button className="topic-header-content" aria-expanded={isExpanded} onClick={() => onToggleTopicExpanded(group.topicId)}>
-                                <span className="expand-arrow" style={{ color: group.accent }}>
-                                  {isExpanded ? "▼" : "▶"}
-                                </span>
-                                <span className="topic-name">{group.topicName}</span>
-                                <span className="topic-stats-badge">
-                                  {statusFilter === "revisit" ? `${group.totalCount} Revision items` : `${group.solvedCount} / ${group.totalCount} Solved`}
-                                </span>
-                              </button>
-                            </td>
-                          </tr>
+                {flat ? (
+                  <SectionBlock
+                    flat
+                    group={{
+                      sectionKey: "results",
+                      sectionName: "",
+                      totalCount: sortedProblems.length,
+                      solvedCount: 0,
+                      problems: sortedProblems.map((problem, index) => ({
+                        problem,
+                        displayIndex: index + 1,
+                      })),
+                    }}
+                    accent=""
+                    canEdit={editMode}
+                    revisionStateMap={revisionStateMap}
+                    nowDate={nowDate}
+                    justSolvedIds={justSolvedIds}
+                    kbFocusedId={kbFocusedId}
+                    onOpenStudy={onOpenStudy}
+                    onToggleStatus={onToggleStatus}
+                    onOpenEdit={onOpenEdit}
+                    onTogglePin={onTogglePin}
+                    onDelete={onDelete}
+                    rowLimit={sectionRowLimit}
+                    onLoadMore={() => setSectionRowLimit((value) => value + 30)}
+                    isRevisitView={false}
+                  />
+                ) : isGroupedView ? (
+                  groupedByTopicAndSection.map((group) => {
+                    const isExpanded = expandedTopics.has(group.topicId);
+                    return (
+                      <Fragment key={group.topicId}>
+                        <tr className="table-topic-header-row">
+                          <td
+                            colSpan={editMode ? 9 : 8}
+                            className="table-topic-header-cell"
+                          >
+                            <button
+                              className="topic-header-content"
+                              aria-expanded={isExpanded}
+                              onClick={() =>
+                                onToggleTopicExpanded(group.topicId)
+                              }
+                            >
+                              <span
+                                className="expand-arrow"
+                                style={{ color: group.accent }}
+                              >
+                                {isExpanded ? "▼" : "▶"}
+                              </span>
+                              <span className="topic-name">
+                                {group.topicName}
+                              </span>
+                              <span className="topic-stats-badge">
+                                {statusFilter === "revisit"
+                                  ? `${group.totalCount} bookmarks`
+                                  : `${group.solvedCount} / ${group.totalCount} Solved`}
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
 
-                          {isExpanded
-                            ? group.sections.map((sectionGroup) => (
-                                <SectionBlock
-                                  key={sectionGroup.sectionKey}
-                                  group={sectionGroup}
-                                  accent={group.accent}
-                                  canEdit={editMode}
-                                  revisionStateMap={revisionStateMap}
-                                  problemCategoryMap={problemCategoryMap}
-                                  nowDate={nowDate}
-                                  justSolvedIds={justSolvedIds}
-                                  kbFocusedId={kbFocusedId}
-                                  onOpenStudy={onOpenStudy}
-                                  onToggleStatus={onToggleStatus}
-                                  onOpenEdit={onOpenEdit}
-                                  onTogglePin={onTogglePin}
-                                  onOpenLink={onOpenLink}
-                                  onDelete={onDelete}
-                                  rowLimit={sectionRowLimit}
-                                  onLoadMore={() => setSectionRowLimit((value) => value + 30)}
-                                  isRevisitView={statusFilter === "revisit"}
-                                />
-                              ))
-                            : null}
-                        </Fragment>
-                      );
-                    })
-                  : groupedByTopicAndSection.flatMap((group) =>
-                      group.sections.map((sectionGroup) => (
-                        <SectionBlock
-                          key={sectionGroup.sectionKey}
-                          group={sectionGroup}
-                          accent={group.accent}
-                          canEdit={editMode}
-                          revisionStateMap={revisionStateMap}
-                          problemCategoryMap={problemCategoryMap}
-                          nowDate={nowDate}
-                          justSolvedIds={justSolvedIds}
-                          kbFocusedId={kbFocusedId}
-                          onOpenStudy={onOpenStudy}
-                          onToggleStatus={onToggleStatus}
-                          onOpenEdit={onOpenEdit}
-                          onTogglePin={onTogglePin}
-                          onOpenLink={onOpenLink}
-                          onDelete={onDelete}
-                          rowLimit={sectionRowLimit}
-                          onLoadMore={() => setSectionRowLimit((value) => value + 30)}
-                          isRevisitView={statusFilter === "revisit"}
-                        />
-                      ))
-                    )}
+                        {isExpanded
+                          ? group.sections.map((sectionGroup) => (
+                              <SectionBlock
+                                key={sectionGroup.sectionKey}
+                                group={sectionGroup}
+                                accent={group.accent}
+                                canEdit={editMode}
+                                revisionStateMap={revisionStateMap}
+
+                                nowDate={nowDate}
+                                justSolvedIds={justSolvedIds}
+                                kbFocusedId={kbFocusedId}
+                                onOpenStudy={onOpenStudy}
+                                onToggleStatus={onToggleStatus}
+                                onOpenEdit={onOpenEdit}
+                                onTogglePin={onTogglePin}
+
+                                onDelete={onDelete}
+                                rowLimit={sectionRowLimit}
+                                onLoadMore={() =>
+                                  setSectionRowLimit((value) => value + 30)
+                                }
+                                isRevisitView={statusFilter === "revisit"}
+                              />
+                            ))
+                          : null}
+                      </Fragment>
+                    );
+                  })
+                ) : (
+                  groupedByTopicAndSection.flatMap((group) =>
+                    group.sections.map((sectionGroup) => (
+                      <SectionBlock
+                        key={sectionGroup.sectionKey}
+                        group={sectionGroup}
+                        accent={group.accent}
+                        canEdit={editMode}
+                        revisionStateMap={revisionStateMap}
+
+                        nowDate={nowDate}
+                        justSolvedIds={justSolvedIds}
+                        kbFocusedId={kbFocusedId}
+                        onOpenStudy={onOpenStudy}
+                        onToggleStatus={onToggleStatus}
+                        onOpenEdit={onOpenEdit}
+                        onTogglePin={onTogglePin}
+
+                        onDelete={onDelete}
+                        rowLimit={sectionRowLimit}
+                        onLoadMore={() =>
+                          setSectionRowLimit((value) => value + 30)
+                        }
+                        isRevisitView={statusFilter === "revisit"}
+                      />
+                    )),
+                  )
+                )}
               </tbody>
             </table>
           </div>

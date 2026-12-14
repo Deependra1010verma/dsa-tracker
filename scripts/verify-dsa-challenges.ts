@@ -1,3 +1,4 @@
+import {cases} from "../src/api/dsaChallenge/mixedFeedback.js";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -39,6 +40,22 @@ try {
       checked++;
     }
   }
+  assert.equal(cases.length,9);
+  assert.equal(new Set(cases.map(q=>q.prompt)).size,9);
+  for(const q of cases){
+    assert.ok(q.valid.length && q.valid.length<q.choices.length && q.valid.every(i=>q.choices[i]));
+    assert.equal(new Set(q.choices).size,3);
+    assert.ok(q.worked && q.complexity && q.repair);
+  }
+  if(!validateOnly){
+    const mixed=join(directory,"mixed");
+    const compiler=spawnSync(process.env.CXX || "c++",["-std=c++17","-Wall","-Wextra","-Werror","scripts/mixed-cases.cpp","-o",mixed],{encoding:"utf8",timeout:20000});
+    assert.equal(compiler.status,0,compiler.stderr);
+    const checked=spawnSync(mixed,[],{encoding:"utf8",timeout:5000});
+    assert.equal(checked.status,0,checked.stderr);
+    assert.deepEqual(checked.stdout.trim().split("\n"),cases.map(q=>q.expected));
+    console.log("Nine mixed cases matched independent C++17 outputs and bounded enumeration assertions.");
+  }else console.log("Three additional mixed packs structurally checked.");
   console.log(validateOnly ? challengePacks.length + " DSA challenge packs structurally validated." :
     checked + " C++17 sample and boundary fixtures passed across " + challengePacks.length + " reference programs.");
 } finally {

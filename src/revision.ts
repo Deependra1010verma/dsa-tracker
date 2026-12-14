@@ -72,7 +72,7 @@ export function deriveRevisionState(
     (problem.revisionCount ?? 0) > 0 ? Math.min((problem.revisionCount ?? 0) - 1, intervals.length) : 0;
   const stage = Math.max(problem.revisionStage ?? stageFromCount, 0);
   const isComplete = Boolean(completedAt || (stage >= intervals.length && !nextRevisionAt));
-  const isScheduled = problem.status === "solved" || problem.status === "revisit";
+  const isScheduled = problem.status === "solved" || problem.status === "revisit" || (problem.status === "shaky" && Boolean(nextRevisionAt));
 
   if (!isScheduled) {
     return {

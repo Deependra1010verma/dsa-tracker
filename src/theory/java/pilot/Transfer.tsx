@@ -1,0 +1,277 @@
+import { useState, useEffect } from "react";
+import { draftSlot, readLocal, writeLocal } from "../../../utils/drafts";
+import { api } from "../../../utils/storageUtils";
+import type {
+  CaseFile,
+  PilotRef,
+  Prediction,
+} from "../../../api/theory/javaPilot";
+import type { Change } from "../../../api/theory/contract";
+
+const confidence = ["Guessing", "Fairly sure", "Very sure"];
+function Options({
+  legend,
+  values,
+  selected,
+  choose,
+}: {
+  legend: string;
+  values: string[];
+  selected?: number;
+  choose: (n: number) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      {values.map((v, i) => (
+        <label key={v}>
+          <input
+            type="radio"
+            name={legend}
+            value={i}
+            required
+            checked={selected === i}
+            onChange={() => choose(i)}
+          />
+          {v}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+type Props = { edition: PilotRef; explore: () => void };
+export function Transfer(props: Props) {
+  const [stage, set] = useState<"initial" | "delayed">("initial");
+  return (
+    <CaseForm
+      {...props}
+      key={stage}
+      stage={stage}
+      switchCase={() => set(stage === "initial" ? "delayed" : "initial")}
+    />
+  );
+}
+function CaseForm({
+  edition,
+  explore,
+  stage,
+  switchCase,
+}: Props & { stage: "initial" | "delayed"; switchCase: () => void }) {
+  const base = "/api/theory/" + edition;
+  const url = base + "/transfer/" + stage;
+  const [slot] = useState(() => draftSlot(url));
+  const [draft, edit] = useState<Prediction>(
+    () =>
+      readLocal<Prediction>(slot) ?? {
+        prediction: -1,
+        mechanism: -1,
+        before: -1,
+        assisted: false,
+        explanation: "",
+      },
+  );
+  const [file, load] = useState<CaseFile>();
+  const [busy, lock] = useState(false);
+  const [error, fail] = useState("");
+  const [volatile, warn] = useState(false);
+  const [retry, refresh] = useState(0);
+  useEffect(() => {
+    let live = true;
+    api<CaseFile>(url)
+      .then((value) => {
+        if (live) {
+          load(value);
+          fail("");
+        }
+      })
+      .catch(() => {
+        if (live) fail("Could not check saved work. Reconnect and retry.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [url, retry]);
+  function update(patch: Partial<Prediction>) {
+    const value = { ...draft, ...patch };
+    edit(value);
+    warn(!writeLocal(slot, value));
+  }
+  async function save(transfer: Change["transfer"]) {
+    if (!file || busy) return;
+    lock(true);
+    fail("");
+    try {
+      await api(base, {
+        method: "PUT",
+        body: JSON.stringify({
+          operation: crypto.randomUUID(),
+          expected: file.revision,
+          change: { transfer },
+        }),
+      });
+      const next = await api<CaseFile>(url);
+      load(next);
+      if (next.saved) writeLocal(slot);
+    } catch {
+      try {
+        const next = await api<CaseFile>(url);
+        load(next);
+        fail(
+          next.revision !== file.revision
+            ? "Showing the saved response. Check it against your local draft."
+            : "Save unconfirmed. Retry when connected.",
+        );
+      } catch {
+        fail(
+          "Save unconfirmed. Reconnect and check saved work before retrying.",
+        );
+      }
+    } finally {
+      lock(false);
+    }
+  }
+  const saved = file?.saved,
+    review = file?.review;
+  const message = error && (
+    <p role="alert">
+      {error}{" "}
+      <button onClick={() => refresh(retry + 1)}>Check saved work</button>
+    </p>
+  );
+  if (!file) return message || <p role="status">Opening case…</p>;
+  const { prompt, due } = file;
+  return (
+    <section className="pilot-lab" aria-label="Transfer case">
+      <h2>
+        {stage === "initial" ? "New context" : "Seven-day follow-up"} ·{" "}
+        {saved ? "first response" : "predict before feedback"}
+      </h2>
+      <pre>{prompt.question}</pre>
+      {message}
+      {saved && review ? (
+        <>
+          <p>
+            Saved {new Date(saved.at).toLocaleString()} ·{" "}
+            <b>
+              {saved.first.assisted ? "Assisted" : "No assistance reported"} ·{" "}
+              {confidence[saved.first.before]}
+            </b>
+          </p>
+          <p>
+            Prediction · {prompt.outcomes[saved.first.prediction]} ·{" "}
+            <strong>{review.outcome ? "Matched" : "Revisit"}</strong>
+          </p>
+          <p>
+            Mechanism · {prompt.mechanisms[saved.first.mechanism]} ·{" "}
+            <strong>{review.reason ? "Matched" : "Revisit"}</strong>
+          </p>
+          <blockquote>{saved.first.explanation}</blockquote>
+          {draft.explanation &&
+            draft.explanation !== saved.first.explanation && (
+              <details>
+                <summary>Separate local draft</summary>
+                <p>{draft.explanation}</p>
+              </details>
+            )}
+          <h3>Check your reasoning</h3>
+          <p>
+            {review.detail} {review.revisit}
+          </p>
+          <p>
+            Only the two selections were checked. Compare your own explanation
+            with this reasoning.
+          </p>
+          {saved.after === undefined ? (
+            <div className="java-study-actions">
+              Confidence after feedback
+              {confidence.map((v, after) => (
+                <button
+                  key={v}
+                  disabled={busy}
+                  className="secondary-btn"
+                  onClick={() => save({ stage, after })}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>Confidence after feedback · {confidence[saved.after]}</p>
+          )}
+          <button className="primary-btn" onClick={explore}>
+            Rebuild the mechanism
+          </button>
+          {due &&
+            (Date.now() < Date.parse(due) ? (
+              <p>
+                Optional new case available {new Date(due).toLocaleString()}.
+              </p>
+            ) : (
+              <button onClick={switchCase}>Open seven-day follow-up</button>
+            ))}
+          {stage === "delayed" && (
+            <button onClick={switchCase}>First case</button>
+          )}
+        </>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (draft.explanation.trim()) void save({ stage, first: draft });
+          }}
+        >
+          <fieldset disabled={busy}>
+            <Options
+              legend="Predict the outcome"
+              values={prompt.outcomes}
+              selected={draft.prediction}
+              choose={(prediction) => update({ prediction })}
+            />
+            <label>
+              Why? Trace the change in your own words.
+              <textarea
+                required
+                maxLength={1600}
+                rows={3}
+                value={draft.explanation}
+                onChange={(e) => update({ explanation: e.target.value })}
+              />
+            </label>
+            <Options
+              legend="Which mechanism fits?"
+              values={prompt.mechanisms}
+              selected={draft.mechanism}
+              choose={(mechanism) => update({ mechanism })}
+            />
+            <Options
+              legend="Confidence before feedback"
+              values={confidence}
+              selected={draft.before}
+              choose={(before) => update({ before })}
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={draft.assisted}
+                onChange={(e) => update({ assisted: e.target.checked })}
+              />
+              I used help or had seen this solution
+            </label>
+            <p>
+              {volatile
+                ? "Draft available in this tab only."
+                : "Draft saved locally while editing."}{" "}
+              Submitting locks your first answer and reveals feedback.
+            </p>
+            <button
+              disabled={!draft.explanation.trim()}
+              className="primary-btn"
+            >
+              {busy ? "Checking…" : "Save first response & compare"}
+            </button>
+          </fieldset>
+        </form>
+      )}
+    </section>
+  );
+}

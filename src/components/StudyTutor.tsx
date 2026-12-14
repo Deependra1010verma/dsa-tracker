@@ -25,9 +25,12 @@ const choices = (labels: Record<string, string>) =>
   ));
 const durations = [10, 20, 30, 45, 60, 90, 120];
 export default function StudyTutor({
-  onOpen,onSessionState,
+  onOpen,
+  onSessionState,
+  refreshVersion,
 }: {
-  onSessionState:(active:boolean)=>void;
+  refreshVersion: number;
+  onSessionState: (active: boolean) => void;
   onOpen: (card: Card) => void;
 }) {
   const [view, setView] = useState<TutorView>();
@@ -64,7 +67,9 @@ export default function StudyTutor({
     })
       .then((data) => {
         if (number === serial.current) {
-          setView(data);onSessionState(!!data.session);writeLocal(localKey("session-return"),!!data.session);
+          setView(data);
+          onSessionState(!!data.session);
+          writeLocal(localKey("session-return"), !!data.session);
           setLoading(false);
         }
       })
@@ -75,13 +80,22 @@ export default function StudyTutor({
         }
       });
     return () => controller.abort();
-  }, [settings, refresh,onSessionState]);
+  }, [settings, refresh, refreshVersion, onSessionState]);
   useEffect(() => {
     const update = () => {
       if (!inflight.current) setRefresh((i) => i + 1);
     };
     window.addEventListener("focus", update);
-    return () => window.removeEventListener("focus", update);
+    const visible = () => {
+      if (document.visibilityState === "visible") update();
+    };
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("online", update);
+    return () => {
+      window.removeEventListener("focus", update);
+      window.removeEventListener("online", update);
+      document.removeEventListener("visibilitychange", visible);
+    };
   }, []);
   const config = settings ?? view?.settings ?? defaults;
   const session = view?.session;
@@ -102,9 +116,13 @@ export default function StudyTutor({
   const qualify = (c: Card) =>
     intent === "next" ||
     (intent === "review" ? c.mode === "recall" : intent === c.category);
-  const eligible = cards.filter((c) => !hidden.includes(c.key) && qualify(c));
+  const eligible = cards.filter(
+    (c) => !hidden.includes(c.target) && qualify(c),
+  );
   const plan = fillPlan(eligible, config.minutes, config.context === "mixed");
   const first = session?.items.find((i) => i.state === "pending");
+  const observedFirst =
+    session && first && view?.matches[session._id]?.[first.key];
   const leading = session ? first && find(first.key) : plan[0];
   const left = session
     ? session.settings.minutes -
@@ -211,8 +229,10 @@ export default function StudyTutor({
   }
   return (
     <section className="tutor" aria-label="Personalized study tutor">
-      <nav aria-label="Study navigation"><a href="#home">Home</a> · <a href="#career/planner">Study planner</a></nav>
-      {!session && (
+      <nav aria-label="Study navigation">
+        <a href="#home">Home</a> · <a href="#career/planner">Study planner</a>
+      </nav>
+      {view && !session && (
         <fieldset className="tutor-controls" disabled={busy || !!pending}>
           <legend>Plan this session</legend>
           <label>
@@ -381,6 +401,22 @@ export default function StudyTutor({
                 Resume session
               </button>
             </article>
+          ) : observedFirst && first ? (
+            <article className="tutor-next">
+              <div className="tutor-meta">Recorded outcome</div>
+              <h2>{first.title}</h2>
+              <p>
+                {observedFirst.label}. Confirm completion to move to the next
+                activity in your session.
+              </p>
+              <button
+                className="primary-btn"
+                disabled={locked}
+                onClick={() => change("done", first.key)}
+              >
+                Confirm and continue
+              </button>
+            </article>
           ) : leading ? (
             <article className="tutor-next">
               <div className="tutor-meta">
@@ -440,7 +476,7 @@ export default function StudyTutor({
                       Open activity only
                     </button>
                     <button
-                      onClick={() => setHidden((h) => [...h, leading.key])}
+                      onClick={() => setHidden((h) => [...h, leading.target])}
                     >
                       Show an alternative
                     </button>

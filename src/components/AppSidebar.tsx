@@ -1,3 +1,4 @@
+import favicon from "../assets/favicon.svg";
 import { useDialog } from "../hooks/useDialog";
 import { topicSubCategories } from "../data/categories";
 import type { Status, Topic } from "../appTypes";
@@ -9,6 +10,7 @@ type TopicStats = {
 };
 
 type AppSidebarProps = {
+  hasLegacySet: boolean;
   isOpen: boolean;
   selectedTopic: string;
   selectedProblemSet: string;
@@ -32,6 +34,7 @@ type AppSidebarProps = {
 };
 
 export function AppSidebar({
+  hasLegacySet,
   isOpen,
   selectedTopic,
   selectedProblemSet,
@@ -88,7 +91,7 @@ export function AppSidebar({
           </button>
         </div>
 
-        <div className="wordmark"><img src="/favicon.svg" alt="" />CareerOS</div>
+        <div className="wordmark"><img src={favicon} alt="" />CareerOS</div>
         <button className={"topic-card "+(selectedTopic==="home"?"active":"")} onClick={()=>onFocusTopic("home","all")}><span className="topic-name">Home</span></button>
         <button className={`topic-card all-topics ${selectedTopic === "all" ? "active" : ""}`} onClick={() => onFocusTopic("all", "all")}>
           <div>
@@ -149,6 +152,7 @@ export function AppSidebar({
             <option value="set1">Core roadmap · Set 1</option>
             <option value="set2">Topic drills · Set 2</option>
             <option value="set3">Mixed practice · Set 3</option>
+            {hasLegacySet && <option value="set4">Historical curriculum · Set 4</option>}
           </select>
         </div>
 

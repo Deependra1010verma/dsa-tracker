@@ -6,49 +6,15 @@ import { packForAnchor } from "./content.js";
 import { pilotOccurrence } from "../dsaPilot.js";
 import { viewChallenge, type ChallengeSession } from "./session.js";
 
-// Match catalog metadata, never infer an attempt or a grade from a topic match.
-const patterns = [
-  [
-    "Arrays and hashing",
-    "Foundation",
-    /arrays|hashing|hash map|frequency map|hash table/,
-  ],
-  ["Two pointers", "Arrays and hashing", /two pointers?/],
-  ["Sliding window", "Two pointers", /sliding window/],
-  ["Prefix sums", "Arrays and hashing", /prefix sum/],
-  ["Binary search", "Arrays and hashing", /binary search/],
-  ["Linked lists", "Foundation", /linked list/],
-  ["Stack and monotonic stack", "Arrays and hashing", /stack/],
-  ["Queues and deques", "Linked lists", /queue|deque/],
-  ["Trees and BSTs", "Stack and monotonic stack", /\btrees?\b|\bbst\b/],
-  ["Heaps and priority queues", "Trees and BSTs", /heap|priority queue/],
-  ["Backtracking", "Stack and monotonic stack", /backtrack/],
-  ["Greedy decisions", "Arrays and hashing", /greedy|activity selection/],
-  [
-    "Graph traversal",
-    "Queues and deques",
-    /graph traversal|multi source|connected component|\bbfs\b|\bdfs\b/,
-  ],
-  ["Topological ordering", "Graph traversal", /topolog|kahn/],
-  ["Union-find", "Graph traversal", /union find|disjoint set|\bdsu\b/],
-  [
-    "Shortest paths",
-    "Graph traversal",
-    /shortest path|dijkstra|bellman ford|floyd warshall/,
-  ],
-  [
-    "Minimum spanning trees",
-    "Union-find",
-    /spanning tree|kruskal|\bprim\b|\bmst\b/,
-  ],
-  ["Dynamic programming", "Arrays and hashing", /dynamic programming|\bdp\b/],
-  ["Knapsack", "Dynamic programming", /knapsack|subset sum/],
-  ["Subsequences", "Dynamic programming", /subsequence|\blis\b|\blcs\b/],
-  ["Intervals", "Greedy decisions", /interval|activity selection/],
-  ["Tries", "Trees and BSTs", /\btrie\b|prefix tree/],
-  ["Bit manipulation", "Foundation", /bit manipulation|bitwise|bitmask/],
-] as const;
-export const patternNames=patterns.map(([name])=>name);
+import {
+  classify,
+  matchesFamily,
+  patterns,
+  familyNames,
+  type Classification,
+} from "./classification.js";
+import { problemAddress } from "../webUrl.js";
+export const patternNames = familyNames;
 type Row = {
   _id: unknown;
   title: string;
@@ -57,6 +23,7 @@ type Row = {
   isSeeded?: boolean;
   topic: { slug?: string; name?: string; problemSet?: string } | null;
   status?: string;
+  isPinned?: boolean;
   pattern?: string;
   tags?: string[];
   roadmapSection?: string;
@@ -67,19 +34,16 @@ type Row = {
   challengeSessions?: ChallengeSession[];
 };
 export type InsightSource = Row;
-function catalogMetadata(row: Row) {
-  return [row.topic?.name, row.roadmapSection, row.pattern, ...(row.tags ?? [])]
-    .join(" ")
-    .toLowerCase()
-    .replaceAll("-", " ");
-}
-
 export function patternMembers(rows: readonly Row[], family: string) {
-  const pattern = patterns.find(([name]) => name === family);
-  if (!pattern) return;
+  if (!patterns.some(([name]) => name === family) && family !== "Unverified")
+    return;
   return rows
-    .filter((row) => pattern[2].test(catalogMetadata(row)))
-    .map((row) => ({
+    .map((row) => ({ row, info: classify(row.platformUrl) }))
+    .filter(({ info }) =>
+      family === "Unverified" ? !info.primary : matchesFamily(info, family),
+    )
+    .map(({ row, info }) => ({
+      info,
       id: String(row._id),
       title: row.title,
       set: row.topic?.problemSet ?? "set1",
@@ -97,11 +61,17 @@ export function evidenceSnapshot(
   now: Date,
   timeZone?: string,
 ) {
+  const coverage: Record<Classification["status"], number> = {
+    reviewed: 0,
+    inferred: 0,
+    unverified: 0,
+  };
   const today = studyDayKey(now, timeZone);
   const map = patterns.map(([name, prerequisite]) => ({
     name,
     prerequisite,
     occurrences: 0,
+    reviewed: 0,
     practiced: 0,
     example: null as null | { id: string; title: string },
   }));
@@ -142,15 +112,23 @@ export function evidenceSnapshot(
     const reports = attempts
       .filter((a) => a.report?.source === "learner")
       .sort((a, b) => a.finishedAt.localeCompare(b.finishedAt));
-    const solo = reports.filter((a) => a.outcome === "Solved independently");
-    const help = reports.filter((a) =>
-      ["Solved with hints", "Solved after explanation"].includes(a.outcome),
+    const exposed = (a: Attempt) =>
+      a.mistakeEdits?.at(-1)?.categories.includes("exposure");
+    const solo = reports.filter(
+      (a) => a.outcome === "Solved independently" && !exposed(a),
+    );
+    const help = reports.filter(
+      (a) =>
+        exposed(a) ||
+        ["Solved with hints", "Solved after explanation"].includes(a.outcome),
     );
     independent += Number(!!solo.length);
     assisted += Number(!!help.length);
     if (row.status === "solved") solved++;
     if (
-      (row.status === "solved" || row.status === "revisit") &&
+      (row.status === "solved" ||
+        row.status === "revisit" ||
+        row.status === "shaky") &&
       row.nextRevisionAt &&
       !row.revisionCompletedAt &&
       studyDayKey(new Date(row.nextRevisionAt), timeZone) <= today
@@ -159,6 +137,7 @@ export function evidenceSnapshot(
     const last = reports.at(-1);
     if (
       last?.outcome === "Solved independently" &&
+      !exposed(last) &&
       help.some((a) => Date.parse(a.finishedAt) < Date.parse(last.finishedAt))
     )
       improvements.push({ id, title: row.title, at: last.finishedAt });
@@ -181,10 +160,12 @@ export function evidenceSnapshot(
     topic.occurrences++;
     topic.practiced += Number(!!attempts.length);
     topics.set(key, topic);
-    const metadata = catalogMetadata(row);
-    patterns.forEach(([, , matcher], i) => {
-      if (!matcher.test(metadata)) return;
+    const metadata = classify(row.platformUrl);
+    coverage[metadata.status]++;
+    patterns.forEach(([family], i) => {
+      if (!matchesFamily(metadata, family)) return;
       const item = map[i];
+      if (metadata.status === "reviewed") item.reviewed++;
       item.occurrences++;
       item.practiced += Number(!!attempts.length);
       if (!item.example || id < item.example.id)
@@ -202,15 +183,7 @@ export function evidenceSnapshot(
       id,
       title: row.title,
       pattern: pack.label,
-      repeated:
-        assessment.counts.repeatedLabels > 0 ||
-        reports.filter((a) =>
-          [
-            "Unsuccessful",
-            "Solved with hints",
-            "Solved after explanation",
-          ].includes(a.outcome),
-        ).length >= 2,
+      repeated: assessment.counts.repeatedLabels > 0,
       state: assessment.state,
       reason: assessment.reason,
       next: assessment.next,
@@ -257,7 +230,10 @@ export function evidenceSnapshot(
   return {
     version: 1 as const,
     total: rows.length,
-    uniqueLinks:new Set(rows.map(row=>row.platformUrl?.trim().replace(/[?#].*$/,"").replace(/\/+$/,"")).filter(Boolean)).size,
+    coverage,
+    uniqueLinks: new Set(
+      rows.map((row) => problemAddress(row.platformUrl ?? "")).filter(Boolean),
+    ).size,
     solved,
     due,
     independent,
@@ -281,24 +257,4 @@ export function evidenceSnapshot(
 }
 export type DsaSnapshot = ReturnType<typeof evidenceSnapshot>;
 
-// Lookup only. No provider request or write. Preserve Codeforces' case-sensitive path.
-export function problemAddress(input: string) {
-  if (input.length > 2048) return;
-  try {
-    const u = new URL(input);
-    if (
-      !["https:", "http:"].includes(u.protocol) ||
-      u.username ||
-      u.password ||
-      u.port
-    )
-      return;
-    const host = u.hostname.toLowerCase().replace(/^www\./, "");
-    let path = u.pathname.replace(/\/+$/, "");
-    if (host === "leetcode.com")
-      path = path.match(/^\/problems\/[a-z0-9-]+(?=\/|$)/)?.[0] ?? "";
-    return path.length > 1 ? host + path : undefined;
-  } catch {
-    return;
-  }
-}
+export { problemAddress } from "../webUrl.js";

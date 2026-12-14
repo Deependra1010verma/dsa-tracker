@@ -29,6 +29,12 @@ export const mistakeCategories = {
   overflow: ["Numeric overflow", "Bound the largest intermediate value before choosing its type."],
   recursion: ["Incorrect recursion", "Check the base case and show how every call reduces the remaining work."],
   time: ["Time management", "Choose one checkpoint for switching from exploration to implementation."],
+  selection: ["Unsuitable algorithm", "Name the property your approach requires and construct an input that violates it."],
+  definition: ["Incorrect state definition", "Find two histories your state merges even though they need different next decisions."],
+  transition: ["Incorrect transition", "List all legal previous states for a tiny instance and check that none are reused or omitted."],
+  runtime: ["Time complexity exceeded", "Count operations at maximum input size, then locate repeated work."],
+  space: ["Space complexity exceeded", "Count simultaneously live states including the call stack before choosing a smaller representation."],
+  exposure: ["Viewed the solution too early", "Mark the attempt as assisted. Predict a new case before reading another explanation."],
   hint: ["Hint dependency", "Hide the hint and reconstruct the first useful step from the constraints."],
 } as const;
 

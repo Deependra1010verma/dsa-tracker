@@ -3,6 +3,7 @@ import type { Evidence } from "./engine.js";
 
 export function activityLink(c: Card) {
   const d = c.destination;
+  if(d.kind==="mixed" && d.review===undefined)return c.key;
   if (d.kind === "problem")
     return (c.category === "due" ? "dsa-review/" : "attempt/") + d.id;
   if (d.kind === "challenge") return "challenge/" + d.id;
@@ -46,6 +47,9 @@ export function activityMatches(
             "Fixed response submitted",
           );
   }
+  for(const row of input.theory)row.mixed?.entries.forEach((entry,i)=>{
+    if(entry.checkedAt)add("mixed/"+i,"Mixed exercise "+(i+1),entry.checkedAt,"Fixed response submitted");
+  });
   for (const r of input.java) {
     for (const a of r.attempts)
       add(

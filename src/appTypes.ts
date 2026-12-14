@@ -3,7 +3,7 @@ import type { RecordedReviewOutcome } from "./api/reviewOutcome";
 import type { StudyEvidence } from "./api/studyEvidence";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
-export type Status = "unsolved" | "solved" | "revisit" | "skipped";
+export type Status = "unsolved" | "solved" | "revisit" | "skipped" | "shaky";
 export type SortByOption = "optimal" | "status" | "difficulty" | "rating" | "title";
 
 export type Topic = {
@@ -21,6 +21,8 @@ export type Topic = {
 };
 
 export type Problem = {
+  bookmarkSaving?: boolean;
+  problemKey?: string;
   studyEvidence?: StudyEvidence;
   evidencePilot?: string;
   reviewOutcomes?: RecordedReviewOutcome[];
@@ -201,7 +203,13 @@ export type RecallPrompt = {
 
 export type RatingFilterOption = "all" | "10" | "8-9" | "5-7";
 
+export type LibraryFilters = { company:string; pattern:string; due:boolean; notes:boolean; bookmarked:boolean; revisit:boolean };
 export type PersistedViewState = {
+  filters?: LibraryFilters;
+  focusFilter?: string;
+  sortByFilter?: SortByOption;
+  notesOpen?: boolean;
+  expandedTopics?: string[];
   search?: string;
   statusFilter?: Status | "all" | "revisit";
   difficultyFilter?: Difficulty | "all";

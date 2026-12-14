@@ -1,0 +1,102 @@
+.mixed-practice {
+  max-width: 760px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px) 18px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.mixed-practice nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+.mixed-practice a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mixed-practice h1 {
+  font:
+    500 clamp(2rem, 5vw, 3.3rem)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+.mixed-practice header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.mixed-practice small {
+  letter-spacing: 0.12em;
+}
+.mixed-practice header p,
+.mixed-practice label span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.mixed-prompt {
+  background: var(--panel-2);
+  border-left: 4px solid var(--primary);
+  padding: 18px;
+  font-size: 1.1rem;
+}
+.mixed-practice :is(fieldset, details) {
+  border: 0;
+  padding: 10px 0;
+  margin: 0;
+  min-width: 0;
+}
+.mixed-practice :is(legend, summary) {
+  font-weight: 650;
+}
+.mixed-practice summary {
+  cursor: pointer;
+}
+.mixed-practice label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+}
+.mixed-practice :is(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.mixed-practice label:has(textarea) {
+  display: grid;
+}
+.mixed-practice textarea {
+  width: 100%;
+  min-width: 0;
+  line-height: 1.5;
+}
+.mixed-practice input[type="text"] {
+  width: 10em;
+  max-width: 50%;
+}
+.mixed-practice :is(input[type="text"], textarea) {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 1rem;
+}
+.mixed-practice button {
+  min-height: 44px;
+  white-space: normal;
+  margin: 6px 6px 6px 0;
+}
+.mixed-practice [role="alert"] {
+  padding: 10px;
+  border: 1px solid var(--danger);
+}
+.dsa-map details {
+  overflow-wrap: anywhere;
+}

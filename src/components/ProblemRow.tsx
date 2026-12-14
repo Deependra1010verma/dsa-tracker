@@ -1,30 +1,31 @@
 import { safeWebUrl } from "../api/webUrl";
-import { interviewFocus } from "../utils/interviewFocus";
+import { CompanyMarks } from "./ProblemCompanies";
 import { memo } from "react";
 import type { Problem, RevisionState, Status } from "../appTypes";
-import { formatRating, hasNoteContent } from "../utils/problemUtils";
+import { hasNoteContent } from "../utils/problemUtils";
 
 export type ProblemRowProps = {
+  showTopic?: boolean;
   problem: Problem;
   displayIndex: number;
   canEdit: boolean;
   revisionState: RevisionState;
-  categories: string[];
   justSolved?: boolean;
   isFocused?: boolean;
   onOpenStudy: (problem: Problem) => void;
   onToggleStatus: (problem: Problem, nextStatus: Status) => void;
   onOpenEdit: (problem: Problem) => void;
   onTogglePin: (problem: Problem) => void;
-  onOpenLink: (problem: Problem) => void;
   onDelete: (problemId: string) => void;
 };
 
 export const ProblemRow = memo(function ProblemRow({
   problem,
+  showTopic,
   displayIndex,
   canEdit,
-  categories,
+  revisionState,
+  onTogglePin,
   justSolved,
   isFocused,
   onOpenStudy,
@@ -32,7 +33,6 @@ export const ProblemRow = memo(function ProblemRow({
   onOpenEdit,
   onDelete,
 }: ProblemRowProps) {
-  const focus = interviewFocus(problem);
   const hasNote = hasNoteContent(problem);
 
   function nextStatusCycle(current: Status): Status {
@@ -46,8 +46,32 @@ export const ProblemRow = memo(function ProblemRow({
       className={`table-problem-row${justSolved ? " row-just-solved" : ""}${isFocused ? " row-kb-focused" : ""}`}
       data-pid={problem._id}
     >
+      <td className="star-col">
+        <button
+          className="problem-star"
+          type="button"
+          aria-pressed={!!problem.isPinned}
+          aria-busy={problem.bookmarkSaving || undefined}
+          aria-label={"Bookmark " + problem.title}
+          title={
+            problem.bookmarkSaving
+              ? "Saving bookmark…"
+              : problem.isPinned
+                ? "Remove bookmark"
+                : "Bookmark problem"
+          }
+          onClick={() => onTogglePin(problem)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.44 1.08 6.28L12 17.16l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9z" />
+          </svg>
+        </button>
+      </td>
       <td className="status-col">
         <div className="status-cell-content">
+          {problem.status === "shaky" && (
+            <small title="Historical confidence flag">Shaky</small>
+          )}
           <span className="row-index-num">{displayIndex}</span>
           <button
             type="button"
@@ -57,10 +81,15 @@ export const ProblemRow = memo(function ProblemRow({
               event.stopPropagation();
               onToggleStatus(problem, nextStatusCycle(problem.status));
             }}
-            aria-pressed={problem.status === "solved"} aria-label={`Mark ${problem.title} ${problem.status === "solved" ? "unsolved" : "solved"}`}
-            title={problem.status === "solved" ? "Mark unsolved" : "Mark solved"}
+            aria-pressed={problem.status === "solved"}
+            aria-label={`Mark ${problem.title} ${problem.status === "solved" ? "unsolved" : "solved"}`}
+            title={
+              problem.status === "solved" ? "Mark unsolved" : "Mark solved"
+            }
           >
-            {problem.status === "solved" ? <span className="checkbox-inner-dot" /> : null}
+            {problem.status === "solved" ? (
+              <span className="checkbox-inner-dot" />
+            ) : null}
           </button>
         </div>
       </td>
@@ -76,61 +105,49 @@ export const ProblemRow = memo(function ProblemRow({
           >
             {problem.title}
           </a>
-          {problem.pattern ? <span className="pattern-chip">{problem.pattern}</span> : null}
+          {(showTopic || problem.pattern) && (
+            <span className="pattern-chip">
+              {[showTopic && problem.topic.name, problem.pattern]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          )}
         </div>
       </td>
-      <td className="importance-col">
-        {problem.rating ? <span className="importance-rating-badge">{formatRating(problem.rating)}</span> : <span className="importance-rating-empty">-</span>}
+      <td className="difficulty-col">
+        <span
+          className={`difficulty-pill difficulty-${problem.difficulty.toLowerCase()}`}
+        >
+          {problem.difficulty}
+        </span>
+      </td>
+      <td className="company-col">
+        <CompanyMarks problem={problem} />
+      </td>
+      <td className="revision-col">
+        {revisionState.isComplete
+          ? "Complete"
+          : revisionState.isScheduled
+            ? revisionState.subtitle
+            : "—"}
       </td>
       <td className="practice-col">
         <button
-          type="button"
-          className={`table-workspace-btn${hasNote ? " has-note" : ""}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpenStudy(problem);
-          }}
+          className="table-workspace-btn"
           title="Open Problem Workspace"
+          onClick={() => onOpenStudy(problem)}
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill={hasNote ? "currentColor" : "none"} strokeLinecap="round" strokeLinejoin="round" className="workspace-icon">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-            <path d="M22 3h-6a4 4 0 0 1-4 4v14a3 3 0 0 1 3-3h7z"></path>
-          </svg>
+          Workspace
         </button>
       </td>
       <td className="note-col">
         <button
-          className={`table-note-btn ${hasNote ? "has-note" : ""}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpenEdit(problem);
-          }}
+          className={"table-note-btn" + (hasNote ? " has-note" : "")}
           title="Edit Note"
+          onClick={() => onOpenEdit(problem)}
         >
-          {hasNote ? (
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="#22c55e" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="16"></line>
-              <line x1="8" y1="12" x2="16" y2="12"></line>
-            </svg>
-          )}
+          Notes{hasNote && <span aria-label="contains notes"> •</span>}
         </button>
-      </td>
-      <td className="interview-col">{focus.length ? <details><summary>{focus[0].label}</summary>
-        {focus.map(f=><p key={f.label}><strong>{f.label}</strong> · {f.reason}</p>)}<small>Editorial study guidance</small></details> : "Unclassified"}</td>
-      <td className="difficulty-col">
-        <span className={`difficulty-pill difficulty-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
-      </td>
-      <td className="meaning-col">
-        {categories.filter(label => label !== "Pattern Builder").map(label => <span key={label} className="meaning-badge">{label}</span>)}
-        {problem.status !== "revisit" && !problem.isPinned ? "—" : null}
       </td>
       {canEdit ? (
         <td className="delete-col">
@@ -138,7 +155,9 @@ export const ProblemRow = memo(function ProblemRow({
             className="table-delete-btn"
             onClick={(event) => {
               event.stopPropagation();
-              if (window.confirm("Are you sure you want to delete this problem?")) {
+              if (
+                window.confirm("Are you sure you want to delete this problem?")
+              ) {
                 onDelete(problem._id);
               }
             }}

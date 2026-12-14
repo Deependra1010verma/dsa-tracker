@@ -1,7 +1,10 @@
 import { useDialog } from "../hooks/useDialog";
 import { AttemptPanel } from "./AttemptPanel";
 import { ReviewOutcomes } from "./ReviewOutcomes";
-import { StudyMarkdown, solutionTemplate } from "./StudyMarkdown";
+import { ProblemNotebook } from "./ProblemNotebook";
+import { getProblemCategories } from "../utils/problemUtils";
+import { interviewFocus } from "../utils/interviewFocus";
+import { CompanyEditor } from "./ProblemCompanies";
 import { useState, useEffect, useCallback } from "react";
 import type { RecallConfidence } from "../api/types";
 import type { ReviewOutcomeSubmission } from "../api/reviewOutcome";
@@ -48,6 +51,8 @@ function useRelativeTime(date: Date | null) {
 }
 
 export type ProblemWorkspaceViewProps = {
+  notesOpen: boolean; onNotesOpen: (value:boolean)=>void;
+  onSaveCompanies: (tags:string[])=>Promise<void>;
   activeProblem: Problem;
   activeRevisionState: RevisionState | null;
   form: ProblemFormState;
@@ -76,7 +81,7 @@ export type ProblemWorkspaceViewProps = {
 };
 
 export function ProblemWorkspaceView({
-  activeProblem,
+  activeProblem, notesOpen, onNotesOpen, onSaveCompanies,
   activeRevisionState,
   form,
   setForm,
@@ -100,7 +105,7 @@ export function ProblemWorkspaceView({
 }: ProblemWorkspaceViewProps) {
   const [focus,setFocus] = useState(false);
   const focusDialog=useDialog<HTMLElement>(focus,()=>setFocus(false));
-  const [preview,setPreview] = useState(false);
+
   const savedAgoLabel = useRelativeTime(lastSavedAt);
   const [savingConfidence, setSavingConfidence] = useState(false);
   const canReview = Boolean(activeRevisionState?.isScheduled && !activeRevisionState.isComplete &&
@@ -138,23 +143,23 @@ export function ProblemWorkspaceView({
       : "Autosave on";
 
   return (
-    <section ref={focusDialog} role={focus?"dialog":undefined} aria-modal={focus||undefined} aria-label={focus?"Focused practice":undefined} className={"problem-workspace"+(focus?" practice-focus":"")}>
+    <section ref={focusDialog} role={focus?"dialog":undefined} aria-modal={focus||undefined} aria-label={focus?"Focused practice":undefined} className={"problem-workspace"+(notesOpen?" notebook-view":"")+(focus?" practice-focus":"")}>
       <div className="problem-workspace-head">
         <div>
           <p className="panel-label">
-            <SectionBadge icon="🧩" label="Problem workspace" tone="sky" />
+            <SectionBadge icon="🧩" label={notesOpen?"Problem notes":"Problem workspace"} tone="sky" />
           </p>
           <h3>{activeProblem.title}</h3>
           <p className="section-note">
             {activeProblem.topic.name} · {activeProblem.platformName} · {activeProblem.difficulty}
           </p>
-          <p className={`workspace-save-indicator workspace-save-${workspaceSaveState}`}>
+          <p role="status" className={`workspace-save-indicator workspace-save-${workspaceSaveState}`}>
             {saveIndicatorText}
           </p>
         </div>
 
         <div className="problem-workspace-actions">
-          <span className="workspace-nav-meta">
+          {(!notesOpen || workspaceProblemIds.length>1) && <><span className="workspace-nav-meta">
             {activeWorkspaceIndex >= 0 ? `${activeWorkspaceIndex + 1} / ${workspaceProblemIds.length}` : "Workspace"}
           </span>
           <button
@@ -178,14 +183,14 @@ export function ProblemWorkspaceView({
             }}
           >
             Next
-          </button>
+          </button></>}
           <button className="secondary-btn" onClick={onBackToList}>
             Back to list
           </button>
-          <button className="secondary-btn" onClick={() => onOpenProblemLink(activeProblem)}>
+          {!notesOpen && <button className="secondary-btn" onClick={() => onOpenProblemLink(activeProblem)}>
             Practice
-          </button>
-          {canReview ? (
+          </button>}
+          {canReview && !notesOpen ? (
             <button
               className="secondary-btn"
               disabled={completingRevisionIds.has(activeProblem._id)}
@@ -196,27 +201,30 @@ export function ProblemWorkspaceView({
               <span style={{ fontSize: "11px", marginLeft: "6px" }}>Ctrl+D</span>
             </button>
           ) : null}
-          <button className="secondary-btn" onClick={() => onOpenEditDrawer(activeProblem)}>
+          {!notesOpen && <button className="secondary-btn" onClick={() => onOpenEditDrawer(activeProblem)}>
             Full edit
-          </button>
+          </button>}
           <button className="primary-btn" disabled={saving} onClick={onSaveProblem}>
             {saving ? "Saving..." : "Save changes"}
           </button>
         </div>
       </div>
 
-      <ReviewOutcomes
+      <div className="work-tabs" aria-label="Problem view"><button aria-pressed={!notesOpen} onClick={()=>onNotesOpen(false)}>Workspace</button><button aria-pressed={notesOpen} onClick={()=>onNotesOpen(true)}>Notes</button>
+        <button onClick={()=>setFocus(!focus)}>{focus?"Exit focus mode":"Focus mode"}</button></div>
+      {!notesOpen && <ReviewOutcomes
         problem={activeProblem}
         canReview={canReview}
         saving={completingRevisionIds.has(activeProblem._id)}
         onCompleteRevision={onCompleteRevision}
-      />
-      <div className="workspace-outline notebook-tools"><button onClick={()=>setFocus(!focus)}>{focus?"Exit focus mode":"Focus mode"}</button><button title="Toggle bookmark" aria-pressed={!!activeProblem.isPinned} onClick={onBookmark}>{activeProblem.isPinned?"Bookmarked":"Bookmark"}</button></div>
+      />}
+      {!notesOpen && <div className="workspace-outline notebook-tools"><button title="Toggle bookmark" aria-pressed={!!activeProblem.isPinned} onClick={onBookmark}>{activeProblem.isPinned?"Bookmarked":"Bookmark"}</button></div>}
       {["conflict","error"].includes(workspaceSaveState)&&<button className="secondary-btn" onClick={onResolve}>Compare latest server version</button>}
       {comparison&&<section className="practice-strip" aria-label="Compare problem edits"><h4>Compare problem edits</h4>{draftFields.map(k=><details key={k} open><summary>{k}</summary><strong>Server</strong><pre>{String(comparison[k as keyof Problem]??"")}</pre><strong>Your draft</strong><pre>{String(form[k as keyof ProblemFormState]??"")}</pre></details>)}<div className="notebook-tools"><button onClick={()=>onChooseVersion(true)}>Keep my draft for saving</button><button onClick={()=>onChooseVersion(false)}>Use server version</button></div></section>}
+      {notesOpen ? <ProblemNotebook problem={activeProblem} form={form} setForm={setForm} onSave={onSaveProblem}/> : <>
       <AttemptPanel key={activeProblem._id} problem={activeProblem} evidenceAttemptId={evidenceAttemptId} onStudyEvidence={onStudyEvidence}/>
       <section className="recall-confidence" aria-label="Recall assessment">
-        <label>Status<select aria-label="Problem status" value={activeProblem.status} onChange={e=>onStatus(e.target.value as Problem["status"])}>{["unsolved","solved","revisit","skipped"].map(s=><option key={s}>{s}</option>)}</select></label>
+        <label>Status<select aria-label="Problem status" value={activeProblem.status} onChange={e=>onStatus(e.target.value as Problem["status"])}>{activeProblem.status==="shaky" && <option disabled value="shaky">Shaky · historical</option>}{["unsolved","solved","revisit","skipped"].map(s=><option key={s}>{s}</option>)}</select></label>
         <label>
           Recall confidence
           <select value={activeProblem.confidence ?? ""} disabled={savingConfidence}
@@ -256,18 +264,7 @@ export function ProblemWorkspaceView({
                   placeholder="One-line takeaway"
                 />
               </label>
-              <label className="workspace-editor-field" style={{ gridColumn: "1 / -1" }}>
-                <span className="study-note-label">Detailed notes</span>
-                <textarea
-                  rows={7}
-                  value={form.longNote}
-                  onChange={(event) => setForm((prev) => ({ ...prev, longNote: event.target.value }))}
-                  placeholder="Write the explanation, key insight, or edge cases here"
-                />
-              </label>
-              <div className="workspace-outline notebook-tools"><button onClick={()=>setPreview(!preview)}>{preview?"Hide preview":"Preview Markdown"}</button><button onClick={()=>setForm(p=>({...p,longNote:p.longNote+"\n"+solutionTemplate}))}>Insert solution outline</button></div>
-              {Boolean(activeProblem.studyVersions?.length)&&<details><summary>Problem note history</summary>{activeProblem.studyVersions?.map((v,i)=><button className="secondary-btn" key={i} onClick={()=>{if(confirm("Restore this earlier note and code into the editor? Autosave will record a new version."))setForm(p=>({...p,...v.fields}));}}>{new Date(v.at).toLocaleString()}</button>)}</details>}
-              {preview&&<StudyMarkdown text={form.longNote}/>}
+              <button className="secondary-btn" onClick={()=>onNotesOpen(true)}>Open problem notes</button>
               <div className="workspace-editor-field" style={{ gridColumn: "1 / -1" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                   <span className="study-note-label" style={{ marginBottom: 0 }}>Code Snippet / Implementation</span>
@@ -289,6 +286,7 @@ export function ProblemWorkspaceView({
                     ))}
                   </select>
                 </div>
+                {Boolean(activeProblem.studyVersions?.length) && <details><summary>Solution history</summary>{activeProblem.studyVersions?.slice().reverse().map((v,i)=><details key={v.at+i}><summary>{new Date(v.at).toLocaleString()}</summary><pre>{v.fields.codeSnippet}</pre><button onClick={()=>{if(confirm("Restore this code and language?"))setForm(p=>({...p,codeSnippet:v.fields.codeSnippet??p.codeSnippet,codeSnippetLang:v.fields.codeSnippetLang??p.codeSnippetLang}));}}>Restore solution</button></details>)}</details>}
                 <EditableCodeBlock
                   value={form.codeSnippet}
                   onChange={(val) => setForm((prev) => ({ ...prev, codeSnippet: val }))}
@@ -335,6 +333,12 @@ export function ProblemWorkspaceView({
         </div>
 
         <div className="problem-workspace-side">
+          <details className="interview-col"><summary>Study flags and interview focus</summary>
+            <p>{getProblemCategories(activeProblem).join(" · ") || "No study flags"}</p>
+            {activeProblem.rating ? <p>Importance {activeProblem.rating}/10</p>:null}
+            {interviewFocus(activeProblem).map(f=><p key={f.label}><strong>{f.label}</strong> · {f.reason}</p>)}<small>Editorial study guidance</small>
+          </details>
+          <CompanyEditor key={activeProblem._id} tags={activeProblem.tags} save={onSaveCompanies}/>
           <ActiveRecallPanel problem={activeProblem} />
           <ProblemPrerequisitesSection
             prerequisites={form.prerequisites}
@@ -345,7 +349,7 @@ export function ProblemWorkspaceView({
             pattern={activeProblem.pattern}
           />
         </div>
-      </div>
+      </div></>}
     </section>
   );
 }

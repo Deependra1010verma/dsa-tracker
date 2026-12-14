@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { link, open, unlink, writeFile } from "node:fs/promises";
+import { link, open, realpath, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { BackupError, decodeBackup, inSnapshot, makeBackup, mongoRows, planMongoRestore } from "../src/api/backup.js";
 import { recoveryBackupBytes } from "../src/api/backupFormat.js";
@@ -58,11 +60,17 @@ async function main() {
     throw new BackupError("Set DSA_BACKUP_MONGODB_URI and DSA_BACKUP_DATABASE explicitly for this operation.");
   }
 
+  if (action === "export") {
+    const root = await realpath(fileURLToPath(new URL("../", import.meta.url)));
+    const directory = await realpath(path.dirname(filename));
+    if (directory === root || directory.startsWith(root + path.sep))
+      throw new BackupError("Choose a private backup directory outside the project checkout.");
+  }
   // Validate the complete file before connecting to the destination.
   const incoming = action === "export" ? undefined : await loadBackup(filename);
   console.error(action === "export" ? "Reading a consistent database snapshot…" :
     action === "preview" ? "Comparing validated backup with the destination…" : "Applying the validated restore transaction…");
-  await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 8000, maxPoolSize: 5 });
+  await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 8000, maxPoolSize: 5, ...(action === "export" ? {autoIndex:false, autoCreate:false} : {}) });
   if (incoming) {
     const result = await planMongoRestore(incoming, recoveryBackupBytes, token);
     console.log(JSON.stringify(result, null, 2));

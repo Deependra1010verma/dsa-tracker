@@ -122,11 +122,15 @@ try {
   assert.equal(await goal.inputValue(), "10");
   const overview = () =>
     p.locator(".sidebar button").filter({ hasText: "Study overview" }).click();
+  await p.getByText("More filters",{exact:true}).click();
   await p.getByLabel("Interview focus",{exact:true}).selectOption("Pattern transfer");
   await p.getByLabel("Search problems").fill("graph");
-  await p.locator(".interview-col details").first().waitFor();
-  await p.locator(".interview-col summary").first().click();
-  await p.locator(".interview-col details[open]").getByText("Editorial study guidance").waitFor();
+  await p.locator(".table-problem-row").first().getByTitle("Open Problem Workspace").click();
+  await p.getByText("Study flags and interview focus",{exact:true}).click();
+  await p.locator(".interview-col[open]").getByText("Editorial study guidance").waitFor();
+  await p.locator(".interview-col[open]").getByText("Pattern transfer",{exact:true}).waitFor();
+  await p.getByRole("button",{name:"Back to list"}).click();
+  await p.getByText("More filters",{exact:true}).click();
   await p.getByLabel("Interview focus",{exact:true}).selectOption("");
   await p.getByLabel("Search problems").fill("");
   await p.getByLabel("Curriculum", { exact: true }).selectOption("set2");

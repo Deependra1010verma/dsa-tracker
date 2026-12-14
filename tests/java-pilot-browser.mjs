@@ -1,0 +1,341 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright-core";
+
+const password = randomUUID();
+Object.assign(process.env, {
+  NODE_ENV: "test",
+  VERCEL: "",
+  VERCEL_ENV: "",
+  VERCEL_TARGET_ENV: "",
+  RAILWAY_ENVIRONMENT: "",
+  USERNAME: "",
+  PASSWORD: "",
+  JWT_SECRET: "",
+  SESSION_SECRET: "",
+  PREVIEW_MONGODB_URI: "",
+  MONGODB_URI: "",
+  DOTENV_CONFIG_PATH: "/dev/null",
+  DSA_DEMO: "",
+  LOGIN_USERNAME: "theory-test",
+  LOGIN_PASSWORD: password,
+});
+const { default: app } = await import("../dist/api/index.js");
+const server = app.listen(0, "127.0.0.1");
+await once(server, "listening");
+const base = "http://127.0.0.1:" + server.address().port;
+const { memoryTheory } = await import("../dist/api/theory/progress.js");
+const { pilotRoutes } = await import("../dist/api/theory/javaPilot.js");
+const { caseFile } = await import("../dist/api/theory/javaFeedback.js");
+const browser = await chromium.launch({ channel: "chrome" });
+const shots = process.env.PILOT_SHOTS;
+if (shots) await mkdir(shots, { recursive: true });
+const errors = [];
+try {
+  for (const width of [1366, 390]) {
+    memoryTheory.clear(); // Only this process's synthetic, in-memory test account.
+    const mobile = width === 390;
+    const p = await browser.newPage({
+      viewport: { width, height: mobile ? 844 : 900 },
+      isMobile: mobile,
+      hasTouch: mobile,
+      colorScheme: mobile ? "dark" : "light",
+      reducedMotion: mobile ? "reduce" : "no-preference",
+    });
+    p.setDefaultTimeout(8000);
+    p.on("pageerror", (e) => errors.push(e.message));
+    const label = (name) => p.getByLabel(name, { exact: true });
+    const button = (name) => p.getByRole("button", { name, exact: true });
+    const root = p.locator(".java-study-path");
+    const check = async () => {
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+      if (process.env.DSA_AXE_PATH) {
+        if (!(await p.evaluate(() => !!window.axe)))
+          await p.addScriptTag({ path: process.env.DSA_AXE_PATH });
+        const violations = await p.evaluate(async () =>
+          (await window.axe.run(".java-study-path")).violations.map((v) => [
+            v.id,
+            v.nodes.map((n) => [n.target, n.failureSummary]),
+          ]),
+        );
+        assert.deepEqual(violations, []);
+      }
+    };
+    await p.goto(base + "/#theory");
+    await label("Username").fill("theory-test");
+    await label("Password").fill(password);
+    await p.locator(".auth-form button").click();
+    await button("Open Java visual path").click();
+    for (const [index, [ref, [, id]]] of Object.entries(
+      pilotRoutes,
+    ).entries()) {
+      await label("Concept").selectOption(id);
+      await p.waitForURL("**/#theory/java/" + id);
+      const chapter = label("Chapter"),
+        slider = label("Playback position");
+      await chapter.waitFor();
+      assert.equal(memoryTheory.size, index);
+      await label("Playback speed").selectOption("0.5");
+      await slider.fill("8");
+      await slider.press("ArrowLeft");
+      assert.equal(await slider.inputValue(), "3");
+      await button("+5 s · Forward 5 seconds").click();
+      assert.equal(await slider.inputValue(), "8");
+      await label("Playback speed").selectOption("2");
+      await button("Fullscreen").click();
+      await button("Exit fullscreen").click();
+      await label("Subtitles").uncheck();
+      assert.equal(await p.locator(".film-caption").count(), 0);
+      await label("Subtitles").check();
+      await p.evaluate(() => {
+        if (window.observed) return;
+        window.observed = [];
+        const speak = speechSynthesis.speak.bind(speechSynthesis);
+        speechSynthesis.speak = (u) => {
+          u.addEventListener("start", () =>
+            window.observed.push([
+              u.voice.localService,
+              u.text === document.querySelector(".film-caption").textContent,
+              u.voice.name,
+            ]),
+          );
+          speak(u);
+        };
+      });
+      for (const language of ["en", "hinglish"]) {
+        await chapter.selectOption("0");
+        await label("Language").selectOption(language);
+        assert.equal(
+          await p.locator(".film-caption").getAttribute("lang"),
+          language === "en" ? "en" : "hi-Latn",
+        );
+        const voice = p.getByRole("checkbox", {
+          name: "Narration",
+          exact: true,
+        });
+        if (await voice.isEnabled()) {
+          await voice.check();
+          const count = await p.evaluate(() => window.observed.length);
+          await p.locator(".film-play").press("Enter");
+          await p.waitForFunction((n) => window.observed.length > n, count);
+          await button("Pause film").click();
+          const [local, matches, name] = await p.evaluate(() =>
+            window.observed.at(-1),
+          );
+          assert.ok(local && matches);
+          console.log(width, ref, language, name);
+          await voice.uncheck();
+        } else console.log("Local voice unavailable", language);
+      }
+      await label("Language").selectOption("en");
+      // Step every cue from the keyboard. SVG clipping is invisible to document overflow checks.
+      await slider.focus();
+      const total = await chapter.locator("option").count();
+      for (let i = 0; i < total; i++) {
+        for(let skip=0; skip<4 && Number(await chapter.inputValue())<i;skip++) await slider.press("ArrowRight");
+        assert.equal(await chapter.inputValue(), String(i));
+        assert.equal(
+          await p.locator(".pilot-code [aria-current=step]").count(),
+          1,
+        );
+        const escaped = await p
+          .locator(".pilot-frame svg text")
+          .evaluateAll((nodes) =>
+            nodes
+              .filter((node) => {
+                const box = node.getBoundingClientRect(),
+                  parent = node.ownerSVGElement.getBoundingClientRect();
+                return (
+                  box.x < parent.x - 1 ||
+                  box.right > parent.right + 1 ||
+                  box.y < parent.y - 1 ||
+                  box.bottom > parent.bottom + 1
+                );
+              })
+              .map((node) => node.textContent),
+          );
+        assert.deepEqual(escaped, []);
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+        );
+      }
+      const frame = [3, 3, 5, 5][index];
+      await chapter.selectOption(String(frame));
+      const before = await p.locator(".pilot-frame svg").innerHTML();
+      const t = Number(await slider.inputValue());
+      await p.locator(".film-play").press("Enter");
+      await p.waitForFunction(
+        (t) =>
+          Number(
+            document.querySelector(
+              'input[type="range"][aria-label="Playback position"]',
+            ).value,
+          ) >
+          t + 1.6,
+        t,
+      );
+      await button("Pause film").press("Enter");
+      assert.equal(
+        (await p.locator(".pilot-frame svg").innerHTML()) === before,
+        mobile,
+      );
+      await slider.fill(String(t + 6));
+      await p.reload();
+      await chapter.waitFor();
+      assert.equal(Number(await slider.inputValue()), t + 6);
+      assert.equal(await chapter.inputValue(), String(frame));
+      await check();
+      if (shots)
+        await root.screenshot({
+          path:
+            shots +
+            "/" +
+            ref.split(".")[1].split("@")[0] +
+            "-" +
+            width +
+            ".png",
+        });
+      await button("Quick Revision").click();
+      await p.getByText("Recall aloud", { exact: false }).waitFor();
+      await button("Interview Mode").click();
+      await p.getByText("Explain it in English", { exact: true }).waitFor();
+      await button("Explore & Experiment").click();
+      const result = p.locator(".pilot-lab output");
+      if (index === 0) {
+        await button("Redirect p").click();
+        await button("Append via p").click();
+        assert.match(await result.innerText(), /B \[ lime/);
+      } else if (index === 1) {
+        await label("Storage policy").selectOption("2");
+        await p.getByText("Supplier changes Item quantity").click();
+        assert.match(await result.innerText(), /Receipt · qty 2/);
+        await label("Storage policy").selectOption("3");
+        assert.match(await result.innerText(), /Receipt · qty 1/);
+      } else if (index === 2) {
+        await label("Publication").selectOption("1");
+        assert.match(await result.innerText(), /Permitted/);
+        await label("Publication").selectOption("2");
+        assert.match(await result.innerText(), /Excluded/);
+      } else {
+        for (const step of [
+          "A · read",
+          "B · read",
+          "A · write 1",
+          "B · write 1",
+        ])
+          await button(step).click();
+        assert.match(await result.innerText(), /count · 1/);
+        await label("Critical section").selectOption("4");
+        await button("A · move one").click();
+        assert.match(await result.innerText(), /= 2/);
+      }
+      await check();
+      assert.equal(memoryTheory.size, index);
+      const active = p.waitForResponse((r) =>
+        r.url().endsWith("/transfer/initial"),
+      );
+      await button("Try unseen case").click();
+      assert.deepEqual(Object.keys(await (await active).json()).sort(), [
+        "prompt",
+        "revision",
+      ]);
+      await p
+        .locator(".pilot-lab textarea")
+        .fill("Synthetic reasoning for recovery");
+      await p.reload();
+      await button("Try unseen case").click();
+      assert.equal(
+        await p.locator(".pilot-lab textarea").inputValue(),
+        "Synthetic reasoning for recovery",
+      );
+      await check();
+      // Derive positive and negative fixtures inside the test process. Never serve a key to the page.
+      let pair;
+      for (let a = 0; a < 3; a++)
+        for (let b = 0; b < 3; b++) {
+          const { review } = caseFile(
+            ref,
+            "initial",
+            {
+              pilot: {
+                initial: {
+                  at: new Date().toISOString(),
+                  first: { prediction: a, mechanism: b },
+                },
+              },
+            },
+            Date.now(),
+          );
+          if (review.outcome === mobile && review.reason === mobile)
+            pair = [a, b];
+        }
+      const fields = p.locator(".pilot-lab fieldset fieldset");
+      for (const [i, n] of [...pair, 1].entries())
+        await fields.nth(i).getByRole("radio").nth(n).check();
+      const submit = button("Save first response & compare");
+      if (index === 0) {
+        await p.route("**/api/theory/" + ref, (r) => r.abort(), { times: 1 });
+        await submit.click();
+        await p.getByText(/Save unconfirmed/).waitFor();
+        assert.equal(memoryTheory.size, 0);
+      }
+      await submit.press("Enter");
+      await button("Rebuild the mechanism").waitFor();
+      assert.equal(
+        await p
+          .locator(".pilot-lab strong")
+          .getByText(/Matched/)
+          .count(),
+        mobile ? 2 : 0,
+      );
+      assert.equal(
+        await p
+          .locator(".pilot-lab strong")
+          .getByText(/Revisit/)
+          .count(),
+        mobile ? 0 : 2,
+      );
+      await button("Fairly sure").click();
+      await p.getByText(/Confidence after feedback ·/).waitFor();
+      await p.reload();
+      await button("Try unseen case").click();
+      await p.getByText(/Confidence after feedback ·/).waitFor();
+      assert.equal(memoryTheory.get(ref).pilot.initial.after, 1);
+      await check();
+      if (index === 3) {
+        // Simulate the passage of time in the disposable fixture, never in an owner account.
+        const saved = memoryTheory.get(ref);
+        saved.pilot.initial.at = new Date(
+          Date.now() - 8 * 86400000,
+        ).toISOString();
+        await p.reload();
+        await button("Try unseen case").press("Enter");
+        await button("Open seven-day follow-up").press("Enter");
+        await p.locator(".pilot-lab textarea").waitFor();
+        assert.equal(await p.locator(".pilot-lab blockquote").count(), 0);
+        assert.equal(await p.locator(".pilot-lab textarea").inputValue(), "");
+        await p.reload();
+        await button("Try unseen case").press("Enter");
+      }
+      await button("Rebuild the mechanism").click();
+      await result.waitFor();
+      await p.locator(".pilot-bridge button").click();
+      await chapter.waitFor();
+      console.log(width, ref, "verified");
+    }
+    await p.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log("All pilot workflows passed");
+} finally {
+  await browser.close();
+  server.close();
+}

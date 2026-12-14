@@ -7,6 +7,8 @@ import type {
   Status,
 } from "../appTypes";
 import { clearRevisionSchedule, initializeRevisionSchedule, toValidDate } from "../revision";
+import { localKey } from "./drafts";
+import { workspaceApiVersion, workspaceVersionHeader } from "../api/workspaceProtocol";
 import { toDateKey } from "./activityUtils";
 import { getRevisionState } from "./problemUtils";
 
@@ -29,7 +31,8 @@ export function readPersistedViewState(): PersistedViewState {
   }
 
   try {
-    const raw = window.localStorage.getItem(APP_VIEW_STATE_KEY);
+    const key = localKey(APP_VIEW_STATE_KEY);
+    const raw = sessionStorage.getItem(key) ?? localStorage.getItem(key) ?? localStorage.getItem(APP_VIEW_STATE_KEY);
     if (!raw) {
       return {};
     }
@@ -39,6 +42,15 @@ export function readPersistedViewState(): PersistedViewState {
   } catch {
     return {};
   }
+}
+
+export function persistViewState(view: PersistedViewState) {
+  const key = localKey(APP_VIEW_STATE_KEY);
+  const value = JSON.stringify(view);
+  try {
+    sessionStorage.setItem(key,value);
+    localStorage.setItem(key,value);
+  } catch { /* The open view still works when browser storage is unavailable. */ }
 }
 
 export function readLocalProgress(): LocalProgressMap {
@@ -311,6 +323,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       headers: {
         "Content-Type": "application/json",
         "X-Study-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ...(import.meta.env?.CAREEROS_WORKSPACE_DEV ? { [workspaceVersionHeader]: workspaceApiVersion } : {}),
         ...init?.headers,
       },
       signal,

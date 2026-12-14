@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { AuthView } from "./components/AuthView";
-import { api, clearAuthToken } from "./utils/storageUtils";
+import { api, ApiError, clearAuthToken } from "./utils/storageUtils";
 
 import { setDraftScope } from "./utils/drafts";
 const Workspace = lazy(() => import("./Workspace"));
@@ -24,10 +24,12 @@ export default function App() {
       .then((data) => {
         if (current) { setDraftScope(data.draftScope ?? "",data.demo); setSession(data); }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (current)
           setError(
-            "Could not reach the workspace. Check your connection and try again.",
+            error instanceof ApiError && [412, 503].includes(error.status)
+              ? error.message
+              : "Could not reach the workspace. Check your connection and try again.",
           );
       });
     const expired = () => {

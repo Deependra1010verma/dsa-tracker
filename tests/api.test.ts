@@ -424,8 +424,48 @@ test("problem note history preserves the previous code and approach through a st
   const saved=await(await request(path,"PATCH",{longNote:"Next",expectedFields:{longNote:problem.longNote}})).json();
   assert.equal(saved.problem.studyVersions.at(-1).fields.longNote,problem.longNote);
   assert.equal(saved.problem.studyVersions.at(-1).fields.codeSnippet,problem.codeSnippet);
+  const replay = await (await request(path,"PATCH",{longNote:"Next",expectedFields:{longNote:problem.longNote}})).json();
+  assert.equal(replay.problem.__v,saved.problem.__v);
+  assert.equal(replay.problem.updatedAt,saved.problem.updatedAt);
+  assert.deepEqual(replay.problem.studyVersions,saved.problem.studyVersions);
   assert.equal((await request(path,"PATCH",{longNote:"Lost update",expectedFields:{longNote:problem.longNote}})).status,409);
   assert.equal((await(await request(path)).json()).problem.studyVersions.length,1);
+});
+
+test("versioned bookmarks preserve sparse historical records and reject stale writes", { skip: !port }, async () => {
+  const mongoose = (await import("mongoose")).default;
+  const collection = mongoose.connection.db!.collection("problems");
+  const timestamp = new Date("2020-01-01T00:00:00Z");
+  const original = {
+    _id: new mongoose.Types.ObjectId(),
+    topic: new mongoose.Types.ObjectId(topicId),
+    problemSet: "set2",
+    title: "Historical bookmark fixture",
+    status: "shaky",
+    longNote: "Retain this note",
+    codeSnippet: "int main() {}",
+    confidence: "with-hints",
+    nextRevisionAt: timestamp,
+    updatedAt: timestamp,
+  };
+  await collection.insertOne(original);
+  try {
+    const path = "/problems/" + original._id;
+    const bookmark = { isPinned: true, expectedVersion: 0, expectedUpdatedAt: timestamp.toISOString() };
+    const response = await request(path, "PATCH", bookmark);
+    assert.equal(response.status, 200);
+    const { problem } = await response.json();
+    assert.equal(problem.__v, 1);
+    const listed = await (await request("/problems?brief=1&set=set2&search=Historical%20bookmark%20fixture")).json();
+    assert.equal(listed.problems[0].__v, 1);
+    assert.equal(listed.problems[0].isPinned, true);
+    const stored = await collection.findOne({ _id: original._id });
+    assert.deepEqual(stored, { ...original, isPinned: true, __v: 1, updatedAt: new Date(problem.updatedAt) });
+    assert.equal((await request(path, "PATCH", { ...bookmark, isPinned: false })).status, 409);
+    assert.deepEqual(await collection.findOne({ _id: original._id }), stored);
+  } finally {
+    await collection.deleteOne({ _id: original._id });
+  }
 });
 
 async function createReviewFixture(title: string) {

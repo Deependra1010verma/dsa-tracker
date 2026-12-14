@@ -1,3 +1,5 @@
+import { mixedRef } from "../dsaChallenge/mixed.js";
+import { isPilotRef } from "./javaPilot.js";
 import {
   jvmRef,
   indexRef,
@@ -78,6 +80,7 @@ export function recommendTheory(
   const candidates: Candidate[] = [];
   for (const row of rows) {
     const episode = row._id;
+    if (episode===mixedRef||isPilotRef(episode)) continue;
     function add(
       priority: number,
       title: string,
@@ -99,7 +102,7 @@ export function recommendTheory(
     const state = row.visual?.attempts ?? {};
     for (const task of activities) {
       const a = state[task];
-      if (a && !a.exposedAt)
+      if (a && !a.submittedAt && !a.exposedAt)
         add(
           0,
           "Finish your " + task + " response",
@@ -116,7 +119,7 @@ export function recommendTheory(
     if (
       row.visual?.dueAt &&
       Date.parse(row.visual.dueAt) <= now &&
-      !state.delayed?.exposedAt
+      !state.delayed?.submittedAt && !state.delayed?.exposedAt
     )
       add(
         1,
@@ -161,7 +164,7 @@ export function recommendTheory(
           task,
           a.submittedAt,
         );
-      } else if (task !== "transfer" && !state.transfer?.exposedAt) {
+      } else if (task !== "transfer" && !state.transfer?.submittedAt && !state.transfer?.exposedAt) {
         add(
           3,
           "Try a fresh transfer case",
@@ -173,7 +176,7 @@ export function recommendTheory(
           "transfer",
           a.submittedAt,
         );
-      } else if (task === "transfer" && !state.interview?.exposedAt)
+      } else if (task === "transfer" && !state.interview?.submittedAt && !state.interview?.exposedAt)
         add(
           5,
           "Explain your reasoning in English",
@@ -185,7 +188,7 @@ export function recommendTheory(
         );
     }
     if (
-      !state.diagram?.exposedAt &&
+      !state.diagram?.submittedAt && !state.diagram?.exposedAt &&
       (row.completedAt ||
         state.interview?.exposedAt ||
         state.transfer?.exposedAt)
@@ -201,7 +204,7 @@ export function recommendTheory(
     if (
       state.diagram?.exposedAt &&
       !state.diagram.submittedAt &&
-      !state.transfer?.exposedAt
+      !state.transfer?.submittedAt && !state.transfer?.exposedAt
     )
       add(
         5,

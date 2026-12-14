@@ -17,3 +17,21 @@ client/node_modules
 *.pem
 *.p12
 *.pfx
+
+# Private workspace exports, operator recovery and local database files
+**/dsa-tracker-backup-*.json
+**/dsa-workspace-v*.json
+**/workspace-v*.json
+**/*.partial
+**/backups/
+**/dump/
+**/local-db/
+**/CareerOS-Recovery/
+**/*.bson
+**/*.bson.gz
+**/*.archive
+**/*.archive.gz
+**/*.wt
+**/WiredTiger*
+**/mongod.log*
+**/.careeros-local-replica

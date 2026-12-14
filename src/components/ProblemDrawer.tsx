@@ -60,7 +60,7 @@ export function ProblemDrawer({
         {mode === "edit" ? (
           <>
             <fieldset disabled={saving} className="drawer-body">
-              {activeProblem && activeRevisionState ? (
+              {activeProblem && activeRevisionState?.isScheduled ? (
                 <div className={`revision-summary ${activeRevisionState.isOverdue ? "overdue" : activeRevisionState.isDue ? "due" : ""}`}>
                   <div>
                     <p className="panel-label">Spaced repetition</p>
@@ -225,6 +225,7 @@ export function ProblemDrawer({
                       setForm((prev) => ({ ...prev, status: event.target.value as Status }))
                     }
                   >
+                    {form.status === "shaky" && <option value="shaky" disabled>Shaky · historical confidence flag</option>}
                     <option value="unsolved">Unsolved</option>
                     <option value="solved">Solved</option>
                     <option value="revisit">Revisit</option>

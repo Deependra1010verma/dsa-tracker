@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { readFileSync, unlinkSync, watch, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -26,7 +27,7 @@ if (demo) {
     LOGIN_USERNAME: "", LOGIN_PASSWORD: "", JWT_SECRET: "", SESSION_SECRET: "",
   });
 } else {
-  const selected = process.env.DOTENV_CONFIG_PATH;
+  const selected = process.env.DOTENV_CONFIG_PATH || (workspace ? fileURLToPath(new URL("../.env", import.meta.url)) : undefined);
   // An explicitly selected owner file is authoritative. Leftover shell aliases can
   // otherwise select another workspace or supersede the original login and signing key.
   if (workspace && selected) {
@@ -37,6 +38,7 @@ if (demo) {
     console.error("Cannot read DOTENV_CONFIG_PATH. Restore the private configuration file and check its permissions.");
     process.exit(1);
   }
+  if (workspace) process.env.PORT ||= "0";
   process.env.NODE_ENV ||= "development";
 }
 
@@ -59,21 +61,49 @@ const tsxCli = path.join(rootDir, "node_modules", "tsx", "dist", "cli.mjs");
 const viteCli = path.join(rootDir, "node_modules", "vite", "bin", "vite.js");
 const nodeBin = process.execPath;
 
-const children = [];
+const children = new Set();
 let stopping = false;
+let watcher, restartTimer;
+
+if (workspace) {
+  const lock = path.join(rootDir, ".env.workspace.pid");
+  try {
+    writeFileSync(lock, String(process.pid), { flag: "wx", mode: 0o600 });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    console.error("A workspace launcher lock already exists. Use the running workspace or stop its Terminal with Ctrl+C. After a crash, check the PID in .env.workspace.pid before removing that lock.");
+    process.exit(1);
+  }
+  process.on("exit", () => {
+    try {
+      if (readFileSync(lock, "utf8") === String(process.pid)) unlinkSync(lock);
+    } catch { /* The lock may already have been cleared. */ }
+  });
+}
+
+function terminate(child, signal = "SIGTERM") {
+  const timer = setTimeout(() => child.kill("SIGKILL"), 6000);
+  timer.unref();
+  child.once("close", () => clearTimeout(timer));
+  child.kill(signal);
+}
 
 function stop(signal = "SIGTERM") {
   if (stopping) return;
   stopping = true;
-  for (const child of children) child.kill(signal);
+  clearTimeout(restartTimer);
+  watcher?.close();
+  for (const child of children) terminate(child, signal);
 }
 
-function start(args, options) {
+function start(args, options, onClose) {
   const child = spawn(nodeBin, args, { cwd: rootDir, ...options });
-  children.push(child);
+  children.add(child);
   child.once("error", () => { process.exitCode = 1; stop(); });
-  child.once("exit", (code) => {
+  child.once("close", (code) => {
+    children.delete(child);
     if (stopping) return;
+    if (onClose) { onClose(code); return; }
     process.exitCode = code ?? 1;
     stop();
   });
@@ -88,15 +118,48 @@ const apiArgs = demo || workspace ? ["--import", "tsx", "src/api/index.ts", ...(
   : [tsxCli, "watch", "src/api/index.ts"];
 // The private launcher has already selected and loaded the file. Pass that configuration
 // as a snapshot so a second read cannot fill in different credentials or aliases.
-const apiEnv = workspace ? { ...process.env, DOTENV_CONFIG_PATH: "/dev/null" } : process.env;
-const api = start(apiArgs, { stdio: ["inherit", "pipe", "inherit"], env: apiEnv });
-let webStarted = false;
-createInterface({ input: api.stdout }).on("line", (line) => {
-  console.log(line);
-  const match = /^API running on port (\d+)$/.exec(line);
-  if (!match || webStarted || stopping) return;
-  webStarted = true;
-  const webEnv = { ...process.env, PORT: match[1] };
-  for (const key of privateKeys) delete webEnv[key];
-  start([viteCli], { stdio: "inherit", env: webEnv });
-});
+const apiEnv = workspace
+  ? { ...process.env, DOTENV_CONFIG_PATH: "/dev/null", CAREEROS_WORKSPACE_DEV: "1" }
+  : process.env;
+let api, apiPort, restartRequested = false;
+function startApi() {
+  restartRequested = false;
+  api = start(apiArgs, {
+    stdio: ["inherit", "pipe", "inherit"],
+    env: apiPort ? { ...apiEnv, PORT: apiPort } : apiEnv,
+  }, workspace ? (code) => {
+    api = undefined;
+    if (restartRequested) startApi();
+    else if (!apiPort) { process.exitCode = code ?? 1; stop(); }
+    else console.error("Workspace API stopped. Save a backend correction or restart npm run dev:workspace.");
+  } : undefined);
+  createInterface({ input: api.stdout }).on("line", (line) => {
+    console.log(line);
+    const match = /^API running on port (\d+)$/.exec(line);
+    if (!match || apiPort || stopping) return;
+    apiPort = match[1];
+    const webEnv = { ...process.env, PORT: apiPort, CAREEROS_WORKSPACE_DEV: workspace ? "1" : "" };
+    for (const key of privateKeys) delete webEnv[key];
+    start([viteCli], { stdio: "inherit", env: webEnv });
+  });
+}
+
+if (workspace) {
+  watcher = watch(path.join(rootDir, "src/api"), { recursive: true }, (_event, filename) => {
+    if (filename && !/\.(?:[cm]?[jt]s|json)$/.test(filename)) return;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      if (stopping || restartRequested) return;
+      if (!api) { startApi(); return; }
+      console.log("Backend changed. Restarting the workspace API…");
+      restartRequested = true;
+      terminate(api);
+    }, 180);
+  });
+  watcher.on("error", () => {
+    console.error("Backend watcher stopped. Restart npm run dev:workspace.");
+    process.exitCode = 1;
+    stop();
+  });
+}
+startApi();
