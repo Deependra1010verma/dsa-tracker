@@ -225,9 +225,12 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
     const value = readLocal<string>(localKey("career-planner-subject")) ?? "";
     return Object.hasOwn(subjects, value) ? value : "";
   });
+  const [task,setTask]=useState(()=>new URLSearchParams(location.hash.split("?")[1]).get("task")??"");
+  const projectChoices=Object.fromEntries(v.items.filter(item=>item.kind==="project"&&!item.archived).flatMap(item=>
+    (v.studios?.[item.id]?.stages??[]).filter(stage=>!stage.removed).map(stage=>["project/"+item.id+"/"+stage.id,item.values.Name+" · "+stage.spec.name])));
   const [split,setSplit]=useState(true);
   const [edit, setEdit] = useState(false),
-    [context, setContext] = useState("office"),
+    [context, setContext] = useState(task?"projects":"office"),
     [minutes, setMinutes] = useState(0),
     [preview, setPreview] = useState<Proposal>(),
     [error, setError] = useState(""),
@@ -243,6 +246,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
           "/api/career/plan?" +
             new URLSearchParams({
               context,
+              task: context==="projects"?task:"",
               subject,
               split:split?"1":"0", days: String(days),
               minutes: String(minutes),
@@ -328,6 +332,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
               setPreview(undefined);
             }}
           />
+          {context==="projects"&&<Select name="Project milestone" options={{"":"Suggest next milestone",...projectChoices,...(task&&!projectChoices[task]?{[task]:"Unavailable · choose another milestone"}:{})}} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           <label>
             Time cap in minutes (0 uses availability)
             <input
@@ -354,7 +359,8 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
         </button>
         {preview && (
           <>
-            <h3>Proposed timeline</h3>{preview.blocks.length===7&&<p>Showing seven blocks. Confirm these before generating more.</p>}
+            <h3>Proposed timeline</h3>
+            {context==="projects"&&!preview.blocks.length&&<p>No project block fits. Check that the milestone is active, the project is not already scheduled and the daily cap leaves at least five unbooked minutes.</p>}{preview.blocks.length===7&&<p>Showing seven blocks. Confirm these before generating more.</p>}
             {preview.windows.length ? (
               <details>
                 <summary>Available windows</summary>

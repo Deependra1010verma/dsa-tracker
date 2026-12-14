@@ -94,6 +94,15 @@ test("a signed-in workspace is required for every data route", async () => {
   );
 });
 
+test("pre-filled teaching notes cannot introduce a skill for a new learner", async () => {
+  const result = await request("/knowledge?id=dsa:dp");
+  assert.equal(result.status, 200);
+  const { detail } = await result.json();
+  assert.ok(detail.examples.length > 0);
+  assert.equal(detail.count, 0);
+  assert.equal(detail.state, "Not independently assessed");
+});
+
 test("adding a problem derives its set from the topic and validates edits", async () => {
   const create = await request("/problems", "POST", {
     title: "QA contract",
@@ -1681,4 +1690,164 @@ test("a searched interview question opens with its exact identity, withholding i
  assert.equal((await post({...command,data:{...command.data,question:"behavior:learning"}})).status,409);
  const state=await(await request("/career")).json();assert.equal(state.revision,revision+1);
  const round=state.rounds.at(-1);assert.deepEqual(round.ids,[id]);assert.equal(round.questions[0].prompt,prompt.title);assert.equal(round.questions[0].reference,undefined);
+});
+
+test("external reports stay self-reported, idempotent and isolated from a duplicate pilot placement", async () => {
+  const pilot = (await (await request("/dsa-evidence/pilot")).json()).occurrences[0];
+  const read = async (id:string) => (await (await request("/problems/" + id)).json()).problem;
+  const before = await read(pilot.id);
+  const groups = await Promise.all(["set2","set3"].map(async set =>
+    (await (await request("/problems?brief=1&set="+set)).json()).problems));
+  const other = groups.flat().find(p=>p.platformUrl===before.platformUrl);
+  assert.ok(other);
+  const path="/problems/"+other._id+"/attempts", at=new Date().toISOString();
+  const report={source:"learner",scope:"external",timing:"unrecorded",verdict:"Wrong answer",confidence:"Low"};
+  const attempt={id:randomUUID(),startedAt:at,finishedAt:at,hints:0,lesson:"",outcome:"Unsuccessful",report};
+  const post=(value=report)=>request(path,"POST",{version:1,attempt:{...attempt,report:value}});
+  assert.equal((await post({...report,source:"judge"})).status,400);
+  assert.equal((await post()).status,200);
+  assert.equal((await post()).status,200);
+  assert.equal((await post({...report,verdict:"Accepted"})).status,409);
+  const records=(await read(other._id)).attempts.filter((a:{id:string})=>a.id===attempt.id);
+  const recordedAt=records[0].evidence[0].recordedAt;
+  assert.equal(new Date(recordedAt).toISOString(),recordedAt);
+  assert.deepEqual(records,[{...attempt,evidence:[{version:1,source:"learner",assurance:"self-reported",
+    operationId:attempt.id,eventId:attempt.id,kind:"learner-report",producer:"careeros",recordedAt}]}]);
+  assert.equal((await request(path+"/"+attempt.id+"/mistakes","PATCH",{
+    revision:0,operationId:randomUUID(),categories:["boundary"],note:"checked"
+  })).status,200);
+  assert.deepEqual(await read(pilot.id),before);
+});
+
+test("expanded Mongo or memory round rejects stale first answers, forged hints and early review",async()=>{
+  const path="/dsa-evidence/mixed";
+  for(const suffix of ["","/guides","/status"])assert.equal((await request(path+suffix,"GET",undefined,false)).status,401);
+  const post=(revision:string|null,action:unknown)=>request(path,"POST",{operation:randomUUID(),revision,action});
+  const first=await (await post(null,"expand")).json();
+  assert.equal(first.stage,"predict");
+  assert.equal((await post(first.revision,"hint")).status,409);
+  const answers=["Trace left","Trace right"].map(reasoning=>({reasoning,confident:false,assisted:false,output:"3"}));
+  const race=await Promise.all(answers.map(a=>post(first.revision,a)));
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  const index=race.findIndex(r=>r.ok);
+  const saved=await race[index].json();
+  assert.equal(saved.saved.reasoning,answers[index].reasoning);
+  assert.equal((await request(path+"?review=0")).status,404);
+  const hinted=await (await post(saved.revision,"hint")).json();
+  assert.ok(hinted.saved.hintAt);
+  assert.equal((await post(saved.revision,0)).status,409);
+  const checked=await (await post(hinted.revision,0)).json();
+  assert.ok(checked.feedback);
+  assert.equal((await post(checked.revision,{review:0,confident:true,reasoning:"After",output:"2"})).status,200);
+  const review=await (await request(path+"?review=0")).json();
+  assert.equal(review.saved.reasoning,answers[index].reasoning);
+  assert.equal(review.saved.after[0].reasoning,"After");
+  assert.equal(review.saved.hintAt,hinted.saved.hintAt);
+});
+
+test("knowledge reads expose only the note signal and leave all backed-up rows intact", async () => {
+  const path = "/knowledge?id=dsa:dp";
+  assert.equal((await request(path, "GET", undefined, false)).status, 401);
+  assert.equal((await request(path + "&offset=-1")).status, 400);
+  assert.equal((await request("/knowledge?id=missing")).status, 404);
+  const created = await request("/problems", "POST", {
+    title: "Map fixture",
+    topicId,
+    platformUrl: "https://leetcode.com/problems/edit-distance/",
+    platformName: "LeetCode",
+  });
+  assert.equal(created.status, 201);
+  const { problem } = await created.json();
+  const shortNote = randomUUID();
+  const updated = await request("/problems/" + problem._id, "PATCH", {
+    status: "revisit",
+    shortNote,
+  });
+  assert.equal(updated.status, 200);
+  const readRows = async () => {
+    const result = await request("/backup");
+    assert.equal(result.status, 200);
+    return (await result.json()).records;
+  };
+  const before = await readRows();
+  assert.ok(JSON.stringify(before).includes(shortNote));
+  const source = "problem/" + problem._id;
+  const events: { kind: string, source: string }[] = [];
+  const reminders: { id: string }[] = [];
+  let count = 0, scheduled = 0;
+  do {
+    const offset = Math.max(events.length, reminders.length);
+    const response = await request(path + "&offset=" + offset + "&reminders=" + offset);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+    const { detail } = await response.json();
+    assert.ok(!JSON.stringify(detail).includes(shortNote));
+    assert.ok(detail.events.length <= 10 && detail.reminders.length <= 10);
+    count = detail.count;
+    scheduled = detail.scheduled;
+    events.push(...detail.events);
+    reminders.push(...detail.reminders);
+    assert.ok(Math.max(events.length, reminders.length) > offset);
+  } while (events.length < count || reminders.length < scheduled);
+  assert.equal(events.length, count);
+  assert.equal(reminders.length, scheduled);
+  assert.equal(events.filter(e => e.kind === "Exposure" && e.source === source).length, 1);
+  assert.equal(reminders.filter(r => r.id === source).length, 1);
+  assert.deepEqual(await readRows(), before);
+});
+
+test("engineering cases require authentication and only one concurrent first response can win", async () => {
+  for (const id of ["client","counter","rollback","dock","rollout","relay","surge"]) {
+    const route = "/engineering/"+id;
+    for (const stage of ["initial","return"]) {
+      assert.equal((await request(route+"/"+stage, "GET", undefined, false)).status,401);
+    }
+    const initial = await (await request(route+"/initial")).json();
+    for (const key of ["task","review","external","entry"]) assert.equal(initial[key],undefined);
+    assert.equal((await request(route+"/return")).status,404);
+  }
+  const path = "/engineering/access";
+  const post = (body: unknown, auth = true) => request(path, "POST", body, auth);
+  const command = (revision: string | null, action: string) => ({
+    revision, operation: randomUUID(), stage: "initial", action,
+  });
+  assert.equal((await request("/engineering", "GET", undefined, false)).status, 401);
+  const open = command(null, "open");
+  assert.equal((await post(open, false)).status, 401);
+  const results = await Promise.all([post(open), post(open)]);
+  assert.deepEqual(results.map(x=>x.status),[200,200]);
+  const first = await results[0].json();
+  assert.equal(first.review,undefined);
+  assert.equal(first.task.trace,undefined);
+  const inspect = command(first.revision, "inspect");
+  const detailed = await (await post(inspect)).json();
+  assert.equal(detailed.review,undefined);
+  assert.equal(detailed.task.hint,undefined);
+  assert.equal((await request(path+"/return")).status,404);
+  const responses = ["404","200"].map((first)=>({
+    ...command(inspect.operation,"submit"),
+    value:{diagnosis:"Private response "+first, hypothesis:"resource ownership",evidence:"read",
+    correction:"filter rows",tradeoff:"query scoping",test:"foreign member",confidence:"High",help:"On my own",first,second:"0"},
+  }));
+  const outcomes=await Promise.all(responses.map(c=>post(c)));
+  assert.deepEqual(outcomes.map(r=>r.status).sort(),[200,409]);
+  const n=outcomes.findIndex(r=>r.ok);
+  const locked=await outcomes[n].json();
+  assert.ok(locked.review);
+  assert.deepEqual(locked.entry.answer,responses[n].value);
+  assert.deepEqual(await (await post(responses[n])).json(),locked);
+  assert.equal((await post({...responses[1-n],revision:locked.revision})).status,409);
+  assert.equal((await post(command(locked.revision,"hint"))).status,409);
+  const own=await request(path+"/initial");
+  assert.match(own.headers.get("cache-control")??"",/no-store/);
+  assert.deepEqual(await own.json(),locked);
+  for(const route of ["/engineering","/knowledge?id=spring:security-boundary","/tutor","/theory","/discovery"]){
+    const response=await request(route);
+    assert.equal(response.status,200,route);
+    const text=await response.text();
+    for(const value of [locked.review.explanation,locked.review.verify,"Private response"])assert.ok(!text.includes(value),route);
+  }
+  const backup=await(await request("/backup")).json();
+  assert.ok(backup.features.includes("engineering-lab-v1"));
+  assert.deepEqual(backup.records.theory.find((t:{_id:string})=>t._id==="engineering.access@1").lab.initial.answer,locked.entry.answer);
 });

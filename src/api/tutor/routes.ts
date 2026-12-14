@@ -1,3 +1,4 @@
+import { weekView } from "./planning.js";
 import { Career, memoryCareer } from "../career/model.js";
 import { claimBlock } from "./plannedStart.js";
 import type { Journal } from "../career/contract.js";
@@ -20,6 +21,15 @@ import {
 } from "./session.js";
 import { studyDayKey } from "../studyCalendar.js";
 
+// Generate variable-length activities against the time left after fixed items.
+function remaining(settings: Settings, session: Session | null) {
+  const spent =
+    session?.items.reduce(
+      (t, i) => t + (i.state === "pending" ? 0 : i.minutes),
+      0,
+    ) ?? 0;
+  return { ...settings, minutes: Math.max(5, settings.minutes - spent) };
+}
 export function tutorRoutes(
   memory: () => boolean,
   evidence: () => Promise<Evidence>,
@@ -36,7 +46,7 @@ export function tutorRoutes(
   r.get("/", async (req, res) => {
     const now = new Date(),
       zone = res.locals.studyTimeZone;
-    const { bookmark, ...query } = req.query;
+    const { bookmark, preview, ...query } = req.query;
     if (
       bookmark !== undefined &&
       (typeof bookmark !== "string" ||
@@ -82,16 +92,26 @@ export function tutorRoutes(
       (!memory()
         ? await TutorSession.findOne().sort({ updatedAt: -1 }).lean<Session>()
         : null);
-    const settings: Settings = active?.settings ??
+    const settings: Settings = (preview === "adjust" && active && requested
+      ? requested
+      : active?.settings) ??
       requested ??
       last?.settings ?? {
         ...defaults,
         minutes: input.preferences?.sessionSize === "short" ? 10 : 20,
       };
-    const result = recommend(input, settings, now, zone, history, [
-      ...(bookmark ? ["bookmark/" + bookmark] : []),
-      ...(active?.items.map((i) => i.key) ?? []),
-    ]);
+    const result = recommend(
+      input,
+      preview === "adjust" ? remaining(settings, active) : settings,
+      now,
+      zone,
+      history,
+      [
+        ...(bookmark ? ["bookmark/" + bookmark] : []),
+        ...(active?.items.map((i) => i.key) ?? []),
+      ],
+      preview === "adjust" ? undefined : active,
+    );
     const plan = fillPlan(
       result.cards,
       settings.minutes,
@@ -120,6 +140,7 @@ export function tutorRoutes(
     );
     res.json({
       ...result,
+      week: weekView(input, now, zone),
       cards,
       settings,
       session: active,
@@ -135,13 +156,18 @@ export function tutorRoutes(
       return;
     }
     const input =
-      cmd.action === "start" || cmd.action === "replace"
+      cmd.action === "start" ||
+      cmd.action === "replace" ||
+      cmd.action === "adjust"
         ? await evidence()
         : undefined;
     try {
       for (let i = 0; i < 3; i++) {
         const old = await get(cmd.session);
-        const settings = old?.settings ?? cmd.settings ?? defaults;
+        const settings =
+          cmd.action === "adjust"
+            ? remaining(cmd.settings!, old)
+            : (old?.settings ?? cmd.settings ?? defaults);
         const cards = input
           ? recommend(
               input,
@@ -153,6 +179,13 @@ export function tutorRoutes(
             ).cards
           : [];
         const next = changeSession(old, cmd, cards, new Date());
+        if (old && cmd.action === "adjust" && input && next !== old) {
+          const matches = activityMatches(input, [old], new Date())[old._id];
+          if (old.items.some((i) => i.state === "pending" && matches[i.key]))
+            throw new TutorError(
+              "New work was recorded. Confirm or skip that activity before adjusting.",
+            );
+        }
         if (next === old) {
           res.json({ session: old });
           return;
@@ -164,7 +197,11 @@ export function tutorRoutes(
           if (!old) {
             const j = memoryCareer.get("career@1");
             const event = claimBlock(j, cmd, next.startedAt);
-            if (j && event) memoryCareer.set("career@1", { ...j, events: [...j.events, event] });
+            if (j && event)
+              memoryCareer.set("career@1", {
+                ...j,
+                events: [...j.events, event],
+              });
           }
           memoryTutor.set(cmd.session, next);
         } else if (old) {
@@ -179,19 +216,29 @@ export function tutorRoutes(
             const journal = await Career.findById("career@1").lean<Journal>();
             const event = claimBlock(journal, cmd, next.startedAt);
             if (event) {
-              await Career.db.transaction(async session => {
-                const saved = await Career.updateOne(
-                  { _id: "career@1", events: { $size: event.command.expected } },
-                  { $push: { events: event } }, { session },
-                );
-                if (!saved.modifiedCount) throw new TutorError("The confirmed schedule changed. Refresh the schedule.");
-                await TutorSession.create([next], { session });
-              }, { writeConcern: { w: "majority" } });
+              await Career.db.transaction(
+                async (session) => {
+                  const saved = await Career.updateOne(
+                    {
+                      _id: "career@1",
+                      events: { $size: event.command.expected },
+                    },
+                    { $push: { events: event } },
+                    { session },
+                  );
+                  if (!saved.modifiedCount)
+                    throw new TutorError(
+                      "The confirmed schedule changed. Refresh the schedule.",
+                    );
+                  await TutorSession.create([next], { session });
+                },
+                { writeConcern: { w: "majority" } },
+              );
             } else {
               await TutorSession.create(next);
             }
           } catch (err) {
-            if (err instanceof TutorError && await get(cmd.session)) continue;
+            if (err instanceof TutorError && (await get(cmd.session))) continue;
             if ((err as { code?: number }).code !== 11000) throw err;
             if (await get(cmd.session)) continue;
             throw new TutorError(

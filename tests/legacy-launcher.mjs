@@ -72,6 +72,11 @@ try {
         for(const suffix of ["","?raw"]){
           assert.equal((await fetch(base.slice(0,-4)+"/src/api/dsaChallenge/mixedFeedback.ts"+suffix)).status,403);
         }
+        for(const suffix of ["","?raw","?url"]){
+          for(const path of ["src/api/dsaChallenge/rotationFeedback.ts","src/api/dsaChallenge/deck.ts","src/api/engineering/production.ts","src/api/engineering/cases.ts"]){
+            assert.equal((await fetch(base.slice(0,-4)+"/"+path+suffix)).status,403);
+          }
+        }
         const begin=await request(mixed,"POST",{operation:randomUUID(),revision:null,action:"start"});
         const first=await begin.json();
         assert.equal(first.stage,"predict");
@@ -143,7 +148,7 @@ try {
           const attemptedSave=page.waitForRequest(request=>request.method()==="PATCH" && request.url().endsWith(String(problem)));
           await note.fill("Draft written during the API restart");
           await page.getByText("Save failed",{exact:true}).waitFor();
-          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "3");
+          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "10");
           assert.equal((await db.collection("problems").findOne({_id:problem})).longNote,undefined);
           await writeFile(entryPoint,source+"\n// Watcher recovery fixture\n");
           await waitForApi(200);

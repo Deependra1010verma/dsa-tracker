@@ -282,6 +282,30 @@ class DatabaseFixturesTest {
         System.out.println("Hibernate pessimistic locking · competing NOWAIT lock rejected until commit");
     }
 
+    @Test @Order(8) void reportCountsAndDetachedBoundary() {
+        statements.clear();
+        orm.inTransaction(session -> {
+            var rows=session.createQuery("from Purchase p where p.id between 1 and 12", Purchase.class).list();
+            assertEquals(12,rows.size());
+            assertEquals(12,rows.stream().mapToInt(p->p.lines.size()).sum());
+        });
+        assertEquals(13,statements.size());
+        orm.inTransaction(session -> {
+            var p=new Purchase(2009,"branch");
+            for(int i=1;i<=3;i++)p.add(new Line(20090+i));
+            session.persist(p);
+            session.persist(new Purchase(2010,"empty"));
+        });
+        var detached=orm.fromTransaction(session->session.find(Purchase.class,2009));
+        statements.clear();
+        assertThrows(org.hibernate.LazyInitializationException.class,()->detached.lines.size());
+        assertTrue(statements.isEmpty());
+        var counts=orm.fromTransaction(session->session.createQuery(
+            "select count(l) from Purchase p left join p.lines l where p.id in (2009,2010) group by p.id order by p.id",Long.class).list());
+        assertEquals(List.of(3L,0L),counts);
+        assertEquals(1,statements.size());
+    }
+
     @Entity(name = "Purchase") @Table(name = "purchases")
     public static class Purchase {
         @Id int id;

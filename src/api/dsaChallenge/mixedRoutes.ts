@@ -1,3 +1,4 @@
+import { allGuides } from "./mixedFeedback.js";
 import { Router } from "express";
 import { TheoryProgress, memoryTheory } from "../theory/progress.js";
 import { mixedRef } from "./mixed.js";
@@ -14,6 +15,9 @@ export function mixedRoutes(memory: () => boolean) {
     res.set("Cache-Control", "private, no-store");
     next();
   });
+  router.get("/guides", (_req, res) => {
+    res.json([...allGuides].sort((a, b) => a.family.localeCompare(b.family)));
+  });
   router.get("/status", async (_req, res) => {
     res.json(mixedStatus((await read())?.mixed, Date.now()));
   });
@@ -28,12 +32,10 @@ export function mixedRoutes(memory: () => boolean) {
   });
   router.post("/", async (req, res) => {
     const conflict = () =>
-      res
-        .status(409)
-        .json({
-          message:
-            "The exercise changed or the response was invalid. Reload saved work to compare.",
-        });
+      res.status(409).json({
+        message:
+          "The exercise changed or the response was invalid. Reload saved work to compare.",
+      });
     const current = await read();
     const next = advance(current, req.body, new Date());
     if (!next) return void conflict();
@@ -62,7 +64,7 @@ export function mixedRoutes(memory: () => boolean) {
       project(
         next,
         Date.now(),
-        answered ? next.mixed!.entries.length - 1 : undefined,
+        answered ? next.mixed!.entries.length - 1 : req.body.action?.review,
       ),
     );
   });

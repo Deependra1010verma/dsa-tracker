@@ -7,7 +7,48 @@ export type Work = {
   assisted: boolean;
   confident: boolean;
 };
-export type Entry = Work & { at: string; choice?: number; checkedAt?: string };
+export type Reflection = {
+  at: string;
+  confident: boolean;
+  reasoning?: string;
+  output?: string;
+};
+export type FollowUp = {
+  review: number;
+  confident: boolean;
+  reasoning?: string;
+  output?: string;
+};
+export type Action = "start" | "expand" | "hint" | Work | number | FollowUp;
+export type Entry = Work & {
+  at: string;
+  choice?: number;
+  checkedAt?: string;
+  hintAt?: string;
+  after?: Reflection[];
+};
+export const familyOf = (id: number) =>
+  id < 9 ? id % 3 : 3 + Math.floor((id - 9) / 3);
+export const stageOf = (id: number) =>
+  id < 9 ? Math.floor(id / 3) : (id - 9) % 3;
+export const prior = (id: number) => id - (id < 9 ? 3 : 1);
+// Preserve the original shared gate even if a learner expands after all six initial cases.
+export function prerequisite(order: number[], id: number) {
+  if (
+    stageOf(id) === 2 &&
+    id < 9 &&
+    order.slice(0, 6).every((v, i) => v < 9 && stageOf(v) === Math.floor(i / 3))
+  )
+    return 5;
+  return order.indexOf(prior(id));
+}
+export type Guide = {
+  family: string;
+  lesson: string;
+  example: string;
+  answer: string;
+  interview: string;
+};
 export type Deck = { order: number[]; entries: Entry[] };
 export type Feedback = {
   family: string;
@@ -24,6 +65,9 @@ export type Feedback = {
 };
 export type Round = {
   revision: string | null;
+  total?: number;
+  reviewIndex?: number;
+  hint?: string;
   completed: number;
   stage: "start" | "predict" | "compare" | "waiting" | "finished" | "review";
   phase?: "Recognition" | "Transfer" | "Delayed";
@@ -52,51 +96,117 @@ const work = (v: Record<string, unknown>) =>
 export function validWork(v: unknown): v is Work {
   return object(v) && Object.keys(v).length === 4 && work(v);
 }
+export function validReflection(v: unknown): v is Reflection {
+  if (!object(v) || !iso(v.at) || typeof v.confident !== "boolean")
+    return false;
+  if (Object.keys(v).length === 2) return true;
+  return (
+    Object.keys(v).length === 4 &&
+    validWork({
+      reasoning: v.reasoning,
+      output: v.output,
+      confident: v.confident,
+      assisted: true,
+    })
+  );
+}
 export function validDeck(v: unknown, updated: string): v is Deck {
   if (
     !object(v) ||
     Object.keys(v).length !== 2 ||
     !Array.isArray(v.order) ||
-    v.order.length !== 9 ||
-    new Set(v.order).size !== 9 ||
-    !v.order.every(
-      (n, i) =>
-        Number.isInteger(n) &&
-        n >= 0 &&
-        n < 9 &&
-        Math.floor(n / 3) === Math.floor(i / 3),
-    ) ||
-    !Array.isArray(v.entries) ||
-    v.entries.length > 9
+    !Array.isArray(v.entries)
   )
     return false;
-  const entries = v.entries;
+  const { order, entries } = v;
+  const n = order.length;
+  if (
+    (n !== 9 && n !== 69) ||
+    entries.length > n ||
+    new Set(order).size !== n ||
+    !order.every(
+      (id, i) =>
+        Number.isInteger(id) &&
+        id >= 0 &&
+        id < n &&
+        (n === 69 || stageOf(id) === Math.floor(i / 3)),
+    )
+  )
+    return false;
   let last = "";
-  return entries.every((e, i) => {
+  for (const [i, e] of entries.entries()) {
     if (
       !object(e) ||
       !work(e) ||
       !iso(e.at) ||
       e.at < last ||
       e.at > updated ||
-      (i >= 6 && Date.parse(e.at) < Date.parse(entries[5].checkedAt) + week)
+      !Object.keys(e).every((k) =>
+        [
+          "reasoning",
+          "output",
+          "confident",
+          "assisted",
+          "at",
+          "choice",
+          "checkedAt",
+          "hintAt",
+          "after",
+        ].includes(k),
+      )
+    )
+      return false;
+    const id = order[i];
+    if (stageOf(id) > 0) {
+      const previous = order.indexOf(prior(id));
+      if (previous < 0 || previous >= i) return false;
+      const required = prerequisite(order, id);
+      if (
+        stageOf(id) === 2 &&
+        Date.parse(e.at) < Date.parse(entries[required].checkedAt) + week
+      )
+        return false;
+    }
+    if (
+      e.hintAt !== undefined &&
+      (!iso(e.hintAt) || e.hintAt < e.at || e.hintAt > updated)
     )
       return false;
     if (e.choice === undefined)
-      return i === entries.length - 1 && Object.keys(e).length === 5;
+      return (
+        i === entries.length - 1 &&
+        e.checkedAt === undefined &&
+        e.after === undefined
+      );
     if (
       !choice(e.choice) ||
       !iso(e.checkedAt) ||
-      e.checkedAt < e.at ||
-      e.checkedAt > updated ||
-      Object.keys(e).length !== 7
+      e.checkedAt < (e.hintAt ?? e.at) ||
+      e.checkedAt > updated
     )
       return false;
     last = e.checkedAt;
-    return true;
-  });
+    if (e.after !== undefined) {
+      if (!Array.isArray(e.after) || !e.after.length || e.after.length > 5)
+        return false;
+      let prev = last;
+      for (const note of e.after) {
+        if (!validReflection(note) || note.at < prev || note.at > updated)
+          return false;
+        prev = note.at;
+      }
+    }
+  }
+  // The first unconsumed draw is displayed on read, before any rescheduling.
+  const next = order[entries.length];
+  return (
+    next === undefined ||
+    stageOf(next) === 0 ||
+    prerequisite(order, next) < entries.length
+  );
 }
 export type MixedStatus = {
+  total?: number;
   done: number;
   matched: number[];
   assisted: number;

@@ -42,9 +42,15 @@ test("mixed-generation records restore exactly at three transfer boundaries and 
   for (const size of [3_799_999,3_800_000,8_000_000]) {
     const rows=legacyRows();
     const start=advance(null,{revision:null,operation:randomUUID(),action:"start"},new Date(0))!;
-    rows.theory.push(advance(start,{revision:start.revision,operation:randomUUID(),action:{
+    let round=advance(start,{revision:start.revision,operation:randomUUID(),action:{
       reasoning:"Synthetic mixed check",assisted:false,output:"2",confident:false
-    }},new Date(1))!);
+    }},new Date(1))!;
+    for(const [i,action] of ["expand","hint",0,{review:0,confident:true,reasoning:"Second trace",output:"4"}].entries()){
+      round=advance(round,{revision:round.revision,operation:randomUUID(),action},new Date(2+i))!;
+    }
+    rows.theory.push(round);
+    const t=new Date(0).toISOString();
+    rows.problems[0].attempts=[{id:randomUUID(),startedAt:t,finishedAt:t,hints:0,lesson:"",outcome:"Unsuccessful",report:{source:"learner",scope:"external",verdict:"Wrong answer",timing:"unrecorded"}}];
     rows.theory.push(applyProgress("java.snapshot@1", null, {
       expected:null,operation:randomUUID(),
       change:{transfer:{stage:"initial",first:{prediction:1,mechanism:0,assisted:false,before:0,explanation:"Synthetic backup check"}}}

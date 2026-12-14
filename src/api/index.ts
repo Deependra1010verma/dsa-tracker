@@ -1,8 +1,10 @@
+import {engineeringRoutes} from "./engineering/routes.js";
+import {mapView} from "./knowledge/map.js";
 import {mixedRoutes} from "./dsaChallenge/mixedRoutes.js";
 import {patternNames} from "./dsaChallenge/insights.js";
-import {bank as careerQuestions} from "./career/domain.js";
+import {bank as careerQuestions,replay as replayCareer} from "./career/domain.js";
 import {careerRoutes} from "./career/routes.js";
-import {memoryCareer} from "./career/model.js";
+import {Career,memoryCareer} from "./career/model.js";
 import type {Journal} from "./career/contract.js";
 import { preferenceValues, sameStudyPreferences, studyPreferencesId, validPreferenceVersion, validStudyPreferences,
   type StoredStudyPreferences } from "./studyPreferences.js";
@@ -11,7 +13,7 @@ import { observationFrom, observationIdentity, observationKey, observationLimit,
   validEvidenceInput, type AttemptObservation } from "./attemptEvidence.js";
 import { pilotOccurrence, pilotOccurrences } from "./dsaPilot.js";
 import { tutorRoutes } from "./tutor/routes.js";
-import { memoryTutor } from "./tutor/session.js";
+import { TutorSession,memoryTutor } from "./tutor/session.js";
 import type { Session as TutorRecord } from "./tutor/contract.js";
 import { InterviewModel } from "./interview/model.js";
 import { TheoryProgress,withTheoryMaps } from "./theory/progress.js";
@@ -816,7 +818,8 @@ function normalizedText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function hasUserProblemNotes(problem: Partial<MemoryProblem> & { problemKey?: string; topic?: { slug?: string } }) {
+type NoteSource = Partial<Pick<MemoryProblem, typeof problemNoteFields[number] | "title" | "problemKey">> & { topic?: { slug?: string } };
+function hasUserProblemNotes(problem: NoteSource) {
   const seed = seedsByKey.get(problem.problemKey || problemKeyForSeed(problem.topic?.slug || "", problem.title || ""));
   const seedRecord = seed as Record<string, unknown> | undefined;
 
@@ -1612,7 +1615,7 @@ app.post("/api/problems/:id/attempts", asyncHandler(async (req, res) => {
     res.status(400).json({ message: "Unsupported attempt evidence request." }); return;
   }
   const input = versioned ? envelope?.attempt : body;
-  if (!validNewAttempt(input) || (versioned && !input.report) || (!versioned && input.report?.timing)) {
+  if (!validNewAttempt(input) || (versioned && !input.report) || (!versioned && (input.report?.timing||input.report?.scope||input.report?.verdict))) {
     res.status(400).json({ message: "Check the attempt outcome and evidence." }); return;
   }
   const provenance = versioned ? observationFrom({
@@ -1624,7 +1627,7 @@ app.post("/api/problems/:id/attempts", asyncHandler(async (req, res) => {
     const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
     const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
     if (!problem) { res.status(404).json({ message: "Problem not found." }); return; }
-    if (attempt.report && !pilotOccurrence(problem)) {
+    if (attempt.report && !pilotOccurrence(problem) && attempt.report.scope!=="external") {
       res.status(422).json({ message: "This occurrence is outside the practice evidence pilot." }); return;
     }
     const previous = problem.attempts?.find((row) => row.id === attempt.id);
@@ -1656,8 +1659,8 @@ async function appendAttemptObservation(id: string, attemptId: string, evidence:
     const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
     const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
     const attempt = problem?.attempts?.find((row) => row.id === attemptId);
-    if (!problem || !pilotOccurrence(problem) || !attempt)
-      return { status: 404, body: { message: "No attempt on this pilot occurrence." } };
+    if (!problem || !attempt || (!pilotOccurrence(problem)&&attempt.report?.scope!=="external"))
+      return { status: 404, body: { message: "No attempt on this occurrence." } };
 
     const prior = (problem.attempts ?? []).flatMap((row) => (row.evidence ?? []).map((observation) => ({ row, observation })));
     const match = prior.find(({ observation }) => observation.operationId === evidence.operationId) ??
@@ -1710,8 +1713,8 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
     const memory = storageMode === "memory" ? memoryProblems.find((p) => p._id === id) : undefined;
     const problem = storageMode === "memory" ? memory : await loadAttemptProblem(id);
     const attempt = problem?.attempts?.find((row) => row.id === attemptId);
-    if (!problem || !attempt?.report || !pilotOccurrence(problem)) {
-      res.status(404).json({ message: "No reported attempt on this pilot occurrence." }); return;
+    if (!problem || !attempt?.report || (!pilotOccurrence(problem)&&attempt.report.scope!=="external")) {
+      res.status(404).json({ message: "No reported attempt on this occurrence." }); return;
     }
     const edits = attempt.mistakeEdits ?? [];
     const previous = edits.find((row) => row.operationId === change.operationId);
@@ -1740,7 +1743,7 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
 
 async function loadDsaEvidence(){
   return storageMode === "memory" ? memoryProblems : await Problem.find({})
-    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
+    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
     .populate("topic", "slug name problemSet").lean<InsightSource[]>();
 }
 // Deliberately project only discovery fields. Interview reference material stays in its assessor.
@@ -1778,7 +1781,7 @@ app.get("/api/dsa-evidence/pilot", asyncHandler(async (_req, res) => {
       { problemKey: { $in: pilotOccurrences.map(({ key }) => key) } },
       { problemKey: { $exists: false }, title: { $in: pilotOccurrences.map(({ title }) => title) } },
     ],
-  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.report.source attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source")
+  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source")
     .populate("topic", "slug").lean<Awaited<ReturnType<typeof loadAttemptProblem>>[]>();
   res.json({ occurrences: problems.flatMap((problem) => {
     const entry = problem && pilotOccurrence(problem);
@@ -1799,7 +1802,7 @@ app.get("/api/dsa-evidence/challenges", asyncHandler(async (_req, res) => {
   const candidates = storageMode === "memory" ? memoryProblems : await Problem.find({
     $or: [{ problemKey: { $in: anchorSeeds.map(({ key }) => key) } },
       { problemKey: { $exists: false }, title: { $in: anchorSeeds.map(({ title }) => title) } }],
-  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.evidence.source attempts.evidence.assurance attempts.evidence.recordedAt attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source reviewOutcomes challengeSessions")
+  }).select("problemKey isSeeded title platformUrl topic attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source reviewOutcomes challengeSessions")
     .populate("topic", "slug").lean<ChallengeProblem[]>();
   const now = new Date();
   res.json({ anchors: challengePacks.flatMap((pack) => {
@@ -2650,6 +2653,7 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
 
 app.use("/api/interviews", interviewRoutes(() => storageMode === "memory"));
 app.use("/api/dsa-evidence/mixed",mixedRoutes(()=>storageMode==="memory"));
+app.use("/api/engineering",engineeringRoutes(()=>storageMode==="memory"));
 app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 
 async function workspaceEvidence(){
@@ -2663,14 +2667,39 @@ async function workspaceEvidence(){
 }
 
 async function tutorEvidence() {
-  const [input, events] = await Promise.all([workspaceEvidence(), storageMode === "memory"
+  const since=new Date(Date.now()-8*86400000);
+  const [input, journal, recent, events] = await Promise.all([workspaceEvidence(),
+    storageMode==="memory"?memoryCareer.get("career@1"):Career.findById("career@1").lean<Journal>(),
+    storageMode==="memory"?memoryActivities.filter(a=>a.occurredAt>=since).map(a=>({problem:a.problemId,kind:a.kind,occurredAt:a.occurredAt})):
+    Activity.find({occurredAt:{$gte:since}}).select("problem kind occurredAt").lean<{problem:unknown;kind:string;occurredAt:Date}[]>(),
+    storageMode === "memory"
     ? memoryActivities.map(event => ({ _id: event.problemId, at: event.occurredAt }))
     : Activity.aggregate<{_id: unknown; at: Date}>([{ $group: { _id: "$problem", at: { $max: "$occurredAt" } } }])]);
   const historicalActivity = events.map(event => ({ id: String(event._id), at: new Date(event.at).toISOString() }))
     .sort((a,b) => a.at.localeCompare(b.at));
-  return {...input, historicalActivity};
+  const known=new Set(input.problems.map(p=>String(p._id)));
+  const weekActivity=recent.filter(a=>a.kind!=="revisit"&&known.has(String(a.problem))).map(a=>({id:String(a.problem),kind:a.kind,at:new Date(a.occurredAt).toISOString()}));
+  return {...input, historicalActivity,weekActivity,career:journal?replayCareer(journal):undefined};
 }
 app.use("/api/career",careerRoutes(()=>storageMode==="memory",tutorEvidence));
+app.get("/api/knowledge",asyncHandler(async(req,res)=>{
+ res.set("Cache-Control","private, no-store");
+ const q=req.query;
+ if(Object.entries(q).some(([key,value])=>!["id","subject","q","filter","page","offset","reminders"].includes(key)||typeof value!=="string"||value.length>140||(["page","offset","reminders"].includes(key)&&!/^\d{1,6}$/.test(value)))){
+   res.status(400).json({message:"Invalid map selection."});return;
+ }
+ const mem=storageMode==="memory";
+ const [evidence,history,notes]=await Promise.all([tutorEvidence(),
+ mem?[...memoryTutor.values()].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,50):TutorSession.find().sort({updatedAt:-1}).limit(50).select("items").lean<TutorRecord[]>(),
+ mem ? memoryProblems : Problem.find({$or:[{shortNote:/\S/},{longNote:/\S/}]})
+   .select("problemKey title topic shortNote longNote").populate("topic","slug").lean<(NoteSource & {_id:unknown})[]>()]);
+ // Seed explanations are supplied by the curriculum. Compare locally and pass only edited note IDs.
+ const noteIds = new Set(notes.filter(({problemKey,title,topic,shortNote,longNote}) =>
+   hasUserProblemNotes({problemKey,title,topic,shortNote,longNote})).map(n=>String(n._id)));
+ const result=mapView({...evidence,noteIds},history,new Date(),res.locals.studyTimeZone,q as Record<string,string>);
+ if(!result){res.status(404).json({message:"Unknown concept. Browse the map to find another."});return}
+ res.json(result);
+}));
 app.use("/api/tutor",tutorRoutes(()=>storageMode==="memory",tutorEvidence));
 
 function memoryRows():Rows {

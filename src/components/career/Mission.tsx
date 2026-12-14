@@ -482,9 +482,9 @@ export function Mission({
                     {i.archived ? "Restore" : "Archive"}
                   </button>{" "}
                   {kind === "project" && !i.archived && (
-                    <button onClick={() => practice(i.id)}>
+                    <><a href={"#career/projects/"+i.id}>Open in Project Studio</a>{" "}<button onClick={() => practice(i.id)}>
                       Practice project deep dive
-                    </button>
+                    </button></>
                   )}
                 </details>
               ))}

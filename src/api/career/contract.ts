@@ -173,6 +173,7 @@ export type ScheduleChange = {
   scheduled?: string;
 };
 export type State = {
+  studios?:Record<string,import("./studio.js").Studio>;
   items: Item[];
   availability: Availability;
   blocks: Block[];

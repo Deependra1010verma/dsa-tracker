@@ -100,3 +100,16 @@
 .dsa-map details {
   overflow-wrap: anywhere;
 }
+.rotation-invite,
+.pattern-guide[open] {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.pattern-guide button {
+  margin: 4px;
+  min-height: 44px;
+  white-space: normal;
+}

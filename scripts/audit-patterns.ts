@@ -6,6 +6,7 @@ import { problemSeeds2 } from "../src/api/seed2.js";
 import { problemSeeds3 } from "../src/api/seed3.js";
 import {
   classify,
+  classifyV1,
   familyNames,
   matchesFamily,
 } from "../src/api/dsaChallenge/classification.js";
@@ -17,6 +18,8 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+const historical = process.argv.includes("--19b");
+const lookup = historical ? classifyV1 : classify;
 const rows = [problemSeeds, problemSeeds2, problemSeeds3].flatMap((seeds, i) =>
   seeds.map((s) => ({
     set: "set" + (i + 1),
@@ -24,7 +27,7 @@ const rows = [problemSeeds, problemSeeds2, problemSeeds3].flatMap((seeds, i) =>
     title: s.title,
     section: s.roadmapSection,
     difficulty: s.difficulty,
-    info: classify(s.platformUrl),
+    info: lookup(s.platformUrl),
     address: problemAddress(s.platformUrl)!,
   })),
 );
@@ -34,11 +37,13 @@ assert.equal(addresses.size, 721);
 assert.equal(new Set(catalogV1.map((row) => row[0])).size, catalogV1.length);
 for (const [key] of catalogV1) {
   assert.ok(addresses.has(key), key);
-  const info = classify("https://" + key);
+  const info = classifyV1("https://" + key);
   assert.ok(info.primary && !info.secondary.some((f) => f === info.primary));
   assert.equal(new Set(info.secondary).size, info.secondary.length);
 }
-const file = "docs/verification/batch-19b-placements.csv";
+const file = historical
+  ? "docs/verification/batch-19b-placements.csv"
+  : "docs/verification/batch-19c-placements.csv";
 const lines = [
   [
     "edition",
@@ -60,6 +65,16 @@ const lines = [
     "condition",
     "insight",
     "alternative",
+    ...(historical
+      ? []
+      : [
+          "cost",
+          "support",
+          "source or seed location",
+          "remaining uncertainty",
+          "identity check",
+          "disposition",
+        ]),
   ],
 ];
 let variations = 0,
@@ -93,6 +108,27 @@ for (const address of [...addresses].sort()) {
       info.constraint ?? "",
       info.insight,
       info.alternative ?? "",
+      ...("evidence" in info && typeof info.evidence === "string"
+        ? [
+            info.complexity ?? "",
+            info.evidence,
+            info.evidence === "Public provider statement"
+              ? "https://" + address
+              : info.evidence === "19B individual review"
+                ? "batch-19b-placements.csv"
+                : info.primary
+                  ? "src/api/seed" +
+                    (set === "set1" ? "" : set.slice(-1)) +
+                    ".ts · " +
+                    key
+                  : "",
+            info.uncertainty,
+            info.identity ?? "",
+            info.status === "unverified"
+              ? "externally constrained"
+              : info.status,
+          ]
+        : []),
     ]);
   }
 }
@@ -102,7 +138,7 @@ const body =
       line.map((v) => JSON.stringify(v).replaceAll('\\"', '""')).join(","),
     )
     .join("\n") + "\n";
-if (process.argv.includes("--write")) writeFileSync(file, body);
+if (!historical && process.argv.includes("--write")) writeFileSync(file, body);
 else
   assert.equal(
     readFileSync(file, "utf8") === body,

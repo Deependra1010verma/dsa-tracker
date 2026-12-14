@@ -300,12 +300,12 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
   </section>;
 }
 
-export function InterviewLab({ content, onLesson, refreshKey }: { content: InterviewContent; onLesson: OpenLesson; refreshKey: number }) {
+export function InterviewLab({ content, onLesson, refreshKey,initialMinutes }: {initialMinutes?:number; content: InterviewContent; onLesson: OpenLesson; refreshKey: number }) {
   const { title, questionCount } = interviewCurricula[content];
   const [active, setActive] = useState<InterviewView>();
   const [history, setHistory] = useState<InterviewSummary[]>([]);
   const [mode, setMode] = useState<InterviewMode>("mixed");
-  const [minutes, setMinutes] = useState(15);
+  const [minutes, setMinutes] = useState(initialMinutes??15);
   const [blind, setBlind] = useState(true);
   const [seed, setSeed] = useState("1");
   const slot = draftSlot(content === capstoneRef ? "interview-start" : "interview-start:" + content);

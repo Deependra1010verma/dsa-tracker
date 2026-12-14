@@ -1,7 +1,21 @@
+import {nextStage,nextStep} from "../career/studio.js";
+import { practicalCards } from "../engineering/projection.js";
+import { knowledgeCards } from "../knowledge/reason.js";
+import { episodeMap, assessedConcept } from "../knowledge/episodes.js";
+export { episodeMap };
+import {
+  weeklyCount,
+  bridges,
+  planningContext,
+  rehearsals,
+} from "./planning.js";
+
+import type { State } from "../career/contract.js";
+import { repairPrompt } from "../dsaChallenge/repair.js";
 import { project } from "../dsaChallenge/deck.js";
-import { mixedRef } from "../dsaChallenge/mixed.js";
+import { mixedRef, stageOf } from "../dsaChallenge/mixed.js";
 import { classify, matchesFamily } from "../dsaChallenge/classification.js";
-import { isPilotRef, pilotRoutes } from "../theory/javaPilot.js";
+import { delay, isPilotRef } from "../theory/javaPilot.js";
 import { caseFile } from "../theory/javaFeedback.js";
 import catalog from "./catalog.js";
 import { studyDayKey } from "../studyCalendar.js";
@@ -30,19 +44,7 @@ import {
 } from "../interview/record.js";
 import { recommendTheory } from "../theory/recommend.js";
 import { recallFeedback } from "../theory/recallFeedback.js";
-import {
-  networkRef,
-  jvmRef,
-  indexRef,
-  ticketRef,
-  isolationRef,
-  locksRef,
-  springRef,
-  lldRef,
-  hldRef,
-  devopsRef,
-  type Progress,
-} from "../theory/contract.js";
+import { networkRef, type Progress } from "../theory/contract.js";
 import type { Session } from "./contract.js";
 import type { StudyPreferences } from "../studyPreferences.js";
 import {
@@ -53,7 +55,11 @@ import {
 } from "./contract.js";
 
 export type Evidence = {
+  noteIds?: ReadonlySet<string>;
   problems: InsightSource[];
+  career?: State;
+  scheduledDay?: string;
+  weekActivity?: { at: string; kind: string; id: string }[];
   historicalActivity?: { id: string; at: string }[];
   java: LearningRecord[];
   theory: Progress[];
@@ -61,20 +67,6 @@ export type Evidence = {
   preferences: StudyPreferences | null;
 };
 const objectiveMap = new Map(catalog.map((c) => [c.id, c]));
-export const episodeMap = {
-  [mixedRef]:["",""],
-  ...pilotRoutes,
-  [networkRef]: ["journey", "net:http"],
-  [jvmRef]: ["jvm", "java:reachability"],
-  [indexRef]: ["indexes", "db:index-range"],
-  [ticketRef]: ["last-ticket", "db:transactions"],
-  [isolationRef]: ["isolation", "db:isolation"],
-  [locksRef]: ["locks", "os:deadlock"],
-  [springRef]: ["spring", "spring:transactions"],
-  [lldRef]: ["lld", "lld:requirements"],
-  [hldRef]: ["hld", "hld:queues"],
-  [devopsRef]: ["devops", "devops:release"],
-} as const;
 export function recommend(
   input: Evidence,
   settings: Settings,
@@ -82,9 +74,42 @@ export function recommend(
   zone?: string,
   history: readonly Session[] = [],
   bookmarkKeys: readonly string[] = [],
+  assigned?: Session | null,
 ) {
+  // A resized activity was quoted against the remaining time. On return,
+  // keep that estimate and its timer even when the total budget is larger.
+  const budgets = new Map(
+    assigned?.items
+      .filter((i) => i.state === "pending")
+      .map((i) => [i.key, i.minutes]),
+  );
+  const budgetFor = (key: string) => budgets.get(key) ?? settings.minutes;
   const cards: Card[] = [];
   const day = studyDayKey(now, zone);
+  const guidance = planningContext(
+    input,
+    settings,
+    input.scheduledDay ?? day,
+    now,
+  );
+  const transfers = new Map<string, string>();
+  for (const r of input.theory)
+    r.mixed?.entries.forEach((e, i) => {
+      if (
+        !e.checkedAt ||
+        Date.parse(e.checkedAt) > +now ||
+        e.hintAt ||
+        e.assisted ||
+        stageOf(r.mixed!.order[i]) === 0
+      )
+        return;
+      const f = project(r, +now, i)?.feedback;
+      if (!f) return;
+      if (f.result && f.approach) transfers.set(f.family, e.checkedAt);
+      else transfers.delete(f.family);
+    });
+  const { deadline, target } = guidance;
+  const imminent = !!deadline && deadline.days <= 14;
   const future: { title: string; due: string }[] = [];
   const upcoming = (
     title: string,
@@ -141,8 +166,14 @@ export function recommend(
       related: parent,
     });
   }
-  const foundationRow=input.problems.find(p=>pilotOccurrence(p)?.key==="graph:number-of-islands" && (p.topic?.problemSet??"set1")==="set1");
-  const traversalFoundation=foundationRow && {id:String(foundationRow._id)};
+  const foundationRow = input.problems.find(
+    (p) =>
+      pilotOccurrence(p)?.key === "graph:number-of-islands" &&
+      (p.topic?.problemSet ?? "set1") === "set1",
+  );
+  const traversalFoundation = foundationRow && {
+    id: String(foundationRow._id),
+  };
   for (const key of new Set(bookmarkKeys)) {
     if (!key.startsWith("bookmark/")) continue;
     const id = key.slice("bookmark/".length),
@@ -166,6 +197,20 @@ export function recommend(
       preview: c.diagram,
     });
   }
+  const bridge = bridges[target];
+  if (bridge)
+    theory(
+      bridge[0],
+      "prerequisite",
+      "Optional foundation for " +
+        target +
+        ". " +
+        bridge[1] +
+        " This is a connection to check, not a recorded miss.",
+      guidance.source + " / " + target,
+      undefined,
+      target,
+    );
   const coveredToday = new Set(
     history.flatMap((s) =>
       s.items
@@ -246,7 +291,7 @@ export function recommend(
         at,
         category,
         objective: challenge
-          ? "Identify an approach and justify it on an unfamiliar scenario."
+          ? "Compare approaches on a case linked to this problem."
           : "Reconstruct an approach to " +
             row.title +
             " and test an edge case.",
@@ -330,7 +375,7 @@ export function recommend(
           "next-problem",
           "explore",
           "Practice " + row.title,
-          settings.minutes >= 20 ? 20 : 8,
+          budgetFor("next-problem/" + id) >= 20 ? 20 : 8,
           touched
             ? "Your history includes activity on this unsolved occurrence. Pick up the approach and record how it goes."
             : row.isPinned
@@ -359,36 +404,94 @@ export function recommend(
       !anchor &&
       row.status === "unsolved" &&
       !attempts.length &&
-      (settings.context === "dsa" || settings.subject === "dsa")
+      (settings.context === "dsa" ||
+        settings.context === "mixed" ||
+        settings.subject === "dsa")
     )
       add(
         "outline",
         "diagnostic",
         "Outline " + row.title,
-        Math.min(8, settings.minutes),
+        Math.min(8, budgetFor("outline/" + id)),
         "You selected DSA. Sketch the constraints and an edge case for this unsolved curriculum problem.",
         id,
       );
-    if (!anchor) continue;
+    if (!anchor && !lastReport) continue;
     const mastery = assessMastery(attempts, reviews, sessions, now);
     const repeated = digest.mistakes.find((m) => m.attempts >= 2);
     if (repeated && mastery.state === "needs-practice") {
       const [name, prompt] = mistakeCategories[repeated.category];
-      const mapped=classify(row.platformUrl);
-      const cue=mapped.status==="reviewed" && mapped.constraint ? " Check the condition · "+mapped.constraint+"." : "";
+      const mapped = classify(row.platformUrl);
+      const transferred =
+        mapped.primary && !mapped.identity
+          ? transfers.get(mapped.primary)
+          : undefined;
+      if (
+        transferred &&
+        transferred > repeated.lastAt &&
+        (!lastReport || transferred > lastReport.finishedAt) &&
+        [
+          "state",
+          "definition",
+          "transition",
+          "pattern",
+          "model",
+          "invariant",
+          "boundary",
+          "selection",
+          "traversal",
+          "base",
+        ].includes(repeated.category)
+      ) {
+        add(
+          "verify-repair",
+          "reinforce",
+          "Retest " + row.title,
+          10,
+          "A later unassisted mixed check matched in " +
+            mapped.primary +
+            ". Test the original “" +
+            name +
+            "” on the provider before drawing conclusions.",
+          id + " / " + repeated.lastAttemptId + " / mixed " + transferred,
+          transferred,
+        );
+        continue;
+      }
+      const cue = mapped.identity
+        ? " Confirm the destination first. " + mapped.identity
+        : mapped.status === "reviewed" && mapped.constraint
+          ? " Check the condition · " +
+            mapped.constraint +
+            ". " +
+            (mapped.insight ?? "") +
+            (["runtime", "space", "complexity"].includes(repeated.category)
+              ? " " + mapped.complexity
+              : "")
+          : "";
+      const target = repairPrompt(
+        mapped.identity ? null : mapped.primary,
+        repeated.category,
+      );
       add(
         "repair",
         "practice",
         "Test the invariant in " + row.title,
-        15,
-        `You confirmed “${name}” on ${repeated.attempts} attempts. ${prompt}${cue}`,
+        budgetFor("repair/" + id) < 15 ? 8 : 15,
+        `You confirmed “${name}” on ${repeated.attempts} attempts. ${prompt} ${target}${cue}`,
         id + " / " + repeated.lastAttemptId,
         repeated.lastAt,
       );
       if (
-        matchesFamily(mapped,"Dynamic programming") &&
-        ["state", "base", "initialization","definition","transition"].includes(repeated.category) &&
-        !anchor.endsWith("house-robber")
+        matchesFamily(mapped, "Dynamic programming") &&
+        [
+          "state",
+          "base",
+          "initialization",
+          "definition",
+          "transition",
+        ].includes(repeated.category) &&
+        !anchor?.endsWith("house-robber")
       ) {
         const base = input.problems.find(
           (p) => pilotOccurrence(p)?.key === "dynamic-programming:house-robber",
@@ -415,9 +518,12 @@ export function recommend(
           });
       }
       if (
-        (matchesFamily(mapped,"Graph traversal") || mapped.prerequisites.some(p=>p==="Graph traversal")) &&
-        ["pattern","model","traversal","invariant","selection"].includes(repeated.category) &&
-        !anchor.endsWith("number-of-islands")
+        (matchesFamily(mapped, "Graph traversal") ||
+          mapped.prerequisites.some((p) => p === "Graph traversal")) &&
+        ["pattern", "model", "traversal", "invariant", "selection"].includes(
+          repeated.category,
+        ) &&
+        !anchor?.endsWith("number-of-islands")
       ) {
         const foundation = traversalFoundation;
         if (foundation)
@@ -457,7 +563,7 @@ export function recommend(
             summary.transfer++;
           summary.objective++;
           if (a.assisted) summary.assisted++;
-          else if (!s.practiceOnly) summary.independentChecks++;
+          // These checks start on a named problem. Keep them in the contextual totals.
         }
         // Only the original first pass is eligible. A later replay cannot erase its evidence.
         if (
@@ -475,7 +581,7 @@ export function recommend(
             10,
             a.correct
               ? "Your first answer was correct and rated uncertain. Reconstruct the reasoning unaided."
-              : "The independent check missed. " +
+              : "The linked check missed. " +
                   (event.preAnswerConfidence
                     ? "Your pre-answer rating was " +
                       event.preAnswerConfidence +
@@ -491,6 +597,7 @@ export function recommend(
     if (mastery.state === "demonstrated") continue;
     if (
       lastReport &&
+      (anchor || mastery.state === "needs-practice") &&
       mastery.next === "reattempt" &&
       !repeated &&
       (mastery.state === "needs-practice" ||
@@ -510,6 +617,7 @@ export function recommend(
         id + " / " + lastReport.id,
         lastReport.finishedAt,
       );
+    if (!anchor) continue;
     const first = sessions.at(-1),
       view = first && viewChallenge(first);
     if (
@@ -528,7 +636,7 @@ export function recommend(
         first ? "continue" : "reinforce",
         freshTransfer
           ? "Apply the approach to a changed constraint"
-          : "Try a blind pattern check",
+          : "Try a contextual pattern check",
         12,
         aided
           ? "A hint was opened on this check. Resume as assisted practice."
@@ -543,14 +651,16 @@ export function recommend(
     if (
       !attempts.length &&
       row.status === "unsolved" &&
-      settings.minutes < 25 &&
-      (settings.context === "dsa" || settings.subject === "dsa")
+      budgetFor("outline/" + id) < 25 &&
+      (settings.context === "dsa" ||
+        settings.context === "mixed" ||
+        settings.subject === "dsa")
     )
       add(
         "outline",
         "diagnostic",
         "Outline " + row.title,
-        Math.min(8, settings.minutes),
+        Math.min(8, budgetFor("outline/" + id)),
         "Use a short attempt to state the inputs, constraints and one edge case. There is no recorded attempt on this occurrence.",
         id,
       );
@@ -623,37 +733,181 @@ export function recommend(
       },
     });
   }
+  if (
+    !input.theory.some((r) => r._id === mixedRef) &&
+    (target === "dsa" ||
+      settings.context === "mixed" ||
+      settings.context === "dsa" ||
+      bookmarkKeys.includes("mixed/0")) &&
+    input.problems.length
+  ) {
+    cards.push({
+      key: "mixed/0",
+      target: "mixed",
+      domain: "dsa",
+      mode: "practice",
+      minutes: 10,
+      category: "explore",
+      title: "Try mixed practice",
+      reason:
+        "Try a short unseen decision across the DSA catalog. Choose the full rotation to include all families.",
+      source: "DSA practice catalog",
+      objective: "Record your plan before comparing approaches.",
+      produces: "A separate first prediction.",
+      destination: { kind: "mixed" },
+    });
+  }
   for (const row of input.theory) {
-    if(row._id===mixedRef){
-      const view=project(row,+now)!;
-      if(view.stage==="waiting")upcoming("Mixed practice · delayed check",view.due);
-      const last=view.completed-1;
-      const result=project(row,+now,last);
-      const review=result?.feedback;
-      const missed=review&&(!review.approach||!review.result);
-      const due=view.phase==="Delayed";
-      if(missed || due || view.stage==="compare" || view.stage==="predict"){
-        const repair=missed&&!due&&view.stage!=="compare";
-        cards.push({key:"mixed/"+(repair?"review/"+last:view.completed),target:"mixed",domain:"dsa",mode:due?"recall":"practice",
-          minutes:repair?5:10,category:repair?"practice":due?"due":"continue",
-          title:repair?"Review your last prediction":due?"Try a delayed case":"Continue mixed practice",
-          reason:repair?review.repair:due?"A week has passed since the transfer round. Try a different context.":"Your saved round has an unfinished response.",
-          source:"Mixed exercise / "+row.revision,at:row.updatedAt,
-          objective:repair?"Explain the missed decision and test its boundary.":"Make a prediction before seeing candidate approaches.",
-          produces:repair?"Review only. Your first response stays unchanged.":"Separate reasoning and fixed checks.",
-          destination:repair?{kind:"mixed",review:last}:{kind:"mixed"}});
+    if (row.lab) continue;
+    if (row._id === mixedRef) {
+      row.mixed?.entries.forEach((entry, i) => {
+        if (!entry.checkedAt || !today(entry.checkedAt)) return;
+        summary.objective++;
+        if (entry.assisted || entry.hintAt) {
+          summary.assisted++;
+          return;
+        }
+        const grade = project(row, +now, i)?.feedback;
+        if (!grade?.approach || !grade.result) return;
+        summary.independentChecks++;
+        const phase = stageOf(row.mixed!.order[i]);
+        if (phase === 2) summary.delayed++;
+        if (phase === 1) summary.transfer++;
+      });
+      const view = project(row, +now)!;
+      if (view.stage === "waiting")
+        upcoming("Mixed practice · delayed check", view.due);
+      const last = view.completed - 1;
+      const result = project(row, +now, last);
+      const review = result?.feedback;
+      const retried = result?.saved?.after?.some((a) => a.reasoning);
+      const missed = !retried && review && (!review.approach || !review.result);
+      const needsReplay =
+        result?.saved &&
+        (result.saved.hintAt || result.saved.assisted) &&
+        !retried;
+      const due = view.phase === "Delayed";
+      if (
+        missed ||
+        needsReplay ||
+        due ||
+        view.stage === "compare" ||
+        view.stage === "predict"
+      ) {
+        const repair =
+          (missed || needsReplay) &&
+          !!review &&
+          (!due || view.stage === "finished") &&
+          view.stage !== "compare";
+        cards.push({
+          key: "mixed/" + (repair ? "review/" + last : view.completed),
+          target: "mixed",
+          domain: "dsa",
+          mode: due ? "recall" : "practice",
+          minutes: repair || view.stage === "compare" ? 5 : 10,
+          category: repair ? "practice" : due ? "due" : "continue",
+          title: repair
+            ? "Review your last prediction"
+            : due
+              ? "Try a delayed case"
+              : "Continue mixed practice",
+          reason: repair
+            ? (missed
+                ? "Your last comparison missed a fixed check. "
+                : "You used help. Reconstruct the reasoning without it. ") +
+              review.repair
+            : due
+              ? "A week has passed since the transfer round. Try a different context."
+              : view.stage === "compare"
+                ? "Your prediction is saved. Compare approaches before continuing."
+                : "Your saved round has another case to try.",
+          source: "Mixed exercise / " + row.revision,
+          at: row.updatedAt,
+          objective: repair
+            ? "Explain the missed decision and test its boundary."
+            : "Make a prediction before seeing candidate approaches.",
+          produces: repair
+            ? "Review only. Your first response stays unchanged."
+            : "Separate reasoning and fixed checks.",
+          destination: repair
+            ? { kind: "mixed", review: last }
+            : { kind: "mixed" },
+        });
       }
       continue;
     }
     const [path, concept] = episodeMap[row._id];
     if (isPilotRef(row._id)) {
-      const result = caseFile(row._id, row.pilot?.delayed ? "delayed" : "initial", row, +now);
-      if (result?.review && result.saved && (!result.review.outcome || !result.review.reason))
-        theory(concept, "practice", "Transfer check · " + result.review.revisit, row._id + " / " + row.revision, result.saved.at);
+      if (row.pilot) {
+        const due = new Date(
+          Date.parse(row.pilot.initial.at) + delay,
+        ).toISOString();
+        for (const t of [row.pilot.initial, row.pilot.delayed])
+          if (t && today(t.at)) {
+            summary.objective++;
+            if (t.first.assisted) summary.assisted++;
+            else summary.transfer++;
+            if (t === row.pilot.delayed) summary.delayed++;
+          }
+        if (!row.pilot.delayed) {
+          upcoming(
+            "Delayed transfer · " + objectiveMap.get(concept)?.name,
+            due,
+          );
+          if (Date.parse(due) <= +now)
+            cards.push({
+              key: "pilot/" + row._id,
+              target: "concept/" + concept,
+              domain: "theory",
+              mode: "recall",
+              minutes: 8,
+              category: "due",
+              due,
+              title: "Delayed transfer · " + objectiveMap.get(concept)?.name,
+              source: row._id + " / " + row.revision,
+              reason:
+                "Seven days have passed since the first prediction. Open the delayed check before reviewing the example.",
+              objective: "Trace a changed scenario without help.",
+              produces: "A separate first response and confidence report.",
+              destination: { kind: "theory", hash: "#theory/" + path },
+            });
+        }
+      }
+      const result = caseFile(
+        row._id,
+        row.pilot?.delayed ? "delayed" : "initial",
+        row,
+        +now,
+      );
+      if (
+        result?.review &&
+        result.saved &&
+        (!result.review.outcome || !result.review.reason)
+      )
+        theory(
+          concept,
+          "practice",
+          "Transfer check · " + result.review.revisit,
+          row._id + " / " + row.revision,
+          result.saved.at,
+        );
       continue;
     }
     const c = objectiveMap.get(concept);
     const s = recommendTheory([row], +now);
+    if (
+      Object.keys(row.predictions).length &&
+      !row.completedAt &&
+      !row.visual &&
+      c
+    )
+      theory(
+        concept,
+        "continue",
+        "You recorded an experiment prediction. Reconstruct the change, then compare with the simulation. This is activity only.",
+        row._id + " / " + row.revision,
+        row.updatedAt,
+      );
     if (!row.visual?.attempts.delayed)
       upcoming("The Journey of a Click · delayed recall", row.visual?.dueAt);
     if (today(row.completedAt)) summary.viewed++;
@@ -733,15 +987,16 @@ export function recommend(
           : "#theory/" + path,
       },
     });
-    if (miss && c) {
-      for (const pre of c.prereqs)
+    const assessed = task && objectiveMap.get(assessedConcept(row._id, task));
+    if (miss && assessed && !a?.hintAt && !a?.choicesAt) {
+      for (const pre of assessed.prereqs)
         theory(
           pre,
           "prerequisite",
           "Your " +
             task +
             " response for " +
-            c.name +
+            assessed.name +
             " missed a fixed check. " +
             (pre === "java:reference-copy"
               ? "Tracing aliases can help identify which reference keeps an object reachable."
@@ -759,6 +1014,11 @@ export function recommend(
         b.completion!.at.localeCompare(a.completion!.at) ||
         a._id.localeCompare(b._id),
     )[0];
+  for (const round of input.career?.rounds ?? []) {
+    if (today(round.finished)) summary.interviewSubmissions++;
+    for (const a of Object.values(round.answers))
+      if (today(a.at)) summary.ungraded++;
+  }
   for (const i of input.interviews) {
     if (i.completion && today(i.completion.at)) {
       summary.interviewSubmissions++;
@@ -843,11 +1103,44 @@ export function recommend(
       destination: { kind: "interview", ref: i.content, session: i._id },
     });
   }
-  const interviewSoon =
-    input.preferences?.interviewDate &&
-    input.preferences.interviewDate >= day &&
-    Date.parse(input.preferences.interviewDate) - Date.parse(day) <=
-      14 * 86400000;
+  const interviewSoon = imminent;
+  cards.push(
+    ...rehearsals(input, settings, guidance, now, bookmarkKeys, budgetFor),
+  );
+  const partial = budgetFor("dsa-rehearsal");
+  const shortTimer = partial < 10 ? 5 : partial < 15 ? 10 : 15;
+  if (
+    (target === "dsa" &&
+      (imminent ||
+        settings.context === "interview" ||
+        settings.mode === "interview" ||
+        settings.goal === "interviews")) ||
+    bookmarkKeys.includes("dsa-rehearsal")
+  ) {
+    cards.push({
+      key: "dsa-rehearsal",
+      target: "interview/" + dsaInterviewRef,
+      domain: "interview",
+      mode: "interview",
+      category: "diagnostic",
+      title: "Rehearse one DSA decision",
+      minutes: shortTimer,
+      source: deadline?.source ?? guidance.source,
+      reason:
+        (imminent ? "Your interview is approaching. " : "") +
+        "Use a " +
+        shortTimer +
+        "-minute timer for clarification, a baseline and a breaking input. Leave implementation for a longer session.",
+      objective:
+        "Practice the opening of a problem-solving round. Skip the remaining questions.",
+      produces: "Partial interview responses. Omitted items remain unanswered.",
+      destination: {
+        kind: "interview",
+        ref: dsaInterviewRef,
+        timer: shortTimer,
+      },
+    });
+  }
   cards.push({
     key: "new-interview",
     target: "interview/" + dsaInterviewRef,
@@ -860,15 +1153,13 @@ export function recommend(
       ? "Your configured interview falls within two weeks. Use a timed rehearsal."
       : "An original case lets you rehearse clarification, code and edge cases.",
     objective: "Explain a complete solution under a time budget.",
-    source: interviewSoon
-      ? "Study preferences / interviewDate"
-      : "DSA interview curriculum",
+    source: interviewSoon ? deadline.source : "DSA interview curriculum",
     produces: "Ungraded reasoning, code and a personal reflection.",
-    destination: { kind: "interview", ref: dsaInterviewRef },
+    destination: { kind: "interview", ref: dsaInterviewRef, timer: 25 },
   });
   if (
-    settings.context === "interview" &&
-    (settings.subject === "java" || settings.goal === "backend")
+    ((settings.context === "interview" || imminent) && target === "java") ||
+    bookmarkKeys.some((k) => k.startsWith("java-interview/"))
   ) {
     for (const ref of [capstoneRef, coreCapstoneRef] as const) {
       cards.push({
@@ -880,13 +1171,13 @@ export function recommend(
         minutes: 20,
         category: "diagnostic",
         reason:
-          "Your Java priority and interview context point to this timed assessment. Choose a timer within your budget.",
+          "Practice Java for 15 minutes and use five minutes to review your reasoning.",
         objective:
           "Explain and apply the curriculum under interview conditions.",
         source: ref,
         produces:
           "Objective answers, ungraded explanations and self-assessments kept separate.",
-        destination: { kind: "interview", ref },
+        destination: { kind: "interview", ref, timer: 15 },
       });
     }
   }
@@ -926,9 +1217,9 @@ export function recommend(
       id,
     );
   }
-  if (Object.hasOwn(studioSubjects, settings.subject)) {
+  if (Object.hasOwn(studioSubjects, target)) {
     const relevant = catalog
-      .filter((c) => c.id.startsWith(settings.subject + ":"))
+      .filter((c) => c.id.startsWith(target + ":"))
       .slice(0, 3);
     for (const c of relevant)
       theory(
@@ -938,15 +1229,90 @@ export function recommend(
         c.id,
       );
   }
+  if (
+    settings.context === "revision" &&
+    !cards.some((c) => c.mode === "recall" && c.minutes <= settings.minutes)
+  ) {
+    const sample =
+      cards.find((c) => c.key.startsWith("concept/" + target + ":")) ??
+      cards.find((c) => c.key.startsWith("concept/"));
+    if (sample)
+      cards.push({
+        ...sample,
+        key: "revision/" + sample.key,
+        mode: "recall",
+        title: "Recall " + sample.title,
+        reason:
+          "No due check fits. Explain this objective from memory before opening the lesson.",
+        produces: "A voluntary recall. No score is inferred.",
+      });
+  }
+  const connected = knowledgeCards(input, now, zone);
+  for (const link of connected) {
+    // Prefer a smaller concrete occurrence over a generic family diagnostic when it fits.
+    const foundation = cards.find(
+      (c) =>
+        c.related &&
+        c.domain === "dsa" &&
+        c.category === "prerequisite" &&
+        link.source.startsWith("problem/" + c.related + "/") &&
+        c.minutes <= settings.minutes,
+    );
+    if (foundation) {
+      foundation.knowledge = link.knowledge;
+      foundation.reason += " " + link.reason;
+      continue;
+    }
+    // Merge the existing curriculum prerequisite with its specific rationale.
+    const match = cards.find(
+      (c) =>
+        c.category === "prerequisite" &&
+        c.target === link.target &&
+        c.at &&
+        link.source.includes(c.source.split(" / ")[1]),
+    );
+    if (match) {
+      match.reason = link.reason;
+      match.knowledge = link.knowledge;
+    } else cards.push(link);
+  }
+  cards.push(...practicalCards(input, settings, now, zone, budgetFor));
+  // Only a learner-selected project session may reserve time for project work.
+  if (settings.context === "projects") {
+    cards.length=0;
+    for(const item of input.career?.items??[]){
+      const studio=input.career?.studios?.[item.id];
+      if(!studio||item.kind!=="project"||item.archived)continue;
+      const next=nextStage(studio);
+      for(const stage of studio.stages){
+        const key="project/"+item.id+"/"+stage.id;
+        if(stage.removed||(stage!==next&&!bookmarkKeys.includes(key)))continue;
+        const minutes=Math.min(15,budgetFor(key));
+        cards.push({key,target:"project/"+item.id,category:"continue",domain:"theory",mode:"practice",minutes,
+          title:item.values.Name.slice(0,90)+" · "+stage.spec.name,
+          objective:nextStep(stage),
+          reason:"Project Studio selected · "+stage.status+". "+(minutes<10?"Outline one check.":"Draft a single verification note.")+" Leave implementation for a separate work session.",
+          produces:"A private note for self-review. Session completion does not accept the milestone.",
+          source:key,at:stage.history.at(-1)?.at??stage.edits.at(-1)?.at,
+          destination:{kind:"project",project:item.id,stage:stage.id}});
+      }
+    }
+  }
   const subjectMatch = (c: Card) =>
-    c.domain === settings.subject ||
-    c.key.startsWith("concept/" + settings.subject + ":") ||
+    c.knowledge?.startsWith(target + ":") ||
+    c.domain === target ||
+    (c.destination.kind === "question" &&
+      c.destination.question.startsWith(target + ":")) ||
+    c.key.startsWith("question/" + target + ":") ||
+    (target === "java" && c.key.startsWith("java-interview/")) ||
+    (target === "dsa" && ["new-interview", "dsa-rehearsal"].includes(c.key)) ||
+    c.key.startsWith("concept/" + target + ":") ||
     (c.at &&
       c.destination.kind === "theory" &&
       c.source.split(" / ")[0] in episodeMap &&
       episodeMap[
         c.source.split(" / ")[0] as keyof typeof episodeMap
-      ][1].startsWith(settings.subject + ":"));
+      ][1].startsWith(target + ":"));
   const base = {
     due: 100,
     practice: 78,
@@ -957,15 +1323,19 @@ export function recommend(
     explore: 20,
   };
   const contextMatch = (c: Card) =>
-    settings.context === "light"
-      ? ["visual", "recall"].includes(c.mode)
-      : settings.context === "interview"
-        ? c.domain === "interview"
-        : settings.context === "dsa"
-          ? c.domain === "dsa"
-          : settings.context === "backend"
-            ? c.domain === "java" || c.key.includes("spring:")
-            : false;
+    settings.context === "engineering"
+      ? c.destination.kind === "engineering"
+      : settings.context === "revision"
+        ? c.mode === "recall"
+        : settings.context === "light"
+          ? ["visual", "recall"].includes(c.mode)
+          : settings.context === "interview"
+            ? c.domain === "interview"
+            : settings.context === "dsa"
+              ? c.domain === "dsa"
+              : settings.context === "backend"
+                ? c.domain === "java" || c.key.includes("spring:")
+                : false;
   const goalMatch = (c: Card) =>
     settings.goal === "design"
       ? /lld:|hld:/.test(c.key)
@@ -978,8 +1348,33 @@ export function recommend(
             : settings.goal === "working"
               ? c.minutes <= 10
               : false;
+  const deadlineBand = (c: Card) => {
+    if (!deadline || !imminent || c.domain !== "interview") return 0;
+    if (c.category === "continue") return 4;
+    if (
+      c.key.startsWith("question/") ||
+      c.key === "dsa-rehearsal" ||
+      c.key.startsWith("java-interview/") ||
+      (c.key === "new-interview" &&
+        ["any", "dsa", "interview"].includes(target))
+    )
+      return deadline.days <= 2 ? 3 : deadline.days <= 7 ? 2 : 1;
+    return 0;
+  };
+  const priority = (c: Card) => {
+    const band = deadlineBand(c);
+    if (band >= 3) return 4;
+    if (c.category === "due") return 3;
+    if (band === 2) return 2;
+    if (c.key.startsWith("repair/")) return 2;
+    if (band === 1) return 1;
+    return 0;
+  };
+  const activeWeek = weeklyCount(input, now, zone);
   const rank = (c: Card) =>
     base[c.category] +
+    (c.knowledge ? 15 : 0) +
+    (c.key.startsWith("repair/") ? 6 : 0) +
     (c.key.startsWith("next-problem/")
       ? 18
       : c.key.startsWith("recall-solved/")
@@ -990,7 +1385,17 @@ export function recommend(
     (c.category === "reinforce" && c.key.startsWith("calibrate-") ? 6 : 0) +
     (goalMatch(c) ? 18 : 0) +
     (settings.mode === c.mode ? 12 : 0) +
-    (interviewSoon && c.domain === "interview" ? 12 : 0) +
+    (guidance.gap && c.minutes <= 10 ? 7 : 0) +
+    (input.preferences &&
+    activeWeek < input.preferences.weeklyGoal &&
+    c.domain === "dsa" &&
+    c.category === "explore"
+      ? 3
+      : 0) +
+    (c.key === "dsa-rehearsal" && settings.minutes >= 30 ? -6 : 0) +
+    (c.key.startsWith("question/") && settings.minutes >= 30 && target === "any"
+      ? -6
+      : 0) +
     (input.preferences?.focus === "graphs-dp" &&
     c.key.startsWith("practice/") &&
     /Graph|Paths|Schedule|Robber|Islands|Knapsack|Subset/i.test(c.title)
@@ -1016,9 +1421,24 @@ export function recommend(
         s.items.filter((i) => i.state === "pending").map((i) => i.key),
       ),
   );
+  const didShortQuestion = history.some((s) =>
+    s.items.some(
+      (i) =>
+        i.key.startsWith("question/") && i.state !== "pending" && today(i.at),
+    ),
+  );
   const sorted = cards
     .filter((c) => {
       if (c.minutes > settings.minutes) return false;
+      if (
+        c.key.startsWith("question/") &&
+        didShortQuestion &&
+        settings.context !== "interview" &&
+        settings.mode !== "interview" &&
+        target === "any" &&
+        !pendingKeys.has(c.key)
+      )
+        return false;
       if (pendingKeys.has(c.key)) return true;
       const addressed = addressedTargets.get(c.target);
       return (
@@ -1030,6 +1450,7 @@ export function recommend(
       (a, b) =>
         Number(contextMatch(b)) - Number(contextMatch(a)) ||
         Number(Boolean(subjectMatch(b))) - Number(Boolean(subjectMatch(a))) ||
+        priority(b) - priority(a) ||
         rank(b) - rank(a) ||
         (a.category === "due" && b.category === "due"
           ? (a.due ?? a.at ?? "").localeCompare(b.due ?? b.at ?? "")
@@ -1037,7 +1458,13 @@ export function recommend(
         a.key.localeCompare(b.key),
     );
   const seen = new Set<string>();
+  const labSkills = new Set<string>();
   const unique = sorted.filter((c) => {
+    // Prefer the highest ranked practical task for a shared concept.
+    if(c.destination.kind==="engineering" && c.knowledge){
+      if(labSkills.has(c.knowledge) && !pendingKeys.has(c.key))return false;
+      labSkills.add(c.knowledge);
+    }
     if (seen.has(c.key)) return false;
     seen.add(c.key);
     return true;
@@ -1053,6 +1480,37 @@ export function recommend(
       : c,
   );
   return {
+    guidance,
+    signals: {
+      solved: input.problems.filter((p) => p.status === "solved").length,
+      flagged: input.problems.filter(
+        (p) => p.status === "shaky" || p.status === "revisit",
+      ).length,
+      reports: input.problems.reduce(
+        (n, p) => n + (p.attempts?.filter((a) => a.report).length ?? 0),
+        0,
+      ),
+      verified: input.problems.reduce(
+        (n, p) =>
+          n +
+          (p.attempts
+            ?.flatMap((a) => a.evidence ?? [])
+            .filter((o) => o.assurance === "provider-verified").length ?? 0),
+        0,
+      ),
+      fixed: input.theory.reduce(
+        (n, r) =>
+          n +
+          (r.mixed?.entries.filter(
+            (i) => i.checkedAt && !i.assisted && !i.hintAt,
+          ).length ?? 0),
+        0,
+      ),
+      experiments: input.theory.reduce(
+        (n, r) => n + Object.keys(r.predictions).length,
+        0,
+      ),
+    },
     cards: recommendations,
     upcoming: future
       .sort(

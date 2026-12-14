@@ -1,3 +1,4 @@
+import {isLab} from "../engineering/contract.js";
 import { mixedRef } from "../dsaChallenge/mixed.js";
 import { isPilotRef } from "./javaPilot.js";
 import {
@@ -80,7 +81,7 @@ export function recommendTheory(
   const candidates: Candidate[] = [];
   for (const row of rows) {
     const episode = row._id;
-    if (episode===mixedRef||isPilotRef(episode)) continue;
+    if (isLab(episode)||episode===mixedRef||isPilotRef(episode)) continue;
     function add(
       priority: number,
       title: string,

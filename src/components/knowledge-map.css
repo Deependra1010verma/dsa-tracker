@@ -1,0 +1,159 @@
+.kmap {
+  max-width: 64rem;
+  margin: 1rem auto 3rem;
+  color: var(--text);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.kmap :is(h2, h3, h4, p) {
+  margin: 0.45rem 0 0.8rem;
+}
+.kmap h2 {
+  font:
+    500 clamp(1.9rem, 4vw, 2.6rem)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.kmap h3 {
+  font-size: 1.2rem;
+}
+.kmap nav,
+.km-actions,
+.km-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+}
+.kmap nav {
+  margin-bottom: 1.4rem;
+}
+.kmap a,
+.kmap summary {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.kmap header,
+.km-evidence,
+.km-hint,
+.km-search {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  margin: 1rem 0;
+}
+.kmap header,
+.km-hint {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.km-hint {
+  border-left: 4px solid var(--accent);
+}
+.kmap :is(input, select, button, .km-main) {
+  min-height: 44px;
+  border-radius: 0.55rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel);
+  font: inherit;
+  padding: 0.52rem 0.8rem;
+  max-width: 100%;
+}
+.kmap :is(.km-main, button) {
+  cursor: pointer;
+  border-color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.km-search {
+  align-items: end;
+}
+.km-search label {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.km-search :is(input, select) {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  margin-top: 0.4rem;
+}
+.kmap :is(.km-meta, small, .km-path span, .km-list span) {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.kmap ul,
+.kmap ol {
+  padding: 0;
+  list-style: none;
+}
+.km-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.8rem;
+}
+.km-list a {
+  display: grid;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  text-decoration: none;
+  border: 1px solid var(--line);
+}
+.km-list a:hover,
+.kmap button:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.km-list strong,
+.km-path a {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.kmap section {
+  margin: 1.5rem 0;
+}
+.km-path li {
+  position: relative;
+  border-left: 2px solid var(--line);
+  padding: 0 0 1.4rem 1.45rem;
+  margin-left: 0.4rem;
+}
+.km-path li:before {
+  position: absolute;
+  top: 0.33em;
+  left: -0.4rem;
+  border-radius: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent);
+  content: "";
+}
+.kmap details {
+  font-size: 0.9rem;
+}
+.km-evidence li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.kmap :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 580px) {
+  .km-search > * {
+    width: 100%;
+  }
+  .kmap nav a,
+  .kmap summary {
+    padding: 0.4rem 0;
+  }
+  .kmap .km-actions {
+    gap: 0.85rem;
+  }
+}

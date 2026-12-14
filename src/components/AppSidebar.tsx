@@ -106,7 +106,7 @@ export function AppSidebar({
           <div className="topic-copy"><span className="topic-name">Theory Studio</span>
             <span className="topic-subtitle">Interactive episodes</span></div>
         </button>
-        {[["career_interviews","Interview Lab"],["career_planner","Study planner"],["settings","Settings"]].map(([id,label])=><button key={id} className={"topic-card "+(selectedTopic===id?"active":"")} onClick={()=>onFocusTopic(id,"all")}><span className="topic-name">{label}</span></button>)}
+        {[["knowledge","Knowledge map"],["engineering","Engineering lab"],["career_projects","Project Studio"],["career_interviews","Interview Lab"],["career_planner","Study planner"],["settings","Settings"]].map(([id,label])=><button key={id} className={"topic-card "+(selectedTopic===id?"active":"")} onClick={()=>onFocusTopic(id,"all")}><span className="topic-name">{label}</span></button>)}
         <button className={`topic-card ${selectedTopic==="career_mission"?"active":""}`} onClick={()=>onFocusTopic("career_mission","all")}><div className="topic-copy"><span className="topic-name">Career mission control</span><span className="topic-subtitle">Goals, applications and projects</span></div></button>
         <button className={`topic-card ${selectedTopic === "tutor" ? "active" : ""}`} aria-current={selectedTopic==="tutor"?"page":undefined} onClick={() => onFocusTopic("tutor","all")}>
           <div className="topic-copy"><span className="topic-name">Study tutor</span><span className="topic-subtitle">Plan your next session</span></div>

@@ -151,3 +151,22 @@
   .tutor .tutor-controls select {width:100%}
   .tutor .tutor-next {padding:1rem}
 }
+.tutor-deadline,.tutor-adjust,.tutor-catchup {
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--panel);
+  min-width:0;
+}
+.tutor-deadline strong { color:var(--accent); }
+.tutor-deadline p {margin:.4rem 0 0; line-height:1.5}
+.tutor .tutor-follow {font-size:.92rem;color:var(--muted)}
+.tutor-summary table {width:100%;min-width:0;table-layout:auto;margin:0 0 1rem}
+.tutor-summary th,.tutor-summary td {padding:.4rem;text-align:left;white-space:normal}
+.tutor-summary a,.tutor-deadline a {color:var(--accent);text-decoration:underline}
+.tutor-summary,.tutor-next,.tutor-plan {overflow-wrap:anywhere}
+@media(max-width:600px){
+ .tutor-summary table {font-size:.78rem}
+ .tutor-summary th,.tutor-summary td {padding:.3rem .15rem}
+ .tutor {gap:.7rem}
+}

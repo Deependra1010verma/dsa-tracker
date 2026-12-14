@@ -1,3 +1,5 @@
+import {labRefs,validWork,type LabRef,type Work} from "../engineering/contract.js";
+import {isLab} from "../engineering/contract.js";
 import { mixedRef,validDeck,type Deck } from "../dsaChallenge/mixed.js";
 import { isPilotRef, delay, type Attempt, type PilotRef, type Pilot, type Prediction } from "./javaPilot.js";
 import { isolationRef, isolationScenarios, isolationFrames } from "./isolationIdentity.js";
@@ -42,7 +44,7 @@ export const heapFrames = [
   "return",
   "evict",
 ] as const;
-export type EpisodeRef = typeof mixedRef | PilotRef |
+export type EpisodeRef = LabRef | typeof mixedRef | PilotRef |
   typeof ticketRef | typeof networkRef | typeof jvmRef | typeof indexRef | typeof isolationRef | typeof locksRef | typeof springRef | typeof lldRef | typeof hldRef | typeof devopsRef;
 export type Position = { scene: string; scenario: string; frame: string };
 
@@ -69,6 +71,7 @@ export const networkFrames = {
 } as const;
 
 export const editions = {
+  ...Object.fromEntries(Object.values(labRefs).map(id=>[id,{predictions:[],recall:[]}])) as Record<LabRef,{predictions:[],recall:[]}>,
   [mixedRef]: {predictions:[],recall:[]},
   "java.alias@1": { predictions: [], recall: [] },
   "java.snapshot@1": { predictions: [], recall: [] },
@@ -122,7 +125,7 @@ export function validPosition(
   if (!object(value) || !only(value, ["scene", "scenario", "frame"]))
     return false;
   const { scene, scenario, frame } = value;
-  if (ref===mixedRef || isPilotRef(ref) || ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
+  if (isLab(ref)||ref===mixedRef || isPilotRef(ref) || ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
   if (ref === isolationRef)
     return scene === "trace" && includes(isolationScenarios, scenario) && includes(isolationFrames, frame);
   if (ref === indexRef)
@@ -155,7 +158,7 @@ export function validPosition(
   );
 }
 export function canFinish(ref: EpisodeRef, position: Position) {
-  if (ref===mixedRef || isPilotRef(ref) || ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
+  if (isLab(ref)||ref===mixedRef || isPilotRef(ref) || ref === locksRef || ref === springRef || ref === lldRef || ref === hldRef || ref === devopsRef) return false;
   if (ref === isolationRef) return position.frame === "fresh";
   if (ref === indexRef) return position.frame === "result";
   if (ref === jvmRef) return position.frame === "evict";
@@ -192,6 +195,7 @@ export type Progress = {
   visual?: VisualRecall;
   pilot?: Pilot;
   mixed?: Deck;
+  lab?: Work;
 };
 function choice(value: unknown) {
   return value === 0 || value === 1 || value === 2;
@@ -223,7 +227,7 @@ export function validWrite(ref: EpisodeRef, value: unknown): value is Write {
     !object(value.change)
   )
     return false;
-  if(ref===mixedRef)return false;
+  if(isLab(ref)||ref===mixedRef)return false;
   const change = value.change;
   if (isPilotRef(ref)) {
     const entry = change.transfer;
@@ -285,6 +289,7 @@ export function validProgress(value: unknown): value is Progress {
       "visual",
       "pilot",
       "mixed",
+      "lab",
     ]) ||
     !isEpisodeRef(value._id) ||
     !uuid(value.revision) ||
@@ -297,6 +302,9 @@ export function validProgress(value: unknown): value is Progress {
   )
     return false;
   const { _id, updatedAt } = value;
+  if(isLab(_id))return value.visual===undefined&&value.pilot===undefined&&value.mixed===undefined&&
+    value.completedAt===undefined&&value.recallExposedAt===undefined&&!Object.keys(value.predictions).length&&validWork(value.lab,updatedAt);
+  if(value.lab!==undefined)return false;
   if(_id===mixedRef)return value.visual===undefined && value.pilot===undefined &&
     value.completedAt===undefined && value.recallExposedAt===undefined && !Object.keys(value.predictions).length &&
     validDeck(value.mixed,updatedAt);
@@ -332,7 +340,7 @@ export function validProgress(value: unknown): value is Progress {
   );
 }
 
-export type RecallEpisode = Exclude<EpisodeRef, typeof ticketRef | PilotRef | typeof mixedRef>;
+export type RecallEpisode = Exclude<EpisodeRef, LabRef | typeof ticketRef | PilotRef | typeof mixedRef>;
 const recallEditions = {
   [networkRef]: visualEdition,
   [jvmRef]: jvmVisualEdition,
@@ -345,5 +353,5 @@ const recallEditions = {
   [devopsRef]: devopsVisualEdition,
 } as const;
 export function recallEdition(ref: EpisodeRef) {
-  return ref===mixedRef || isPilotRef(ref) || ref === ticketRef ? undefined : recallEditions[ref];
+  return isLab(ref)||ref===mixedRef || isPilotRef(ref) || ref === ticketRef ? undefined : recallEditions[ref];
 }

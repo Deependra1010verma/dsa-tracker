@@ -18,7 +18,7 @@ const topicSchema = new mongoose.Schema(
 
 const practiceReportSchema = new mongoose.Schema({
   source: String, hintCount: Number, pattern: String, patternName: String, implementation: String,
-  edgeCases: String, confidence: String, reflection: String, timing: String,
+  edgeCases: String, confidence: String, reflection: String, timing: String, verdict:String, scope:String,
 }, { _id: false });
 const mistakeEditSchema = new mongoose.Schema({
   operationId: String, revision: Number, categories: { type: [String], default: undefined },

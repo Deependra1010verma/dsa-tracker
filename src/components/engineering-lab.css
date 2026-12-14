@@ -1,0 +1,275 @@
+.elab {
+  max-width: 65rem;
+  margin: 1.25rem auto 4rem;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.elab nav,
+.el-row,
+.el-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem 1.1rem;
+  flex-wrap: wrap;
+}
+.elab a,
+.elab summary {
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.elab summary {
+  min-height: 2.1rem;
+}
+.elab :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.elab :is(header, article, fieldset) {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 1rem;
+  padding: clamp(1rem, 2.3vw, 1.6rem);
+  margin: 1.15rem 0;
+  min-width: 0;
+}
+.elab .el-lead,
+.elab .el-review {
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+  border-top: 3px solid var(--accent);
+}
+.elab h2 {
+  font:
+    500 clamp(2.1rem, 4.2vw, 3.2rem)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0.55rem 0;
+}
+.elab h3 {
+  font:
+    500 1.65rem/1.2 Georgia,
+    serif;
+  letter-spacing: -0.015em;
+  margin: 0.75rem 0;
+}
+.elab h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.elab h3 a:hover {
+  text-decoration: underline;
+}
+.elab h4 {
+  font-size: 1.1rem;
+  margin: 1.4rem 0 0.15rem;
+}
+.elab p {
+  margin: 0.45rem 0 1rem;
+  max-width: 76ch;
+}
+.elab small {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+.el-row span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.el-row {
+  justify-content: flex-start;
+}
+.el-grid .el-row:first-child {
+  justify-content: space-between;
+}
+.el-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.el-grid > article {
+  margin: 0;
+}
+.elab pre {
+  background: #142339;
+  color: #e0efff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  font:
+    0.93rem/1.65 ui-monospace,
+    monospace;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  margin: 0.7rem 0;
+}
+.elab details {
+  margin: 0.85rem 0;
+}
+.elab label {
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.93rem;
+}
+.elab :is(select, input, textarea, button) {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 0.6rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  padding: 0.55rem 0.75rem;
+  max-width: 100%;
+}
+.elab :is(select, input, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.elab textarea {
+  resize: vertical;
+}
+.elab textarea::placeholder,
+.elab input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.elab button {
+  cursor: pointer;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.elab .el-primary {
+  background: #135d4b;
+  color: white;
+  transition: none;
+}
+.elab button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.el-filters {
+  align-items: end;
+  gap: 0.65rem;
+}
+.el-filters label {
+  flex: 1 1 8rem;
+}
+.el-filters label:nth-child(2) {
+  flex: 1.3 1 11rem;
+}
+.el-form {
+  display: grid;
+  gap: 0.95rem;
+}
+.el-form legend,
+.el-link {
+  font-weight: 650;
+}
+.el-form .el-grid {
+  margin: 0;
+}
+.el-note {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.elab [role="status"] {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+@media (max-width: 780px) {
+  .el-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .elab pre {
+    font-size: 0.86rem;
+    padding: 0.8rem;
+  }
+  .elab .el-form {
+    padding: 0.9rem;
+  }
+  .elab fieldset {
+    margin-inline: 0;
+  }
+  .elab legend {
+    max-width: 100%;
+  }
+  .elab article .el-form {
+    padding: 0;
+    border: 0;
+  }
+  .el-filters label {
+    flex: 1 1 9rem;
+  }
+}
+.el-experiment {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: 0.7rem;
+  background: var(--panel);
+  margin: 1rem 0;
+}
+.el-experiment h4 {
+  margin-top: 0;
+}
+.el-experiment .el-grid {
+  margin-bottom: 0;
+}
+.el-experiment .el-grid div {
+  padding: 0.8rem;
+  border-left: 3px solid var(--muted);
+}
+.el-experiment .el-grid div:last-child {
+  border-color: var(--accent);
+}
+.el-experiment strong {
+  display: block;
+  font-size: 1.18rem;
+}
+.el-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.9rem;
+}
+.el-track button {
+  font-size: 0.9rem;
+}
+.el-track button[aria-pressed="true"] {
+  background: #135d4b;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+.el-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  padding: 0;
+  gap: 0.8rem;
+  list-style: none;
+}
+.el-lanes li {
+  border-top: 2px solid var(--accent);
+  padding: 0.75rem;
+  background: var(--panel);
+}
+.el-practice summary {
+  font-weight: 600;
+}

@@ -3,6 +3,7 @@ import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import type { Block, Round, ScheduleChange, State, Values } from "../../api/career/contract";
 import type { Card, Session } from "../../api/tutor/contract";
 export type View = Omit<State, "rounds"> & {
+  studioUsage:{changes:number;bytes:number};
   scheduleHistory: Record<string, ScheduleChange[]>;
   native: {
     id: string;

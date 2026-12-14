@@ -1,3 +1,4 @@
+import {isLab} from "../engineering/contract.js";
 import { mixedRef } from "../dsaChallenge/mixed.js";
 import { isPilotRef, delay, type Pilot } from "./javaPilot.js";
 import { caseFile } from "./javaFeedback.js";
@@ -35,6 +36,7 @@ export const TheoryProgress = model<Progress>(
       visual: Schema.Types.Mixed,
       pilot: Schema.Types.Mixed,
       mixed: Schema.Types.Mixed,
+      lab: Schema.Types.Mixed,
     },
     { versionKey: false, minimize: false, collection: "theoryprogress" },
   ),
@@ -48,7 +50,7 @@ export function applyProgress(
   input: Write,
   now: Date,
 ) {
-  if(ref===mixedRef)return null;
+  if(isLab(ref)||ref===mixedRef)return null;
   const fingerprint = checksum(input);
   if (current?.revision === input.operation) {
     // Pre-4G operations hashed the exact wire serialization.
@@ -127,7 +129,7 @@ export function theoryRoutes(memory: () => boolean) {
       ? [...memoryTheory.values()]
       : (await TheoryProgress.find().lean()).map(withTheoryMaps);
     response.json({
-      records:records.filter(r=>r._id!==mixedRef),
+      records:records.filter(r=>!isLab(r._id)&&r._id!==mixedRef),
       suggestion: recommendTheory(records, Date.now()),
     });
   });

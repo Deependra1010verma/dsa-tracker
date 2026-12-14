@@ -1,3 +1,4 @@
+import { usage } from "./studioDomain.js";
 import { Router } from "express";
 import { bank, check, replay } from "./domain.js";
 import { Career, memoryCareer } from "./model.js";
@@ -39,6 +40,7 @@ export function propose(
   existing: Session[],
   subjectOverride = "",
   split = false,
+  task = "",
 ) {
   const a = s.availability,
     date = localDate(now, a.zone);
@@ -52,7 +54,7 @@ export function propose(
         : context in contexts
           ? (context as Settings["context"])
           : "focused";
-  const priority = s.items.find((i) => i.kind === "profile")?.values.Priority;
+  const priority = s.items.find((i) => !i.archived && i.kind === "profile")?.values.Priority;
   const base: Settings = {
     ...defaults,
     context: ctx,
@@ -98,17 +100,18 @@ export function propose(
       if (budget < 5 || blocks.length === 7) break;
       const minutes = Math.min(
         g.minutes,
+        ctx==="projects"?15:240,
         split && budget >= 10 && index === 0 && gaps.length > 1
           ? Math.ceil(budget / 2)
           : budget,
       );
       const settings = { ...base, minutes };
-      const candidates = recommend(input, settings, now, a.zone, existing, [
-        ...reserved,
+      const candidates = recommend({...input,career:s,scheduledDay:day}, settings, now, a.zone, existing, [
+        ...reserved, ...(ctx==="projects"&&task?[task]:[]),
       ]).cards;
       for (const c of candidates) if (reserved.has(c.key)) seen.add(c.target);
       const all = candidates.filter(
-        (c) => !reserved.has(c.key) && !seen.has(c.target),
+        (c) => (!task || ctx!=="projects" || task===c.key) && !reserved.has(c.key) && !seen.has(c.target),
       );
       const chosen = fillPlan(all, minutes, ctx === "mixed");
       if (!chosen.length) continue;
@@ -309,25 +312,22 @@ export function careerRoutes(
     const last = history
       .slice()
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-    const priority = s.items.find((i) => i.kind === "profile")?.values.Priority;
-    const settings = active?.settings ?? {
-      ...(last?.settings ?? {...defaults,minutes:input.preferences?.sessionSize==="short"?10:20}),
-      ...(priority && Object.hasOwn(subjects, priority)
-        ? { subject: priority as Settings["subject"] }
-        : {}),
+    const settings = active?.settings ?? last?.settings ?? {
+      ...defaults, minutes:input.preferences?.sessionSize==="short"?10:20,
     };
     const { cards } = recommend(
-      input,
+      {...input,career:s},
       settings,
       now,
       res.locals.studyTimeZone,
       history,
       active?.items.map((i) => i.key),
+      active,
     );
     const item = active?.items.find((i) => i.state === "pending");
-    const next = active ? cards.find((c) => c.key === item?.key) : cards[0];
+    const next = active ? cards.find((c) => c.key === item?.key) : fillPlan(cards,settings.minutes,settings.context==="mixed")[0];
     const dates = s.items
-      .filter((i) => !i.archived)
+      .filter((i) => !i.archived && (i.kind!=="application"||!["Rejected","Withdrawn","Offer"].includes(i.values.Status)))
       .flatMap((i) =>
         [
           ["Interview", i.values["Interview date"]],
@@ -468,6 +468,7 @@ export function careerRoutes(
         ).length,
       })),
       rounds: roundViews,
+      studioUsage:usage(j),
       scheduleHistory: scheduleHistory(j),
       capacity: {
         events: j.events.length,
@@ -521,6 +522,7 @@ export function careerRoutes(
         h,
         String(subject ?? ""),
         req.query.split === "1",
+        String(req.query.task ?? ""),
       ),
       revision: j.events.length,
     });
@@ -654,12 +656,12 @@ export function careerRoutes(
             "Daily budget exceeded.",
           );
           const candidates = recommend(
-            e,
+            {...e,career:s,scheduledDay:localDate(new Date(b.start),s.availability.zone)},
             b.settings,
             new Date(),
             s.availability.zone,
             [],
-            [...keys],
+            [...keys,...(b.settings.context==="projects"?b.keys:[])],
           ).cards;
           for (const c of candidates)
             if (keys.has(c.key)) targets.add(c.target);

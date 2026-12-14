@@ -3,7 +3,10 @@ import type { InterviewContent } from "../interview/contract.js";
 
 export const contexts = {
   focused: "Focused learning",
+  engineering: "Software engineering lab",
+  projects:"Project Studio",
   light: "Low-energy revision",
+  revision: "Revision first",
   interview: "Interview preparation",
   dsa: "DSA practice",
   backend: "Backend engineering",
@@ -81,12 +84,22 @@ export function validSettings(v: unknown): v is Settings {
   );
 }
 export type Destination =
-  | { kind:"mixed"; review?:number }
+  | {kind:"project";project:string;stage:string}
+  | { kind: "engineering"; id: string; stage: "initial" | "return" }
+  | { kind: "knowledge"; id: string }
+  | { kind: "mixed"; review?: number }
   | { kind: "problem" | "challenge"; id: string }
   | { kind: "java"; ref: LearningReference; section: "Practice" | "Review" }
   | { kind: "theory"; hash: string }
-  | { kind: "interview"; ref: InterviewContent; session?: string };
+  | { kind: "question"; question: string; round?: string }
+  | {
+      kind: "interview";
+      ref: InterviewContent;
+      session?: string;
+      timer?: number;
+    };
 export type Card = {
+  knowledge?: string;
   key: string;
   target: string;
   title: string;
@@ -139,7 +152,15 @@ export type Change = {
   operation: string;
   expected: number;
   action:
-    "start" | "pause" | "resume" | "end" | "done" | "skip" | "replace" | "up";
+    | "adjust"
+    | "start"
+    | "pause"
+    | "resume"
+    | "end"
+    | "done"
+    | "skip"
+    | "replace"
+    | "up";
   session: string;
   key?: string;
   replacement?: string;
@@ -161,6 +182,26 @@ export type Today = {
   interviewSubmissions: number;
 };
 export type TutorView = {
+  guidance: {
+    deadline?: { source: string; date: string; days: number };
+    gap?: number;
+    target: Settings["subject"];
+    source: string;
+  };
+  week: {
+    goal?: number;
+    count: number;
+    zone?: string;
+    days: { date: string; reserved: number; available: number }[];
+  };
+  signals: {
+    solved: number;
+    flagged: number;
+    reports: number;
+    verified: number;
+    fixed: number;
+    experiments: number;
+  };
   upcoming: { title: string; due: string }[];
   matches: Record<
     string,
@@ -188,14 +229,49 @@ export function fillPlan(
     const fits = cards.filter(
       (c) =>
         !used.has(c.target) &&
+        !(
+          c.domain === "interview" && plan.some((p) => p.domain === "interview")
+        ) &&
         !excluded.includes(c.key) &&
         c.minutes <= minutes,
     );
+    // Reserve space for another domain when a shorter option is available.
+    const fresh = fits.filter((c) => !plan.some((p) => p.domain === c.domain));
+    const alternatives = mixed && fresh.length ? fresh : fits;
+    const core = ["dsa", "theory", "interview"].filter(
+      (d) => !plan.some((p) => p.domain === d),
+    );
+    // Keep the highest ranked feasible path through all three practice areas.
+    const balanced =
+      mixed && core.length
+        ? alternatives.find(
+            (c) =>
+              core.includes(c.domain) &&
+              core
+                .filter((d) => d !== c.domain)
+                .reduce(
+                  (sum, d) =>
+                    sum +
+                    Math.min(
+                      ...fits
+                        .filter((f) => f.domain === d && f.target !== c.target)
+                        .map((f) => f.minutes),
+                    ),
+                  c.minutes,
+                ) <= minutes,
+          )
+        : undefined;
     const next =
-      mixed && plan.length
-        ? (fits.find((c) => !plan.some((p) => p.domain === c.domain)) ??
-          fits[0])
-        : fits[0];
+      balanced ??
+      (mixed && plan.length < 2
+        ? (alternatives.find((c) =>
+            fresh.some(
+              (other) =>
+                other.domain !== c.domain &&
+                other.minutes + c.minutes <= minutes,
+            ),
+          ) ?? alternatives[0])
+        : alternatives[0]);
     if (!next) break;
     plan.push(next);
     used.add(next.target);

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lending desk · Offline exercise</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      padding: 0 1rem;
+      max-width: 38rem;
+      color: #18364a;
+      background: #f1f6f8;
+      font: 1rem/1.55 system-ui;
+    }
+    main {
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid #bfced5;
+      border-radius: 1rem;
+      background: white;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      padding: 0.65rem;
+      border: 1px solid #617988;
+      border-radius: 0.4rem;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin: 0.4rem 0;
+    }
+    button {
+      background: #125956;
+      color: white;
+      margin: 0.5rem 0;
+    }
+    :focus-visible {
+      outline: 3px solid #945400;
+      outline-offset: 3px;
+    }
+    #error {
+      color: #982520;
+    }
+    output {
+      display: block;
+      padding: 1rem;
+      background: #e2f3ee;
+    }
+  </style>
+  <main>
+    <strong>Offline simulation · Fictional loans</strong>
+    <h1>Lending desk</h1>
+    <label for="mode">Next reply</label>
+    <select id="mode">
+      <option value="ok">Deliver</option>
+      <option value="lost">Drop after commit</option>
+      <option value="late">Timeout and hold</option>
+    </select>
+    <form novalidate>
+      <label for="book">Book number</label>
+      <input
+        id="book"
+        required
+        inputmode="numeric"
+        aria-describedby="help error"
+      />
+      <small id="help"
+        >Use 1–999. Changing the book starts a separate loan. An earlier request
+        may already have succeeded.</small
+      >
+      <div id="error" role="alert"></div>
+      <button>Borrow</button>
+    </form>
+    <button id="release" hidden>Deliver held replies</button>
+    <output role="status">Ready</output>
+    <h2>Simulated server ledger</h2>
+    <ol></ol>
+    <p>
+      Reload to reset. Compare <a href="?broken">broken mode</a> with the
+      <a href="?fixed">repair</a>.
+    </p>
+  </main>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const field = $("#book"),
+      mode = $("#mode"),
+      statusLine = $("output"),
+      release = $("#release");
+    const broken = location.search === "?broken";
+    $("strong").textContent += broken ? " · Broken" : " · Repaired";
+    const receipts = new Map(),
+      held = [];
+    let serial = 0,
+      latest = 0,
+      pending;
+    function commit(command) {
+      const { key, book } = command;
+      if (!receipts.has(key)) {
+        receipts.set(key, book);
+        const item = document.createElement("li");
+        item.textContent = "K" + key + " · Book " + book;
+        $("ol").append(item);
+      }
+      if (receipts.get(key) !== book) throw Error("Conflicting request");
+    }
+    release.onclick = () => {
+      held.splice(0).forEach((f) => f());
+      release.hidden = true;
+    };
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      const book = field.value.trim();
+      if (!/^[1-9][0-9]{0,2}$/.test(book)) {
+        $("#error").textContent =
+          "Enter a whole number from 1 to 999 without leading zeros.";
+        field.setAttribute("aria-invalid", "true");
+        field.focus();
+        return;
+      }
+      $("#error").textContent = "";
+      field.removeAttribute("aria-invalid");
+      const cmd =
+        !broken && pending?.book === book ? pending : { key: ++serial, book };
+      pending = cmd;
+      const attempt = ++latest;
+      const outcome = mode.value;
+      mode.value = "ok";
+      commit(cmd);
+      const receipt = () => {
+        if (!broken && attempt !== latest) return;
+        pending = undefined;
+        statusLine.textContent = "Confirmed book " + book;
+      };
+      if (outcome === "ok") receipt();
+      else {
+        statusLine.textContent =
+          "Uncertain receipt for " + book + ". Submit the same book to retry.";
+        if (outcome === "late") {
+          held.push(receipt);
+          release.hidden = false;
+        }
+      }
+      requestAnimationFrame(() =>
+        performance.measure("submit to frame " + attempt, {
+          start: e.timeStamp,
+        }),
+      );
+    };
+  </script>
+</html>

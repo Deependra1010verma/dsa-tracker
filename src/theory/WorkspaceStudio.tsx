@@ -1,3 +1,4 @@
+import {isLab} from "../api/engineering/contract";
 import {mixedRef} from "../api/dsaChallenge/mixed";
 import { isPilotRef } from "../api/theory/javaPilot";
 import {SubjectShelf} from "./CasePreview";
@@ -883,7 +884,7 @@ export default function WorkspaceStudio({
                 <button
                   className="secondary-btn"
                   onClick={() =>
-                    suggestion.task && suggestion.episode!==mixedRef && !isPilotRef(suggestion.episode) && suggestion.episode !== ticketRef
+                    suggestion.task && !isLab(suggestion.episode) && suggestion.episode!==mixedRef && !isPilotRef(suggestion.episode) && suggestion.episode !== ticketRef
                       ? openRevision(suggestion.task, suggestion.episode)
                       : openEpisode(
                           collection.find(

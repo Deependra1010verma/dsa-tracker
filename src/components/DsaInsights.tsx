@@ -1,3 +1,4 @@
+import { PatternGuide } from "./PatternGuide";
 import { MixedReminder } from "./MixedReminder";
 import { useEffect, useRef, useState } from "react";
 import type { DsaSnapshot } from "../api/dsaChallenge/insights";
@@ -76,6 +77,12 @@ function FamilyProblems({
                         ? " + " + m.info.secondary.join(", ")
                         : ""}
                     </summary>
+                    {m.info.identity && (
+                      <p>
+                        <strong>Check the destination</strong> ·{" "}
+                        {m.info.identity}
+                      </p>
+                    )}
                     {m.info.primary && (
                       <small>
                         Suggested foundation · {m.info.prerequisites.join(", ")}
@@ -90,6 +97,10 @@ function FamilyProblems({
                     {m.info.constraint && (
                       <p>Condition · {m.info.constraint}</p>
                     )}
+                    {m.info.complexity && <p>{m.info.complexity}</p>}
+                    <small>
+                      {m.info.evidence} · {m.info.uncertainty}
+                    </small>
                     {m.info.structure && <p>Structure · {m.info.structure}</p>}
                     {m.info.alternative && (
                       <p>Alternative · {m.info.alternative}</p>
@@ -213,9 +224,9 @@ export function DsaInsights({
             ))}
           </div>
           <small>
-            {snapshot.uniqueLinks} distinct provider addresses · Enhanced
-            logging on 16 curriculum placements · 10 linked challenge packs
-            and 3 mixed practice packs. ¹Distinct occurrences with a learner report. A problem can
+            {snapshot.uniqueLinks} distinct provider addresses · Quick log on
+            each placement · 10 contextual challenges and 23 mixed practice
+            families. ¹Distinct occurrences with a learner report. A problem can
             appear in both groups.
           </small>
           {!target && (
@@ -249,9 +260,9 @@ export function DsaInsights({
             <summary>Recognition, retention and confidence</summary>
             <MixedReminder summary />
             <p>
-              {snapshot.recognized} independent pattern checks passed ·{" "}
+              {snapshot.recognized} unassisted contextual checks passed ·{" "}
               {snapshot.delayed} qualifying delayed recalls ·{" "}
-              {snapshot.transferred} fresh transfer checks passed.
+              {snapshot.transferred} linked transfer checks passed.
             </p>
             <dl className="dsa-totals">
               {Object.entries(ratings).map(([key, label]) => (
@@ -318,6 +329,7 @@ export function DsaInsights({
                       ? p.practiced + " practiced"
                       : "No recorded practice"}
                   </small>
+                  <PatternGuide family={p.name} onOpen={onOpen} />
                   {p.occurrences > 0 && (
                     <FamilyProblems name={p.name} onOpen={onOpen} />
                   )}

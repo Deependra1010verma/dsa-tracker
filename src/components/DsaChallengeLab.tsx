@@ -9,10 +9,10 @@ const route = (problemId: string) => "/api/problems/" + encodeURIComponent(probl
 const message = (cause: unknown) => cause instanceof Error ? cause.message : "The workspace could not confirm this action.";
 const labels = {
   insufficient: "Insufficient evidence", developing: "Building evidence", "needs-practice": "Needs targeted practice",
-  demonstrated: "Meets pilot requirements",
+  demonstrated: "Meets contextual pilot requirements",
 };
 const guidance = {
-  reattempt: "Independent reattempt", revision: "Targeted revision", blind: "Blind pattern exercise",
+  reattempt: "Independent reattempt", revision: "Targeted revision", blind: "Contextual pattern exercise",
   transfer: "Transfer exercise", maintain: "Scheduled recall",
 };
 
@@ -207,7 +207,7 @@ function ChallengeSessionView({ location, view, refresh, onUpdate }: {
   const blocked = busy || !!draft?.pending || stale;
   const label = (choice: string, choices: readonly { id: string; label: string }[]) => choices.find(({ id }) => id === choice)?.label;
   return <section className="java-panel" aria-label="Active DSA challenge">
-    <h3 ref={heading} tabIndex={-1}>{stage === "blind" ? "Blind pattern check" : stage === "ready" ? "Pattern feedback" :
+    <h3 ref={heading} tabIndex={-1}>{stage === "blind" ? "Contextual pattern check" : stage === "ready" ? "Pattern feedback" :
       stage === "transfer" ? "Transfer exercise" : "Challenge results"}</h3>
     {view.practiceOnly && <p>This replay uses a pack whose solution was already shown. It is practice evidence.</p>}
     {view.blind.answer && <details open={stage === "ready" || stage === "complete"}>
@@ -249,7 +249,7 @@ function ChallengeSessionView({ location, view, refresh, onUpdate }: {
       </div>
     </>}
     {transfer?.answer && <p>{transfer.answer.correct ? "Transfer check correct." : "Transfer check incorrect."}
-      {" "}{transfer.answer.heldOut ? "Held-out objective evidence." : "Practice evidence."}</p>}
+      {" "}{transfer.answer.heldOut ? "Held-out objective evidence. This variant still follows a named problem." : "Practice evidence."}</p>}
     {transfer?.answer?.assisted && <p>The transfer used a hint or an exposed solution.</p>}
     {transfer?.answer?.reasoning && <p className="attempt-reflection">Your reasoning · {transfer.answer.reasoning}</p>}
     {transfer?.solution && <details>

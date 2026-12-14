@@ -1,7 +1,8 @@
+import { PatternGuide } from "./PatternGuide";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../utils/storageUtils";
 import { draftSlot, readLocal, writeLocal } from "../utils/drafts";
-import type { Round, Work } from "../api/dsaChallenge/mixed";
+import type { Round, Work, Action } from "../api/dsaChallenge/mixed";
 import "./mixed-practice.css";
 
 const base = "/api/dsa-evidence/mixed";
@@ -13,7 +14,11 @@ const blank: Draft = {
   confident: false,
   assisted: false,
 };
-export default function MixedPractice() {
+export default function MixedPractice({
+  onOpen,
+}: {
+  onOpen?: (id: string) => void;
+}) {
   const [page, set] = useState<Round>();
   const [busy, lock] = useState(false);
   const [error, fail] = useState("");
@@ -27,7 +32,9 @@ export default function MixedPractice() {
   }
   useEffect(() => {
     const controller = new AbortController();
-    const reviewIndex = /^#dsa\/mixed\?review=([0-8])$/.exec(location.hash);
+    const reviewIndex = /^#dsa\/mixed\?review=([0-9]{1,2})$/.exec(
+      location.hash,
+    );
     api<Round>(base + (reviewIndex ? "?review=" + reviewIndex[1] : ""), {
       signal: controller.signal,
     })
@@ -64,7 +71,7 @@ export default function MixedPractice() {
       lock(false);
     }
   }
-  async function save(action: "start" | Work | number) {
+  async function save(action: Action) {
     if (!page || busy) return;
     lock(true);
     fail("");
@@ -77,6 +84,15 @@ export default function MixedPractice() {
           action,
         }),
       });
+      if (typeof action === "object" && "review" in action)
+        writeLocal(retrySlot);
+      if (
+        action === "hint" ||
+        (typeof action === "object" && "review" in action)
+      ) {
+        const resume = readLocal<Draft>(slot(page.revision));
+        if (resume) writeLocal(slot(next.revision), resume);
+      }
       writeLocal(slot(page.revision));
       display(next);
     } catch (e) {
@@ -88,6 +104,23 @@ export default function MixedPractice() {
     }
   }
   const review = page?.feedback;
+  const retrySlot = draftSlot(
+    "mixed-retry/" + page?.saved?.at + "/" + page?.reviewIndex,
+  );
+  const [retry, setRetry] = useState({ reasoning: "", output: "" });
+  useEffect(() => {
+    setRetry(
+      readLocal<{ reasoning: string; output: string }>(retrySlot) ?? {
+        reasoning: "",
+        output: "",
+      },
+    );
+  }, [page, retrySlot]);
+  function revise(delta: Partial<typeof retry>) {
+    const value = { ...retry, ...delta };
+    setRetry(value);
+    warn(!writeLocal(retrySlot, value));
+  }
   return (
     <main className="mixed-practice">
       <nav>
@@ -101,7 +134,8 @@ export default function MixedPractice() {
         </h1>
         {page && (
           <p>
-            {page.completed} of 9 checked · Your first response is preserved
+            {page.completed} of {page.total ?? 9} checked · Your first response
+            is preserved
           </p>
         )}
       </header>
@@ -120,8 +154,9 @@ export default function MixedPractice() {
             after seven days.
           </p>
           <p>
-            Three cases per round. Pause after any case. These checks keep their
-            own history and leave your problem status and revision dates alone.
+            Start with nine cases, or choose the full rotation. Pause after any
+            case. These checks keep their own history and leave your problem
+            status and revision dates alone.
           </p>
           <button
             disabled={busy}
@@ -132,6 +167,29 @@ export default function MixedPractice() {
           </button>
         </>
       )}
+      {page &&
+        !page.total &&
+        (page.stage === "start" ||
+          page.stage === "waiting" ||
+          page.stage === "finished" ||
+          page.stage === "review") && (
+          <div className="rotation-invite">
+            <strong>Full rotation · 69 cases</strong>
+            <p>
+              Work one case at a time. Earlier answers carry over. Independent
+              matches bring changed constraints sooner. Help or a miss leaves
+              more room for fundamentals. A fresh check becomes eligible a week
+              after each transfer.
+            </p>
+            <button
+              className="secondary-btn"
+              disabled={busy}
+              onClick={() => save("expand")}
+            >
+              Open full rotation
+            </button>
+          </div>
+        )}
       {page?.prompt && <p className="mixed-prompt">{page.prompt}</p>}
       {page?.stage === "predict" && (
         <form
@@ -205,8 +263,10 @@ export default function MixedPractice() {
         <details open={page.stage === "compare"}>
           <summary>
             Saved first response ·{" "}
-            {page.saved.assisted ? "Assisted" : "No help reported"} ·{" "}
-            {page.saved.confident ? "Confident" : "Uncertain"}
+            {page.saved.assisted || page.saved.hintAt
+              ? "Assisted"
+              : "No help reported"}{" "}
+            · {page.saved.confident ? "Confident" : "Uncertain"}
           </summary>
           <p>
             {page.saved.output} · {page.saved.reasoning}
@@ -218,6 +278,13 @@ export default function MixedPractice() {
           <legend>
             Choose one approach that works across the stated limits
           </legend>
+          {page.hint ? (
+            <p role="status">Assisted check · {page.hint}</p>
+          ) : (
+            <button type="button" onClick={() => save("hint")}>
+              Get a hint · marks this check assisted
+            </button>
+          )}
           {page.choices.map((choice, i) => (
             <label key={i}>
               <input
@@ -272,6 +339,73 @@ export default function MixedPractice() {
             Only the integer and the selected approach were checked. Compare
             your written reasoning yourself.
           </p>
+          <PatternGuide
+            key={review.family}
+            family={review.family}
+            onOpen={onOpen}
+          />
+          <details key={page.revision}>
+            <summary>Reflect or retry after feedback</summary>
+            <p>
+              Retries are exposed practice. The original grade stays fixed. Save
+              confidence alone or include a revised result and explanation.
+            </p>
+            {page.saved?.after?.map((a, i) => (
+              <p key={i}>
+                Follow-up {i + 1} · {a.confident ? "Confident" : "Uncertain"}{" "}
+                {a.output !== undefined && (
+                  <>
+                    · {a.output} ·{" "}
+                    {a.output === review.expected ? "Matched" : "Revisit"} ·{" "}
+                    {a.reasoning}
+                  </>
+                )}
+              </p>
+            ))}
+            {(page.saved?.after?.length ?? 0) < 5 && (
+              <fieldset disabled={busy}>
+                <legend>After feedback</legend>
+                <label>
+                  Revised integer
+                  <input
+                    type="text"
+                    value={retry.output}
+                    onChange={(e) => revise({ output: e.target.value })}
+                  />
+                </label>
+                <label>
+                  What changed?
+                  <textarea
+                    value={retry.reasoning}
+                    maxLength={1600}
+                    onChange={(e) => revise({ reasoning: e.target.value })}
+                  />
+                </label>
+                {volatile && (
+                  <p>Keep this tab open. Draft storage is unavailable.</p>
+                )}
+                {[true, false].map((confident) => (
+                  <button
+                    key={String(confident)}
+                    disabled={
+                      !!(retry.reasoning || retry.output) &&
+                      (!retry.reasoning.trim() ||
+                        !/^-?(0|[1-9][0-9]{0,8})$/.test(retry.output))
+                    }
+                    onClick={() =>
+                      save({
+                        review: page.reviewIndex!,
+                        confident,
+                        ...(retry.output ? retry : {}),
+                      })
+                    }
+                  >
+                    {confident ? "Save confident" : "Save uncertain"}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+          </details>
           <button
             className="primary-btn"
             disabled={busy}

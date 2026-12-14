@@ -27,7 +27,8 @@ await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 import { mkdir } from "node:fs/promises";
 const { memoryTheory } = await import("../dist/api/theory/progress.js");
-const { cases } = await import("../dist/api/dsaChallenge/mixedFeedback.js");
+const { cases, allCases } =
+  await import("../dist/api/dsaChallenge/mixedFeedback.js");
 const browser = await chromium.launch({ channel: "chrome" });
 const path = process.env.DSA_MIXED_SHOTS;
 if (path) await mkdir(path, { recursive: true });
@@ -71,11 +72,20 @@ try {
           name + " " + JSON.stringify(violations),
         );
       }
-      if (name && path)
+      if (name && path) {
+        const viewport = p.viewportSize();
+        const height = Math.ceil((await root.boundingBox()).height) + 240;
+        if (height > viewport.height)
+          await p.setViewportSize({ ...viewport, height });
+        await root.evaluate((e) =>
+          e.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
         await root.screenshot({
           path: path + "/" + name + "-" + width + ".png",
           animations: "disabled",
         });
+        if (height > viewport.height) await p.setViewportSize(viewport);
+      }
     }
     await p.goto(base + "/#dsa");
     await p.getByLabel("Username").fill("dsa-evidence-browser");
@@ -214,11 +224,17 @@ try {
         await check(".mixed-practice");
         await lab.getByRole("link", { name: "Study Tutor" }).click();
         await p.getByLabel("Find an activity").selectOption("practice");
-        await p.locator(".tutor-next h2").getByText("Review your last prediction").waitFor();
+        await p
+          .locator(".tutor-next h2")
+          .getByText("Review your last prediction")
+          .waitFor();
         await button("Open activity only").click();
         await p.waitForURL("**/#dsa/mixed?review=0");
         await button("Continue round").waitFor();
-        assert.match(await lab.locator("h2").innerText(), /Revisit the approach/);
+        assert.match(
+          await lab.locator("h2").innerText(),
+          /Revisit the approach/,
+        );
       }
       await button("Continue round").click();
     }
@@ -234,6 +250,189 @@ try {
     console.log(
       width,
       "map, neutral entry, draft, failure, all 9 checks, retry, delayed gate and review passed",
+    );
+    // Continue the old account without discarding the original nine answers.
+    await p.goto(base + "/#dsa/mixed");
+    await button("Open full rotation").click();
+    await predict.waitFor();
+    const mixedURL = base + "/api/dsa-evidence/mixed";
+    const firstRotation = await (await p.request.get(mixedURL)).json();
+    assert.equal(firstRotation.total, 69);
+    assert.equal(firstRotation.completed, 9);
+    assert.deepEqual(Object.keys(firstRotation).sort(), [
+      "completed",
+      "phase",
+      "prompt",
+      "revision",
+      "stage",
+      "total",
+    ]);
+    assert.equal(
+      await p.locator("aside,select,input[type=radio],.pattern-guide").count(),
+      0,
+    );
+    assert.equal((await p.request.get(mixedURL + "?review=9")).status(), 404);
+    await plan.fill("Commit the first plan before exposing the guided step.");
+    await lab.getByLabel("Integer result").fill("0");
+    await predict.click();
+    await button("Get a hint · marks this check assisted").click();
+    await lab.getByText(/Assisted check/).waitFor();
+    await p.reload();
+    await lab.getByText(/Assisted check/).waitFor();
+    await lab.getByRole("radio").first().check();
+    await button("Check approach").click();
+    const reflect = lab.getByText("Reflect or retry after feedback");
+    await reflect.click();
+    await lab.getByLabel("Revised integer").fill("1");
+    await lab
+      .getByLabel("What changed?")
+      .fill("I revised the trace after the comparison.");
+    await button("Save uncertain").click();
+    await lab.getByText(/Follow-up 1/).waitFor({ state: "attached" });
+    await reflect.click();
+    await lab.getByText(/Follow-up 1/).waitFor();
+    await check(".mixed-practice");
+    await lab.getByText(/Guided practice ·/).click();
+    await lab.getByText("Trace the example").click();
+    await button("Continue round").click();
+    await predict.waitFor();
+    let view = await (await p.request.get(mixedURL)).json();
+    const post = async (action) => {
+      const response = await p.request.post(mixedURL, {
+        data: { revision: view.revision, operation: randomUUID(), action },
+      });
+      assert.equal(response.status(), 200);
+      view = await response.json();
+    };
+    // Fast-forward submissions through the same authenticated HTTP routes.
+    for (let i = 10; i < 69; i++) {
+      if (view.stage === "waiting") {
+        assert.equal(i, 49);
+        await p.reload();
+        await lab.getByText(/Next round opens/).waitFor();
+        await check(".mixed-practice", "rotation");
+        const record = memoryTheory.get("dsa.mixed@1");
+        for (const e of record.mixed.entries) {
+          for (const key of ["at", "checkedAt", "hintAt"])
+            if (e[key])
+              e[key] = new Date(
+                Date.parse(e[key]) - 8 * 86400000,
+              ).toISOString();
+          for (const a of e.after ?? [])
+            a.at = new Date(Date.parse(a.at) - 8 * 86400000).toISOString();
+        }
+        await p.goto(base + "/#revision");
+        await p
+          .getByRole("link", { name: "Open delayed mixed practice" })
+          .click();
+        await predict.waitFor();
+        view = await (await p.request.get(mixedURL)).json();
+      }
+      assert.equal(view.stage, "predict");
+      const item = allCases.find((q) => q.prompt === view.prompt);
+      await post({
+        output: item.expected,
+        reasoning: "Synthetic plan before choices",
+        assisted: false,
+        confident: false,
+      });
+      assert.equal(view.stage, "compare");
+      assert.ok(!view.feedback);
+      await post(item.valid[0]);
+      assert.ok(view.feedback.result && view.feedback.approach);
+      view = await (await p.request.get(mixedURL)).json();
+    }
+    assert.equal(view.stage, "finished");
+    const preserved = await (
+      await p.request.get(mixedURL + "?review=9")
+    ).json();
+    assert.ok(
+      preserved.saved.hintAt && preserved.saved.after[0].confident === false,
+    );
+    await p.goto(base + "/#dsa");
+    await map.click();
+    const guides = p.locator(".dsa-map .pattern-guide");
+    assert.equal(await guides.count(), 23);
+    const guide = guides.filter({
+      hasText: "Guided practice · Arrays and hashing",
+    });
+    await guide.locator("summary").first().click();
+    await guide.getByText("Trace the example").click();
+    await guide.getByRole("button").first().waitFor();
+    await check(".dsa-map .pattern-guide[open]", "guided");
+    await guide
+      .getByRole("button")
+      .nth(width === 390 ? 1 : 0)
+      .click();
+    await button("Quick log").waitFor();
+    await p
+      .context()
+      .route(/^https:\/\/(www\.)?(leetcode.com|geeksforgeeks.org)\//, (r) =>
+        r.fulfill({ status: 200, body: "Local external exercise fixture" }),
+      );
+    const popup = p.waitForEvent("popup");
+    await button("Practice").click();
+    const external = await popup;
+    await external.waitForLoadState();
+    assert.match(external.url(), /\/problems\//);
+    await external.close();
+    await button("Quick log").click();
+    await p.getByLabel("Outcome", { exact: true }).selectOption("Unsuccessful");
+    await p.getByText("Add optional evidence").click();
+    await p
+      .getByLabel("External verdict (self-reported)")
+      .selectOption("Wrong answer");
+    await p.getByLabel("Attempt confidence").selectOption("Low");
+    const saved = p.waitForResponse(
+      (r) => r.url().endsWith("/attempts") && r.request().method() === "POST",
+    );
+    await button("Record outcome").click();
+    const response = await saved;
+    assert.equal(response.status(), 200);
+    const receipt = (await response.json()).attempt;
+    assert.equal(receipt.report.scope, "external");
+    assert.equal(receipt.report.verdict, "Wrong answer");
+    assert.equal(receipt.mistakeEdits, undefined);
+    await p.getByText(/Attempt history \(/).click();
+    await p
+      .getByText("External verdict (self-reported) · Wrong answer")
+      .waitFor();
+    await p.locator(".attempt-mistakes > summary").waitFor();
+    await check(".practice-strip[aria-label='Practice attempts']", "return");
+    const status = p.waitForResponse(
+      (r) =>
+        r.request().method() === "PATCH" && r.url().includes("/api/problems/"),
+    );
+    await p
+      .getByLabel("Problem status", { exact: true })
+      .selectOption("revisit");
+    const savedProblem = (await (await status).json()).problem;
+    assert.ok(savedProblem.nextRevisionAt);
+    await p.reload();
+    await button("Quick log").waitFor();
+    await p.getByText(/Attempt history \(/).click();
+    await p
+      .getByText("External verdict (self-reported) · Wrong answer")
+      .waitFor();
+    await button("Start attempt").click();
+    await p.getByLabel("Lesson (optional)").fill("Recheck boundary");
+    await button("Add external report").click();
+    await p.getByText("Add optional evidence").click();
+    await p
+      .getByLabel("External verdict (self-reported)")
+      .selectOption("Time limit");
+    const pending = p.waitForResponse(
+      (r) => r.url().endsWith("/attempts") && r.request().method() === "POST",
+    );
+    await button("Record outcome").click();
+    const timed = (await (await pending).json()).attempt;
+    assert.equal(timed.lesson, "Recheck boundary");
+    assert.equal(timed.report.timing, undefined);
+    assert.equal(timed.report.verdict, "Time limit");
+    assert.ok(Date.parse(timed.finishedAt) > Date.parse(timed.startedAt));
+    console.log(
+      width,
+      "expanded round, hint, reflection, 69 via UI + HTTP, delayed return, guide, external stub, manual verdict and schedule passed",
     );
     await p.close();
   }

@@ -58,13 +58,13 @@ export function assessMastery(
   const requirements = [
     { text: "Two reported independent attempts at least 24 hours apart", met: spacedAttempts },
     { text: "Independent scheduled recall at least 24 hours after a qualifying attempt", met: !!delayed.length },
-    { text: "Correct initial pattern choice without a hint", met: !!recognized.length },
-    { text: "Correct held-out transfer check without hints or prior solution exposure", met: !!transferred.length },
+    { text: "Correct initial contextual choice without a hint", met: !!recognized.length },
+    { text: "Correct linked transfer check without hints or prior solution exposure", met: !!transferred.length },
   ];
   const result = (state: MasteryAssessment["state"], next: MasteryAssessment["next"], reason: string): MasteryAssessment =>
     ({ counts, requirements, state, next, reason });
   if (requirements.every(({ met }) => met)) {
-    return result("demonstrated", "maintain", "The current evidence meets all four pilot requirements. Continue with scheduled recall.");
+    return result("demonstrated", "maintain", "The current evidence meets all four contextual pilot requirements. Continue with scheduled recall.");
   }
   if (Number.isFinite(cutoff) && !independentTimes.length) {
     if (cutoff === adverseRecall) return result("needs-practice", "revision", "The latest qualifying recall needed help or was unsuccessful. Trace the core invariant before another attempt.");
@@ -81,8 +81,8 @@ export function assessMastery(
   if (!spacedAttempts) return result("developing", "reattempt", "Record an independent attempt at least 24 hours after the earlier qualifying attempt.");
   if (!delayed.length) return result("developing", "revision", "Use a scheduled recall after the required delay.");
   if (!recognized.length) return result("developing", "blind", checks.some(({ view }) => view.blind.answer)
-    ? "Review the pattern. A fresh blind pack is needed after its explanation has been shown."
-    : "Try a blind pattern check before getting hints or seeing the explanation.");
+    ? "Review the pattern. Try mixed practice for an unseen decision after this explanation."
+    : "Try the contextual check before opening hints or its explanation.");
   return result("developing", "transfer", checks.some(({ view }) => view.transfer?.solution)
     ? "Practice this pack again. A fresh held-out exercise is needed after solution exposure."
     : "Try an unfamiliar application before revealing its solution.");

@@ -23,7 +23,7 @@ export function MixedReminder({ summary = false }: { summary?: boolean }) {
   }, []);
   if (
     !result ||
-    (!summary && (!result.due || result.done === 9)) ||
+    (!summary && (!result.due || result.done === (result.total ?? 9))) ||
     !result.done
   )
     return null;
@@ -37,7 +37,7 @@ export function MixedReminder({ summary = false }: { summary?: boolean }) {
           {result.done} checked.
         </p>
       )}
-      {result.done !== 9 && result.due && (
+      {result.done !== (result.total ?? 9) && result.due && (
         <p>
           Separate from problem dates ·{" "}
           {result.available ? (

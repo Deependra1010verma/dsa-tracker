@@ -8,6 +8,7 @@ export const reportedOutcomes = [
   "Incomplete", "Unsuccessful", "Solved with hints", "Solved after explanation", "Solved independently",
 ] as const;
 export const reportOptions = {
+  verdict:["Accepted","Wrong answer","Time limit","Memory limit","Runtime error","Compile error","Other"],
   pattern: ["Recognized independently", "Recognized with help", "Unsure"],
   implementation: ["Straightforward", "Needed rework", "Blocked"],
   edgeCases: ["Checked relevant cases", "Missed a case", "Did not check"],
@@ -41,6 +42,8 @@ export const mistakeCategories = {
 export type MistakeCategory = keyof typeof mistakeCategories;
 export type PracticeReport = {
   source: "learner";
+  scope?:"external";
+  verdict?: typeof reportOptions.verdict[number];
   hintCount?: number;
   pattern?: typeof reportOptions.pattern[number];
   patternName?: string;
@@ -70,8 +73,8 @@ const hints = (value: unknown): value is number => typeof value === "number" && 
 const validTime = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
 
 function validReport(value: unknown): value is PracticeReport {
-  return object(value) && value.source === "learner" && only(value, ["source", "hintCount", "reflection", "patternName", "timing", ...reportKeys]) &&
-    (value.hintCount === undefined || hints(value.hintCount)) &&
+  return object(value) && value.source === "learner" && only(value, ["source", "hintCount", "reflection", "patternName", "timing", "scope", ...reportKeys]) &&
+    (value.scope===undefined||value.scope==="external") && (value.hintCount === undefined || hints(value.hintCount)) &&
     (value.reflection === undefined || boundedText(value.reflection, 2000)) &&
     (value.patternName === undefined || boundedText(value.patternName, 100)) &&
     (value.timing === undefined || value.timing === "unrecorded") &&
@@ -145,6 +148,6 @@ export function validNewAttempt(value: unknown): value is Attempt {
 export function sameAttempt(previous: Attempt, attempt: Attempt) {
   return attemptKeys.filter((key) => key !== "report").every((key) => previous[key as keyof Attempt] === attempt[key as keyof Attempt]) &&
     (!!previous.report === !!attempt.report) &&
-    ["hintCount", "reflection", "patternName", "timing", ...reportKeys].every((key) =>
+    ["hintCount", "reflection", "patternName", "timing", "scope", ...reportKeys].every((key) =>
       previous.report?.[key as keyof PracticeReport] === attempt.report?.[key as keyof PracticeReport]);
 }

@@ -1,0 +1,130 @@
+.ps {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin: 1.25rem auto;
+  max-width: 56rem;
+}
+.ps .career-lead h2 {
+  font:
+    500 clamp(2rem, 4vw, 3rem)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.ps section,
+.ps details,
+.ps-grid > * {
+  min-width: 0;
+}
+.ps small {
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.ps-links,
+.ps-task {
+  display: flex;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+.ps .ps-links a,
+.ps summary {
+  font-weight: 600;
+  line-height: 1.6;
+}
+.ps .ps-links span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+.ps-grid section {
+  margin: 0.5rem 0;
+}
+.ps .ps-task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.ps input,
+.ps select,
+.ps button {
+  min-width: 0;
+  min-height: 44px;
+}
+.ps input:not([type="checkbox"]),
+.ps select {
+  width: 100%;
+}
+.ps input[type="checkbox"] {
+  min-height: 1.15rem;
+  width: 1.15rem;
+}
+.ps .ps-editor label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block: 1rem;
+}
+.ps .ps-editor textarea {
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.ps .ps-writing textarea {
+  min-height: 18rem;
+  font:
+    1rem/1.6 ui-monospace,
+    monospace;
+}
+.ps-prompt,
+.ps-doc {
+  background: var(--panel-2);
+  padding: 1rem;
+  border-radius: 0.65rem;
+  margin: 1rem 0;
+  border-left: 3px solid var(--accent);
+}
+.ps pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  max-width: 100%;
+}
+.ps details {
+  margin: 0.65rem 0;
+}
+.ps summary {
+  cursor: pointer;
+  padding: 0.55rem 0;
+}
+.career-hub .ps .ps-main {
+  background: #135d4b;
+  color: white;
+  border: 1px solid #135d4b;
+  border-radius: 0.55rem;
+  font-weight: 650;
+  padding: 0.68rem 1rem;
+  text-decoration: none;
+}
+.ps :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .ps .ps-editor,
+  .ps section {
+    padding: 0.85rem;
+  }
+  .ps .ps-links {
+    gap: 0.5rem;
+  }
+  .ps .ps-doc,
+  .ps .ps-prompt {
+    padding: 0.7rem;
+  }
+}

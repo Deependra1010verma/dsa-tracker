@@ -1,3 +1,4 @@
+import {applyStudio,checkBudget} from "./studioDomain.js";
 import { originalTeaching } from "./legacyTeaching.js";
 import { createHash } from "node:crypto";
 import { practiceRubrics } from "./rubrics.js";
@@ -330,6 +331,7 @@ export function apply(s: State, e: Event) {
   );
   const at = e.at;
   check(object(d), "Invalid command.");
+  if(action==="studio") return applyStudio(s,e);
   if (action === "item") {
     check(
       exact(d, ["kind", "key", "values", "archived"]) &&
@@ -670,6 +672,7 @@ export function replay(j: Journal) {
       Buffer.byteLength(JSON.stringify(j)) <= 2_000_000,
     "Career history exceeds the supported edition or size.",
   );
+  checkBudget(j);
   const s = blank(),
     ids = new Set<string>();
   let last = "";

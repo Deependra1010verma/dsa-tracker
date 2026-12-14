@@ -4,7 +4,9 @@ import type { Plugin } from "vite";
 export const privateModules = [
   "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
   "interview/banks", "interview/javaCollections", "interview/coreJava", "interview/dsa", "interview/record",
-  "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
+  "dsaChallenge/rotationFeedback", "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
+  "engineering/production","engineering/cases","engineering/service","engineering/routes","engineering/projection",
+  "knowledge/catalog","knowledge/curriculum","knowledge/episodes","knowledge/evidence","knowledge/reason","knowledge/map",
   "theory/*Feedback", "auth",
 ];
 // The development frontend shares a checkout with compiled API files and operator evidence.

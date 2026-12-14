@@ -47,9 +47,9 @@ test("all 938 placements and 721 addresses have explicit dispositions, family li
   assert.equal(rows.length, 938);
   assert.equal(data.uniqueLinks, 721);
   assert.deepEqual(data.coverage, {
-    reviewed: 305,
-    inferred: 458,
-    unverified: 175,
+    reviewed: 836,
+    inferred: 0,
+    unverified: 102,
   });
   assert.equal(data.patterns.length, 23);
   for (const family of data.patterns) {
@@ -418,4 +418,292 @@ test("confirmed transition errors on separate DP attempts suggest a smaller stat
     result.find((c) => c.category === "prerequisite")?.destination,
     { kind: "problem", id: "house-robber" },
   );
+});
+
+import { allCases, allGuides } from "../src/api/dsaChallenge/mixedFeedback";
+import { familyOf, stageOf, prior } from "../src/api/dsaChallenge/mixed";
+import { classifyV1 } from "../src/api/dsaChallenge/classification";
+import { decisions, withheld } from "../src/api/dsaChallenge/catalogV2";
+import { repairPrompt } from "../src/api/dsaChallenge/repair";
+test("v1 remains reproducible and each of 721 addresses has exactly one auditable disposition", () => {
+  const old = { reviewed: 0, unverified: 0, inferred: 0 };
+  const keys = new Set(rows.map((r) => classify(r.platformUrl).address));
+  assert.equal(keys.size, 721);
+  assert.deepEqual(
+    new Set([...Object.keys(decisions), ...Object.keys(withheld)]),
+    keys,
+  );
+  for (const r of rows) old[classifyV1(r.platformUrl).status]++;
+  assert.deepEqual(old, { reviewed: 305, inferred: 458, unverified: 175 });
+  for (const a of keys) {
+    const info = classify("https://" + a);
+    assert.ok(info.evidence && info.uncertainty);
+    if (info.primary) {
+      assert.ok(
+        info.constraint && info.insight && info.alternative && info.technique,
+      );
+      assert.match(info.complexity!, /Time O\(.+\) · space O\(.+\)/);
+      assert.equal(
+        new Set([info.primary, ...info.secondary]).size,
+        1 + info.secondary.length,
+      );
+    } else assert.equal(info.status, "unverified");
+  }
+  assert.equal(Object.keys(decisions).length, 630);
+  for (const slug of [
+    "sort-an-array",
+    "vowels-of-all-substrings",
+    "even-odd-tree",
+    "critical-connections-in-a-network",
+  ])
+    assert.ok(classify(url(slug)).identity);
+  for (const slug of [
+    "rotten-oranges",
+    "steps-by-knight",
+    "introduction-to-doubly-linked-list",
+  ])
+    assert.equal(
+      classify("https://www.geeksforgeeks.org/problems/" + slug + "/1").primary,
+      null,
+    );
+});
+const full = () => advance(null, cmd(null, "expand"), now)!;
+test("all 23 guided lessons, 69 unseen projections and 207 graded options stay separate", () => {
+  assert.deepEqual(
+    new Set(allGuides.map((g) => g.family)),
+    new Set(familyNames),
+  );
+  for (const g of allGuides)
+    assert.ok(g.example && g.answer && g.interview && g.lesson);
+  const counts = allGuides.map(() => [0, 0, 0]);
+  for (let i = 0; i < 69; i++) {
+    const q = allCases[i];
+    counts[familyOf(i)][stageOf(i)]++;
+    assert.ok(!q.prompt.includes(allGuides[familyOf(i)].family));
+    for (let choice = 0; choice < 3; choice++) {
+      const f = feedback(i, {
+        ...work,
+        output: q.expected,
+        choice,
+        at: now.toISOString(),
+      });
+      assert.equal(f.approach, q.valid.includes(choice));
+      assert.equal(f.result, true);
+      assert.equal(f.family, allGuides[familyOf(i)].family);
+      assert.ok(f.repair && f.worked && f.complexity && f.lesson);
+    }
+  }
+  assert.ok(counts.every((c) => c.every((n) => n === 1)));
+});
+test("full rotation locks every first response, interleaves transfers and opens 23 delayed checks only after a week", () => {
+  let row = full();
+  const seen = new Set<number>();
+  for (let i = 0; i < 69; i++) {
+    if (i === 46) {
+      const before = project(row, +now + week - 1)!;
+      assert.equal(before.stage, "waiting");
+      assert.equal(
+        advance(row, cmd(row, work), new Date(+now + week - 1)),
+        undefined,
+      );
+      assert.equal(mixedStatus(row.mixed, +now + week).available, true);
+      assert.ok(
+        tutor([row], new Date(+now + week)).cards.some(
+          (c) => c.mode === "recall" && c.category === "due",
+        ),
+      );
+    }
+    const at = i < 46 ? now : new Date(+now + week);
+    const p = project(row, +at)!,
+      id = row.mixed!.order[i],
+      q = allCases[id];
+    assert.equal(p.stage, "predict");
+    assert.deepEqual(Object.keys(p).sort(), [
+      "completed",
+      "phase",
+      "prompt",
+      "revision",
+      "stage",
+      "total",
+    ]);
+    assert.equal(p.prompt, q.prompt);
+    assert.ok(!seen.has(id));
+    if (stageOf(id) > 0) assert.ok(seen.has(prior(id)));
+    if (i === 3) assert.equal(stageOf(id), 1);
+    seen.add(id);
+    assert.equal(project(row, +at, i), undefined);
+    assert.equal(advance(row, cmd(row, "hint"), at), undefined);
+    row = step(row, { ...work, output: q.expected }, at);
+    assert.equal(project(row, +at)?.feedback, undefined);
+    row = step(row, q.valid.at(-1), at);
+    assert.equal(project(row, +at, i)?.feedback?.result, true);
+  }
+  assert.equal(project(row, +now + week)?.stage, "finished");
+  assert.deepEqual(mixedStatus(row.mixed, +now + week).matched, [23, 23, 23]);
+  assert.equal(
+    advance(row, cmd(row, "expand"), new Date(+now + week)),
+    undefined,
+  );
+});
+test("expansion preserves partial and completed legacy responses including any pending comparison", () => {
+  const old = step(start(), work);
+  const expanded = step(old, "expand");
+  assert.deepEqual(expanded.mixed!.entries, old.mixed!.entries);
+  assert.deepEqual(
+    project(expanded, +now)?.choices,
+    project(old, +now)?.choices,
+  );
+  const waiting = firstSix(),
+    live = step(waiting, "expand");
+  for (let i = 0; i < 6; i++)
+    assert.deepEqual(
+      project(live, +now, i)?.saved,
+      project(waiting, +now, i)?.saved,
+    );
+  assert.equal(project(live, +now)?.stage, "predict");
+  const stale = cmd(waiting, work);
+  assert.equal(advance(live, stale, now), undefined);
+  const current = start();
+  assert.equal(
+    project(current, +now)?.prompt,
+    project(step(current, "expand"), +now)?.prompt,
+  );
+});
+test("hint and follow-up history is immutable, assisted, version-marked and lossless", () => {
+  let row = full();
+  const q = allCases[row.mixed!.order[0]];
+  row = step(row, { ...work, output: q.expected });
+  const first = structuredClone(row.mixed!.entries[0]);
+  row = step(row, "hint");
+  assert.ok(project(row, +now)?.hint);
+  assert.equal(advance(row, cmd(row, "hint"), now), undefined);
+  row = step(row, q.valid[0]);
+  assert.equal(mixedStatus(row.mixed, +now).assisted, 1);
+  assert.equal(tutor([row], now).summary.independentChecks, 0);
+  assert.ok(
+    tutor([row], now).cards.some(
+      (c) => c.destination.kind === "mixed" && c.destination.review === 0,
+    ),
+  );
+  assert.equal(
+    advance(row, cmd(row, { review: 1, confident: true }), now),
+    undefined,
+  );
+  row = step(row, { review: 0, confident: false });
+  row = step(row, {
+    review: 0,
+    confident: true,
+    reasoning: "Corrected trace",
+    output: q.expected,
+  });
+  const saved = project(row, +now, 0)!.saved!;
+  assert.deepEqual(
+    saved.after?.map((a) => a.confident),
+    [false, true],
+  );
+  assert.equal(saved.reasoning, first.reasoning);
+  assert.ok(saved.checkedAt && saved.hintAt);
+  assert.deepEqual(mixedStatus(row.mixed, +now).matched, [0, 0, 0]);
+  const data: Rows = {
+    tutor: [],
+    topics: [],
+    problems: [],
+    activities: [],
+    archives: [],
+    preferences: [],
+    learning: [],
+    interviews: [],
+    notes: [],
+    theory: [row],
+  };
+  const file = makeBackup(data, "memory");
+  assert.ok(file.features?.includes("dsa-rotation-v1"));
+  assert.deepEqual(decodeBackup(file, "memory"), data);
+  const { checksum: _hash, ...bad } = file;
+  bad.features = bad.features!.filter((s) => s !== "dsa-rotation-v1");
+  assert.throws(
+    () => decodeBackup({ ...bad, checksum: checksum(bad) }, "memory"),
+    /feature marker/,
+  );
+  row.mixed!.entries[0].after![0].at = new Date(0).toISOString();
+  assert.equal(validProgress(row), false);
+});
+test("every family offers a distinct repair and recurring non-pilot labels receive targeted advice without a verdict diagnosis", () => {
+  assert.equal(
+    new Set(familyNames.map((f) => repairPrompt(f, "selection"))).size,
+    23,
+  );
+  const attempts: Attempt[] = [1, 2].map((day) => {
+    const at = new Date(+now - day * 86400000).toISOString();
+    return {
+      id: randomUUID(),
+      startedAt: at,
+      finishedAt: at,
+      outcome: "Unsuccessful",
+      hints: 0,
+      lesson: "",
+      report: { source: "learner", scope: "external", verdict: "Wrong answer" },
+      mistakeEdits: [
+        {
+          operationId: randomUUID(),
+          revision: 0,
+          source: "learner",
+          at,
+          categories: ["boundary"],
+          note: "",
+        },
+      ],
+    };
+  });
+  const live = (a: Attempt[]) =>
+    recommend(
+      {
+        problems: [
+          {
+            _id: "bounds",
+            title: "Search Insert Position",
+            platformUrl: url("search-insert-position"),
+            topic: null,
+            attempts: a,
+          },
+        ],
+        java: [],
+        preferences: null,
+        interviews: [],
+        theory: [],
+      },
+      { ...defaults, subject: "dsa" },
+      now,
+    );
+  assert.ok(
+    !live(attempts.slice(0, 1)).cards.some((c) => c.key === "repair/bounds"),
+  );
+  assert.ok(
+    !live(attempts.map((a) => ({ ...a, mistakeEdits: [] }))).cards.some(
+      (c) => c.key === "repair/bounds",
+    ),
+  );
+  assert.match(
+    live(attempts).cards.find((c) => c.key === "repair/bounds")!.reason,
+    /two adjacent candidates/,
+  );
+  assert.ok(live([]).cards.some((c) => c.destination.kind === "mixed"));
+});
+test("missed and assisted first choices give space for fundamentals and restore rejects an impossible next draw", () => {
+  for (const assisted of [false, true]) {
+    let r = full();
+    for (let i = 0; i < 6; i++) {
+      const q = allCases[r.mixed!.order[i]];
+      assert.equal(project(r, +now)?.phase, "Recognition");
+      r = step(r, { ...work, assisted, output: assisted ? q.expected : "-99" });
+      r = step(r, q.valid[0]);
+    }
+    assert.equal(project(r, +now)?.phase, "Transfer");
+    assert.deepEqual(mixedStatus(r.mixed, +now).matched, [0, 0, 0]);
+  }
+  const invalid = full(),
+    order = invalid.mixed!.order;
+  const delayed = order.indexOf(8);
+  [order[0], order[delayed]] = [order[delayed], order[0]];
+  assert.equal(validProgress(invalid), false);
 });

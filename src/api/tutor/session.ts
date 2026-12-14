@@ -70,10 +70,23 @@ export function validCommand(v: unknown): v is Change {
     return false;
   const base = ["session", "operation", "expected", "action"];
   switch (v.action) {
+    case "adjust":
+      return (
+        keys(v, [...base, "settings", "keys"]) &&
+        v.expected > 0 &&
+        validSettings(v.settings) &&
+        Array.isArray(v.keys) &&
+        v.keys.length > 0 &&
+        v.keys.length <= 6 &&
+        v.keys.every(key) &&
+        new Set(v.keys).size === v.keys.length
+      );
     case "start":
       return (
         keys(v, [...base, "settings", "keys", "planRevision"]) &&
-        (v.planRevision === undefined || (Number.isSafeInteger(v.planRevision) && Number(v.planRevision) >= 0)) &&
+        (v.planRevision === undefined ||
+          (Number.isSafeInteger(v.planRevision) &&
+            Number(v.planRevision) >= 0)) &&
         v.expected === 0 &&
         validSettings(v.settings) &&
         Array.isArray(v.keys) &&
@@ -228,7 +241,42 @@ export function changeSession(
   } else {
     if (!old?.active) throw new TutorError("This session has ended.");
     next = structuredClone(old);
-    if (cmd.action === "end") {
+    if (cmd.action === "adjust") {
+      if (next.phase !== "running" || !cmd.settings || !cmd.keys?.length)
+        throw new TutorError("Resume before adjusting.");
+      const { context, goal, mode, subject } = next.settings;
+      if (
+        context !== cmd.settings.context ||
+        goal !== cmd.settings.goal ||
+        mode !== cmd.settings.mode ||
+        subject !== cmd.settings.subject
+      )
+        throw new TutorError("Only session duration may change.");
+      const fixed = next.items.filter((i) => i.state !== "pending");
+      const selected = cmd.keys.map(find);
+      const targets = selected.map((c) => c.target);
+      if (
+        new Set(targets).size !== targets.length ||
+        selected.some(
+          (c) =>
+            next.dismissed.includes(c.key) ||
+            fixed.some(
+              (i) =>
+                i.key === c.key ||
+                cards.find((k) => k.key === i.key)?.target === c.target,
+            ),
+        )
+      )
+        throw new TutorError("Choose distinct remaining activities.");
+      next.settings = cmd.settings;
+      next.items = [
+        ...fixed,
+        ...selected.map((c) => {
+          const prior = next.items.find((i) => i.key === c.key);
+          return prior ? { ...prior, minutes: c.minutes } : entry(c, at);
+        }),
+      ];
+    } else if (cmd.action === "end") {
       next.active = false;
       next.phase = "ended";
     } else if (cmd.action === "resume" && next.phase === "paused")

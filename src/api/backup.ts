@@ -431,24 +431,35 @@ const practiceEvidenceFeature = "learner-attempt-evidence-v1";
 const observationsFeature = "attempt-observations-v1";
 const challengeFeature = "dsa-challenge-sessions-v1";
 const theoryFeature = "theory-progress-v1";
+const externalFeature="external-report-v1";
+const expandedFeature="dsa-rotation-v1";
+const expanded=(rows:Rows)=>rows.theory.some(r=>r.mixed&&(r.mixed.order.length===69||r.mixed.entries.some((e:import('./dsaChallenge/mixed.js').Entry)=>e.after||e.hintAt)));
+const paperFeature="project-documents-v1";
+const studioFeature="project-studio-v1";
+const labFeature="engineering-lab-v1";
 const mixedFeature="dsa-mixed-v1";
 const pilotFeature = "java-transfer-v1";
 const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
-const supportedFeatures = [legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature];
+const supportedFeatures = [paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
   return [
+    ...(attempts.some(a=>a.report?.verdict||a.report?.scope)?[externalFeature]:[]),
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
     ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
+    ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="studio"&&e.command.data.op==="paper"))?[paperFeature]:[]),
+    ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="studio"))?[studioFeature]:[]),
     ...(rows.career?.length?["career-workspace-v1"]:[]),
     ...(rows.career?.some(row => (row as Journal).events.some(e => e.rubricEdition === 2 || e.command.action === "start-block")) ? [journalFeature] : []),
     ...(rows.tutor.length ? [tutorFeature] : []),
     ...(rows.theory.length ? [theoryFeature] : []),
+    ...(expanded(rows)?[expandedFeature]:[]),
+    ...(rows.theory.some(row => row.lab) ? [labFeature] : []),
     ...(rows.theory.some(row => row.mixed) ? [mixedFeature] : []),
     ...(rows.theory.some(row => row.pilot) ? [pilotFeature] : []),
     ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
@@ -575,6 +586,11 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     reject("Versioned attempt observations require a marked version 5 backup.");
   if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
     reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
+  if(features.includes(externalFeature)!==!!file.features?.includes(externalFeature))reject("External practice reports require the matching v5 feature marker.");
+  if(features.includes(expandedFeature)!==!!file.features?.includes(expandedFeature))reject("Expanded exercises require the matching v5 feature marker.");
+  if(features.includes(paperFeature)!==!!file.features?.includes(paperFeature))reject("Project documents require their matching v5 marker.");
+  if(features.includes(studioFeature)!==!!file.features?.includes(studioFeature))reject("Project history requires its version 5 feature marker.");
+  if(features.includes(labFeature)!==!!file.features?.includes(labFeature))reject("Engineering work requires the matching v5 feature marker.");
   if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
   if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");
   if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");

@@ -1,6 +1,7 @@
+import { guides, rotationCases } from "./rotationFeedback.js";
 import type { Entry, Feedback } from "./mixed.js";
 
-const families = [
+export const families = [
   {
     family: "Minimum spanning trees",
     lesson:
@@ -23,7 +24,7 @@ const families = [
       "Derive the lookup from the target equation. Explain the empty prefix, whether to keep a count or an index, and how negative changes affect a moving window.",
   },
 ];
-type Question = {
+export type Question = {
   prompt: string;
   choices: [string, string, string];
   valid: number[];
@@ -187,17 +188,46 @@ export const cases: Question[] = [
       "O(bookings + days) time and O(days) space with a difference array. Use a wide accumulator.",
   },
 ];
+export const allCases = [...cases, ...rotationCases];
+export const allGuides = [
+  ...families.map((f, i) => ({
+    ...f,
+    ...[
+      {
+        example:
+          "Three cities offer links AB 2, BC 2, AC 3. Does the shortest-route tree from A minimize the construction bill?",
+        answer:
+          "No. AB and BC connect all three for four. Shortest routes from A use AB and AC and cost five.",
+      },
+      {
+        example:
+          "In 3,1,2,2 can the second 2 extend a strictly increasing chain ending in 2?",
+        answer:
+          "No. Replace the same tail on equality. The best strict length is two. Allowing ties changes the bound.",
+      },
+      {
+        example:
+          "After changes 2,−1,3 the cumulative totals are 0,2,1,4. What is the sum of changes two and three?",
+        answer:
+          "Four minus two gives two. The prefix before the range must be removed exactly once.",
+      },
+    ][i],
+  })),
+  ...guides,
+];
 export function feedback(id: number, e: Entry): Feedback {
-  const item = cases[id];
+  const item = allCases[id];
+  const guide = allGuides[id < 9 ? id % 3 : 3 + Math.floor((id - 9) / 3)];
   return {
-    ...families[id % 3],
+    family: guide.family,
+    lesson: guide.lesson,
     approach: item.valid.includes(e.choice!),
     result: e.output === item.expected,
     worked: item.worked,
     repair: item.repair,
     complexity: item.complexity,
     expected: item.expected,
-    interview: families[id % 3].interview,
+    interview: guide.interview,
     choice: item.choices[e.choice!],
     valid: item.valid.map((i) => item.choices[i]),
   };

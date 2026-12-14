@@ -58,6 +58,7 @@ function Question({
       <small>{q.kind === "public-practice" ? "Public lesson practice" : "Protected interview case"}
         {r.prior.includes(q.id) || r.reveals.includes(q.id) ? " · Previously exposed" : q.previouslyPracticed && !a ? " · Previously practiced" : ""}</small>
       <h3>{q.prompt}</h3>
+      {r.finished&&<p><a style={{color:"var(--accent)"}} href={"#knowledge/"+q.id}>Explore related concepts and review</a></p>}
       {a ? (
         <>
           <small>

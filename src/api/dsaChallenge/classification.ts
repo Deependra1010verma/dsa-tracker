@@ -1,3 +1,4 @@
+import { decisions, withheld } from "./catalogV2.js";
 import { problemAddress } from "../webUrl.js";
 import { catalogV1, unresolvedNotes } from "./catalogV1.js";
 
@@ -30,13 +31,13 @@ const taxonomy = {
 export const patterns = Object.values(taxonomy);
 export const familyNames = patterns.map(([name]) => name);
 const index = new Map(catalogV1.map((row) => [row[0], row]));
-export const edition = "address-v1";
-export function classify(url: string) {
+const originalEdition = "address-v1";
+export function classifyV1(url: string) {
   const address = problemAddress(url ?? "");
   const row = address && index.get(address);
   if (!row)
     return {
-      edition,
+      edition: originalEdition,
       address,
       status: "unverified" as const,
       confidence: "unknown",
@@ -57,7 +58,7 @@ export function classify(url: string) {
   );
   const reviewed = row.length === 7;
   return {
-    edition,
+    edition: originalEdition,
     address,
     status: reviewed ? ("reviewed" as const) : ("inferred" as const),
     confidence: reviewed ? "supported" : "provisional",
@@ -71,6 +72,70 @@ export function classify(url: string) {
     insight:
       row[4] ??
       "Provisional match from the original curriculum’s exercise-specific teaching notes. Check the provider statement before relying on this choice.",
+  };
+}
+export const edition = "address-v2";
+export function classify(url: string) {
+  const base = classifyV1(url);
+  const key = base.address ?? "";
+  const change = decisions[key];
+  const pending = withheld[key];
+  if (!change) {
+    const unknown = classifyV1("");
+    return {
+      ...unknown,
+      edition,
+      address: base.address,
+      identity: pending?.[0],
+      complexity: null,
+      evidence: "Externally constrained",
+      uncertainty: pending?.[1] ?? "Destination unverified",
+    };
+  }
+  const [
+    codes,
+    technique,
+    constraint,
+    insight,
+    alternative,
+    bounds,
+    source,
+    identity,
+  ] = change;
+  const [first, ...others] = [...codes].map(
+    (code) => taxonomy[code as keyof typeof taxonomy],
+  );
+  const [time, space] = bounds.split(/,(?![^()]*\))/);
+  const common = {
+    edition,
+    identity,
+    complexity: "Time O(" + time.trim() + ") · space O(" + space.trim() + ")",
+    evidence:
+      source === "19B"
+        ? "19B individual review"
+        : source === "provider"
+          ? "Public provider statement"
+          : "Curriculum explanation and algorithm review",
+    uncertainty:
+      source === "provider"
+        ? "Check for provider changes."
+        : "Current external statement not independently revalidated.",
+  };
+  if (source === "19B") return { ...base, ...common };
+  return {
+    ...base,
+    ...common,
+    primary: first[0],
+    secondary: others.map((t) => t[0]),
+    prerequisites: [first[1]],
+    technique,
+    constraint,
+    insight,
+    alternative,
+    structure: null,
+    status: "reviewed" as const,
+    confidence:
+      source === "provider" ? "provider supported" : "curriculum supported",
   };
 }
 export type Classification = ReturnType<typeof classify>;

@@ -15,6 +15,7 @@ import {
 } from "../api/tutor/contract";
 import { readConceptVisits } from "../theory/conceptVisits";
 import { StoryDiagram } from "../theory/film/StoryDiagram";
+import { Adjustment, PlanningNotes, type Preferences } from "./TutorPlanning";
 import "./study-tutor.css";
 
 const choices = (labels: Record<string, string>) =>
@@ -23,12 +24,14 @@ const choices = (labels: Record<string, string>) =>
       {label}
     </option>
   ));
-const durations = [10, 20, 30, 45, 60, 90, 120];
+const durations = [5, 10, 15, 20, 30, 45, 60, 90, 120];
 export default function StudyTutor({
+  preferences,
   onOpen,
   onSessionState,
   refreshVersion,
 }: {
+  preferences: Preferences;
   refreshVersion: number;
   onSessionState: (active: boolean) => void;
   onOpen: (card: Card) => void;
@@ -41,6 +44,14 @@ export default function StudyTutor({
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    setSlow(false);
+    const timer = window.setTimeout(() => setSlow(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [loading, refresh]);
+
   const [hidden, setHidden] = useState<string[]>([]);
   const [intent, setIntent] = useState("next");
   const [replacement, setReplacement] = useState("");
@@ -80,7 +91,13 @@ export default function StudyTutor({
         }
       });
     return () => controller.abort();
-  }, [settings, refresh, refreshVersion, onSessionState]);
+  }, [
+    settings,
+    refresh,
+    refreshVersion,
+    onSessionState,
+    preferences.values.interviewDate,
+  ]);
   useEffect(() => {
     const update = () => {
       if (!inflight.current) setRefresh((i) => i + 1);
@@ -97,7 +114,8 @@ export default function StudyTutor({
       document.removeEventListener("visibilitychange", visible);
     };
   }, []);
-  const config = settings ?? view?.settings ?? defaults;
+  const config =
+    view?.session?.settings ?? settings ?? view?.settings ?? defaults;
   const session = view?.session;
   const invalidMinutes =
     custom &&
@@ -124,6 +142,11 @@ export default function StudyTutor({
   const observedFirst =
     session && first && view?.matches[session._id]?.[first.key];
   const leading = session ? first && find(first.key) : plan[0];
+  const deadline = view?.guidance.deadline;
+  const upcoming = session
+    ? session.items.filter((i) => i.state === "pending")
+    : plan;
+  const estimate = upcoming.reduce((n, i) => n + i.minutes, 0);
   const left = session
     ? session.settings.minutes -
       session.items.reduce((n, i) => n + i.minutes, 0)
@@ -230,7 +253,15 @@ export default function StudyTutor({
   return (
     <section className="tutor" aria-label="Personalized study tutor">
       <nav aria-label="Study navigation">
-        <a href="#home">Home</a> · <a href="#career/planner">Study planner</a>
+        <a href="#home">Home</a> · <a href="#knowledge">Knowledge map</a> ·{" "}
+        <a href="#career/planner">Study planner</a>
+        {config.subject === "dsa" && (
+          <>
+            {" "}
+            · <a href="#dsa/mixed">Mixed practice</a> ·{" "}
+            <a href="#dsa">Pattern map</a>
+          </>
+        )}
       </nav>
       {view && !session && (
         <fieldset className="tutor-controls" disabled={busy || !!pending}>
@@ -330,6 +361,33 @@ export default function StudyTutor({
           </details>
         </fieldset>
       )}
+      {view && deadline && (
+        <div className="tutor-deadline">
+          <strong>
+            Interview{" "}
+            {deadline.days === 0
+              ? "today"
+              : deadline.days === 1
+                ? "tomorrow"
+                : "in " + deadline.days + " days"}
+          </strong>{" "}
+          · {deadline.date} · {deadline.source}
+          {deadline.days <= 14 && (
+            <p>
+              {config.minutes < 30
+                ? "The full 30-minute rehearsal won’t fit. Practice one decision now and reserve a longer block later."
+                : "Start with one priority. Leave time to review your reasoning."}{" "}
+              <a href="#career/planner">Check available windows</a>
+            </p>
+          )}
+        </div>
+      )}
+      {view?.guidance.gap && !session && (
+        <p className="tutor-catchup">
+          Welcome back after {view.guidance.gap} days since recorded study. Try
+          one short recall first. Keep the rest for later.
+        </p>
+      )}
       {invalidMinutes && (
         <p role="alert">Choose a whole number of minutes between 5 and 240.</p>
       )}
@@ -368,7 +426,16 @@ export default function StudyTutor({
           <button onClick={() => setRefresh((x) => x + 1)}>Reload tutor</button>
         )
       )}
-      {loading && <p role="status">Loading learning evidence…</p>}
+      {loading && (
+        <p role="status">
+          Loading learning evidence…
+          {slow && (
+            <button disabled={busy} onClick={() => setRefresh((x) => x + 1)}>
+              Retry loading
+            </button>
+          )}
+        </p>
+      )}
       {view && (
         <>
           {!session && (
@@ -425,6 +492,19 @@ export default function StudyTutor({
               </div>
               <h2>{leading.title}</h2>
               <p>{leading.reason}</p>
+              {leading.knowledge && (
+                <a
+                  href={"#knowledge/" + leading.knowledge}
+                  style={{ color: "var(--accent)" }}
+                >
+                  Inspect evidence and connections
+                </a>
+              )}
+              {upcoming.length > 1 && (
+                <p className="tutor-follow">
+                  Next · {upcoming[1].title} · {upcoming[1].minutes} min
+                </p>
+              )}
               {leading.preview && (
                 <details className="tutor-preview">
                   <summary>Preview the visual lesson</summary>
@@ -536,8 +616,15 @@ export default function StudyTutor({
           <details className="tutor-plan" open={session ? true : undefined}>
             <summary>
               {session ? "Your session" : "Preview full plan"} ·{" "}
-              {session?.settings.minutes ?? config.minutes} min available
+              {session?.settings.minutes ?? config.minutes} min available ·{" "}
+              {estimate} min {session ? "remaining" : "planned"}
             </summary>
+            <p>
+              Times are estimates.{" "}
+              {session
+                ? "Pause to finish later, or skip without recording a learning result."
+                : "Change the time or choose another activity before starting."}
+            </p>
             <ol>
               {(
                 session?.items ?? plan.map((c) => ({ ...c, state: "pending" }))
@@ -637,6 +724,23 @@ export default function StudyTutor({
               </div>
             )}
           </details>
+          {session?.phase === "running" &&
+            first &&
+            !Object.keys(view.matches[session._id] ?? {}).some((k) =>
+              session.items.some((i) => i.state === "pending" && i.key === k),
+            ) && (
+              <Adjustment
+                key={session._id + session.revision}
+                session={session}
+                locked={locked}
+                submit={save}
+              />
+            )}
+          <PlanningNotes
+            view={view}
+            prefs={preferences}
+            key={preferences.values.interviewDate}
+          />
           <details
             className="tutor-summary"
             open={view.ended.length > 0 && !session ? true : undefined}
@@ -672,7 +776,8 @@ export default function StudyTutor({
                 "Learner attempt reports": view.summary.reports,
                 "Confirmed mistake labels": view.summary.mistakes,
                 "Fixed checks submitted": view.summary.objective,
-                "Unassisted first-pass checks": view.summary.independentChecks,
+                "Unassisted checks · mixed matches and recall":
+                  view.summary.independentChecks,
                 "Assisted checks": view.summary.assisted,
                 "Delayed checks": view.summary.delayed,
                 "Learner-rated reviews": view.summary.selfReviews,

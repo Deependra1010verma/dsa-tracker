@@ -224,7 +224,7 @@ try {
     const payload = await response.json();
     assert.equal(response.status(), 200, JSON.stringify(payload));
     assert.equal(payload.challenge.stage, "blind");
-    try { await challenge(tab).getByRole("heading", { name: "Blind pattern check" }).waitFor({ timeout: 4000 }); }
+    try { await challenge(tab).getByRole("heading", { name: "Contextual pattern check" }).waitFor({ timeout: 4000 }); }
     catch (error) { throw new Error(JSON.stringify({ title, errors, text: await overview(tab).innerText() }), { cause: error }); }
     assert.equal(await challenge(tab).getByText("Expected approach", { exact: false }).count(), 0);
     assert.equal(await challenge(tab).getByText("C++ reference and edge cases", { exact: true }).count(), 0);

@@ -1,4 +1,6 @@
-import {cases} from "../../src/api/dsaChallenge/mixedFeedback.ts";
+import {paths as incidentPaths} from "../../src/api/engineering/production.ts";
+import {cases as incidents,compare} from "../../src/api/engineering/cases.ts";
+import {allCases as cases} from "../../src/api/dsaChallenge/mixedFeedback.ts";
 // Build both browser targets first. Check every emitted file, including maps and copied public assets.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -50,7 +52,20 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
   console.log(dir,"no Java pilot prompts, explanations or remediation strings from 8 private cases");
   for(const item of cases)for(const fragment of [item.prompt,...item.choices,item.worked,item.complexity,item.repair])
     assert.equal(includes(fragment),false,"Mixed practice private material in "+dir);
-  console.log(dir,"9 mixed prompts, options, worked explanations, costs and remediation withheld");
+  console.log(dir,"69 mixed prompts, options, worked explanations, costs and remediation withheld");
+  for (const model of Object.values(incidentPaths)) for (const [step] of model.frames)
+    assert.equal(includes(step),false,"Private failure timeline in "+dir);
+  for (const lab of Object.values(incidents)) {
+    for(const fragment of [lab.starter,lab.assignment,lab.return.title])
+      assert.equal(includes(fragment),false,"Private implementation or return in "+dir);
+  }
+  for (const lab of Object.values(incidents)) for (const task of [lab.initial,lab.return]) {
+    for(const value of [task.code,task.trace,task.hint,task.explanation,task.alternative,task.verify,task.reflection,...task.probe])
+      assert.equal(includes(value),false,"Engineering assessment material in "+dir);
+  }
+  for (const id of Object.keys(incidents)) for (const second of [true,false])
+    assert.equal(includes(compare(id,second).name),false,"Engineering comparison in "+dir);
+  console.log(dir,Object.keys(incidents).length*2,"engineering cases and reviews withheld");
   const publicCount=entries.filter(q=>q.teaching && includes(q.teaching)).length;
   console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 223 protected rubric values or long sentences.");
   if(dir === "dist/web") assert.equal(publicCount,215);

@@ -11,6 +11,7 @@ import { api } from "../utils/storageUtils";
 const AttemptMistakes = lazy(() => import("./AttemptMistakes").then(({ AttemptMistakes }) => ({ default: AttemptMistakes })));
 
 const evidenceFields = [
+  ["verdict","External verdict (self-reported)"],
   ["pattern", "Pattern identification"], ["implementation", "Implementation difficulty"],
   ["edgeCases", "Edge-case handling"], ["confidence", "Attempt confidence"],
 ] as const;
@@ -31,7 +32,7 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
   const [storageIssue, setStorageIssue] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const evidence = pilot ? summarizePractice(history) : null;
+  const evidence = pilot || history.some(a=>a.report) ? summarizePractice(history) : null;
   const lastRecall = problem.reviewOutcomes?.at(-1);
 
   useEffect(() => {
@@ -68,8 +69,8 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
     setNow(now);
     edit({
       id: crypto.randomUUID(), startedAt: new Date(now).toISOString(), finishedAt: "", hints: 0, lesson: "",
-      outcome: pilot ? "Incomplete" : "Unsuccessful",
-      ...(pilot ? { report: { source: "learner", ...(quick ? { timing: "unrecorded" } : {}) } } : {}),
+      outcome: pilot||quick ? "Incomplete" : "Unsuccessful",
+      ...(pilot||quick ? { report: { source: "learner", ...(!pilot?{scope:"external" as const}:{}), ...(quick ? { timing: "unrecorded" } : {}) } } : {}),
     });
   }
   async function finish() {
@@ -104,7 +105,7 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
     <div className="notebook-tools">
       <strong>Practice attempt</strong>
       {!draft ? <div className="notebook-tools">
-        {pilot && <button type="button" onClick={() => start(true)}>Quick log</button>}
+        <button type="button" onClick={() => start(true)}>Quick log</button>
         <button type="button" onClick={() => start()}>Start attempt</button>
       </div> : draft.report?.timing === "unrecorded" ? <span>Quick log · untimed</span> :
         <time>{duration(Math.max(0, (Date.parse(draft.finishedAt) || now) - Date.parse(draft.startedAt)))}</time>}
@@ -124,6 +125,9 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
           <label>Lesson (optional)
             <input maxLength={10000} value={draft.lesson} onChange={(event) => edit({ ...draft, lesson: event.target.value })} />
           </label>
+          {!pilot && (reportedOutcomes as readonly string[]).includes(draft.outcome) &&
+            <button type="button" onClick={() => report({source:"learner", scope:"external",
+              ...(draft.hints ? {hintCount:draft.hints} : {})})}>Add external report</button>}
         </>}
         {draft.report && <details className="optional-attempt-evidence">
           <summary>Add optional evidence</summary>
@@ -159,7 +163,7 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
     </>}
     {confirmed && <p role="status">Attempt recorded.</p>}
     {evidence && <div className="attempt-evidence-summary" aria-label="Practice evidence summary">
-      <p>{evidence.reports ? `${evidence.reports} learner-reported ${evidence.reports === 1 ? "attempt" : "attempts"} · ${evidence.reportedOutcomes["Solved independently"] ?? 0} independent`
+      <p>{evidence.reports ? `${evidence.reports} learner-reported ${evidence.reports === 1 ? "attempt" : "attempts"} · ${history.filter(a=>a.report && a.outcome==="Solved independently" && !a.mistakeEdits?.at(-1)?.categories.includes("exposure")).length} independent`
         : "Insufficient attempt evidence · no learner reports yet."}</p>
       {!!evidence.mistakes.some(({ attempts }) => attempts >= 2) && <p>Repeated confirmed labels are listed with their original attempts below.</p>}
       {lastRecall && <p>Scheduled recall · learner reported · {recallOutcomeLabels[lastRecall.outcome]} · {new Date(lastRecall.reviewedAt).toLocaleDateString()}</p>}
@@ -185,8 +189,8 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
               attempt.report?.[field] ? <li key={field}>{label} · {attempt.report[field]}</li> : null)}</ul>}
             {attempt.report.patternName && <p>Reported pattern · {attempt.report.patternName}</p>}
             {attempt.report.reflection && <p className="attempt-reflection">{attempt.report.reflection}</p>}
-            {pilot && <AttemptPracticeLink problemId={problem._id} attempt={attempt} url={problem.platformUrl} onUpdate={updateAttempt} />}
-            {pilot && <Suspense fallback={<p role="status">Opening mistake labels…</p>}>
+            {(pilot||attempt.report.scope==="external") && <AttemptPracticeLink problemId={problem._id} attempt={attempt} url={problem.platformUrl} onUpdate={updateAttempt} />}
+            {(pilot||attempt.report.scope==="external") && <Suspense fallback={<p role="status">Opening mistake labels…</p>}>
               <AttemptMistakes attempt={attempt} problemId={problem._id} onUpdate={updateAttempt} />
             </Suspense>}
           </>}

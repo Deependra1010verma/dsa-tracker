@@ -3,6 +3,7 @@ import { draftSlot, localKey, readLocal, writeLocal } from "../../utils/drafts";
 import { api, ApiError } from "../../utils/storageUtils";
 import type { Card } from "../../api/tutor/contract";
 import type { Command } from "../../api/career/contract";
+import {ProjectStudio} from "./ProjectStudio";
 import { Mission } from "./Mission";
 import { Planner } from "./Planner";
 import { Rounds } from "./Rounds";
@@ -76,6 +77,7 @@ export default function CareerHub({
       <nav aria-label="Career workspace">
         {[
           ["mission", "Mission control"],
+          ["projects", "Project Studio"],
           ["planner", "Study planner"],
           ["interviews", "Interview Lab"],
         ].map(([k, n]) => (
@@ -148,7 +150,7 @@ export default function CareerHub({
         <button onClick={() => void load()}>Load workspace</button>
       ) : (
         <fieldset className="career-body" disabled={busy || !!pending}>
-          {section === "planner" ? (
+          {section==="projects"?<ProjectStudio v={v} save={save} practice={id=>{select(id);location.hash="career/interviews";}}/>:section === "planner" ? (
             <Planner v={v} save={save} refresh={load} />
           ) : section === "interviews" ? (
             <Rounds v={v} save={save} project={project} native={native} />

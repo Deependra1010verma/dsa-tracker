@@ -1,15 +1,23 @@
+import { labOf } from "../engineering/contract.js";
 import type { Card, Entry, Session } from "./contract.js";
+import { episodeMap, assessedConcept } from "../knowledge/episodes.js";
 import type { Evidence } from "./engine.js";
 
 export function activityLink(c: Card) {
   const d = c.destination;
-  if(d.kind==="mixed" && d.review===undefined)return c.key;
+  if (d.kind === "project" || d.kind === "engineering") return c.key;
+  if (c.knowledge && d.kind === "theory")
+    return "skill/" + c.target.slice("concept/".length);
+  if (d.kind === "mixed" && d.review === undefined) return c.key;
   if (d.kind === "problem")
     return (c.category === "due" ? "dsa-review/" : "attempt/") + d.id;
   if (d.kind === "challenge") return "challenge/" + d.id;
   if (d.kind === "java") return d.section + "/" + d.ref;
   if (c.key.startsWith("reflect/")) return c.key;
+  if (d.kind === "question")
+    return d.round ? "round/" + d.round + "/answer" : "question/" + d.question;
   if (d.kind === "interview") return "interview/" + (d.session ?? d.ref);
+  if (c.key.startsWith("pilot/")) return c.key;
   if (d.kind === "theory" && c.mode !== "visual") return c.key;
   return "";
 }
@@ -25,6 +33,14 @@ export function activityMatches(
     const rows = index.get(link) ?? [];
     rows.push({ source, at, label });
     index.set(link, rows);
+  }
+  for(const [project,studio] of Object.entries(input.career?.studios??{})){
+    for(const stage of studio.stages){
+      const key="project/"+project+"/"+stage.id;
+      for(const doc of stage.artifacts)for(const v of doc.versions)
+        add(key,v.id,v.at,"Private project artifact saved · learner report");
+      for(const e of stage.edits.slice(1))add(key,e.id,e.at,"Project milestone edited · learner report");
+    }
   }
   for (const p of input.problems) {
     for (const a of p.attempts ?? [])
@@ -47,9 +63,16 @@ export function activityMatches(
             "Fixed response submitted",
           );
   }
-  for(const row of input.theory)row.mixed?.entries.forEach((entry,i)=>{
-    if(entry.checkedAt)add("mixed/"+i,"Mixed exercise "+(i+1),entry.checkedAt,"Fixed response submitted");
-  });
+  for (const row of input.theory)
+    row.mixed?.entries.forEach((entry, i) => {
+      if (entry.checkedAt)
+        add(
+          "mixed/" + i,
+          "Mixed exercise " + (i + 1),
+          entry.checkedAt,
+          "Fixed response submitted",
+        );
+    });
   for (const r of input.java) {
     for (const a of r.attempts)
       add(
@@ -73,6 +96,58 @@ export function activityMatches(
             : "Fixed response submitted",
         );
     }
+  for (const round of input.career?.rounds ?? [])
+    for (const [id, answer] of Object.entries(round.answers)) {
+      add(
+        "question/" + id,
+        round.id,
+        answer.at,
+        "Written interview response · ungraded",
+      );
+      add(
+        "round/" + round.id + "/answer",
+        round.id,
+        answer.at,
+        "Written interview response · ungraded",
+      );
+    }
+  for (const r of input.theory)
+    if (r.pilot) {
+      for (const attempt of [r.pilot.initial, r.pilot.delayed])
+        if (attempt)
+          add(
+            "pilot/" + r._id,
+            r.revision,
+            attempt.at,
+            "Fixed response submitted",
+          );
+    }
+  for (const r of input.theory) {
+    if (r.lab) {
+      for (const stage of ["initial", "return"] as const) {
+        const a = r.lab[stage];
+        if (a?.submitted)
+          add(
+            "engineering/" + labOf(r._id) + "/" + stage,
+            r._id + "/" + stage,
+            a.submitted,
+            "Engineering predictions submitted",
+          );
+      }
+      continue;
+    }
+    const link = "skill/" + episodeMap[r._id][1];
+    for (const [task, a] of Object.entries(r.visual?.attempts ?? {}))
+      if (a.submittedAt)
+        add(
+          "skill/" + assessedConcept(r._id, task),
+          a.id,
+          a.submittedAt,
+          "Recall response submitted",
+        );
+    for (const a of [r.pilot?.initial, r.pilot?.delayed])
+      if (a) add(link, r._id, a.at, "Transfer response submitted");
+  }
   for (const r of input.interviews)
     if (r.completion) {
       for (const w of r.writes)
