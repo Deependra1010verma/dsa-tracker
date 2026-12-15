@@ -1,3 +1,5 @@
+import {defenseView} from "../career/defense.js";
+import {workItems} from "../career/center.js";
 import {nextStage,nextStep} from "../career/studio.js";
 import { practicalCards } from "../engineering/projection.js";
 import { knowledgeCards } from "../knowledge/reason.js";
@@ -1247,7 +1249,21 @@ export function recommend(
         produces: "A voluntary recall. No score is inferred.",
       });
   }
-  const connected = knowledgeCards(input, now, zone);
+  // Keep a single actionable return per concept. Each original review remains on the map.
+  const reviews = new Set<string>();
+  for(const r of [...(input.career?.rounds??[])].reverse()){
+    const q=r.ids[0];
+    if(!r.defense || !r.finished || r.finished>now.toISOString() || reviews.has(q)) continue;
+    const {debrief,area}=defenseView(r);
+    if(!debrief?.pending)continue;
+    reviews.add(q);
+    cards.push({key:"defense/"+r.id,target:"concept/"+q,knowledge:q,title:"Rehearse again · "+area,
+      domain:"interview",mode:"recall",minutes:5,category:"due",at:r.finished,due:r.finished,
+      reason:debrief.reasons,
+      objective:debrief.repair,source:(r.defense.external?"External rehearsal v1 / ":"Interview decision v1 / ")+r.id,
+      produces:"One private self-review. Writing remains ungraded.",destination:{kind:"question",question:q,round:r.id}});
+  }
+  const connected = knowledgeCards(input, now, zone).filter(c=>!c.knowledge||!reviews.has(c.knowledge));
   for (const link of connected) {
     // Prefer a smaller concrete occurrence over a generic family diagnostic when it fits.
     const foundation = cards.find(
@@ -1283,19 +1299,25 @@ export function recommend(
     for(const item of input.career?.items??[]){
       const studio=input.career?.studios?.[item.id];
       if(!studio||item.kind!=="project"||item.archived)continue;
-      const next=nextStage(studio);
+      const next=nextStage(studio)??studio.stages.find(m=>!m.removed&&studio.papers?.some(doc=>!doc.removed&&doc.versions.at(-1)?.value.sections.some(s=>s.source?.stage===m.id)));
       for(const stage of studio.stages){
         const key="project/"+item.id+"/"+stage.id;
         if(stage.removed||(stage!==next&&!bookmarkKeys.includes(key)))continue;
         const minutes=Math.min(15,budgetFor(key));
         cards.push({key,target:"project/"+item.id,category:"continue",domain:"theory",mode:"practice",minutes,
           title:item.values.Name.slice(0,90)+" · "+stage.spec.name,
-          objective:nextStep(stage),
+          objective:nextStep(stage,studio),
           reason:"Project Studio selected · "+stage.status+". "+(minutes<10?"Outline one check.":"Draft a single verification note.")+" Leave implementation for a separate work session.",
           produces:"A private note for self-review. Session completion does not accept the milestone.",
           source:key,at:stage.history.at(-1)?.at??stage.edits.at(-1)?.at,
           destination:{kind:"project",project:item.id,stage:stage.id}});
       }
+    }
+  }
+  if(settings.context==="career"){
+    cards.length=0;
+    for(const row of workItems(input.career?.items??[])){
+      cards.push({key:row.key,target:row.key,title:row.title,domain:"theory",mode:"practice",minutes:Math.min(10,budgetFor(row.key)),category:"continue",source:"Private career record",objective:row.objective,reason:"Career Center selected. Use this short block for one recorded next step.",produces:"A private review. Nothing is submitted or sent.",destination:{kind:"career",id:row.item.id}});
     }
   }
   const subjectMatch = (c: Card) =>
@@ -1372,7 +1394,7 @@ export function recommend(
   };
   const activeWeek = weeklyCount(input, now, zone);
   const rank = (c: Card) =>
-    base[c.category] +
+    base[c.category] + (guidance.question&&c.key==="question/"+guidance.question?35:0) +
     (c.knowledge ? 15 : 0) +
     (c.key.startsWith("repair/") ? 6 : 0) +
     (c.key.startsWith("next-problem/")

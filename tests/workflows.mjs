@@ -370,6 +370,13 @@ try {
   await dialog.getByRole("alert").filter({ hasText: "incomplete or invalid JSON" }).waitFor();
   await backupInput.setInputFiles(file(Buffer.alloc(3_800_001, " ")));
   await dialog.getByRole("alert").filter({ hasText: "direct database recovery command" }).waitFor();
+  await backupInput.setInputFiles(file(Buffer.concat([
+    Buffer.from('{"format":"dsa-workspace","version":5,"data":"'),
+    Buffer.from([0xff]),
+    Buffer.from('"}'),
+  ])));
+  await dialog.getByRole("alert").filter({ hasText: "incomplete or invalid JSON" }).waitFor();
+  assert.equal(await dialog.getByRole("button", { name: "Confirm restore" }).count(), 0);
   const corrupted = structuredClone(stored);
   corrupted.devicePreferences["dsa-weekly-target"] = "14";
   await backupInput.setInputFiles(file(Buffer.from(JSON.stringify(corrupted))));

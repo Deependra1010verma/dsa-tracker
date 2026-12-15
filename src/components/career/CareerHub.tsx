@@ -1,3 +1,4 @@
+import {CareerStorage} from "./CareerStorage";
 import { useEffect, useRef, useState } from "react";
 import { draftSlot, localKey, readLocal, writeLocal } from "../../utils/drafts";
 import { api, ApiError } from "../../utils/storageUtils";
@@ -30,6 +31,7 @@ export default function CareerHub({
   async function load() {
     try {
       const data = await api<View>("/api/career");
+      data.receivedAt=Date.now();
       set((prev) => (prev && prev.revision > data.revision ? prev : data));
     } catch (e) {
       err((e as Error).message);
@@ -51,6 +53,10 @@ export default function CareerHub({
       retain(undefined);
       conflict(false);
       await load();
+      if(c.action==="defense" && c.data.op==="start"){
+        writeLocal(localKey("career-round"), c.id);
+        window.dispatchEvent(new Event("decision-started"));
+      }
       if (c.action === "round" && c.data.question) {
         writeLocal(localKey("career-round"), c.id);
         location.hash = "career/interviews";
@@ -91,42 +97,20 @@ export default function CareerHub({
         ))}
         <a href="#tutor">Study tutor</a>
       </nav>
-      {v &&
-        (section === "mission" ||
-          Math.max(
-            v.capacity.bytes / v.capacity.maxBytes,
-            v.capacity.events / v.capacity.maxEvents,
-          ) >= 0.8) && (
-          <details
-            open={
-              Math.max(
-                v.capacity.bytes / v.capacity.maxBytes,
-                v.capacity.events / v.capacity.maxEvents,
-              ) >= 0.8 || undefined
-            }
-          >
-            <summary>
-              Career storage · {v.capacity.events.toLocaleString()} of 2,500
-              changes
-            </summary>
-            <p>
-              {v.capacity.bytes.toLocaleString()} of 2,000,000 bytes used. At
-              either limit new career writes stop. Existing records remain
-              readable. Export a v5 backup from Workspace actions.
-            </p>
-          </details>
-        )}
+      {v && (section==="mission"||v.capacity.near) && (
+        <CareerStorage key={v.revision} v={v} save={save} locked={busy||!!pending}/>
+      )}
       {localFailure && pending && (
         <p role="alert">
           Browser storage is unavailable. Keep this tab open until the server
           confirms your change.
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
-      {busy && <p role="status">Saving to your workspace…</p>}
+      {error && <p role="alert">{pending?.action==="studio" && (clash?"Save rejected or conflict detected · ":"Save unconfirmed · ")}{error}</p>}
+      {busy && <p role="status">Sync pending · Saving to your workspace…</p>}
       {pending && (
         <div>
-          <p>Unconfirmed change · {pending.action}</p>
+          <p>{busy?"Synchronization pending":"Save failed or response missing"} · {pending.action}</p>
           {!clash && (
             <button disabled={busy} onClick={() => void submit(pending)}>
               Retry original request

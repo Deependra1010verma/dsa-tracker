@@ -3,7 +3,7 @@ import { draftSlot, readLocal, writeLocal } from "../../../utils/drafts";
 import { api } from "../../../utils/storageUtils";
 import type {
   CaseFile,
-  PilotRef,
+  TransferRef,
   Prediction,
 } from "../../../api/theory/javaPilot";
 import type { Change } from "../../../api/theory/contract";
@@ -39,7 +39,7 @@ function Options({
     </fieldset>
   );
 }
-type Props = { edition: PilotRef; explore: () => void };
+type Props = { edition: TransferRef; explore: () => void };
 export function Transfer(props: Props) {
   const [stage, set] = useState<"initial" | "delayed">("initial");
   return (

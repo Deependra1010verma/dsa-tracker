@@ -1,5 +1,5 @@
-import { useState, useEffect, type ReactNode } from "react";
-import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
+import { useState, useEffect } from "react";
+import { Editor, Field, Skills, type Update } from "./StudioEditor";
 import {
   newDocument,
   newProfile,
@@ -12,8 +12,6 @@ import {
   labNames,
   transitions,
   resolveLink,
-  studioBytes,
-  studioChanges,
   type Spec,
   type Profile,
   type Studio,
@@ -23,7 +21,7 @@ import {
   type Status,
 } from "../../api/career/studio";
 import { lendingProfile, lendingStages } from "../../api/career/blueprint";
-import curriculum from "../../api/tutor/catalog";
+import { Portfolio } from "./Portfolio";
 import type { View, Save } from "./shared";
 import "./projects.css";
 
@@ -31,170 +29,6 @@ const root = "#career/projects";
 const stamp = (s: string) => new Date(s).toLocaleString();
 const uid = () => crypto.randomUUID();
 type Props = { v: View; save: Save; practice: (id: string) => void };
-type Draft<T> = { value: T; base: T; version: string; id: string };
-type Update<T> = (changes: Partial<T>) => void;
-function Editor<T extends object>({
-  initial,
-  version = "",
-  slot,
-  submit,
-  label,
-  children,
-  existing,
-}: {
-  initial: T;
-  version?: string;
-  slot: string;
-  submit: (x: T, id: string) => Promise<boolean>;
-  label: string;
-  children: (x: T, update: Update<T>) => ReactNode;
-  existing?: (id: string) => string | undefined;
-}) {
-  const key = draftSlot("studio/" + slot);
-  const [draft, set] = useState(() => readLocal<Draft<T>>(key)),
-    [warning, warn] = useState(false);
-  const [fresh] = useState(uid);
-  const data = draft?.value ?? initial;
-  const mismatch =
-    draft &&
-    (draft.version !== version ||
-      JSON.stringify(draft.base) !== JSON.stringify(initial));
-  const already = draft && existing?.(draft.id);
-  function keep(value?: Draft<T>) {
-    set(value);
-    warn(!writeLocal(key, value));
-  }
-  function update(patch: Partial<T>) {
-    keep({
-      value: { ...data, ...patch },
-      base: draft?.base ?? initial,
-      version: draft?.version ?? version,
-      id: draft?.id ?? fresh,
-    });
-  }
-  if (already)
-    return (
-      <section>
-        <p>
-          This record was saved. Check the confirmed copy before continuing.
-        </p>
-        <a href={already} onClick={() => keep()}>
-          Open saved record
-        </a>
-      </section>
-    );
-  return (
-    <section className="ps-editor">
-      {children(data, update)}
-      <p role="status">
-        {warning
-          ? "Device storage unavailable. Save before leaving."
-          : draft
-            ? "Draft autosaved on this device · Save to sync"
-            : "Edits autosave on this device. Save to sync."}
-      </p>
-      {mismatch && (
-        <div role="alert">
-          <h3>The saved version changed</h3>
-          <p>
-            Compare the saved copy below with your draft above. Keep the draft
-            only if you intend to replace the latest version on your next save.
-          </p>
-          <pre>{JSON.stringify(initial, null, 2)}</pre>
-          <button onClick={() => keep()}>Use saved version</button>{" "}
-          <button onClick={() => keep({ ...draft, base: initial, version })}>
-            Keep draft after comparison
-          </button>
-        </div>
-      )}
-      <button
-        className="ps-main"
-        disabled={!!mismatch}
-        onClick={async () => {
-          if (await submit(data, draft?.id ?? fresh)) keep();
-        }}
-      >
-        {label}
-      </button>
-    </section>
-  );
-}
-
-function Field({
-  label,
-  value,
-  set,
-  short = false,
-  max = 2400,
-  tip,
-}: {
-  label: string;
-  value: string;
-  set: (s: string) => void;
-  short?: boolean;
-  max?: number;
-  tip?: string;
-}) {
-  const props = {
-    "aria-label": label,
-    value,
-    maxLength: max,
-    placeholder: tip,
-    onChange: (e: { target: { value: string } }) => set(e.target.value),
-  };
-  return (
-    <label>
-      {label}
-      {short ? <input {...props} /> : <textarea {...props} />}
-    </label>
-  );
-}
-function Skills({
-  ids,
-  change,
-}: {
-  ids: string[];
-  change?: (v: string[]) => void;
-}) {
-  return (
-    <div>
-      <div className="ps-links">
-        {ids.map((id) => (
-          <span key={id}>
-            <a href={"#knowledge/" + id}>
-              {curriculum.find((x) => x.id === id)?.name ?? id}
-            </a>
-            {change && (
-              <button
-                aria-label={"Remove " + id}
-                onClick={() => change(ids.filter((x) => x !== id))}
-              >
-                ×
-              </button>
-            )}
-          </span>
-        ))}
-      </div>
-      {change && (
-        <label>
-          Add target skill
-          <select value="" onChange={(e) => change([...ids, e.target.value])}>
-            <option value="" disabled>
-              Choose a curriculum objective
-            </option>
-            {curriculum
-              .filter((x) => !ids.includes(x.id))
-              .map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.id.split(":")[0]} · {x.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
-    </div>
-  );
-}
 function ProfileFields({ x, update }: { x: Profile; update: Update<Profile> }) {
   return (
     <>
@@ -707,6 +541,9 @@ function Stage({
       <section className="career-lead">
         <small>{m.status} · Learner managed</small>
         <h2>{x.name}</h2>
+        <a href={route.slice(0, route.lastIndexOf("/")) + "/docs"}>
+          Documentation & portfolio
+        </a>
         <p>{x.objective}</p>
         <h3>Acceptance criterion</h3>
         <p>{x.criterion}</p>
@@ -741,7 +578,7 @@ function Stage({
         {!locked && <a href={route + "/edit"}>Edit milestone and tasks</a>}
         <div className="ps-prompt">
           <small>Next five minutes</small>
-          <p>{nextStep(m)}</p>
+          <p>{nextStep(m, p)}</p>
           <a
             href={
               "#career/planner?task=" +
@@ -852,11 +689,11 @@ export function ProjectStudio(props: Props) {
       <details>
         <summary>Project history capacity</summary>
         <p>
-          {usage.changes} of {studioChanges} project saves ·{" "}
-          {usage.bytes.toLocaleString()} of {studioBytes.toLocaleString()}{" "}
+          {usage.changes} of {usage.maxChanges} project saves ·{" "}
+          {usage.bytes.toLocaleString()} of {usage.maxBytes.toLocaleString()}{" "}
           bytes. These count toward shared career storage (
-          {props.v.capacity.bytes.toLocaleString()} of 2,000,000 bytes and{" "}
-          {props.v.capacity.events} of 2,500 changes). Export v5 backups
+          {props.v.capacity.bytes.toLocaleString()} of {props.v.capacity.maxBytes.toLocaleString()} bytes and{" "}
+          {props.v.capacity.events} of {props.v.capacity.maxEvents} changes). Export v5 backups
           regularly.
         </p>
       </details>
@@ -1018,6 +855,27 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
         </p>
       </>
     );
+  if (stage === "docs")
+    return (
+      <>
+        {back}
+        <Portfolio
+          project={id}
+          p={p}
+          visibility={item.values.Visibility}
+          profile={{
+            ...(p.profiles.at(-1)?.value ?? newProfile()),
+            name: item.values.Name,
+            objective: item.values.Objective ?? "",
+            stack: item.values.Technologies ?? "",
+          }}
+          hash={hash}
+          practice={practice}
+          revision={v.revision}
+          save={save}
+        />
+      </>
+    );
   if (stage === "add")
     return (
       <>
@@ -1100,6 +958,9 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
           </>
         )}
         <div className="ps-links">
+          <a className="ps-main" href={projectRoute(id, "docs")}>
+            Documentation & portfolio
+          </a>
           <a href={projectRoute(id, "scope")}>Edit scope</a>
           <button onClick={() => practice(id)}>
             Practice project deep dive
@@ -1111,7 +972,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
             <h3>
               <a href={projectRoute(id, next.id)}>{next.spec.name}</a>
             </h3>
-            <p>{nextStep(next)}</p>
+            <p>{nextStep(next, p)}</p>
             {next.status === "Blocked" && (
               <p>Blocker · {next.history.at(-1)?.note}</p>
             )}

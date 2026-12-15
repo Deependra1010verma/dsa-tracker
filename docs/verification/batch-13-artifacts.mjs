@@ -1,3 +1,5 @@
+import {briefs} from "../../src/api/career/external.ts";
+import {cases as decisions} from "../../src/api/career/defenses.ts";
 import {paths as incidentPaths} from "../../src/api/engineering/production.ts";
 import {cases as incidents,compare} from "../../src/api/engineering/cases.ts";
 import {allCases as cases} from "../../src/api/dsaChallenge/mixedFeedback.ts";
@@ -8,7 +10,7 @@ import { join } from "node:path";
 import { bank } from "../../src/api/career/domain.ts";
 import { privateModules } from "../../scripts/private-assessments.ts";
 import { caseFile } from "../../src/api/theory/javaFeedback.ts";
-import { pilotRoutes } from "../../src/api/theory/javaPilot.ts";
+import { pilotRoutes, studioRoutes } from "../../src/api/theory/javaPilot.ts";
 const entries = [...bank.values()];
 assert.equal(entries.length,223);
 assert.equal(new Set(entries.map(q=>q.referenceText)).size,223);
@@ -32,13 +34,19 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
   }
   const includes = value => contents.includes(value) || contents.includes(JSON.stringify(value).slice(1,-1));
   assert.ok(contents.includes("CareerOS") || contents.includes("Theory Studio"), "empty or wrong target");
+  for(const [id,b] of Object.entries(briefs))
+    for(const value of [b.stem,b.hint,b.change,b.changeHint,b.comparison,b.repair,...b.acceptance,...b.options.flat()])
+      assert.equal(includes(value),false,"External rehearsal "+id+" in "+dir);
+  for(const [id,c] of Object.entries(decisions))
+    for(const value of [c.stem,c.hint,c.repair,...c.branches.flat()])
+      assert.equal(includes(value),false,"Private interview decision "+id+" in "+dir);
   for (const q of entries) {
     assert.equal(includes(q.referenceText),false,"Private rubric "+q.id+" in "+dir);
     // Test parts as well as entire values to catch strings split into separate serialized fields.
     for(const fragment of q.referenceText.split(/(?<=[.!?])\s+/).filter(s=>s.length>=60))
       assert.equal(includes(fragment),false,"Private rubric sentence "+q.id+" in "+dir);
   }
-  for(const ref of Object.keys(pilotRoutes)) {
+  for(const ref of Object.keys({...pilotRoutes,...studioRoutes})) {
     for(const stage of ["initial","delayed"]) {
       for(let mechanism=0;mechanism<3;mechanism++) {
         const attempt={at:new Date(0).toISOString(),first:{mechanism,prediction:0}};
@@ -49,7 +57,7 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
       }
     }
   }
-  console.log(dir,"no Java pilot prompts, explanations or remediation strings from 8 private cases");
+  console.log(dir,"no protected transfer, explanation or remediation strings from 24 private cases");
   for(const item of cases)for(const fragment of [item.prompt,...item.choices,item.worked,item.complexity,item.repair])
     assert.equal(includes(fragment),false,"Mixed practice private material in "+dir);
   console.log(dir,"69 mixed prompts, options, worked explanations, costs and remediation withheld");

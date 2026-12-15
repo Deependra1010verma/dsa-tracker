@@ -1,5 +1,11 @@
-import {CasePreview} from "../CasePreview";
-import {useLessonMode} from "../useLessonMode";
+import { Compare } from "../studio/Compare";
+import { studioFor } from "../../api/theory/javaPilot";
+import { TraceLab } from "../studio/TraceLab";
+import { Transfer } from "../java/pilot/Transfer";
+import "../java/pilot/pilot.css";
+
+import { CasePreview } from "../CasePreview";
+import { useLessonMode } from "../useLessonMode";
 import { useConceptVisit } from "../conceptVisits";
 import { useEffect, useRef } from "react";
 import { QuickSheet } from "../film/QuickSheet";
@@ -14,7 +20,14 @@ import {
 import "./database.css";
 
 type Subject = "db" | "hibernate";
-type Mode = "overview" | "watch" | "explore" | "quick" | "interview";
+type Mode =
+  | "trace"
+  | "transfer"
+  | "overview"
+  | "watch"
+  | "explore"
+  | "quick"
+  | "interview";
 
 const labs: Partial<Record<string, LabId>> = {
   "db:joins": "joins",
@@ -71,11 +84,15 @@ export default function DatabasePath({
     rows.findIndex((concept) => concept.id === id),
   );
   const concept = rows[index];
+  const studio = studioFor(concept.id);
   useConceptVisit(concept.id, concept.name);
   const lab = labs[concept.id];
   const isolation = concept.id === "db:isolation";
   const episode = related[concept.id];
-  const [mode, setMode] = useLessonMode<Mode>(lab ? "watch" : "overview");
+  const [mode, setMode] = useLessonMode<Mode>(
+    lab ? "watch" : "overview",
+    !!studio,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -86,6 +103,12 @@ export default function DatabasePath({
       ? ([
           ["watch", "Watch & Learn"],
           ["explore", "Explore & Experiment"],
+        ] as const)
+      : []),
+    ...(studio
+      ? ([
+          ["trace", "Trace lab"],
+          ["transfer", "Try unseen case"],
         ] as const)
       : []),
     ["quick", "Quick Revision"],
@@ -132,7 +155,12 @@ export default function DatabasePath({
       <h1 ref={heading} tabIndex={-1}>
         {lab ? labHeadings[lab] : concept.name}
       </h1>
-      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={concept.id} id={concept.id}/>}
+      {mode === "interview" ||
+      mode === "quick" ||
+      mode === "watch" ||
+      mode === "explore" ? null : (
+        <CasePreview key={concept.id} id={concept.id} />
+      )}
       <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([value, name]) => (
           <button
@@ -165,6 +193,23 @@ export default function DatabasePath({
         <DatabaseFilm lab={lab} onExplore={() => setMode("explore")} />
       )}
       {mode === "explore" && lab && <DatabaseExperiment lab={lab} />}
+      {(mode === "overview" || mode === "quick" || mode === "explore") && (
+        <Compare key={concept.id} id={concept.id} />
+      )}
+      {studio && mode === "trace" && (
+        <TraceLab
+          key={studio}
+          edition={studio}
+          open={() => setMode("transfer")}
+        />
+      )}
+      {studio && mode === "transfer" && (
+        <Transfer
+          key={studio}
+          edition={studio}
+          explore={() => setMode("trace")}
+        />
+      )}
       {mode === "quick" && (
         <QuickSheet
           title="At a glance"

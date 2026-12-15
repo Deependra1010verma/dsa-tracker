@@ -65,7 +65,7 @@ async function login() {
   await label("Password").fill(password);
   await p.locator(".auth-form button").click();
 }
-async function launch(hash) {
+async function launch(hash, heading) {
   browser = await chromium.launchPersistentContext(profile, {
     channel: "chrome",
     viewport: { width, height: width === 390 ? 844 : 900 },
@@ -82,7 +82,7 @@ async function launch(hash) {
   if (await label("Username").isVisible()) await login();
   await p
     .getByRole("heading", {
-      name: hash === root ? "Project Studio" : "New artifact",
+      name: heading ?? (hash === root ? "Project Studio" : "New artifact"),
       exact: true,
     })
     .last()
@@ -361,7 +361,63 @@ try {
   );
   await go(direct);
   await wait("Learner completed · Learner managed");
+  if (process.argv[3] === "portfolio") {
+    const { portfolioJourney } = await import("./portfolio-journey.mjs");
+    await portfolioJourney({
+      page: () => p,
+      context: () => browser,
+      launch,
+      username,
+      password,
+      login,
+      wait,
+      shot,
+      btn,
+      link,
+      label,
+      go,
+      api,
+      career,
+      saved,
+      project,
+      stage,
+      home,
+      direct,
+      width,
+    });
+    await go(direct);
+    await wait("Learner completed · Learner managed");
+  }
+  if (process.argv[3] === "center") {
+    const { centerJourney } = await import("./center-journey.mjs");
+    await centerJourney({
+      page: () => p,
+      context: () => browser,
+      launch,
+      username,
+      password,
+      login,
+      wait,
+      btn,
+      link,
+      label,
+      go,
+      api,
+      career,
+      saved,
+      project,
+      stage,
+      width,
+      output,
+    });
+    await go(direct);
+    await wait("Learner completed · Learner managed");
+  }
   const backup = await api("backup");
+  if (process.argv[3] === "center")
+    assert.ok(backup.features.includes("career-center-v1"));
+  if (process.argv[3] === "portfolio")
+    assert.ok(backup.features.includes("project-documents-v1"));
   assert.ok(backup.features.includes("project-studio-v1"));
   assert.equal(mongoose.connection.name, name);
   const { Career } = await import("../dist/api/career/model.js");
@@ -374,6 +430,35 @@ try {
   }
   await p.reload();
   await wait("Learner completed · Learner managed");
+  if (process.argv[3] === "portfolio") {
+    const restored = (await career()).studios[project].papers;
+    const resume = restored.find((d) => d.versions[0].value.kind === "resume");
+    assert.equal(resume.versions.length, 4);
+    await go(home + "/docs/" + resume.id);
+    await p
+      .getByText(/Revisit on a new adapter/)
+      .first()
+      .waitFor();
+    console.log(
+      width,
+      "K restored document, four revisions and withdrawn source",
+    );
+  }
+  if (process.argv[3] === "center") {
+    const restored = await career();
+    assert.deepEqual(
+      restored.items
+        .filter((i) => i.kind === "application")
+        .map((i) => i.values.Status),
+      ["Rejected", "Offer received"],
+    );
+    await go("career/mission/review");
+    await p.getByText(/2 active records including final outcomes/).waitFor();
+    console.log(
+      width,
+      "K exact restored outcomes, schedule, records and repeat",
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
     width,

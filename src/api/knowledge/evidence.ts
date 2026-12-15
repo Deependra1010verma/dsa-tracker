@@ -1,3 +1,4 @@
+import {defenseView} from "../career/defense.js";
 import { labOf } from "../engineering/contract.js";
 import { cases, assessedSkill } from "../engineering/cases.js";
 import { score } from "../engineering/service.js";
@@ -351,7 +352,7 @@ export function indexEvidence(
               : stage === "delayed"
                 ? "Delayed match"
                 : "Independent match",
-          "Java " +
+          (ref.startsWith("flow.")?"Trace lab ":"Java ") +
             stage +
             " · " +
             (ok ? "both choices matched" : "missed a fixed check"),
@@ -444,6 +445,29 @@ export function indexEvidence(
       const a = round.answers[q],
         id = promptId(q),
         source = round.id + "/" + q;
+      if(round.defense){
+        if(!round.finished || round.finished>now.toISOString() || !a) continue;
+        const result=defenseView(round).debrief!;
+        const scope=(round.defense.external?"external/v1/":"decision/v1/")+q;
+        for(const [stage,response] of [["Decision",a],["Implementation",round.defense.external?.run],["Follow-up",round.defense.follow]] as const){
+          if(!response)continue;
+          if(response.work){
+            const w=response.work;
+            log(id,"Learner report",[stage+" v1",w.outcome,w.implementation,w.edgeCases,w.mistake&&mistakeCategories[w.mistake][0],response.confidence,response.assisted?"Assisted":"",response.exposed?"Previously exposed":"","Code unverified"].filter(Boolean).join(" · "),source+"/"+stage,response.at,scope);
+            continue;
+          }
+          const support=response.assisted||response.exposed;
+          const mismatch=stage==="Decision" && !result.discussion && result.risk;
+          log(id,support?"Assisted":mismatch?"Mismatch":response.confidence==="Uncertain"?"Uncertain":"Practice",
+            [stage+" v1",stage==="Decision"?(round.defense.external?"Plan choice only · ":"")+result.verdict:"Changed constraint",response.confidence,
+            response.assisted?"Assisted":"",response.exposed?"Previously exposed":"",!support?"Unaided":"","Writing ungraded"].filter(Boolean).join(" · "),
+            source+"/"+stage,response.at,scope);
+        }
+        if(result.pending) schedule(id,"defense/"+round.id,"Rehearse the changed constraint",round.finished,{kind:"question",question:q,round:round.id});
+        const repair=round.defense.repair;
+        if(repair) log(id,"Revision","Decision self-review · ungraded",source,repair.at,scope);
+        continue;
+      }
       if (a)
         log(
           id,

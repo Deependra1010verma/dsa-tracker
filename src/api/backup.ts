@@ -1,3 +1,5 @@
+import {isStudioRef} from "./theory/javaPilot.js";
+import {expanded as expandedCareer,growthFeature} from "./career/capacity.js";
 import {Career} from "./career/model.js";
 import {replay} from "./career/domain.js";
 import type {Journal} from "./career/contract.js";
@@ -19,7 +21,7 @@ import { InterviewModel } from "./interview/model.js";
 import { isInterviewContent } from "./interview/contract.js";
 import { sameStart, validInterviewRecord, type InterviewRecord } from "./interview/record.js";
 import { safeWebUrl } from "./webUrl.js";
-import { browserBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
+import { browserBackupBytes, recoveryBackupBytes, currentBackupVersion, validBackupPreferences, type BackupPreferences } from "./backupFormat.js";
 import { studyPreferencesId, validPreferenceVersion, validStudyPreferences } from "./studyPreferences.js";
 import { validAttempt, type Attempt } from "./attempt.js";
 import { pilotOccurrence } from "./dsaPilot.js";
@@ -422,8 +424,10 @@ function legacyInventory(rows: Rows) {
   return topics.length || statuses.length || unresolved.length ? { topics, statuses, unresolved } : undefined;
 }
 const digest = (data: unknown) => checksum(ejson.serialize(data));
-const tooLarge = () => new BackupError(
-  "Backup exceeds this transfer limit. For larger MongoDB workspaces, use the direct recovery command in the deployment checklist.",
+const tooLarge = (limit:number) => new BackupError(
+  limit>=recoveryBackupBytes
+    ? "Backup exceeds the direct transfer limit. Preserve the source and use the independent BSON snapshot procedure in docs/data-reliability.md."
+    : "Backup exceeds this transfer limit. For larger MongoDB workspaces, use the direct recovery command in the deployment checklist.",
   413,
 );
 
@@ -434,17 +438,27 @@ const theoryFeature = "theory-progress-v1";
 const externalFeature="external-report-v1";
 const expandedFeature="dsa-rotation-v1";
 const expanded=(rows:Rows)=>rows.theory.some(r=>r.mixed&&(r.mixed.order.length===69||r.mixed.entries.some((e:import('./dsaChallenge/mixed.js').Entry)=>e.after||e.hintAt)));
+const codingFeature="external-rehearsal-v1";
+const defenseFeature="interview-decisions-v1";
+const centerFeature="career-center-v1";
 const paperFeature="project-documents-v1";
 const studioFeature="project-studio-v1";
 const labFeature="engineering-lab-v1";
 const mixedFeature="dsa-mixed-v1";
+const flowFeature="theory-flow-v1";
 const pilotFeature = "java-transfer-v1";
 const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
-const supportedFeatures = [paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const supportedFeatures = [flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
+  const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
+    if (action === "center") return true;
+    if (action === "plan") return (data.blocks as {settings:{context:string}}[]).some(b => b.settings.context === "career");
+    return action === "item" && data.kind === "profile" &&
+      ["Software Development Engineer", "Spring Boot Developer"].includes((data.values as Record<string,string>)["Role template"]);
+  })) || rows.tutor?.some(r => (r as {settings:{context:string}}).settings.context === "career");
   const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
   return [
@@ -452,6 +466,10 @@ function featuresFor(rows: Rows) {
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
     ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
+    ...(rows.career?.some(row=>expandedCareer(row as Journal))?[growthFeature]:[]),
+    ...(rows.career?.some(row=>(row as Journal).events.some(({command:c})=>c.action==="defense" && c.data.external===true))?[codingFeature]:[]),
+    ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="defense"))?[defenseFeature]:[]),
+    ...(needsCenter ? [centerFeature] : []),
     ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="studio"&&e.command.data.op==="paper"))?[paperFeature]:[]),
     ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="studio"))?[studioFeature]:[]),
     ...(rows.career?.length?["career-workspace-v1"]:[]),
@@ -461,6 +479,7 @@ function featuresFor(rows: Rows) {
     ...(expanded(rows)?[expandedFeature]:[]),
     ...(rows.theory.some(row => row.lab) ? [labFeature] : []),
     ...(rows.theory.some(row => row.mixed) ? [mixedFeature] : []),
+    ...(rows.theory.some(row=>isStudioRef(row._id))?[flowFeature]:[]),
     ...(rows.theory.some(row => row.pilot) ? [pilotFeature] : []),
     ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
   ];
@@ -545,7 +564,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   const historical = versionedLegacy(file, store);
   if (historical) allowed.push("historical");
   if (Object.keys(file).some((key) => !allowed.includes(key))) reject("Unexpected backup metadata.");
-  if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge();
+  if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge(limit);
   if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
   if (file.devicePreferences !== undefined && !validBackupPreferences(file.devicePreferences)) reject("Invalid device preferences.");
   const version = file.version;
@@ -588,10 +607,15 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
   if(features.includes(externalFeature)!==!!file.features?.includes(externalFeature))reject("External practice reports require the matching v5 feature marker.");
   if(features.includes(expandedFeature)!==!!file.features?.includes(expandedFeature))reject("Expanded exercises require the matching v5 feature marker.");
+  if(features.includes(growthFeature)!==!!file.features?.includes(growthFeature))reject("Expanded career storage requires its matching v5 marker.");
+  if(features.includes(codingFeature)!==!!file.features?.includes(codingFeature))reject("External rehearsals require their matching v5 marker.");
+  if(features.includes(defenseFeature)!==!!file.features?.includes(defenseFeature))reject("Interview decisions require their matching v5 marker.");
+  if(features.includes(centerFeature)!==!!file.features?.includes(centerFeature))reject("Career Center requires its matching v5 marker.");
   if(features.includes(paperFeature)!==!!file.features?.includes(paperFeature))reject("Project documents require their matching v5 marker.");
   if(features.includes(studioFeature)!==!!file.features?.includes(studioFeature))reject("Project history requires its version 5 feature marker.");
   if(features.includes(labFeature)!==!!file.features?.includes(labFeature))reject("Engineering work requires the matching v5 feature marker.");
   if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
+  if(features.includes(flowFeature)!==!!file.features?.includes(flowFeature))reject("Trace labs require the matching v5 feature marker.");
   if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");
   if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");
   if ((file.features?.length ?? 0) !== features.length) reject("Backup declares a feature without its records.");
@@ -652,7 +676,7 @@ export async function mongoRows(session: ClientSession, limit = browserBackupByt
     result[table] = [];
     for await (const row of models[table].collection.find({}, { session, sort: { _id: 1 } })) {
       bytes += Buffer.byteLength(ejson.stringify(row));
-      if (bytes > limit) throw tooLarge();
+      if (bytes > limit) throw tooLarge(limit);
       result[table].push(table==="theory"?withTheoryMaps(row):row);
     }
   }
@@ -668,11 +692,22 @@ export function requireMatchingPreview(
   }
 }
 
+// A pair of individually portable workspaces can merge into one that
+// cannot be exported. Validate the combined recovery file before insertion.
+export function checkRestoreCapacity(current:Rows,plan:ReturnType<typeof compareBackup>,store:Store,limit:number){
+  if(plan.report.conflictCount || !plan.report.added || !tables.some(t=>current[t]?.length)) return;
+  const combined={} as Rows;
+  for(const t of tables) combined[t]=[...(current[t]??[]), ...plan.additions[t]];
+  makeBackup(combined,store,{limit});
+}
+
 export async function planMongoRestore(incoming: Rows, limit: number, applyToken?: string) {
   const { hosts, srvHost } = mongoose.connection.getClient().options;
   const destination = JSON.stringify([mongoose.connection.name, srvHost ?? hosts.map(String).sort()]);
   return inSnapshot(async (session) => {
-    const plan = compareBackup(await mongoRows(session, limit), incoming, destination);
+    const current=await mongoRows(session,limit);
+    const plan = compareBackup(current, incoming, destination);
+    checkRestoreCapacity(current,plan,"mongo",limit);
     if (applyToken !== undefined) {
       requireMatchingPreview(plan, applyToken);
       await insertBackup(plan.additions, session);

@@ -1,0 +1,61 @@
+.trace-scene {
+  background: radial-gradient(ellipse at top, #24374c, #101d2d);
+  width: 100%;
+  display: block;
+  max-height: 48vh;
+  font-family: system-ui, sans-serif;
+}
+.trace-trial {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-block: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.trace-trial fieldset {
+  padding: 4px 0;
+  border: none;
+  min-width: 0;
+}
+.trace-trial legend,
+.trace-trial summary {
+  font-weight: 650;
+}
+.trace-trial summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.trace-trial button {
+  font: inherit;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  border-radius: 9px;
+  padding: 7px 12px;
+  margin: 3px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.trace-trial button[aria-pressed="true"],
+.trace-trial button.primary-btn {
+  background: #146054;
+  color: white;
+  border-color: #146054;
+}
+.trace-trial button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.trace-trial ol {
+  display: flex;
+  list-style-position: inside;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0;
+}
+.trace-trial li {
+  padding: 8px 12px;
+  background: #dff7ec;
+  color: #103d37;
+  border-radius: 9px;
+}

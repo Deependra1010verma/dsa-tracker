@@ -1,3 +1,4 @@
+import {upcoming} from "../career/center.js";
 import type { State } from "../career/contract.js";
 import { roles } from "../career/contract.js";
 import { dayOffset, localDate, windows, validDay } from "../career/calendar.js";
@@ -13,6 +14,9 @@ const available = (
   !!subject && Object.hasOwn(subjects, subject) && subject !== "any";
 const byId = new Map(catalog.map((c) => [c.id, c]));
 const examples: Record<string, string> = {
+  "project:tradeoff": "a project architecture trade-off",
+  "project:incident": "a project debugging investigation",
+  "project:ownership":"your contribution to one project",
   "behavior:conflict": "a technical disagreement",
   "behavior:learning": "how feedback changed your work",
   "behavior:ownership": "a mistake you owned",
@@ -74,7 +78,7 @@ export function planningContext(
         (i) =>
           i.kind === "profile" ||
           (i.kind === "application" &&
-            !["Rejected", "Withdrawn", "Offer"].includes(i.values.Status)),
+            upcoming(i.values)),
       )
       .map((i) => ({
         date: i.values["Interview date"],
@@ -108,8 +112,18 @@ export function planningContext(
     template && Object.hasOwn(roles, template)
       ? roles[template].find(available)
       : undefined;
+  const application=deadline&&deadline.days<=14?items.find(i=>i.kind==="application"&&upcoming(i.values)&&i.values["Interview date"]===deadline.date):undefined;
+  const linked=items.find(i=>i.id===application?.values.Target);
+  const goal=items.find(i=>i.id===application?.values.Goal);
+  const format=application?.values.Format;
+  const focus=application?.values["Focus skill"]||linked?.values["Focus skill"]||goal?.values["Focus skill"];
+  const area = focus?.split(":")[0];
+  const directed = area === "project" || area === "behavior" ? "interview" : area || (format==="Coding"?"dsa":format==="System design"?"hld":format==="Project"||format==="Behavioral"?"interview":goal?.values.Priority);
+  const goals=items.filter(i=>i.kind==="goal");
+  const sole=goals.length===1?goals[0].values:undefined;
   const options: [string | undefined, string][] = [
     [s.subject, "session subject"],
+    [directed, "scheduled interview focus"],
     [
       s.goal === "backend"
         ? "java"
@@ -123,6 +137,7 @@ export function planningContext(
       "learning goal",
     ],
     [profile?.Priority, "career priority"],
+    [sole?.Priority || sole?.["Focus skill"]?.split(":")[0],"active goal"],
     [milestone?.values.Subject, "open milestone"],
     [role, "chosen role template"],
   ];
@@ -149,6 +164,9 @@ export function planningContext(
     ...(e.career?.rounds ?? []).flatMap((r) => [
       r.finished,
       r.start,
+      r.defense?.external?.run?.at,
+      r.defense?.follow?.at,
+      r.defense?.repair?.at,
       ...Object.values(r.answers).map((a) => a.at),
     ]),
   ];
@@ -163,6 +181,7 @@ export function planningContext(
   return {
     deadline,
     target: target as Settings["subject"],
+    question: source==="scheduled interview focus"?(focus&&(byId.has(focus)||Object.hasOwn(examples,focus))?focus:format==="Project"?"project:ownership":undefined):undefined,
     source,
     gap: gap !== undefined && gap >= 14 ? gap : undefined,
   };
@@ -210,15 +229,17 @@ export function rehearsals(
     .filter(
       (r) =>
         !r.finished &&
-        r.ids.some((q) => !r.answers[q]) &&
+        (r.defense ? !r.defense.follow : r.ids.some((q) => !r.answers[q])) &&
         (!r.end || Date.parse(r.end) > +now),
     )
     .sort((a, b) => b.start.localeCompare(a.start));
   for (const r of chosen) {
-    const q = r.ids.find((id) => !r.answers[id])!;
+    const q = r.defense ? r.ids[0] : r.ids.find((id) => !r.answers[id])!;
+    const implementing=r.defense?.external && r.answers[q] && !r.defense.external.run;
+    const key=r.defense ? "decision/"+r.id+(implementing?"/run":r.answers[q]?"/follow":"/first") : "round/" + r.id;
     const timed = r.end ? Math.ceil((Date.parse(r.end) - +now) / 60000) : 0;
     cards.push({
-      key: "round/" + r.id,
+      key,
       target: "question/" + q,
       title:
         r.ids.length === 1
@@ -226,7 +247,7 @@ export function rehearsals(
           : "Answer one remaining interview question",
       domain: "interview",
       mode: "interview",
-      minutes: timed || duration(budgetFor("round/" + r.id)),
+      minutes: timed || duration(budgetFor(key)),
       category: "continue",
       source: "Saved question / " + r.id,
       at: r.start,
@@ -234,8 +255,10 @@ export function rehearsals(
         prefix +
         " You have a saved round. Return to it before starting another.",
       objective:
+        implementing ? "Return from your IDE and record what you tried and tested." :
+        r.defense && r.answers[q] ? "Defend the changed constraint and give a counterexample." :
         "Select the first unanswered question. Finish that response within your time budget.",
-      produces: "A written response. Free text is ungraded.",
+      produces: r.defense?.external?"Private rehearsal notes. External work is unverified.":"A written response. Free text is ungraded.",
       destination: { kind: "question", question: q, round: r.id },
     });
   }
@@ -247,21 +270,22 @@ export function rehearsals(
     s.context === "mixed" ||
     s.goal === "interviews";
   const prompts = new Set([
+    ...(ctx.question?[ctx.question]:[]),
     ...choices,
     ...held.filter((k) => k.startsWith("question/")).map((k) => k.slice(9)),
   ]);
   if (wanted || held.some((k) => k.startsWith("question/")))
     for (const q of prompts) {
       if (
-        !Object.values(drills).some((ids) => ids.includes(q)) &&
+        !byId.has(q)&&!Object.values(drills).some((ids) => ids.includes(q)) &&
         !Object.hasOwn(examples, q)
       )
         continue;
       const key = "question/" + q;
       const minutes = duration(budgetFor(key));
-      const inProgress = chosen.find((r) => r.ids.includes(q) && !r.answers[q]);
+      const inProgress = chosen.find((r) => !r.defense && r.ids.includes(q) && !r.answers[q]);
       if (inProgress && !held.includes(key)) continue;
-      const last = rounds
+      const last = rounds.filter(r=>!r.defense)
         .filter((r) => r.ids.includes(q))
         .map((r) => r.answers[q]?.at ?? (r.reveals.includes(q) ? r.start : ""))
         .sort()
@@ -280,7 +304,7 @@ export function rehearsals(
         reason:
           prefix +
           " Focus on " +
-          base +
+          (q===ctx.question ? (byId.get(q)?.name ?? examples[q]) : base) +
           ". " +
           steps(minutes) +
           (last ? " You have seen this prompt before." : ""),

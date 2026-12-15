@@ -26,7 +26,7 @@ import { summarizePractice } from "./practiceEvidence.js";
 import { isReviewOperationId, isReviewOutcome, type RecordedReviewOutcome } from "./reviewOutcome.js";
 import { summarizeStudyEvidence } from "./studyEvidence.js";
 import { BackupError, makeBackup, decodeBackup, compareBackup, inSnapshot, mongoRows,
-  planMongoRestore, requireMatchingPreview, type Rows, type Store } from "./backup.js";
+  checkRestoreCapacity, planMongoRestore, requireMatchingPreview, type Rows, type Store } from "./backup.js";
 import { browserBackupBytes, currentBackupVersion, validBackupPreferences } from "./backupFormat.js";
 import { config } from "./config.js";
 import { pathToFileURL } from "node:url";
@@ -2757,7 +2757,9 @@ app.post("/api/backup/:action", asyncHandler(async (req, res) => {
     res.json(await planMongoRestore(incoming, browserBackupBytes, action === "apply" ? token : undefined));
     return;
   }
-  const plan = compareBackup(memoryRows(), incoming);
+  const current = memoryRows();
+  const plan = compareBackup(current, incoming);
+  checkRestoreCapacity(current,plan,backupStore(),browserBackupBytes);
   if (action === "apply") {
     requireMatchingPreview(plan, token);
     applyMemoryBackup(plan.additions);

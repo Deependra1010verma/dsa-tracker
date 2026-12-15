@@ -306,6 +306,66 @@ class DatabaseFixturesTest {
         assertEquals(1,statements.size());
     }
 
+    @Test @Order(9) void reminderAndSales() throws Exception {
+        try (var c = open()) {
+            var orders = "SELECT id FROM (VALUES ('A', TRUE), ('B', FALSE), ('C', NULL)) o(id,paid) WHERE ";
+            assertEquals(List.of("B"), rows(c, orders + "NOT paid"));
+            assertEquals(List.of("B","C"), rows(c, orders + "paid IS NOT TRUE ORDER BY id"));
+            assertEquals(List.of(), rows(c, orders + "paid = NULL"));
+            assertEquals(List.of("C"), rows(c, orders + "paid IS NULL"));
+            assertEquals(List.of(), rows(c, "SELECT tag FROM (VALUES ('A'),('B'),(NULL)) t(tag) WHERE tag NOT IN ('A', NULL)"));
+            assertEquals(List.of("1|0"), rows(c, "SELECT count(*),count(o.id) FROM (VALUES(1)) s(id) LEFT JOIN (VALUES(2)) o(id) ON s.id=o.id GROUP BY s.id"));
+            var sales = "SELECT shop FROM (VALUES ('A',4),('A',6),('B',%d)) s(shop,amount) WHERE amount >= %d GROUP BY shop HAVING SUM(amount) >= 10";
+            assertEquals(List.of("A"), rows(c, sales.formatted(9,0)));
+            assertEquals(List.of(), rows(c, sales.formatted(9,5)));
+            assertEquals(List.of("B"), rows(c, sales.formatted(12,5)));
+        }
+    }
+
+    @Test @Order(10) void identityAndCopy() {
+        orm.inTransaction(s -> {
+            statements.clear();
+            var a = s.find(Purchase.class,7);
+            var b = s.find(Purchase.class,7);
+            assertSame(a,b);
+            assertEquals(1,statements.size());
+            s.clear();
+            assertFalse(s.contains(a));
+            assertNotSame(a,s.find(Purchase.class,7));
+            assertEquals(2,statements.size());
+        });
+        orm.inTransaction(s -> s.persist(new Purchase(3001,"before")));
+        var d = orm.fromTransaction(s -> s.find(Purchase.class,3001));
+        d.status = "copy";
+        orm.inTransaction(s -> {
+            var m = s.merge(d);
+            d.status = "later";
+            assertNotSame(d,m);
+            assertEquals("copy",m.status);
+        });
+        orm.inTransaction(s -> assertEquals("copy",s.find(Purchase.class,3001).status));
+    }
+
+    @Test @Order(11) void twoConnections() throws Exception {
+        var query = "SELECT status FROM purchases WHERE id=3002";
+        orm.inTransaction(s -> s.persist(new Purchase(3002,"draft")));
+        try (var other = open()) {
+            assertEquals(Connection.TRANSACTION_READ_COMMITTED, other.getTransactionIsolation());
+            for (boolean commit : List.of(false,true)) {
+                try (var s = orm.openSession()) {
+                    var tx = s.beginTransaction();
+                    s.find(Purchase.class,3002).status = "packed";
+                    s.doWork(c -> assertEquals(List.of("draft"), rows(c,query)));
+                    s.flush();
+                    s.doWork(c -> assertEquals(List.of("packed"), rows(c,query)));
+                    assertEquals(List.of("draft"), rows(other,query));
+                    if (commit) tx.commit(); else tx.rollback();
+                }
+                assertEquals(List.of(commit ? "packed" : "draft"), rows(other,query));
+            }
+        }
+    }
+
     @Entity(name = "Purchase") @Table(name = "purchases")
     public static class Purchase {
         @Id int id;

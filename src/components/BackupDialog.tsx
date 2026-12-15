@@ -91,7 +91,7 @@ export function BackupDialog({
     }
     let data: FileData;
     try {
-      data = JSON.parse(await f.text());
+      data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(await f.arrayBuffer()));
     } catch {
       throw new Error("This backup is incomplete or invalid JSON. Select the original file.");
     }
@@ -165,8 +165,16 @@ export function BackupDialog({
             Download your study records, notes, revisions, interviews, tutor sessions and career history together. Keep this private file somewhere safe.
           </p>
           <p>
-            This browser supports workspace files up to 3.8 MB. Larger MongoDB
-            workspaces use the direct recovery command in the deployment checklist.
+            This browser supports workspace files up to 3.8 MB. Direct MongoDB
+            recovery supports up to 32 MB. A backup contains private history, including archived records.
+          </p>
+          <details>
+            <summary>Recover a larger workspace</summary>
+            <p>Use npm run workspace:backup with explicit database credentials in a private terminal. Export outside the checkout. Preview against a separate destination, check the counts and apply only with that preview token. Keep the source intact until a second preview shows zero additions and no conflicts.</p>
+            <p>Above 32 MB use the independent BSON snapshot procedure. Never split or hand-edit a backup. See docs/data-reliability.md.</p>
+          </details>
+          <p>
+            Expanded career storage needs a compatible v5 reader.
           </p>
           <button
             className="primary-btn"

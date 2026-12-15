@@ -5,7 +5,8 @@ import type { Evidence } from "./engine.js";
 
 export function activityLink(c: Card) {
   const d = c.destination;
-  if (d.kind === "project" || d.kind === "engineering") return c.key;
+  if(c.key.startsWith("decision/")||c.key.startsWith("defense/")) return c.key;
+  if (d.kind === "career" || d.kind === "project" || d.kind === "engineering") return c.key;
   if (c.knowledge && d.kind === "theory")
     return "skill/" + c.target.slice("concept/".length);
   if (d.kind === "mixed" && d.review === undefined) return c.key;
@@ -98,6 +99,14 @@ export function activityMatches(
     }
   for (const round of input.career?.rounds ?? [])
     for (const [id, answer] of Object.entries(round.answers)) {
+      if(round.defense){
+        const key="decision/"+round.id;
+        add(key+"/first",round.id,answer.at,"Decision submitted · writing ungraded");
+        if(round.defense.external?.run)add(key+"/run",round.id,round.defense.external.run.at,"Implementation report · unverified");
+        if(round.defense.follow)add(key+"/follow",round.id,round.defense.follow.at,"Follow-up submitted · ungraded");
+        if(round.defense.repair)add("defense/"+round.id,round.id,round.defense.repair.at,"Self-review recorded · ungraded");
+        continue;
+      }
       add(
         "question/" + id,
         round.id,

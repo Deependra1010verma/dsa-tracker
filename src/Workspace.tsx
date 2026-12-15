@@ -102,7 +102,7 @@ const javaReferences = Object.keys(javaViews) as LearningReference[];
 const LearningHome=lazy(()=>import("./components/LearningHome"));
 const Finder=lazy(()=>import("./components/WorkspaceFinder"));
 const CareerHub=lazy(()=>import("./components/career/CareerHub"));
-const careerSection=()=>location.hash.startsWith("#career/planner?")?"planner":/^#career\/projects(?:\/|$)/.test(location.hash)?"projects":/^#career\/(mission|planner|interviews)$/.exec(location.hash)?.[1] ?? (/^#career\/interviews\/practice\/[a-z]+:[a-z-]+$/.test(location.hash)?"interviews":undefined);
+const careerSection=()=>location.hash.startsWith("#career/mission/")?"mission":location.hash.startsWith("#career/planner?")?"planner":/^#career\/projects(?:\/|$)/.test(location.hash)?"projects":/^#career\/(mission|planner|interviews)$/.exec(location.hash)?.[1] ?? (/^#career\/interviews\/practice\/[a-z]+:[a-z-]+$/.test(location.hash)?"interviews":undefined);
 const EngineeringLab=lazy(()=>import("./components/EngineeringLab"));
 const KnowledgeMap=lazy(()=>import("./components/KnowledgeMap"));
 const StudyTutor = lazy(() => import("./components/StudyTutor"));
@@ -1550,6 +1550,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   }, [upsertProblem]);
 
   function openTutorCard({destination:d}:Pick<TutorCard,"destination">){
+          if(d.kind==="career"){location.hash="career/mission/"+d.id;focusTopicList("career_mission","all");}
           if(d.kind==="project"){location.hash="career/projects/"+d.project+"/"+d.stage;focusTopicList("career_projects","all");}
           if(d.kind==="engineering"){location.hash="engineering/"+d.id+(d.stage==="return"?"/return":"");focusTopicList("engineering","all");}
           if(d.kind==="knowledge"){location.hash="knowledge/"+d.id;focusTopicList("knowledge","all");}

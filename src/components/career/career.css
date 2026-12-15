@@ -137,3 +137,34 @@
 .career-hub:has(button[aria-pressed="true"]) > nav {display:none}
 .app-shell:has(.career-hub button[aria-pressed="true"]) {grid-template-columns:1fr}
 .app-shell:has(.career-hub button[aria-pressed="true"]) > .content {width:min(100%,60rem);margin-inline:auto}
+
+.career-storage fieldset {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.career-storage label { display: block; margin-bottom: .75rem }
+.career-storage input[type=checkbox] { width: auto; min-height: auto }
+.career-storage, .career-storage button { overflow-wrap: anywhere; white-space: normal }
+.career-hub :is(.career-storage, .career-history) button {
+  opacity: 1;
+  color: var(--text);
+  background: var(--panel-2);
+  transition: none;
+}
+.career-hub :is(.career-storage, .career-history) button:disabled {
+  border: 1px dashed var(--muted);
+  cursor: default;
+}
+.career-hub .decision {overflow-wrap:anywhere}
+.career-hub .decision p {white-space:pre-wrap}
+.career-hub .decision fieldset {min-width:0}
+.career-hub .decision label:has(input[type=radio]) {display:flex;align-items:center;gap:.7rem;min-height:2.5rem}
+.career-hub .decision input[type=radio] {flex:none;width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.career-hub .decision a {color:var(--text);text-decoration:underline}
+.career-hub .decision button {opacity:1;transition:none;white-space:normal}
+.career-hub .decision button:disabled {border:1px dashed var(--muted);cursor:default}
+.career-hub .decision h3 {scroll-margin-top:6rem}
+.career-hub .decision .round-debrief {padding:.75rem}
+.career-hub .decision input[type=checkbox] {flex:none;width:1.1rem;height:1.1rem;min-height:auto;accent-color:var(--accent)}

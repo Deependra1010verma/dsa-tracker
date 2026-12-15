@@ -3,7 +3,10 @@ import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import type { Block, Round, ScheduleChange, State, Values } from "../../api/career/contract";
 import type { Card, Session } from "../../api/tutor/contract";
 export type View = Omit<State, "rounds"> & {
-  studioUsage:{changes:number;bytes:number};
+  concepts:ReturnType<typeof import("../../api/career/insights").careerSkills>;
+  centerHistory:ReturnType<typeof import("../../api/career/center").historyOf>;
+  pagedHistory:Record<string,string>;
+  studioUsage:ReturnType<typeof import("../../api/career/capacity").capacity>["studio"];
   scheduleHistory: Record<string, ScheduleChange[]>;
   native: {
     id: string;
@@ -14,7 +17,7 @@ export type View = Omit<State, "rounds"> & {
     incorrect?: number;
   }[];
   revision: number;
-  capacity:{events:number;bytes:number;maxBytes:number;maxEvents:number};
+  capacity:ReturnType<typeof import("../../api/career/capacity").capacity> & {canExpand:boolean};
   today: string;
   due: number;
   revisions: { title: string; due: string }[];
@@ -31,7 +34,11 @@ export type View = Omit<State, "rounds"> & {
     }[]
   >;
   study: { id: string; phase: string; items: Session["items"] }[];
+  receivedAt:number; serverNow:number;
+  externalCases: {key:string;area:string;mode:string}[];
+  defenseCases: {key:string;area:string}[];
   rounds: (Round & {
+    decision?:ReturnType<typeof import("../../api/career/defense").defenseView>;
     questions: {
       id: string;
       prompt: string;

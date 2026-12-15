@@ -283,7 +283,7 @@ function cue(
   return {
     name,
     title: name,
-    seconds: 9,
+    seconds: Math.max(9,Math.ceil(Math.max(en.split(" ").length,hinglish.split(" ").length)/2)+1),
     en,
     hinglish,
     code,
@@ -583,7 +583,7 @@ export const focusLessons = {
         "Compare a shared lifecycle",
         "An abstract base can enforce a shared lifecycle through a final send template. This fits when every subtype should run the same checks, at the cost of coupling to the base class.",
         "Abstract base final send template se same checks enforce kar sakta hai. Yeh tab sahi hai jab har subtype ko wahi lifecycle chahiye aur base class coupling acceptable ho.",
-        "final String send(String id) { /* validate, then deliver */ }",
+        "final String send(String id) { validate(id); return deliver(id); }",
         ["final send()", "Validate ID", "Email.deliver()"],
         [
           [0, 1],

@@ -2,7 +2,7 @@ import type { Plugin } from "vite";
 
 // Checked on the resolved graph, before tree shaking or bundling.
 export const privateModules = [
-  "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
+  "career/external", "career/defenses", "career/defense", "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
   "interview/banks", "interview/javaCollections", "interview/coreJava", "interview/dsa", "interview/record",
   "dsaChallenge/rotationFeedback", "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
   "engineering/production","engineering/cases","engineering/service","engineering/routes","engineering/projection",

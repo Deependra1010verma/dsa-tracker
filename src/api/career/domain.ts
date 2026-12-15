@@ -1,4 +1,8 @@
-import {applyStudio,checkBudget} from "./studioDomain.js";
+import {applyDefense} from "./defense.js";
+import {nodes} from "../knowledge/catalog.js";
+import {isCenter,labelsFor,issue} from "./center.js";
+import {checkCapacity} from "./capacity.js";
+import {applyStudio} from "./studioDomain.js";
 import { originalTeaching } from "./legacyTeaching.js";
 import { createHash } from "node:crypto";
 import { practiceRubrics } from "./rubrics.js";
@@ -9,7 +13,7 @@ import {
   fields,
   levels,
   lenses,
-  phases,
+  legacyPhases,
   roles,
   roundModes,
   type Journal,
@@ -121,7 +125,7 @@ export function configValid(v: Values) {
   );
 }
 export function selectQuestions(v: Values, seed: string, history: Round[]) {
-  const recent = new Set(history.slice(-3).flatMap((r) => r.ids));
+  const recent = new Set(history.filter(r=>!r.defense).slice(-3).flatMap((r) => r.ids));
   const topics =
     v.Mode === "System design"
       ? ["lld", "hld"]
@@ -246,7 +250,7 @@ function values(kind: Kind, v: unknown): asserts v is Values {
     );
   if (kind === "application")
     check(
-      s.Company?.trim() && s.Role?.trim() && phases.includes(s.Status),
+      s.Company?.trim() && s.Role?.trim() && legacyPhases.includes(s.Status),
       "Company, role and status are required.",
     );
   if (kind === "profile") {
@@ -331,8 +335,14 @@ export function apply(s: State, e: Event) {
   );
   const at = e.at;
   check(object(d), "Invalid command.");
+  if(action==="expand-capacity"){
+    check(exact(d,["edition","confirmed"]) && d.edition===2 && d.confirmed===true,
+      "Confirm the second storage edition before continuing.");
+    return;
+  }
+  if(action==="defense") return applyDefense(s,e);
   if(action==="studio") return applyStudio(s,e);
-  if (action === "item") {
+  if (action === "item" || action==="center") {
     check(
       exact(d, ["kind", "key", "values", "archived"]) &&
         typeof d.kind === "string" &&
@@ -342,23 +352,34 @@ export function apply(s: State, e: Event) {
       "Invalid editor.",
     );
     const kind = d.kind as Kind;
-    values(kind, d.values);
     const old = s.items.find((i) => i.id === d.key);
+    let next:Values;
+    if(action==="center"){
+      check(isCenter(kind)&&object(d.values)&&exact(d.values,[...labelsFor(kind)])&&Object.values(d.values).every(x=>text(x)), "Invalid Career Center change.");
+      next={...old?.values,...d.values} as Values;
+      check(!next["Focus skill"]||nodes.has(next["Focus skill"]),"Choose a known skill.");
+      const warning=issue(s,kind,next,old?.values,d.values as Values);
+      check(!warning,warning);
+    }else{
+      check(!isCenter(kind)||kind==="application" && (!old||exact(old.values,[...fields.application])),"Edit this record in Career Center.");
+      values(kind,d.values);
+      next=d.values;
+    }
     check(!old || old.kind === kind, "Item type changed.");
     if (kind === "profile")
       check(
         !s.items.some((i) => i.kind === "profile" && i.id !== d.key),
         "Profile already exists.",
       );
-    const changes = Object.keys(d.values).filter(
-      (k) => d.values && old?.values[k] !== (d.values as Values)[k],
+    const changes = Object.keys(next).filter(
+      (k) => old?.values[k] !== next[k],
     );
     if (old?.archived !== d.archived)
       changes.push(d.archived ? "Archived" : "Active");
     const item = {
       id: d.key,
       kind,
-      values: { ...d.values },
+      values: { ...next },
       archived: d.archived,
       updated: at,
       history: [...(old?.history ?? []), { at, changes }],
@@ -520,11 +541,11 @@ export function apply(s: State, e: Event) {
       );
     const prior = ids.filter((key) =>
       s.rounds.some(
-        (r) =>
+        (r) => !r.defense && (
           r.answers[key] ||
           r.reveals.includes(key) ||
           r.hints.includes(key) ||
-          (r.finished && r.ids.includes(key)),
+          (r.finished && r.ids.includes(key))),
       ),
     );
     s.rounds.push({
@@ -550,7 +571,7 @@ export function apply(s: State, e: Event) {
     return;
   }
   const r = s.rounds.find((r) => r.id === d.round);
-  check(r, "Unknown interview.");
+  check(r && !r.defense, "Unknown interview.");
   if (action === "link") {
     check(
       exact(d, ["round", "session"]) &&
@@ -648,7 +669,7 @@ export function apply(s: State, e: Event) {
     r.prior.includes(k) ||
     s.rounds.some(
       (other) =>
-        other.id !== r.id &&
+        !other.defense && other.id !== r.id &&
         (other.answers[k] ||
           other.reveals.includes(k) ||
           other.hints.includes(k) ||
@@ -667,12 +688,10 @@ export function replay(j: Journal) {
   check(
     j._id === "career@1" &&
       Object.keys(j).length === 2 &&
-      Array.isArray(j.events) &&
-      j.events.length <= 2500 &&
-      Buffer.byteLength(JSON.stringify(j)) <= 2_000_000,
+      Array.isArray(j.events),
     "Career history exceeds the supported edition or size.",
   );
-  checkBudget(j);
+  checkCapacity(j);
   const s = blank(),
     ids = new Set<string>();
   let last = "";

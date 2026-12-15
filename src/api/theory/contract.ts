@@ -1,7 +1,7 @@
 import {labRefs,validWork,type LabRef,type Work} from "../engineering/contract.js";
 import {isLab} from "../engineering/contract.js";
 import { mixedRef,validDeck,type Deck } from "../dsaChallenge/mixed.js";
-import { isPilotRef, delay, type Attempt, type PilotRef, type Pilot, type Prediction } from "./javaPilot.js";
+import { isPilotRef, delay, type Attempt, studioRoutes, type StudioRef, type TransferRef, type Pilot, type Prediction } from "./javaPilot.js";
 import { isolationRef, isolationScenarios, isolationFrames } from "./isolationIdentity.js";
 export { isolationRef } from "./isolationIdentity.js";
 import {
@@ -44,7 +44,7 @@ export const heapFrames = [
   "return",
   "evict",
 ] as const;
-export type EpisodeRef = LabRef | typeof mixedRef | PilotRef |
+export type EpisodeRef = LabRef | typeof mixedRef | TransferRef |
   typeof ticketRef | typeof networkRef | typeof jvmRef | typeof indexRef | typeof isolationRef | typeof locksRef | typeof springRef | typeof lldRef | typeof hldRef | typeof devopsRef;
 export type Position = { scene: string; scenario: string; frame: string };
 
@@ -73,6 +73,7 @@ export const networkFrames = {
 export const editions = {
   ...Object.fromEntries(Object.values(labRefs).map(id=>[id,{predictions:[],recall:[]}])) as Record<LabRef,{predictions:[],recall:[]}>,
   [mixedRef]: {predictions:[],recall:[]},
+  ...Object.fromEntries(Object.keys(studioRoutes).map(id=>[id,{predictions:[],recall:[]}])) as Record<StudioRef,{predictions:[],recall:[]}>,
   "java.alias@1": { predictions: [], recall: [] },
   "java.snapshot@1": { predictions: [], recall: [] },
   "java.publish@1": { predictions: [], recall: [] },
@@ -340,7 +341,7 @@ export function validProgress(value: unknown): value is Progress {
   );
 }
 
-export type RecallEpisode = Exclude<EpisodeRef, LabRef | typeof ticketRef | PilotRef | typeof mixedRef>;
+export type RecallEpisode = Exclude<EpisodeRef, LabRef | typeof ticketRef | TransferRef | typeof mixedRef>;
 const recallEditions = {
   [networkRef]: visualEdition,
   [jvmRef]: jvmVisualEdition,

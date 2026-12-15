@@ -27,14 +27,15 @@ const server = app.listen(0, "127.0.0.1");
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 const { memoryTheory } = await import("../dist/api/theory/progress.js");
-const { pilotRoutes } = await import("../dist/api/theory/javaPilot.js");
+const trace=process.argv.includes("--trace");
+const { pilotRoutes, studioRoutes } = await import("../dist/api/theory/javaPilot.js");
 const { caseFile } = await import("../dist/api/theory/javaFeedback.js");
 const browser = await chromium.launch({ channel: "chrome" });
 const shots = process.env.PILOT_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const errors = [];
 try {
-  for (const width of [1366, 390]) {
+  for (const width of (trace ? [1366,390,820] : [1366,390])) {
     memoryTheory.clear(); // Only this process's synthetic, in-memory test account.
     const mobile = width === 390;
     const p = await browser.newPage({
@@ -72,11 +73,19 @@ try {
     await label("Password").fill(password);
     await p.locator(".auth-form button").click();
     await button("Open Java visual path").click();
-    for (const [index, [ref, [, id]]] of Object.entries(
-      pilotRoutes,
+    for (const [index, [ref, [path, id]]] of Object.entries(
+      trace ? studioRoutes : pilotRoutes,
     ).entries()) {
+      if(trace){
+        console.log("Checking",width,id);
+        await p.goto(base+"/#theory/"+path.split("/transfer")[0]);
+        await p.waitForFunction(id=>document.querySelector("select[aria-label=Concept]")?.value===id,id);
+        await button("Trace lab").click();
+      }else{
       await label("Concept").selectOption(id);
       await p.waitForURL("**/#theory/java/" + id);
+      }
+      const diagram=trace?".trace-scene":".pilot-frame svg";
       const chapter = label("Chapter"),
         slider = label("Playback position");
       await chapter.waitFor();
@@ -141,11 +150,11 @@ try {
         for(let skip=0; skip<4 && Number(await chapter.inputValue())<i;skip++) await slider.press("ArrowRight");
         assert.equal(await chapter.inputValue(), String(i));
         assert.equal(
-          await p.locator(".pilot-code [aria-current=step]").count(),
+          await p.locator(trace?".film-code code":".pilot-code [aria-current=step]").count(),
           1,
         );
         const escaped = await p
-          .locator(".pilot-frame svg text")
+          .locator(diagram+" text")
           .evaluateAll((nodes) =>
             nodes
               .filter((node) => {
@@ -167,9 +176,9 @@ try {
           ),
         );
       }
-      const frame = [3, 3, 5, 5][index];
+      const frame = trace?3:[3, 3, 5, 5][index];
       await chapter.selectOption(String(frame));
-      const before = await p.locator(".pilot-frame svg").innerHTML();
+      const before = await p.locator(diagram).innerHTML();
       const t = Number(await slider.inputValue());
       await p.locator(".film-play").press("Enter");
       await p.waitForFunction(
@@ -184,7 +193,7 @@ try {
       );
       await button("Pause film").press("Enter");
       assert.equal(
-        (await p.locator(".pilot-frame svg").innerHTML()) === before,
+        (await p.locator(diagram).innerHTML()) === before,
         mobile,
       );
       await slider.fill(String(t + 6));
@@ -203,12 +212,23 @@ try {
             width +
             ".png",
         });
+      const result = p.locator(trace?".trace-trial":".pilot-lab output");
+      if(trace){
+        await button("Trace my choices").click();
+        const steps=result.locator("li");
+        assert.ok(await steps.count()>=2);
+        const old=await steps.allTextContents();
+        await result.locator("fieldset").first().getByRole("button").nth(1).click();
+        assert.equal(await steps.count(),0);
+        await button("Trace my choices").press("Enter");
+        assert.notDeepEqual(await steps.allTextContents(),old);
+      }else{
       await button("Quick Revision").click();
       await p.getByText("Recall aloud", { exact: false }).waitFor();
       await button("Interview Mode").click();
       await p.getByText("Explain it in English", { exact: true }).waitFor();
       await button("Explore & Experiment").click();
-      const result = p.locator(".pilot-lab output");
+
       if (index === 0) {
         await button("Redirect p").click();
         await button("Append via p").click();
@@ -237,12 +257,13 @@ try {
         await button("A · move one").click();
         assert.match(await result.innerText(), /= 2/);
       }
+      }
       await check();
       assert.equal(memoryTheory.size, index);
       const active = p.waitForResponse((r) =>
         r.url().endsWith("/transfer/initial"),
       );
-      await button("Try unseen case").click();
+      await button("Try unseen case").first().click();
       assert.deepEqual(Object.keys(await (await active).json()).sort(), [
         "prompt",
         "revision",
@@ -251,7 +272,7 @@ try {
         .locator(".pilot-lab textarea")
         .fill("Synthetic reasoning for recovery");
       await p.reload();
-      await button("Try unseen case").click();
+      if(!trace)await button("Try unseen case").click();
       assert.equal(
         await p.locator(".pilot-lab textarea").inputValue(),
         "Synthetic reasoning for recovery",
@@ -306,35 +327,54 @@ try {
       await button("Fairly sure").click();
       await p.getByText(/Confidence after feedback ·/).waitFor();
       await p.reload();
-      await button("Try unseen case").click();
+      if(!trace)await button("Try unseen case").click();
       await p.getByText(/Confidence after feedback ·/).waitFor();
       assert.equal(memoryTheory.get(ref).pilot.initial.after, 1);
       await check();
-      if (index === 3) {
+      if (trace || index === 3) {
         // Simulate the passage of time in the disposable fixture, never in an owner account.
         const saved = memoryTheory.get(ref);
         saved.pilot.initial.at = new Date(
           Date.now() - 8 * 86400000,
         ).toISOString();
         await p.reload();
-        await button("Try unseen case").press("Enter");
+        if(!trace)await button("Try unseen case").press("Enter");
         await button("Open seven-day follow-up").press("Enter");
         await p.locator(".pilot-lab textarea").waitFor();
         assert.equal(await p.locator(".pilot-lab blockquote").count(), 0);
         assert.equal(await p.locator(".pilot-lab textarea").inputValue(), "");
         await p.reload();
-        await button("Try unseen case").press("Enter");
+        if(!trace)await button("Try unseen case").press("Enter");
       }
       await button("Rebuild the mechanism").click();
       await result.waitFor();
-      await p.locator(".pilot-bridge button").click();
+      if(!trace)await p.locator(".pilot-bridge button").click();
       await chapter.waitFor();
       console.log(width, ref, "verified");
+    }
+    if(trace){
+      const {pairs}=await import("../src/theory/studio/pairs.ts");
+      for(const [id,[question,,a,,b,hi]] of Object.entries(pairs)){
+        const section=id.startsWith("db:")?"db":id.startsWith("hibernate:")?"hibernate":"java";
+        await p.goto(base+"/#theory/"+section+"/"+id+"/quick");
+        const panel=p.locator(".comparison");
+        await panel.getByText(question,{exact:true}).waitFor();
+        await panel.getByText("Check my reasoning").press("Enter");
+        await panel.getByText(a,{exact:true}).waitFor();
+        await panel.locator("fieldset button").nth(1).press("Enter");
+        await panel.getByText("Check my reasoning").click();
+        await panel.getByText(b,{exact:true}).waitFor();
+        await panel.getByText(hi,{exact:true}).waitFor();
+        assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+      }
+      assert.equal(memoryTheory.size,8);
+      await check();
+      console.log(width,"68 pairs verified");
     }
     await p.close();
   }
   assert.deepEqual(errors, []);
-  console.log("All pilot workflows passed");
+  console.log(trace?"All trace workflows passed":"All pilot workflows passed");
 } finally {
   await browser.close();
   server.close();

@@ -5,6 +5,7 @@ export const contexts = {
   focused: "Focused learning",
   engineering: "Software engineering lab",
   projects:"Project Studio",
+  career:"Career Center",
   light: "Low-energy revision",
   revision: "Revision first",
   interview: "Interview preparation",
@@ -84,6 +85,7 @@ export function validSettings(v: unknown): v is Settings {
   );
 }
 export type Destination =
+  | {kind:"career";id:string}
   | {kind:"project";project:string;stage:string}
   | { kind: "engineering"; id: string; stage: "initial" | "return" }
   | { kind: "knowledge"; id: string }

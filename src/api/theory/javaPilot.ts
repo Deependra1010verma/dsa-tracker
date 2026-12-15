@@ -6,8 +6,30 @@ export const pilotRoutes = {
   "java.reserve@1": ["java/java:atomicity", "java:atomicity"],
 } as const;
 export type PilotRef = keyof typeof pilotRoutes;
-export const isPilotRef = (id: unknown): id is PilotRef =>
-  typeof id === "string" && Object.hasOwn(pilotRoutes, id);
+export const studioRoutes = {
+  "flow.optional@1": ["java/java:optional/transfer", "java:optional"],
+  "flow.streams@1": ["java/java:streams/transfer", "java:streams"],
+  "flow.creation@1": ["java/oop:constructors/transfer", "oop:constructors"],
+  "flow.balance@1": ["java/oop:encapsulation/transfer", "oop:encapsulation"],
+  "flow.nulls@1": ["db/db:filtering/transfer", "db:filtering"],
+  "flow.groups@1": ["db/db:aggregation/transfer", "db:aggregation"],
+  "flow.context@1": [
+    "hibernate/hibernate:context/transfer",
+    "hibernate:context",
+  ],
+  "flow.flush@1": ["hibernate/hibernate:flush/transfer", "hibernate:flush"],
+} as const;
+export type StudioRef = keyof typeof studioRoutes;
+export type TransferRef = PilotRef | StudioRef;
+export const isStudioRef = (id: unknown): id is StudioRef =>
+  typeof id === "string" && Object.hasOwn(studioRoutes, id);
+export const isPilotRef = (id: unknown): id is TransferRef =>
+  typeof id === "string" && (Object.hasOwn(pilotRoutes, id) || isStudioRef(id));
+export function studioFor(id: string) {
+  return (Object.keys(studioRoutes) as StudioRef[]).find(
+    (ref) => studioRoutes[ref][1] === id,
+  );
+}
 export function pilotFor(id: string) {
   return (Object.keys(pilotRoutes) as PilotRef[]).find(
     (key) => pilotRoutes[key][1] === id,

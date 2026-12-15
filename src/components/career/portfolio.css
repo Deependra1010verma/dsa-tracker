@@ -1,0 +1,111 @@
+.folio-start,
+.folio-layout,
+.folio-pair {
+  display: grid;
+  gap: 0.65rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.folio-start a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.folio-start a:hover {
+  text-decoration: underline;
+}
+.folio-layout {
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  margin: 1.5rem 0;
+  align-items: start;
+}
+.folio-list {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 28rem;
+  overflow: auto;
+  padding: 0.35rem 0.5rem;
+}
+.folio-list strong {
+  margin-bottom: 0.55rem;
+}
+.career-hub .folio-list button {
+  margin: 0;
+  text-align: left;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.career-hub .folio-list button[aria-pressed="true"] {
+  background: #135d4b;
+  border-color: #135d4b;
+  color: white;
+  font-weight: 650;
+}
+.folio-list span[aria-label] {
+  margin-left: auto;
+}
+.folio-write {
+  min-width: 0;
+}
+.ps .folio-write .folio-pair label {
+  margin: 0;
+}
+
+.folio-checks {
+  padding: 0.75rem 1rem;
+  background: var(--panel-2);
+  border-inline-start: 3px solid var(--text);
+  margin-block: 0.75rem;
+}
+.folio-checks ul {
+  padding-left: 1rem;
+  margin: 0.25rem 0;
+}
+.ps .folio-code {
+  font:
+    0.96rem/1.65 ui-monospace,
+    monospace;
+  background: var(--panel-2);
+  padding: 1rem;
+  border-radius: 0.6rem;
+}
+.folio-approve {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .folio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .folio-list {
+    max-height: 11rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+  .folio-list strong {
+    grid-column: 1/-1;
+  }
+}
+.ps .folio-approve .ps-main {
+  opacity: 1;
+  transition: none;
+}
+.ps .folio-approve .ps-main:disabled {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px dashed var(--text);
+}
+.career-hub .ps .folio-write textarea {
+  min-height: 12rem;
+  font:
+    400 1rem/1.6 ui-monospace,
+    monospace;
+}

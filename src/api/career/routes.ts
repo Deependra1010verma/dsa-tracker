@@ -1,4 +1,9 @@
-import { usage } from "./studioDomain.js";
+import {externalCases} from "./external.js";
+import {defenseView,defenseCases} from "./defense.js";
+import {historyOf,upcoming} from "./center.js";
+import {careerSkills} from "./insights.js";
+import { capacity, checkCapacity } from "./capacity.js";
+import {validPreferenceVersion as uuid} from "../studyPreferences.js";
 import { Router } from "express";
 import { bank, check, replay } from "./domain.js";
 import { Career, memoryCareer } from "./model.js";
@@ -54,16 +59,14 @@ export function propose(
         : context in contexts
           ? (context as Settings["context"])
           : "focused";
-  const priority = s.items.find((i) => !i.archived && i.kind === "profile")?.values.Priority;
+
   const base: Settings = {
     ...defaults,
     context: ctx,
     subject:
       subjectOverride && Object.hasOwn(subjects, subjectOverride)
         ? (subjectOverride as Settings["subject"])
-        : priority && Object.hasOwn(subjects, priority)
-          ? (priority as Settings["subject"])
-          : "any",
+        : "any",
   };
   const seen = new Set<string>();
   const future = s.blocks.filter(
@@ -100,18 +103,18 @@ export function propose(
       if (budget < 5 || blocks.length === 7) break;
       const minutes = Math.min(
         g.minutes,
-        ctx==="projects"?15:240,
+        ctx==="projects"?15:ctx==="career"?10:240,
         split && budget >= 10 && index === 0 && gaps.length > 1
           ? Math.ceil(budget / 2)
           : budget,
       );
       const settings = { ...base, minutes };
       const candidates = recommend({...input,career:s,scheduledDay:day}, settings, now, a.zone, existing, [
-        ...reserved, ...(ctx==="projects"&&task?[task]:[]),
+        ...reserved, ...((ctx==="projects"||ctx==="career")&&task?[task]:[]),
       ]).cards;
       for (const c of candidates) if (reserved.has(c.key)) seen.add(c.target);
       const all = candidates.filter(
-        (c) => (!task || ctx!=="projects" || task===c.key) && !reserved.has(c.key) && !seen.has(c.target),
+        (c) => (!task || (ctx!=="projects"&&ctx!=="career") || task===c.key) && !reserved.has(c.key) && !seen.has(c.target),
       );
       const chosen = fillPlan(all, minutes, ctx === "mixed");
       if (!chosen.length) continue;
@@ -239,12 +242,13 @@ export function skillMap(s: State, e: Evidence) {
       );
   for (const r of s.rounds)
     for (const [q, a] of Object.entries(r.answers)) {
+      if(r.defense && !r.finished) continue;
       const key = q.split(":")[0];
       add(
         key === "behavior" ? "communication" : key,
         a.assisted || a.exposed
           ? "Guided or previously exposed response"
-          : bank.get(q)?.kind === "public-practice" ? "Unaided public practice" : "Independent written response",
+          : r.defense?.external ? "Unaided plan · external work unverified" : r.defense ? "Unaided decision · writing ungraded" : bank.get(q)?.kind === "public-practice" ? "Unaided public practice" : "Independent written response",
         r.id + " / " + q,
         "#career/interviews",
         undefined,
@@ -327,7 +331,7 @@ export function careerRoutes(
     const item = active?.items.find((i) => i.state === "pending");
     const next = active ? cards.find((c) => c.key === item?.key) : fillPlan(cards,settings.minutes,settings.context==="mixed")[0];
     const dates = s.items
-      .filter((i) => !i.archived && (i.kind!=="application"||!["Rejected","Withdrawn","Offer"].includes(i.values.Status)))
+      .filter((i) => !i.archived && (i.kind!=="application"||upcoming(i.values)))
       .flatMap((i) =>
         [
           ["Interview", i.values["Interview date"]],
@@ -339,11 +343,7 @@ export function careerRoutes(
           .map(([kind, date]) => ({
             kind,
             date,
-            title:
-              i.values.Name ||
-              i.values.Company ||
-              i.values["Target roles"] ||
-              kind,
+            title: i.kind==="application"?"Application interview":i.values.Name || i.values["Target roles"] || kind,
           })),
       );
     if (
@@ -393,16 +393,37 @@ export function careerRoutes(
       date: dates.sort((a, b) => a.date.localeCompare(b.date))[0],
     });
   });
+  router.get("/history/:key", async (req,res)=>{
+    const {revision,offset}=req.query;
+    if(!uuid(req.params.key)||typeof revision!=="string"||typeof offset!=="string"||
+       !/^\d{1,5}$/.test(revision)||!/^\d{1,5}$/.test(offset)){
+      res.status(400).json({message:"Choose a valid history page."});
+      return;
+    }
+    const journal=await load();
+    if(journal.events.length!==Number(revision)){
+      res.status(409).json({message:"History changed on another device. Refresh to read the latest version."});
+      return;
+    }
+    const entries=historyOf(journal)[req.params.key];
+    const index=Number(offset);
+    if(!entries||index>=entries.length){
+      res.status(404).json({message:"History page unavailable."});
+      return;
+    }
+    res.json({rows:entries.slice(index,index+25),total:entries.length});
+  });
   router.get("/", async (_req, res) => {
     const [j, e, records] = await Promise.all([load(), evidence(), sessions()]);
     const s = replay(j),
       now = new Date();
     // An open round on another device can gain exposure after this round began.
-    const reviewed = new Set(s.rounds.flatMap(r =>
+    const reviewed = new Set(s.rounds.filter(r=>!r.defense).flatMap(r =>
       [...r.hints, ...r.reveals, ...Object.keys(r.answers), ...(r.finished ? r.ids : [])]));
     const roundViews = s.rounds.map((r) => ({
       ...r,
-      questions: r.ids.map((k) => {
+      ...(r.defense?{decision:defenseView(r)}:{}),
+      questions: r.defense?[]:r.ids.map((k) => {
         const q = bank.get(k)!;
         return {
           id: k,
@@ -443,16 +464,22 @@ export function careerRoutes(
         };
       }),
     }));
-    const profile = s.items.find((i) => i.kind === "profile");
-    const priority = profile?.values.Priority as
-      Settings["subject"] | undefined;
     const tutor = recommend(
-      e,
-      { ...defaults, subject: priority ?? "any" },
+      {...e,career:s},
+      defaults,
       now,
       s.availability.zone,
       records,
     );
+    const centerHistory=historyOf(j);
+    const pagedHistory:Record<string,string>={};
+    if (j.events.length>100) {
+      for(const [key,entries] of Object.entries(centerHistory)){
+        pagedHistory[key]=entries.at(-1)!.id;
+        delete centerHistory[key];
+      }
+    }
+    const storage=capacity(j);
     res.json({
       ...s,
       native: e.interviews.map((i) => ({
@@ -467,15 +494,13 @@ export function careerRoutes(
           (q) => q.evidence === "incorrect",
         ).length,
       })),
+      serverNow:Date.now(),externalCases,defenseCases,
       rounds: roundViews,
-      studioUsage:usage(j),
+      centerHistory, pagedHistory,
+      concepts:careerSkills({...e,career:s},now,s.availability.zone,records),
+      studioUsage:storage.studio,
       scheduleHistory: scheduleHistory(j),
-      capacity: {
-        events: j.events.length,
-        maxEvents: 2500,
-        bytes: Buffer.byteLength(JSON.stringify(j)),
-        maxBytes: 2000000,
-      },
+      capacity: {...storage,canExpand:!mem() && storage.edition===1 && storage.near},
       revision: j.events.length,
       skills: skillMap(s, e),
       next: tutor.cards[0],
@@ -538,6 +563,10 @@ export function careerRoutes(
   router.post("/", async (req, res) => {
     // Store an explicit practice selection in the existing versioned selection field.
     let cmd = req.body as Command;
+    if(cmd?.action==="expand-capacity" && mem()){
+      res.status(400).json({message:"Expanded storage requires a persistent MongoDB workspace."});
+      return;
+    }
     if (cmd?.action === "start-block") {
       res.status(400).json({ message: "Start a planned block through the tutor." });
       return;
@@ -608,10 +637,7 @@ export function careerRoutes(
       const s = replay(next);
       if (cmd.action === "round") {
         event.selected = [...s.rounds.at(-1)!.ids];
-        check(
-          Buffer.byteLength(JSON.stringify(next)) <= 2_000_000,
-          "Career history is full.",
-        );
+        checkCapacity(next);
       }
       if (cmd.action === "link") {
         const r = s.rounds.find((r) => r.id === cmd.data.round)!;
@@ -661,7 +687,7 @@ export function careerRoutes(
             new Date(),
             s.availability.zone,
             [],
-            [...keys,...(b.settings.context==="projects"?b.keys:[])],
+            [...keys,...((b.settings.context==="projects"||b.settings.context==="career")?b.keys:[])],
           ).cards;
           for (const c of candidates)
             if (keys.has(c.key)) targets.add(c.target);

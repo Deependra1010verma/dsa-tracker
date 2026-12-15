@@ -78,6 +78,8 @@ Backup v5 includes the tutor table when sessions exist and marks the snapshot wi
 
 ### Career workspace recovery
 
+[Batch 27 storage editions and recovery rehearsal](sprint-batch-27-private-growth-interoperability.md) covers aggregate restore size, explicit expansion, the required v5 marker and the separate BSON path above the direct limit. Retain a pre-expansion backup for earlier releases. A preview that would combine two valid files into an oversized workspace must use a larger supported path or a fresh destination.
+
 Career settings, confirmed blocks, applications, projects and written interviews share a versioned, compare-and-swap journal. Acknowledged draft saves are available to another signed-in device. The native tutor and interview assessors retain their own records. A linked native section must exist in the same backup and belong to the eligible time window. Divergent journals require explicit reconciliation. Use the marked v5 reader for recoveries containing career data. [Limits, conflict behavior and recovery fixtures](sprint-batch-10.md)
 
 ## Corrected planner journals and interview editions

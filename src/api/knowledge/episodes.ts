@@ -1,5 +1,5 @@
 import { mixedRef } from "../dsaChallenge/mixed.js";
-import { pilotRoutes } from "../theory/javaPilot.js";
+import { pilotRoutes,studioRoutes } from "../theory/javaPilot.js";
 import {
   networkRef,
   jvmRef,
@@ -26,6 +26,7 @@ export const episodeMap = {
   "engineering.merge@1": ["", ""],
   [mixedRef]: ["", ""],
   ...pilotRoutes,
+  ...studioRoutes,
   [networkRef]: ["journey", "net:http"],
   [jvmRef]: ["jvm", "java:reachability"],
   [indexRef]: ["indexes", "db:index-range"],

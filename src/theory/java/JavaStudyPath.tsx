@@ -1,3 +1,7 @@
+import { Compare } from "../studio/Compare";
+import { studioFor } from "../../api/theory/javaPilot";
+import { TraceLab } from "../studio/TraceLab";
+
 import { pilotFor, pilotRoutes } from "../../api/theory/javaPilot";
 import { stories } from "./pilot/stories";
 import { Plate } from "./pilot/Plates";
@@ -16,7 +20,8 @@ import { conceptExamples, focusFixtures, focusLessons } from "./focusContent";
 import { javaConcepts, javaPath, javaPrerequisites } from "./pathContent";
 import "./java-study.css";
 
-type Mode = "transfer" | "visual" | "watch" | "explore" | "quick" | "interview";
+type Mode =
+  "trace" | "transfer" | "visual" | "watch" | "explore" | "quick" | "interview";
 
 export default function JavaStudyPath({
   id,
@@ -34,6 +39,7 @@ export default function JavaStudyPath({
   const found = javaConcepts.findIndex((concept) => concept.id === id);
   const index = Math.max(0, found);
   const concept = javaConcepts[index];
+  const studio = studioFor(concept.id);
   useConceptVisit(concept.id, concept.title);
   const example = conceptExamples[concept.id];
   const focus = concept.focus ? focusLessons[concept.focus] : undefined;
@@ -48,11 +54,18 @@ export default function JavaStudyPath({
         ] as const)
       : []),
     ...(pilot ? ([["transfer", "Try unseen case"]] as const) : []),
+    ...(studio
+      ? ([
+          ["trace", "Trace lab"],
+          ["transfer", "Try unseen case"],
+        ] as const)
+      : []),
     ["quick", "Quick Revision"],
     ["interview", "Interview Mode"],
   ];
   const [mode, setMode] = useLessonMode<Mode>(
     focus || pilot ? "watch" : "visual",
+    !!studio,
   );
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -206,6 +219,23 @@ export default function JavaStudyPath({
         </>
       )}
 
+      {(mode === "visual" || mode === "quick" || mode === "explore") && (
+        <Compare key={concept.id} id={concept.id} />
+      )}
+      {studio && mode === "trace" && (
+        <TraceLab
+          key={studio}
+          edition={studio}
+          open={() => setMode("transfer")}
+        />
+      )}
+      {studio && mode === "transfer" && (
+        <Transfer
+          key={studio}
+          edition={studio}
+          explore={() => setMode("trace")}
+        />
+      )}
       {mode === "quick" && (
         <QuickSheet
           title="At a glance"

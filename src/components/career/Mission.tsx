@@ -1,7 +1,9 @@
+import {CareerCenter} from "./CareerCenter";
+import {caption,upcoming} from "../../api/career/center";
 import { cases } from "../../theory/CasePreview";
 import { conceptRoute } from "../../theory/curriculumRoutes";
 import { localKey, writeLocal } from "../../utils/drafts";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import {
   areas,
   fields,
@@ -14,8 +16,9 @@ import {
 import { subjects, type Card } from "../../api/tutor/contract";
 import { Select, localTime, useDraft, type View, type Save } from "./shared";
 const names = {
+  ...caption,
   profile: "Career goal",
-  application: "Application",
+
   project: "Project",
   milestone: "Milestone",
   skill: "Skill reflection",
@@ -237,8 +240,13 @@ export function Mission({
 }) {
   const [edit, setEdit] = useState<{ kind: Kind; id?: string }>();
   const [filter, setFilter] = useState("Active");
+  const [path,route]=useState(location.hash);
+  useEffect(()=>{ const listen=()=>{route(location.hash);window.scrollTo(0,0)};window.addEventListener("hashchange",listen);return ()=>window.removeEventListener("hashchange",listen)},[]);
+  const center=<CareerCenter key={path} v={v} save={save} practice={practice} path={path}/>;
+  if(path.startsWith("#career/mission/"))return center;
   const profile = v.items.find((i) => i.kind === "profile");
   const live = v.items.filter((i) => !i.archived);
+  const otherGoal=live.find(i=>i.kind==="goal");
   const needed = (profile?.values.Requirements || "")
     .split(",")
     .filter(Boolean);
@@ -249,19 +257,21 @@ export function Mission({
       <section className="career-lead">
         <small>Career direction</small>
         <h2>
-          {profile?.values["Target roles"] ||
+          {profile?.values["Target roles"] || otherGoal?.values.Role ||
             "Choose the role you want to prepare for"}
         </h2>
         <p>
-          {profile?.values["Career direction"] ||
+          {profile?.values["Career direction"] || otherGoal?.values.Name ||
             "Set a private target and choose the skills you want to practice."}{" "}
-          {profile?.values["Target date"]}
+          {profile?.values["Target date"]??otherGoal?.values["Target date"]}
         </p>
         <button className="primary-btn" onClick={() => editKind("profile")}>
           {profile ? "Edit career goal" : "Set career goal"}
         </button>{" "}
         <a href="#career/planner">Plan study time</a>
       </section>
+      {center}
+      <div className="career-buttons"><button onClick={()=>location.hash="career/mission/new/application"}>Add application</button><a href="#career/mission/application">View application history</a></div>
       {v.next && (
         <section>
           <h3>Recommended next action</h3>
@@ -408,7 +418,7 @@ export function Mission({
               profile?.values["Interview date"],
               v.scheduledInterview,
               ...live
-                .filter((i) => i.kind === "application")
+                .filter((i) => i.kind === "application"&&upcoming(i.values))
                 .map((i) => i.values["Interview date"]),
             ].filter((d): d is string => !!d && d >= v.today),
           ),
@@ -419,10 +429,10 @@ export function Mission({
       <Select
         name="Show records"
         value={filter}
-        options={["Active", "Archived", ...phases]}
+        options={["Active", "Archived"]}
         onChange={setFilter}
       />
-      {(["milestone", "application", "project", "skill"] as const).map(
+      {(["milestone", "project", "skill"] as const).map(
         (kind) => (
           <section key={kind}>
             <header>
@@ -435,10 +445,7 @@ export function Mission({
               .filter(
                 (i) =>
                   i.kind === kind &&
-                  i.archived === (filter === "Archived") &&
-                  (kind !== "application" ||
-                    ["Active", "Archived"].includes(filter) ||
-                    i.values.Status === filter),
+                  i.archived === (filter === "Archived"),
               )
               .map((i) => (
                 <details key={i.id}>

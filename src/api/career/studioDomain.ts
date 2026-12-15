@@ -10,8 +10,6 @@ import {
   resolveLink,
   transitions,
   kinds,
-  studioChanges,
-  studioBytes,
   type Studio,
   type Spec,
   type Profile,
@@ -128,25 +126,63 @@ function artifact(x: unknown): asserts x is DocumentValue {
       "Use a plain HTTPS URL without credentials, query or fragment, or a private commit ID or file name.",
     );
 }
-function validatePaper(value:unknown, studio:Studio) {
-  ensure(shape(value,"kind title sections"));
-  const x=value as PaperValue;
-  const heading=(v:unknown)=>text(v,120)&&!!v.trim()&&!/[\r\n]/.test(v);
-  ensure(typeof x.kind==="string"&&Object.hasOwn(formats,x.kind)&&heading(x.title),"Choose a format and document title.");
-  ensure(Array.isArray(x.sections)&&x.sections.length>0&&x.sections.length<=30,"Use 1 to 30 sections.");
-  const ids=new Set<string>();
-  for(const part of x.sections){
-    ensure(shape(part,"id heading body basis source")&&typeof part.id==="string"&&(/^(?:s[0-9]{1,2})$/.test(part.id)||uuid(part.id))&&!ids.has(part.id));
+function validatePaper(value: unknown, studio: Studio) {
+  ensure(shape(value, "kind title sections"));
+  const x = value as PaperValue;
+  const heading = (v: unknown) =>
+    text(v, 120) && !!v.trim() && !/[\r\n]/.test(v);
+  ensure(
+    typeof x.kind === "string" &&
+      Object.hasOwn(formats, x.kind) &&
+      heading(x.title),
+    "Choose a format and document title.",
+  );
+  ensure(
+    Array.isArray(x.sections) &&
+      x.sections.length > 0 &&
+      x.sections.length <= 30,
+    "Use 1 to 30 sections.",
+  );
+  const ids = new Set<string>();
+  for (const part of x.sections) {
+    ensure(
+      shape(part, "id heading body basis source") &&
+        typeof part.id === "string" &&
+        (/^(?:s[0-9]{1,2})$/.test(part.id) || uuid(part.id)) &&
+        !ids.has(part.id),
+    );
     ids.add(part.id);
-    ensure(heading(part.heading)&&text(part.body,12000)&&bases.includes(part.basis),"Check each heading, claim label and section length.");
-    const s=part.source;
-    if(s===null)continue;
-    ensure(shape(s,"stage edit changes artifact version")&&uuid(s.stage)&&uuid(s.edit)&&Number.isSafeInteger(s.changes)&&s.changes>=0&&
-    ((s.artifact===""&&s.version==="")||(uuid(s.artifact)&&uuid(s.version))));
-    const ref=trace(studio,s);
-    ensure(ref.stage&&ref.spec&&s.changes<=ref.stage.history.length&&(!s.artifact||ref.version),"Unknown source for this project.");
+    ensure(
+      heading(part.heading) &&
+        text(part.body, 12000) &&
+        bases.includes(part.basis),
+      "Check each heading, claim label and section length.",
+    );
+    const s = part.source;
+    if (s === null) continue;
+    ensure(
+      shape(s, "stage edit changes artifact version") &&
+        uuid(s.stage) &&
+        uuid(s.edit) &&
+        Number.isSafeInteger(s.changes) &&
+        s.changes >= 0 &&
+        ((s.artifact === "" && s.version === "") ||
+          (uuid(s.artifact) && uuid(s.version))),
+    );
+    const ref = trace(studio, s);
+    ensure(
+      ref.stage &&
+        ref.spec &&
+        s.changes <= ref.stage.history.length &&
+        (!s.artifact || ref.version),
+      "Unknown source for this project.",
+    );
   }
-  ensure(x.sections.some(s=>s.body.trim())&&x.sections.reduce((sum,s)=>sum+s.body.length,0)<=36000,"Write at least one section and use at most 36,000 characters in total.");
+  ensure(
+    x.sections.some((s) => s.body.trim()) &&
+      x.sections.reduce((sum, s) => sum + s.body.length, 0) <= 36000,
+    "Write at least one section and use at most 36,000 characters in total.",
+  );
 }
 export function usage(j: Journal) {
   const rows = j.events.filter((e) => e.command.action === "studio");
@@ -157,13 +193,6 @@ export function usage(j: Journal) {
       0,
     ),
   };
-}
-export function checkBudget(j: Journal) {
-  const { changes, bytes } = usage(j);
-  ensure(
-    changes <= studioChanges && bytes <= studioBytes,
-    "Project Studio history is full. Export a v5 backup. Existing work stays readable.",
-  );
 }
 export function applyStudio(s: State, e: Event) {
   const { id, data: d } = e.command,
@@ -230,23 +259,29 @@ export function applyStudio(s: State, e: Event) {
     }
     return;
   }
-  if (op==="paper"||op==="retire-paper"){
-    ensure(item?.kind==="project"&&!item.archived&&uuid(d.key),"Choose an active Mission project.");
-    const papers=studio.papers??=[];
-    const old=papers.find(x=>x.id===d.key);
-    ensure(!old?.removed&&d.base===(old?.versions.at(-1)?.id??""),"Document changed. Compare the saved version.");
-    if(op==="retire-paper"){
-      ensure(old&&shape(d,"op project key base"));
-      old.removed=at;
+  if (op === "paper" || op === "retire-paper") {
+    ensure(
+      item?.kind === "project" && !item.archived && uuid(d.key),
+      "Choose an active Mission project.",
+    );
+    const papers = (studio.papers ??= []);
+    const old = papers.find((x) => x.id === d.key);
+    ensure(
+      !old?.removed && d.base === (old?.versions.at(-1)?.id ?? ""),
+      "Document changed. Compare the saved version.",
+    );
+    if (op === "retire-paper") {
+      ensure(old && shape(d, "op project key base"));
+      old.removed = at;
       return;
     }
-    ensure(shape(d,"op project key base value"));
-    validatePaper(d.value,studio);
-    const value=d.value as PaperValue;
-    ensure(!old||old.versions[0].value.kind===value.kind);
-    const version={id,at,value};
-    if(old)old.versions.push(version);
-    else papers.push({id:d.key,versions:[version]});
+    ensure(shape(d, "op project key base value"));
+    validatePaper(d.value, studio);
+    const value = d.value as PaperValue;
+    ensure(!old || old.versions[0].value.kind === value.kind);
+    const version = { id, at, value };
+    if (old) old.versions.push(version);
+    else papers.push({ id: d.key, versions: [version] });
     return;
   }
   ensure(

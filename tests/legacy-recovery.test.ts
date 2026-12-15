@@ -51,7 +51,7 @@ test("mixed-generation records restore exactly at three transfer boundaries and 
     rows.theory.push(round);
     const t=new Date(0).toISOString();
     rows.problems[0].attempts=[{id:randomUUID(),startedAt:t,finishedAt:t,hints:0,lesson:"",outcome:"Unsuccessful",report:{source:"learner",scope:"external",verdict:"Wrong answer",timing:"unrecorded"}}];
-    rows.theory.push(applyProgress("java.snapshot@1", null, {
+    for(const edition of ["java.snapshot@1","flow.flush@1"] as const) rows.theory.push(applyProgress(edition, null, {
       expected:null,operation:randomUUID(),
       change:{transfer:{stage:"initial",first:{prediction:1,mechanism:0,assisted:false,before:0,explanation:"Synthetic backup check"}}}
     },new Date(0))!);

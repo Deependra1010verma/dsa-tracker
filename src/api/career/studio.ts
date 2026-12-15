@@ -105,7 +105,11 @@ export type Milestone = {
   links: Link[];
   removed?: string;
 };
-export type Studio = { papers?: import("./papers.js").Paper[]; profiles: Version<Profile>[]; stages: Milestone[] };
+export type Studio = {
+  papers?: import("./papers.js").Paper[];
+  profiles: Version<Profile>[];
+  stages: Milestone[];
+};
 export const emptyStudio = (): Studio => ({ profiles: [], stages: [] });
 export const newSpec = (): Spec => ({
   name: "",
@@ -193,7 +197,37 @@ export function nextStage(p: Studio) {
     active[0]
   );
 }
-export function nextStep(s: Milestone) {
+export function nextStep(s: Milestone, studio?: Studio) {
+  if (s.status !== "Blocked" && s.status !== "Self-review") {
+    const docs = studio?.papers
+      ?.filter((d) => !d.removed)
+      .map((d) => d.versions.at(-1)!.value)
+      .filter((d) =>
+        d.sections.some((section) => section.source?.stage === s.id),
+      );
+    const doc = docs?.at(-1);
+    if (doc) {
+      if (
+        doc.kind === "resume" ||
+        doc.kind === "portfolio" ||
+        doc.kind === "interview"
+      )
+        return "Rehearse one contribution without reading your notes. Check the claim against its cited version.";
+      if (doc.kind === "api")
+        return "Describe one refused request and compare its expected result with the implementation.";
+      if (doc.kind === "decision" || doc.kind === "architecture")
+        return "Explain which constraint would reverse a documented design choice.";
+      return "Check one documentation section against its cited criterion and record a remaining gap.";
+    }
+    if (
+      s.artifacts.some(
+        (a) =>
+          !a.removed &&
+          a.versions.at(-1)?.value.kind === "Architecture decision",
+      )
+    )
+      return "Explain a recorded decision and write one reason to reconsider it.";
+  }
   switch (s.status) {
     case "Blocked":
       return "Name one blocking assumption and a small check that could rule it out.";

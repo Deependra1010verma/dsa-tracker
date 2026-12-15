@@ -1,9 +1,10 @@
+import {flowChecks} from "./flowFeedback.js";
 // Server only. Neither the key nor a breakdown is returned for an unanswered case.
 import type { Progress } from "./contract.js";
 import {
   delay,
   type CaseFile,
-  type PilotRef,
+  type TransferRef,
   type Prompt,
 } from "./javaPilot.js";
 
@@ -23,6 +24,7 @@ function item(
   };
 }
 const bank = {
+  ...flowChecks,
   "java.alias@1": {
     initial: item(
       "A codec receives two distinct byte arrays x={3} and y={8}. Calling patch(x,y) runs the following body. Which bytes does the caller see in x and y afterwards?\nbyte[] t = a; a = b; b = t; a[0]++;",
@@ -169,7 +171,7 @@ const bank = {
   },
 };
 export function caseFile(
-  ref: PilotRef,
+  ref: TransferRef,
   stage: "initial" | "delayed",
   row: Progress | null | undefined,
   now: number,

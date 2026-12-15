@@ -1,3 +1,4 @@
+import {title,upcoming,workItems} from "../../api/career/center";
 import {windows} from "../../api/career/calendar";
 import { readLocal, localKey, writeLocal } from "../../utils/drafts";
 import { useState } from "react";
@@ -230,7 +231,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
     (v.studios?.[item.id]?.stages??[]).filter(stage=>!stage.removed).map(stage=>["project/"+item.id+"/"+stage.id,item.values.Name+" · "+stage.spec.name])));
   const [split,setSplit]=useState(true);
   const [edit, setEdit] = useState(false),
-    [context, setContext] = useState(task?"projects":"office"),
+    [context, setContext] = useState(task.startsWith("career/")?"career":task?"projects":"office"),
     [minutes, setMinutes] = useState(0),
     [preview, setPreview] = useState<Proposal>(),
     [error, setError] = useState(""),
@@ -246,7 +247,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
           "/api/career/plan?" +
             new URLSearchParams({
               context,
-              task: context==="projects"?task:"",
+              task: (context==="projects"||context==="career")?task:"",
               subject,
               split:split?"1":"0", days: String(days),
               minutes: String(minutes),
@@ -329,9 +330,11 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
             value={context}
             onChange={(x) => {
               setContext(x);
+              if(x!==context)setTask("");
               setPreview(undefined);
             }}
           />
+          {context==="career"&&<Select name="Career action" options={{"":"Suggest a recorded task",...Object.fromEntries(workItems(v.items).map(w=>[w.key,w.title+" · "+title(w.item)]))}} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           {context==="projects"&&<Select name="Project milestone" options={{"":"Suggest next milestone",...projectChoices,...(task&&!projectChoices[task]?{[task]:"Unavailable · choose another milestone"}:{})}} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           <label>
             Time cap in minutes (0 uses availability)
@@ -360,6 +363,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
         {preview && (
           <>
             <h3>Proposed timeline</h3>
+            {context==="career"&&!preview.blocks.length&&<p>No available action fits. Check commitments, active records and the daily cap.</p>}
             {context==="projects"&&!preview.blocks.length&&<p>No project block fits. Check that the milestone is active, the project is not already scheduled and the daily cap leaves at least five unbooked minutes.</p>}{preview.blocks.length===7&&<p>Showing seven blocks. Confirm these before generating more.</p>}
             {preview.windows.length ? (
               <details>
@@ -598,7 +602,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
           .filter(
             (i) =>
               !i.archived &&
-              (i.kind === "milestone" || i.values["Interview date"]),
+              (i.kind === "milestone" || (i.values["Interview date"]&&upcoming(i.values))),
           )
           .map((i) => (
             <p key={i.id}>

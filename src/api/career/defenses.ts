@@ -1,0 +1,248 @@
+// Private, immutable edition. Decision indices are durable journal data.
+// Only the projection in defense.ts may disclose an active scenario.
+import type { Lab } from "../engineering/contract.js";
+type Branch = [
+  choice: string,
+  rationale: string,
+  follow: string,
+  hint: string,
+  comparison: string,
+];
+export type Case = {
+  area: string;
+  stem: string;
+  hint: string;
+  branches: [Branch, Branch, Branch];
+  miss: number;
+  repair: string;
+  lab?: Lab;
+  discussion?: boolean;
+};
+
+export const cases: Record<string, Case> = {
+  "java:atomicity": {
+    area: "Java & Spring Boot",
+    lab: "counter",
+    stem: "A singleton Spring service has one Java counter shared by two request threads in one JVM. Each accepted request must return a distinct next integer. Start at 7 and ignore overflow. Which change would you ship? Trace two overlapping calls.",
+    hint: "Separate visibility from the read, addition and write. Identify the one instant each caller takes its number.",
+    miss: 1,
+    branches: [
+      [
+        "AtomicInteger.incrementAndGet on the shared counter",
+        "A single atomic increment assigns 8 and 9 in some order. Response delivery can still be reversed.",
+        "A dashboard now needs the returned number and a matching last-caller ID. Can a separate volatile ID preserve that pair? Give an interleaving and a repair.",
+        "Pause one thread between its two writes.",
+        "A increments to 8, B to 9, B writes its ID, then A writes its ID. The pair (9,A) is wrong. Publish one immutable pair with a CAS loop or lock all reads and writes together. CAS retries must avoid side effects.",
+      ],
+      [
+        "Make the int volatile and return ++count",
+        "Both callers can read 7, compute 8 and publish 8. Visibility alone leaves the increment split.",
+        "A teammate replaces ++count with get followed by set on an AtomicInteger. Construct the smallest failing trace and specify the necessary atomic operation.",
+        "Two individually safe operations may interleave.",
+        "Both gets return 7 and both sets store 8. Use incrementAndGet or a lock covering the whole update. An atomic read followed by an atomic write still has a gap.",
+      ],
+      [
+        "Synchronize the whole increment on this shared service",
+        "One shared monitor serializes the increment. A slow operation inside it would also block other callers.",
+        "A second JVM now serves the same sequence. Can both services still return 8? Give a shared allocator and discuss what happens on a retry.",
+        "Identify the scope of the monitor.",
+        "Each JVM owns a different monitor and can issue 8. A database sequence gives distinct numbers but can leave gaps. For stable retries persist the request identity and allocated result together.",
+      ],
+    ],
+    repair:
+      "Draw two caller timelines and circle the operation that assigns a unique number.",
+  },
+  "db:conditional-update": {
+    area: "SQL & transactions",
+    lab: "replay",
+    stem: "One committed row has available = 1. Two transactions want one seat each. Assume locking READ COMMITTED, fresh predicate checks after waiting, and no other writers. Which protocol prevents overselling? Explain what each caller observes before reporting success.",
+    hint: "Which statement decides who won? Trace the waiter after the first commit.",
+    miss: 2,
+    branches: [
+      [
+        "UPDATE with available > 0, decrement and check affected rows",
+        "The first update affects one row. After it commits the other predicate fails and affects zero. Report a win only after commit.",
+        "Each booking now needs one seat on each of two legs. The first decrement succeeds and the second affects zero. What must happen before replying?",
+        "State the transaction boundary and the order of row acquisition.",
+        "Roll back both decrements in one transaction on any zero count. Acquire legs in stable order to reduce deadlock risk and retry a deadlock victim as a whole.",
+      ],
+      [
+        "SELECT FOR UPDATE, check and decrement in the same transaction",
+        "A locking read holds the row. After commit the waiter sees zero and declines. This adds a read and can lengthen contention.",
+        "The client times out after commit and repeats the booking when stock has been replenished. Does the lock identify the retry?",
+        "Separate serial execution from duplicate detection.",
+        "The second transaction can acquire the lock and book again. A unique request key and stored result in the booking transaction let retries return the same outcome. Reject the same key with different intent.",
+      ],
+      [
+        "Read without locking, then write the computed value if the read was positive",
+        "Both transactions can read one and independently write zero. The final count hides two reported bookings.",
+        "The count now has a CHECK constraint requiring a nonnegative value. Does it catch the stale absolute write? Show the final row and explain an alternative.",
+        "Both transactions can write a legal value.",
+        "Both writes store zero so the constraint passes. Guard the update with a version predicate and verify the row count or hold a row lock across the read and write.",
+      ],
+    ],
+    repair:
+      "Trace read, wait, update count and commit for two transactions. Write down the losing response.",
+  },
+  "net:timeouts": {
+    area: "CS fundamentals · networks",
+    lab: "replay",
+    stem: "A client posts a loan request. The connection closes before an HTTP response arrives. Duplicate loans are possible, and the service supports lookup by client request ID and atomic deduplication for 24 hours. Pick a next step and explain two possible server histories.",
+    hint: "A missing reply is evidence about what the client observed. What might already be durable?",
+    miss: 0,
+    branches: [
+      [
+        "Assume rollback and retry with a fresh request ID",
+        "The original may have committed before the reply was lost. A fresh ID permits a second loan.",
+        "TCP acknowledged the request bytes before the disconnect. Does that prove either outcome? Explain where each acknowledgement originates.",
+        "Separate the transport endpoint from the storage engine.",
+        "TCP acknowledgement covers byte receipt by the peer stack. The process may fail before commit or lose a reply afterwards. Resolve by the original request ID.",
+      ],
+      [
+        "Check the original ID and keep unresolved work pending",
+        "Lookup can confirm a committed result. A missing record can also mean work is still in flight.",
+        "Lookup uses a lagging read replica and returns missing. How can you give the user an honest status and converge?",
+        "A stale read cannot exclude a newer write.",
+        "Show pending, reconcile against the writer or poll with bounded backoff. A same-ID retry is safe only while the stated atomic deduplication guarantee applies.",
+      ],
+      [
+        "Retry the identical request with the original ID inside the window",
+        "The contract allows an identical replay within 24 hours. Bound attempts and reconcile an in-flight result.",
+        "The client comes back online after 30 hours. Which guarantee disappeared and what should the workflow do?",
+        "Compare elapsed time with retention.",
+        "The key may have expired. Check durable business records or escalate an unresolved result for review before issuing anything new. Longer retention trades storage for a larger retry window.",
+      ],
+    ],
+    repair:
+      "Sketch failure before commit and loss after commit. Give a recovery action valid in both traces.",
+  },
+  "dsa:paths": {
+    area: "DSA · shortest paths",
+    stem: "Directed edges are S→A (5), S→B (1), B→A (1), A→T (1), B→T (9). You need minimum cost from S to T. How will you solve it? Trace the winning path and defend the invariant and running time.",
+    hint: "Compare the fewest edges to the least total weight. Check whether a topological order exists.",
+    miss: 1,
+    branches: [
+      [
+        "Dijkstra with a minimum priority queue",
+        "Nonnegative costs justify finalizing a minimum-distance vertex. S→B→A→T costs 3. With an indexed binary heap the bound is O((V+E) log V).",
+        "Change S→A to 0 and B→A to −3. Which finalized distance can now be wrong? Give a correct algorithm and cost.",
+        "Trace A before processing B and compare a later relaxation.",
+        "A may be finalized at 0 before B improves it to −2. The optimal T costs −1. The graph is still a DAG so topological relaxation takes O(V+E). Bellman–Ford also works in O(VE).",
+      ],
+      [
+        "BFS with permanent marking on discovery",
+        "BFS minimizes hops. The two-edge paths cost 6 and 10, both worse than the three-edge path costing 3.",
+        "Weights now belong to {0,1}. Explain why permanent marking still fails and how a deque changes the invariant.",
+        "Use a direct edge of weight one and two zero edges.",
+        "S→A (1), S→B (0), B→A (0) defeats marking A on discovery. Relax improving distances, push zero-cost improvements to the front and unit-cost ones to the back. Process in distance order for O(V+E).",
+      ],
+      [
+        "Relax edges in topological order",
+        "S,B,A,T is a valid order. All predecessors contribute before a vertex is processed. The result is 3 in O(V+E).",
+        "Add T→B with cost 1. Which proof fails? Explain why a different algorithm still returns a finite result.",
+        "Check both acyclicity and edge signs.",
+        "B→A→T→B is a cycle, invalidating topological order. All costs remain positive so Dijkstra applies. No shortest path benefits from traversing this cycle and T remains at 3.",
+      ],
+    ],
+    repair:
+      "Compare a two-hop route with a cheaper three-hop route, then change one weight and recheck the proof.",
+  },
+  "hld:queues": {
+    area: "System design · delivery",
+    lab: "relay",
+    stem: "A queue delivers at least once. A worker adds a credit to a SQL account. It can crash between commit and acknowledgement. Choose a design for one durable credit per stable event ID without losing accepted work. Defend a failure timeline.",
+    hint: "Put the crash immediately before and after commit. Which state survives with the credit?",
+    miss: 2,
+    branches: [
+      [
+        "Insert a unique inbox ID and update the balance in one transaction, then acknowledge",
+        "The unique insert gates the credit. Redelivery after commit observes a duplicate and skips the update. Rollback discards both.",
+        "The worker must now email a receipt. Can it send inside that transaction and preserve the guarantee?",
+        "Identify which system participates in rollback.",
+        "A sent email survives database rollback. Commit a receipt intent in an outbox with the credit. Retry delivery separately and use recipient-side deduplication if available. Do not promise exactly one email without it.",
+      ],
+      [
+        "Store each credit as one immutable ledger row keyed by event ID and sum the ledger",
+        "Uniqueness makes replay harmless for identical events. Acknowledgement follows commit. Summing on demand may cost more.",
+        "Reads now require a fast balance projection. How do you prevent double counting when projection updates retry?",
+        "Choose a single boundary for projection state and the event checkpoint.",
+        "Maintain balance only for a newly inserted ledger row in that transaction, or atomically record applied IDs with asynchronous projection updates. The latter allows lag and needs reconciliation.",
+      ],
+      [
+        "Acknowledge before updating the account to suppress duplicates",
+        "A crash after acknowledgement and before commit can lose the credit permanently.",
+        "Move acknowledgement to just after commit, with no duplicate check. What can still go wrong and how would you test the fix?",
+        "Inject a crash between those two steps.",
+        "The broker may redeliver a committed event. Persist a unique ID atomically with the credit. Replay twice across the injected crash and assert a single balance change plus eventual acknowledgement.",
+      ],
+    ],
+    repair:
+      "Build a crash table for receive, durable change and acknowledgement. State what a retry sees.",
+  },
+  "project:incident": {
+    area: "Project · debugging",
+    lab: "merge",
+    discussion: true,
+    stem: "A clean merge is followed by a failing integration test. You must explain your contribution without overstating causality. Choose an opening and give a concrete investigation in English. Use a fictional example if needed.",
+    hint: "Separate observations, hypotheses, your actions and the check that could disprove your claim.",
+    miss: 1,
+    branches: [
+      [
+        "Reproduce the failure and compare both parents under the same fixture",
+        "A controlled comparison can isolate an interaction. State your own action and any remaining confounder.",
+        "Both parents pass and the merge fails only in CI. Which variable would you hold fixed first and how would you report uncertainty?",
+        "Name one environment difference and its control.",
+        "For example, pin the CI runtime and dependencies, then replay each revision on that image. A changed outcome narrows the cause. Report the observation separately from attribution.",
+      ],
+      [
+        "Treat a clean textual merge as proof that integration is safe",
+        "A clean text merge says nothing about semantic compatibility. A caller and a changed contract can combine incorrectly.",
+        "Give an example of two green branches that fail together and propose the smallest regression check.",
+        "Change an interface on one branch and add a client on the other.",
+        "One branch changes a method signature and all existing calls. Another adds a new call using the old signature. Compile the merge and test the changed contract. Attribute only work you actually performed.",
+      ],
+      [
+        "Start from the failing assertion and trace the changed contract",
+        "A failing assertion gives a concrete starting point. Testing the proposed mechanism matters more than claiming credit.",
+        "The fix changes the test expectation and production behavior together. How would you show the test can detect a real regression?",
+        "Use a known failing version and an agreed requirement.",
+        "Establish the expected contract independently. Run the same regression against the old and corrected code and explain the observed difference. Report what that check does not cover.",
+      ],
+    ],
+    repair:
+      "Give a one-minute explanation with one observation, one action of yours, a control and a remaining limitation.",
+  },
+  "behavior:conflict": {
+    area: "Behavior · technical disagreement",
+    lab: "rollout",
+    discussion: true,
+    stem: "A teammate wants an immediate schema change. Old readers may still be running. You have one minute to explain your response in English. Choose a starting point and describe the disagreement, your action and evidence you would seek.",
+    hint: "State the other person's constraint fairly and name a result that would change your position.",
+    miss: 0,
+    branches: [
+      [
+        "Approve immediately because the newest client passed",
+        "The stated evidence leaves older readers untested. Explain how you would acknowledge urgency while checking compatibility.",
+        "An old reader now fails in staging. What do you tell the release lead and what specific condition would reopen the release?",
+        "Separate the known failure from the possible impact.",
+        "Describe the failing reader and input, propose holding the incompatible change or shipping a compatible form, identify the decision owner and agree on a passing mixed-version test.",
+      ],
+      [
+        "Propose a mixed-version test and agree on a release gate",
+        "This turns a disagreement into a testable decision. Acknowledge the delivery deadline and specify who decides.",
+        "The test passes but some readers are unaccounted for. What evidence is still missing and how would you negotiate scope?",
+        "Distinguish the sample from fleet coverage.",
+        "Explain the coverage gap, check an inventory or telemetry, and propose a staged compatible change with a rollback owner. State residual uncertainty.",
+      ],
+      [
+        "Offer a backward-compatible transition with an agreed retirement date",
+        "A staged option balances urgency and compatibility. Retirement must depend on observed migration as well as time.",
+        "The date arrives and one team cannot migrate. Explain a trade-off and escalation without assigning blame.",
+        "Name a concrete cost of extension and the risk of removal.",
+        "Describe support cost, affected readers and the consequence of removal. Negotiate a bounded extension or isolation plan with named responsibilities and a new evidence check.",
+      ],
+    ],
+    repair:
+      "Rehearse the competing priority, a decision criterion, your own action and what you would do if the evidence changed.",
+  },
+};

@@ -7,13 +7,15 @@ export const areas = {
   behavior: "Behavioral practice",
 };
 export const roles: Record<string, string[]> = {
+  "Software Development Engineer": ["dsa","oop","db","lld"],
+  "Spring Boot Developer": ["spring","db","hibernate","net"],
   "Software Engineer": ["dsa", "oop", "db", "communication"],
   "Java Backend Developer": ["java", "spring", "hibernate", "db"],
   "Full-Stack Developer": ["net", "db", "oop", "project"],
   "Backend Software Engineer": ["db", "net", "hld", "devops"],
   "Product-company Software Engineer": ["dsa", "lld", "hld", "communication"],
 };
-export const phases = [
+export const legacyPhases = [
   "Saved",
   "Applied",
   "Assessment",
@@ -22,7 +24,20 @@ export const phases = [
   "Rejected",
   "Withdrawn",
 ];
+export const phases = [
+  ...legacyPhases,
+  "Interested","Preparing","Referral requested","Screening","Assessment scheduled","Interview scheduled","Interview completed","Offer received","Closed",
+];
+export const sourceFields=["Source type","Source date","Verification","Job URL"] as const;
+export const centerFields={
+  goal:["Name","Role","Domain","Technology stack","Target companies","Target date","Preparation time","Priority","Focus skill","Notes"],
+  company:["Company","Role","Goal",...sourceFields,"Requirements","Focus skill","Process notes","Research","Project"],
+  feedback:["Application","Round","Round date","Questions encountered","Response quality","Interviewer feedback","My interpretation","Technical difficulty","Communication difficulty","Unanswered questions","Focus skill","Next objective"],
+  achievement:["Name","Type","Recorded date","Description","Provenance","Reference","Project","Artifact","Artifact version"],
+} as const;
+export const additional=["Goal","Target","Channel","Deadline date","Source type","Source date","Verification","Requirements","Focus skill","Format","Referral status","Contact reference","Request date","Referral response","Referral notes","Project","Edition","Version","Claims","Approval","Outcome date"] as const;
 export const fields = {
+  ...centerFields,
   profile: [
     "Current role",
     "Target roles",
@@ -139,14 +154,27 @@ export type Block = {
   state: "planned" | "skipped";
   startedAt?: string;
 };
+export const testResults=["No run reported","Tests passed","Tests failed","Could not run"] as const;
+export type WorkReport={
+ implementation:""|typeof import("../attempt.js").reportOptions.implementation[number];
+ edgeCases:""|typeof import("../attempt.js").reportOptions.edgeCases[number];
+ outcome:typeof testResults[number];
+ mistake:""|import("../attempt.js").MistakeCategory;
+ ref:string;
+ citation:({project:string}&import("./studio.js").Link)|null;
+};
 export type Answer = {
+  work?:WorkReport;
   text: string;
   confidence: string;
   at: string;
   assisted: boolean;
   exposed: boolean;
 };
+export type DecisionDraft = {work?:WorkReport;text:string; confidence:string; choice:number; help:boolean; version:string};
 export type Round = {
+  defense?:{edition:1; external?:{run?:Answer}; choice?:number; follow?:Answer; draft?:DecisionDraft;
+    repair?:{text:string;at:string}};
   rubricEdition?: 1 | 2;
   id: string;
   config: Values;

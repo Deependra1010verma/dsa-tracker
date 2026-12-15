@@ -1,0 +1,103 @@
+.cc {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.cc nav {
+  gap: 0.35rem 0.85rem;
+}
+.cc nav a {
+  font-size: 0.93rem;
+}
+.cc-grid,
+.cc-event,
+.cc-counts {
+  display: grid;
+  gap: 0.6rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+.cc .cc-grid label {
+  margin: 0.35rem 0;
+  min-width: 0;
+}
+.cc input,
+.cc select,
+.cc textarea {
+  width: 100%;
+  min-width: 0;
+}
+.cc input[type="checkbox"] {
+  width: 1.2rem;
+}
+.cc-wide {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.cc-focus,
+.cc-history,
+.cc-counts div {
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  background: var(--panel-2);
+  margin: 0.75rem 0;
+}
+.cc-history p {
+  margin: 0.35rem 0;
+}
+.cc-counts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.cc-counts strong {
+  font-size: 1.6rem;
+  display: block;
+  color: var(--accent);
+}
+.cc-event {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.cc-event a,
+.cc-focus a {
+  font-weight: 600;
+}
+.cc-week header {
+  justify-content: space-between;
+}
+.cc .ps-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.cc .ps {
+  margin: 1rem 0;
+  max-width: none;
+}
+.cc :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 630px) {
+  .cc-event {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .cc .cc-week {
+    padding: 0.9rem;
+  }
+  .cc nav a {
+    padding: 0.5rem 0.25rem;
+  }
+  .cc nav {
+    gap: 0.35rem 0.5rem;
+  }
+}
+.career-hub .cc .ps .ps-main {
+  opacity: 1;
+  transition: none;
+}
+.career-hub .cc .ps .ps-main:disabled {
+  color: var(--text);
+  border: 1px dashed var(--text);
+  background: var(--panel-2);
+}

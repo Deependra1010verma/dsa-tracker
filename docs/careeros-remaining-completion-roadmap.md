@@ -4,7 +4,54 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
-## Current sequence after Batch 24 · 14 December 2026
+## Current sequence after Batch 29 · 15 December 2026
+
+[25B results](sprint-batch-29-external-oa-machine-coding.md) cover two timed OA and two repository tasks with independent changes. INT-03 is functionally verified. INT-01/05 retain existing verified scopes. INT-04, EXT-01 and ENG-01 retain owner and breadth gaps. Keep the [25A](sprint-batch-28-advanced-interview-lab.md) English explanation and specificity gate before expanding decision branches. Confirm an actual local change and failure explanation for 25B. Preserve the [28B limits](sprint-batch-27-private-growth-interoperability.md), [standing rules](CAREEROS-DEVELOPMENT-RULES.md) and [59-row register](careeros-original-requirements-matrix.md).
+
+**Next authoritative packet · 25C · Integrated interview preparation.** INT-02/04, PLAN-02 and CAR-03. Reuse 25A/B editions and 27A/B private artifact references. Inventory the audited areas and their evidence limits. Link one real project to a technical and behavioral defense and return one confirmed gap to a single feasible practice block. Retain original sources and section deadlines. Test a mixed mock, repeat exposure, two-device debrief, lost response and restoration. The owner rehearses a full-stack loop and returns to the exact concept. Keep execution external and free text ungraded. See the original 25C row below.
+
+**Dependency order and remaining IDs.** The following ledger identifies the remaining implementation and evidence work. Items on separate branches may proceed independently.
+
+| Original packets in order | Remaining work and requirement IDs |
+| --- | --- |
+| 25A/B owner checks → 25C | The external and decision round implementations are in place. Combine existing private project references, interview evidence and planning only for the integrated loop above. Preserve separate educational and owner evidence. |
+| 19A owner decision → 34 held subject packets | 19B.1–4 Java → 19C.1–2 OOP (TH-01). 19D.1–4 SQL → 19E.1–3 Hibernate (TH-02). 20A.1–3 OS and 20B.1–3 networks (TH-03). 20C.1–5 Spring after transaction and request paths (TH-04). 21A.1–3 LLD → 21B.1–4 HLD after OOP, databases and networking (TH-05/07). 21C.1–3 DevOps after request and storage flows (TH-06, ENG-03). Share author fixtures while keeping distinct objective checks for MED-01/02/03 and EDU-01. No visual rollout before acceptance. |
+| 22A → 22B.1–3 → 22C.1–2 → 23A.1–2 → 23B → 23C → 23D | Preserve 91 unverified addresses and 27 identity warnings (DSA-01/02). Bounded family paths exist. Review unseen cases and explanation quality (DSA-06/07/08). Measure five real returns and a delayed attempt (EXT-01/02, DSA-05). Obtain a decision on optional collections and monthly targets (HOME-04). |
+| 23E and independent 23F | **EXT-03 is the sole missing implementation**, optional user-invoked local MV3 selection with pairing and revocation. Require owner consent and a legitimate method first. External verdicts remain blocked (EXT-04). Review the five source candidates independently (CO-01/02/03). Licensing and source authority remain necessary. EXT-05 stays excluded. |
+| 24A → 24B → 24C | Technical paths exist. Check cross-subject coverage, real workload and interruption recovery (TUT-01/02/03, PLAN-01/02). Record physical-device results and broader read costs (HOME-01/03/05, OPS-04). Batch 15 mobile Tutor timeout still unexplained. |
+| 26A → 26B/26C → 27A → 27B → 28A → 28B | Use one real external change for distinct service, client, delivery, project, claim, weekly career and recovery trials (ENG-01/02/03, PROJ-01/02, CAR-01/02/03, PLAN-02, OPS-01/02/03/04/07). No additional product surface assigned here. |
+| 29A alongside work → final independent verification after corrections | Consented first exposure, listening, delayed outcomes and usability (EDU-01/02, HOME-05, MED-03, DSA-07, TUT-03). Reuse fixtures and independently rerun all rows on the frozen candidate, especially OPS-01–07 and INT-05. Operator approval and hosted controls (OPS-05) remain external. |
+
+## Historical sequence after Batch 26 · 15 December 2026
+
+Use the [standing rules](CAREEROS-DEVELOPMENT-RULES.md), [28A report](sprint-batch-26-career-center.md) and [permanent register](careeros-original-requirements-matrix.md). The packet numbers below belong to the original roadmap. Delivery batch numbers diverged after 19A. The technical workflow for 28A is in place. Its owner review and HOME-04 decision remain open.
+
+### Next focused implementation brief · 28B · Private growth and interoperability
+
+OPS-01/02/03/04/07. Measure first, before further durable writes. Generate disposable old, mixed and expanded workspaces including private application history, citations, journals, schedules and study sessions. Record encoded sizes, read and restore latencies, memory, search projections and remaining capacity. Test below, at and above the actual enforced limits, including the 2,500-event and 2,000,000-byte journal budgets. Rehearse oversized recovery and document the escape route. Change storage only where measured limits justify it. Require version negotiation and safe old-reader refusal for any incompatible change.
+
+Run all 383 current tests and additions, both builds and isolation scans. Verify large-history Chrome entry, discovery privacy, two devices, offline draft, duplicate apply, late rollback, exact historical replay and cold restart using the normal launcher. Preserve owner work and the independent recovery artifacts. Ask the owner to try normal startup and recovery instructions. Publish budgets and observed limits even if no migration is needed.
+
+### Remaining dependency order
+
+These are parallel branches after the capacity check. Use the original packet tables and acceptance tests below for exact assignments.
+
+1. **Subject learning.** Obtain the four-lesson **19A** owner decision first. Keep expansion to the remaining 211 objectives on hold. The 34 indexed packets are **19B.1–4** Java → **19C.1–2** OOP, **19D.1–4** SQL → **19E.1–3** Hibernate, **20A.1–3** OS and **20B.1–3** networks. Then **20C.1–5** Spring after transactions and request paths, **21A.1–3** LLD → **21B.1–4** HLD after OOP, database and network reasoning, and **21C.1–3** DevOps after request and storage flows. Retain the 21C.1 Git counterexample.
+2. **DSA and external practice.** **22A** has 91 withheld addresses and 27 identity warnings. Require legitimate evidence and owner review before corrections. **22B.1–3 → 22C.1–2 → 23A.1–2 → 23B → 23C** have bounded delivery across 23 families. Further unseen solving, proof quality and delayed checks remain. **23D** needs five genuine returns, return-time measurements, delayed work and a collection decision. **23E** is optional after consent and a permitted method. **23F** can independently document acceptance or rejection of the five candidate sources under licensing and identity constraints.
+3. **Learning and reliability.** **24A → 24B → 24C** have local implementations. Review cross-subject coverage and usefulness, real workload, delayed outcomes and physical-device return. The Batch 15 mobile Tutor timeout is still unexplained.
+4. **Advanced interviews.** **25A** uses stable question editions and the 24A links for seven decision-dependent follow-ups and private debriefs. **25B** follows 23D and uses 27A for external timed OA and machine-coding evidence. **25C** requires both and 27A/B for integrated rehearsal, changed constraints and one confirmed-gap return. Batch 25 delivered 27B. It did not close this interview sequence.
+5. **Practical owner checks.** **26A → 26B/26C → 27A → 27B → 28A** have synthetic technical paths. Complete the real service, client and delivery change, second-device project return, proof tracing, redaction, explanation and weekly career workflow. Keep the 28B capacity checks recurring. Optional monthly targets and named collections await an owner use case.
+6. **29A** can gather consented first-exposure and delayed evidence alongside these branches. **Final independent verification** follows corrections on a frozen candidate. The operator and hosting gate stays separate.
+
+**Safe combinations.** Reuse fixtures between 28B and the independent rerun while preserving independent verification. Share question edition and source handling between 25A and 25C after 25B. One real service change can support the separate 26–28 owner checks. After 19A acceptance, paired subjects can share instructor fixtures and still require distinct predictions, changed cases and delayed responses. Keep external permissions, the study and release authorization separate.
+
+## Historical sequence after Batch 25 · 14 December 2026
+
+[27B implementation, verification and owner checklist](sprint-batch-25-documentation-portfolio.md) covers a private README, decision history, personal contribution, technical documentation, evidence-backed claims, rehearsal and voluntary Markdown export. Keep owner acceptance open until the learner traces a real claim, explains it without the prepared text and checks confidentiality. Preserve the 19A hold, device and delayed-return gates and unresolved Batch 15 mobile timeout.
+
+**Next packet · 28A · Career Center.** Extend Mission with optional referral details, opportunity provenance, résumé edition and claim references, follow-up and weekly review under the original table below. Recheck capacity before any new durable event. Retain the conditional 28B growth and interoperability gate.
+
+## Historical sequence after Batch 24 · 14 December 2026
 
 [27A implementation and verification](sprint-batch-24-project-studio.md) connects existing Mission project IDs to private milestones, versioned decisions, implementation references, tests and retrospective notes. The synthetic browser journey covers a refused check, a second review and learner declaration. Keep PROJ-01 open for a real external implementation, second-device return and the owner's judgment about whether maintaining progress saves work. Preserve the 19A hold, delayed assessment gates and unresolved Batch 15 mobile timeout.
 

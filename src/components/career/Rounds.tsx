@@ -1,3 +1,5 @@
+import {ExternalSetup} from "./External";
+import {DefenseSetup,DefenseRound} from "./Defense";
 import { api } from "../../utils/storageUtils";
 import { readLocal, writeLocal, localKey } from "../../utils/drafts";
 import { useState, useEffect } from "react";
@@ -284,7 +286,8 @@ export function Rounds({
     [selected, setSelected] = useState(() =>
       project ? "new" : (readLocal<string>(localKey("career-round")) ?? ""),
     ),
-    [now, tick] = useState(Date.now());
+    [clock, tick] = useState(Date.now());
+  const now = v.serverNow+Math.max(0,clock-v.receivedAt);
   const select = (id: string) => {
     writeLocal(localKey("career-round"), id);
     setSelected(id);
@@ -303,7 +306,11 @@ export function Rounds({
         setSelected(readLocal<string>(localKey("career-round")) ?? "");
     };
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("decision-started",update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("decision-started",update);
+    };
   }, []);
   useEffect(() => {
     showPreview("");
@@ -328,8 +335,10 @@ export function Rounds({
       : undefined);
   useEffect(() => {
     if (!active?.end || active.finished) return;
-    const i = setInterval(() => tick(Date.now()), 1000);
-    return () => clearInterval(i);
+    const update=()=>tick(Date.now());
+    const i = setInterval(update, 1000);
+    document.addEventListener("visibilitychange",update);
+    return () => {clearInterval(i);document.removeEventListener("visibilitychange",update);};
   }, [active?.end, active?.finished]);
   const patch = (k: string, x: string) => set({ ...config, [k]: x });
   useEffect(() => {
@@ -402,14 +411,15 @@ export function Rounds({
         <section>
           <header>
             <strong>
-              {active.ids.length}{" "}
-              {active.ids.length === 1 ? "question" : "questions"} ·{" "}
+              {active.defense?.external ? active.config.Mode : active.ids.length+" "+(active.ids.length===1?"question":"questions")} ·{" "}
               {active.finished
                 ? "Finished"
                 : !active.end
                   ? "Untimed"
                   : expired
                     ? "Time elapsed"
+                    : active.defense?.external
+                      ? new Date(Math.ceil((Date.parse(active.end)-now)/1000)*1000).toISOString().slice(11,19)+" remaining"
                     : Math.ceil((Date.parse(active.end) - now) / 60000) +
                       " min remaining"}
             </strong>
@@ -420,6 +430,7 @@ export function Rounds({
             )}
             <button onClick={() => select("new")}>Round setup</button>
           </header>
+          {active.defense ? <DefenseRound v={v} key={active.id} r={active} save={save} expired={expired}/> : <>
           {active.finished && (
             <section className="round-debrief">
               <h2>Round debrief</h2>
@@ -547,9 +558,12 @@ export function Rounds({
               </button>
             </details>
           )}
+          </>}
         </section>
       ) : (
         <section>
+          <ExternalSetup v={v} save={save}/>
+          <DefenseSetup v={v} save={save}/>
           <h3>Configure practice</h3>
           <div className="career-grid">
             {[
@@ -707,7 +721,7 @@ export function Rounds({
                 go(0);
               }}
             >
-              {r.config.Mode} · {r.start.slice(0, 10)} ·{" "}
+              {r.decision?.area??r.config.Mode} · {r.start.slice(0, 10)} ·{" "}
               {r.finished ? "Review" : "Resume"}
             </button>
           ))}
