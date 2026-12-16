@@ -200,7 +200,23 @@ test("production cold starts preserve legacy records and Preview uses a separate
         assert.equal((await health.json()).storageMode, "mongo");
         assert.equal((await fetch(host.base + "/auth/demo", { method: "POST" })).status, 404);
         if (!cookie) cookie = await signIn(host.base);
-        const plan=await (await fetch(host.base+"/tutor",{headers:{cookie}})).json();
+        const readTutor = (query: string) => fetch(host.base + "/tutor" + query, { headers: { cookie } });
+        const rewritten = await readTutor("?path=tutor");
+        assert.equal(rewritten.status, 200);
+        const plan = await rewritten.json();
+        assert.equal(plan.settings.minutes, 10);
+        assert.deepEqual(plan.settings, (await (await readTutor("")).json()).settings);
+        const requested = new URLSearchParams({
+          ...defaults, minutes: "17", path: "tutor", preview: "adjust", bookmark: "java:types",
+        });
+        const preview = await readTutor("?" + requested);
+        assert.equal(preview.status, 200);
+        assert.equal((await preview.json()).settings.minutes, 17);
+        for (const invalid of ["?path=tutor&minutes=-1", "?path=other", "?path=tutor&path=tutor", "?" + requested + "&unknown=1"]) {
+          const response = await readTutor(invalid);
+          assert.equal(response.status, 400);
+          assert.equal((await response.json()).message, "Choose valid time and study preferences.");
+        }
         assert.ok(plan.cards.some((c:{key:string})=>c.key==="review/"+problem));
         if(pass===0){
           const created=await fetch(host.base+"/career",{method:"POST",headers:{cookie,"content-type":"application/json"},body:JSON.stringify({id:randomUUID(),expected:0,action:"item",data:{key:careerId,kind:"profile",archived:false,values:{"Target roles":"Fixture backend"}}})});

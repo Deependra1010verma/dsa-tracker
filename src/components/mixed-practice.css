@@ -1,24 +1,18 @@
 .mixed-practice {
   max-width: 760px;
   margin: auto;
-  padding: clamp(16px, 4vw, 48px) 18px;
+  padding: 8px 0;
   color: var(--text);
   font-size: 1rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
-}
-.mixed-practice nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 30px;
 }
 .mixed-practice a {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.mixed-practice h1 {
+.mixed-practice h2 {
   font:
     500 clamp(2rem, 5vw, 3.3rem)/1.12 Georgia,
     serif;

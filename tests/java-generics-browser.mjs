@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -21,13 +22,12 @@ const route = "**" + lesson + "/attempt";
 const area = (page) => page.getByRole("region", { name: "Generics for collection APIs learning lab" });
 const section = (page, name) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name, exact: true }).click();
 
-async function login(page, phone = false) {
+async function login(page) {
   await page.goto(base);
   await page.getByLabel("Username").fill("generics-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
-  if (phone) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open generics lab" }).click();
 }
 async function checkA11y(page) {
@@ -120,7 +120,7 @@ try {
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const mobile = await phone.newPage();
-  await login(mobile, true);
+  await login(mobile);
   const mobileLab = area(mobile);
   await mobileLab.getByRole("button", { name: "Read and write through wildcard views" }).click();
   const mobileTrace = mobileLab.getByRole("region", { name: "Type-safety playground" });
@@ -150,7 +150,7 @@ try {
   await phone.close();
 
   await page.clock.setFixedTime(Date.now() + 2 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.getByRole("button", { name: "Open generics review" }).click();
   await lab.getByText(/Review saved · Could not recall/).waitFor();
   await page.getByLabel("Workspace actions").click();

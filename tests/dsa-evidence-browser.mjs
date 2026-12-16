@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -85,7 +86,7 @@ try {
   await page.getByLabel("Username").fill("dsa-evidence-browser");
   await page.getByLabel("Password",{exact:true}).fill(password);
   await page.locator(".auth-form button").click();
-  await page.getByRole("button",{name:/DSA Intelligence Study overview/}).click();
+  await destination(page, "DSA", "Problems & roadmap");
   assert.equal(summaryRequests, 0);
   await overview(page).locator(":scope > summary").focus();
   await page.keyboard.press("Enter");

@@ -154,7 +154,7 @@ try {
     .first()
     .waitFor();
   assert.ok((await read(p)).session.items.every((i) => i.state === "pending"));
-  await p.getByRole("button", { name: /^Study tutor/ }).click();
+  await p.getByRole("button", { name: "Open Study Tutor" }).click();
   await p.getByRole("button", { name: "Pause session" }).waitFor();
   await m.goto(base + "/#home");
   await login(m, ".home-feature");

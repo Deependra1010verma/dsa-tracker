@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -178,8 +179,7 @@ try {
   }else{
   await launch("engineering");
   assert.equal(mongoose.connection.name, name);
-  if (width === 390) await btn("Open menu").click();
-  await btn("Engineering lab").click();
+  await destination(p, "Practice", "Engineering Lab");
   await shot("library");
   await label("Learning path").selectOption("Database performance");
   assert.equal(await p.locator(".el-grid article").count(), 1);

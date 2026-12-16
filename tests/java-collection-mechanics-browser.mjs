@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -27,14 +28,13 @@ const concurrent = { title: "Concurrent Collections and Work Handoffs", ref: "ja
 const lessonRegion = (page, lesson) => page.getByRole("region", { name: lesson.title + " learning lab" });
 const section = (page, name) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name, exact: true }).click();
 
-async function login(page, lesson, mobile = false) {
+async function login(page, lesson) {
   page.setDefaultTimeout(12_000);
   await page.goto(base);
   await page.getByLabel("Username").fill("collection-mechanics-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open " + lesson.title + " lab", exact: true }).click();
 }
 
@@ -145,7 +145,7 @@ try {
   await cost.getByText("tail → 3 link traversals → index", { exact: true }).waitFor();
   await exerciseAndRecall(page, internals);
 
-  await login(mobile, concurrent, true);
+  await login(mobile, concurrent);
   const handoffLab = lessonRegion(mobile, concurrent);
   const counter = handoffLab.getByRole("region", { name: "Atomic update playground" });
   await prediction(mobile, counter, "One contribution is lost", "Reveal update trace");
@@ -165,7 +165,7 @@ try {
   await exerciseAndRecall(mobile, concurrent);
 
   await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.reload();
   await page.getByRole("button", { name: "Open collection internals review" }).waitFor();
   await page.getByRole("button", { name: "Open concurrent collections review" }).click();

@@ -275,13 +275,6 @@
   color: var(--text);
   font-weight: 700;
 }
-.app-shell:has(:is(.film-session, .java-study-path)) {
-  display: block;
-}
-.app-shell:has(:is(.film-session, .java-study-path)) > .sidebar,
-.app-shell:has(:is(.film-session, .java-study-path)) > .mobile-header {
-  display: none;
-}
 .app-shell:has(:is(.film-session, .java-study-path)) > .content {
   margin: 0 auto;
   padding: 12px clamp(12px, 3vw, 40px);

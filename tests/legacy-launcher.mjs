@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 // Exercise the owner's actual npm command against a separately bound temporary checkout.
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
@@ -141,6 +142,7 @@ try {
           catch(error){console.error("Disposable launcher browser diagnostics",diagnostics);throw error;}
           await page.getByLabel("Password",{exact:true}).fill(password);
           await page.locator(".auth-form button").click();
+          await destination(page, "DSA", "Problems & roadmap");
           await page.getByLabel("Curriculum",{exact:true}).selectOption("set4");
           await page.locator(".topic-header-content").filter({hasText:"Historic topic"}).click();
           await page.getByText("Shaky",{exact:true}).first().waitFor();
@@ -171,7 +173,7 @@ try {
           await page.locator(".workspace-save-saved").waitFor();
           assert.equal((await db.collection("problems").findOne({_id:problem})).longNote,"Draft written during the API restart");
           console.log("Chrome recovered the offline API draft through a real backend compile failure and restart on the same origin.");
-          await page.locator(".sidebar button").filter({hasText:/Revision.*due today/}).click();
+          await destination(page, "Today", /^Due revision/);
           await page.getByRole("button",{name:"Activity",exact:true}).click();
           await page.getByText("Historical activity with unavailable problems",{exact:true}).click();
           const entry = page.getByText(String(absent),{exact:true});

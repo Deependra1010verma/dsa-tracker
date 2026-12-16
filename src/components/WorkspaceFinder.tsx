@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../utils/storageUtils";
 import data from "../theory/curriculum-index.json";
 import { conceptRoute, learningPaths } from "../theory/curriculumRoutes";
+import { workspaceCommands } from "../workspaceNavigation";
 type Index = {
   problems: { id: string; title: string; key?: string; set: string }[];
   patterns: string[];
@@ -18,9 +19,11 @@ type Result = {
 export default function WorkspaceFinder({
   close,
   openProblem,
+  navigate,
 }: {
   close: () => void;
   openProblem: (id: string) => void;
+  navigate: (href: string) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -74,6 +77,10 @@ export default function WorkspaceFinder({
     return () => c.abort();
   }, [family, retry]);
   const sources: Result[] = [
+    ...workspaceCommands.filter(destination => q.trim() || ["Home", "Problems & roadmap", "Study Tutor"].includes(destination.label))
+      .map(destination => ({
+        label: destination.label, kind: "Go to " + destination.workspace, terms: "workspace", url: destination.href,
+      })),
     ...learningPaths.map((p) => ({
       label: p.name,
       kind: "Learning path",
@@ -128,7 +135,7 @@ export default function WorkspaceFinder({
     }
     close();
     if (r.id) openProblem(r.id);
-    else if (r.url) location.hash = r.url;
+    else if (r.url) navigate(r.url);
   }
   return (
     <dialog

@@ -89,6 +89,7 @@ jobs:
         run: |
           node tests/tutor-browser.mjs
           node tests/product-browser.mjs
+          node tests/context-navigation-browser.mjs
 
       - name: Verify project decisions and the confirmed Planner return
         env:

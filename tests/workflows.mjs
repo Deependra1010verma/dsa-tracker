@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -121,7 +122,7 @@ try {
   await p.getByText("Study settings saved.", { exact: true }).waitFor();
   assert.equal(await goal.inputValue(), "10");
   const overview = () =>
-    p.locator(".sidebar button").filter({ hasText: "Study overview" }).click();
+    destination(p, "DSA", "Problems & roadmap");
   await p.getByText("More filters",{exact:true}).click();
   await p.getByLabel("Interview focus",{exact:true}).selectOption("Pattern transfer");
   await p.getByLabel("Search problems").fill("graph");
@@ -208,7 +209,7 @@ try {
   if(await fullWorkspace.isVisible())await fullWorkspace.click();
   assert.equal(await noteInput.inputValue(),"Isolated while switching");
   await p.getByRole("button",{name:"Save changes",exact:true}).click();
-  await p.locator(".sidebar button").filter({ hasText: "Revision" }).click();
+  await destination(p, "Today", /^Due revision/);
   await p.locator(".revisit-tab-btn").nth(1).click();
   await p.getByText("Covered today", { exact: true }).waitFor();
   await p.locator(".revisit-tab-btn").nth(0).click();
@@ -318,7 +319,7 @@ try {
   await p.reload();
   await plan.getByRole("button", { name: "Practice Plan practice B", exact: true }).waitFor();
   await plan.getByText(/Recent attempt was unsuccessful/).waitFor();
-  await p.locator(".sidebar button").filter({ hasText: "Study notes" }).click();
+  await destination(p, "Today", "Study notes");
   await p.getByText("New Note", { exact: true }).click();
   await dialog.getByLabel("Note Title *").fill(name + " note");
   await p.route("**/api/general-notes", (route) =>
@@ -429,7 +430,7 @@ try {
   assert.equal(await p.evaluate(async()=>(await(await fetch("/api/general-notes")).json()).notes.find(n=>n.title==="Recovered session").content),"First tab persisted");
   await other.close();
   const java = p.getByRole("region", { name: "Java Collections learning path" });
-  const openJava = (page) => page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  const openJava = (page) => destination(page, "Theory", "Java Collections");
   const javaSection = (page, section) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name: section, exact: true }).click();
   const attemptRoute = "**/api/learning/java-collections@1/attempt";
   await openJava(p);
@@ -520,7 +521,6 @@ try {
     await phone.getByLabel("Username").fill("browser-test");
     await phone.getByLabel("Password", { exact: true }).fill(password);
     await phone.locator(".auth-form button").click();
-    await phone.getByLabel("Open menu").click();
     await openJava(phone);
     await javaSection(phone, "Review");
     const review = phone.getByRole("region", { name: "Review Java Collections" });

@@ -8,8 +8,12 @@ import { DsaInsights } from "./DsaInsights";
 
 const ChallengeLab = lazy(() => import("./DsaChallengeLab").then(({ DsaChallengeLab }) => ({ default: DsaChallengeLab })));
 
-export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=>void; onOpen: (id: string, attempt?: string) => void }) {
-  const [showChallenges, setShowChallenges] = useState(false);
+export function PilotEvidenceOverview({ mode, onOpen, onInterview }: {
+  mode?: "patterns" | "mistakes";
+  onInterview: () => void;
+  onOpen: (id: string, attempt?: string) => void;
+}) {
+  const [showChallenges, setShowChallenges] = useState(mode === "patterns");
   const [preferred,setPreferred]=useState<string>();
   const [summaryRevision,setSummaryRevision]=useState(0);
   const [filter, setFilter] = useState<MistakeCategory | "">("");
@@ -17,6 +21,7 @@ export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (mode === "patterns") return;
     const controller = new AbortController();
     setError("");
     setOccurrences(undefined);
@@ -26,7 +31,7 @@ export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "The evidence summary is unavailable.");
       });
     return () => controller.abort();
-  }, [retry]);
+  }, [mode, retry]);
 
   const followUps = mistakeFollowUps(occurrences ?? []);
   const visible = filter ? followUps.filter(({ category }) => category === filter) : followUps;
@@ -34,6 +39,7 @@ export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=
   const recommended = visible.find(({ attempts }) => attempts >= 2);
 
   return <>
+      {mode !== "mistakes" && <>
       <DsaInsights onChallenge={id=>{setPreferred(id);setShowChallenges(true);}} onOpen={onOpen} onInterview={onInterview} revision={retry+summaryRevision}/>
       <details open={showChallenges} onToggle={(event) => {setShowChallenges(event.currentTarget.open); if (!event.currentTarget.open) {setPreferred(undefined);setRetry(v=>v+1);}}}>
         <summary>Mastery evidence and pattern challenges</summary>
@@ -41,7 +47,8 @@ export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=
           <ChallengeLab key={preferred??"all"} preferred={preferred} onEvidenceChange={()=>setSummaryRevision(v=>v+1)} onOpenProblem={onOpen} />
         </Suspense>}
       </details>
-      {error ? <p role="alert">{error} <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry evidence summary</button></p> :
+      </>}
+      {mode !== "patterns" && (error ? <p role="alert">{error} <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry evidence summary</button></p> :
         !occurrences ? <p role="status">Loading attempt evidence…</p> : <>
           <p>{reported} of {occurrences.length} available pilot problems have a learner report.
             {reported < occurrences.length ? " The others have insufficient attempt evidence." : ""}</p>
@@ -68,6 +75,6 @@ export function PilotEvidenceOverview({ onOpen, onInterview }: { onInterview:()=
               })}
             </li>)}</ul>
           </>}
-        </>}
+        </>)}
   </>;
 }

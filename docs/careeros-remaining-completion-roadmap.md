@@ -4,6 +4,10 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
+## Batch 47 · Local review
+
+The [contextual workspaces and Tutor report](sprint-batch-47-contextual-workspaces.md) documents the owner-requested follow-up to Batch 46. Review the navigation in the disposable demo and then use the existing private startup when ready. The [Batch 46 acceptance and production gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) still govern release, with previews also checking Tutor default, explicit settings and retry through the actual host rewrite.
+
 ## Batch 46 · Development freeze
 
 The [closure report and 59 decisions](sprint-batch-46-release-closure.md) supersede the earlier review requests. Fast narration now falls back to subtitles within the chapter. No known local functional gap remains. Keep protocol 28, private manual handoffs and the 19A hold. Use the [owner checklist](sprint-batch-46-release-closure.md#owner-acceptance) and [release gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) when applicable. External access and release remain unauthorized.

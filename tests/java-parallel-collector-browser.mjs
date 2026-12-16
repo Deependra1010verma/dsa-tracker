@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -25,14 +26,13 @@ const collectors = { title: "Custom Collectors and Split-and-Combine Testing", r
 const area = (page, lesson) => page.getByRole("region", { name: lesson.title + " learning lab" });
 const section = (page, name) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name, exact: true }).click();
 
-async function login(page, lesson, phone = false) {
+async function login(page, lesson) {
   page.setDefaultTimeout(12_000);
   await page.goto(base);
   await page.getByLabel("Username").fill("split-collector-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
-  if (phone) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open " + lesson.title + " lab", exact: true }).click();
 }
 
@@ -130,7 +130,7 @@ try {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const mobile = await phone.newPage();
   mobile.on("pageerror", (error) => errors.push(error.message));
-  await login(mobile, collectors, true);
+  await login(mobile, collectors);
   const collectorLab = area(mobile, collectors);
   await collectorLab.getByRole("button", { name: "Compare whole input with split results" }).click();
   const lifecycle = collectorLab.getByRole("region", { name: "Collector lifecycle playground" });
@@ -153,7 +153,7 @@ try {
   await phone.close();
 
   await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.reload();
   await page.getByRole("button", { name: "Open reductions review" }).waitFor();
   await page.getByRole("button", { name: "Open custom collectors review" }).click();

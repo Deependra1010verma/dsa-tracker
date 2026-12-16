@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -22,13 +23,12 @@ const section = (page, name) => page.getByRole("navigation", { name: "Java lesso
 const area = (page) => page.getByRole("region", { name: "Ordering and comparators learning lab" });
 const notesDialog = (page) => page.getByRole("dialog");
 
-async function login(page, mobile = false) {
+async function login(page) {
   await page.goto(base);
   await page.getByLabel("Username").fill("ordering-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open ordering and comparators lab" }).click();
 }
 
@@ -107,7 +107,7 @@ try {
 
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const mobile = await mobileContext.newPage();
-  await login(mobile, true);
+  await login(mobile);
   const mobileLab = area(mobile);
   await mobileLab.getByRole("button", { name: "Compose an order one decision at a time" }).click();
   const demo = mobileLab.getByRole("region", { name: "Comparator playground" });
@@ -139,7 +139,7 @@ try {
   await mobileContext.close();
 
   await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.getByRole("button", { name: "Open ordering review" }).click();
   await lab.getByText(/Review saved · Recalled with a hint/).waitFor();
   await page.getByLabel("Workspace actions").click();

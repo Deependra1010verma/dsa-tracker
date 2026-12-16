@@ -1,7 +1,13 @@
 import { ThemeSwitch } from "./ThemeSwitch";
+import { workspaces, type WorkspaceId } from "../workspaceNavigation";
 
 type Props = {
   heading: string;onFind:()=>void;
+  workspace: WorkspaceId;
+  onSettings: () => void;
+  onTutor: () => void;
+  onPin?: () => void;
+  pinned: boolean;
   showProblemActions?: boolean;
   editMode: boolean;
   exportingData: boolean;
@@ -13,7 +19,7 @@ type Props = {
   onLogout: () => void;
 };
 export function AppHero({
-  heading,onFind,
+  heading,onFind,workspace,onSettings,onTutor,onPin,pinned,
   showProblemActions = true,
   editMode,
   exportingData,
@@ -26,11 +32,13 @@ export function AppHero({
   return (
     <header className="workspace-head">
       <div>
-        <p className="overline">CareerOS</p>
+        {heading !== "Today" && <p className="overline">{workspaces.find(item => item.id === workspace)?.label}</p>}
         <h1>{heading}</h1>
       </div>
       <div className="head-actions">
-        <button className="finder-launch" onClick={onFind} aria-label="Search workspace">Search <kbd>⌘/Ctrl K</kbd></button><ThemeSwitch />
+        <button className="finder-launch" onClick={onFind} aria-label="Search workspace">Search <kbd>⌘/Ctrl K</kbd></button>
+        <button className="finder-launch" onClick={onTutor} aria-label="Open Study Tutor">Tutor</button>
+        <ThemeSwitch />
         <details className="workspace-menu">
           <summary aria-label="Workspace actions">•••</summary>
           <div>
@@ -38,6 +46,8 @@ export function AppHero({
               {editMode ? "Finish editing" : "Edit problem list"}
             </button>}
             <button onClick={onRefresh}>Refresh data</button>
+            <button onClick={onSettings}>Settings</button>
+            {onPin && <button onClick={onPin}>{pinned ? "Unpin this destination" : "Pin this destination"}</button>}
             {showProblemActions && <button onClick={onExport} disabled={exportingData}>
               {exportingData ? "Exporting…" : "Export set as JSON"}
             </button>}

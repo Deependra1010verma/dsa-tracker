@@ -122,16 +122,11 @@ export default function MixedPractice({
     warn(!writeLocal(retrySlot, value));
   }
   return (
-    <main className="mixed-practice">
-      <nav>
-        <a href="#dsa">← DSA Intelligence</a>
-        <a href="#tutor">Study Tutor</a>
-      </nav>
+    <section className="mixed-practice" aria-label="Mixed practice exercise">
       <header>
-        <small>CAREEROS / MIXED PRACTICE</small>
-        <h1 tabIndex={-1} ref={heading}>
+        <h2 tabIndex={-1} ref={heading}>
           {review ? review.family : (page?.phase ?? "Think before choosing")}
-        </h1>
+        </h2>
         {page && (
           <p>
             {page.completed} of {page.total ?? 9} checked · Your first response
@@ -452,6 +447,6 @@ export default function MixedPractice({
           ))}
         </details>
       )}
-    </main>
+    </section>
   );
 }

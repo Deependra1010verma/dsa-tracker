@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -24,7 +25,7 @@ let browser;
 const area = (page, lesson) => page.getByRole("region", { name: lesson.title + " learning lab" });
 const section = (page, name) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name, exact: true }).click();
 
-async function openLesson(page, lesson, mobile) {
+async function openLesson(page, lesson) {
   const paths = [];
   page.on("request", (request) => {
     if (request.method() === "GET" && request.url().startsWith(base + "/api/learning")) paths.push(request.url().slice(base.length));
@@ -37,8 +38,7 @@ async function openLesson(page, lesson, mobile) {
   await page.locator(".auth-form button").click();
   assert.equal((await homeSummary).status(), 200);
   assert.deepEqual(paths, ["/api/learning"]);
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Core Java/ }).click();
+  await destination(page, "Theory", "Core Java");
   if (lesson !== cases[0]) await page.getByRole("button", { name: "Open " + lesson.title, exact: true }).click();
   await area(page, lesson).waitFor();
   assert.ok(paths.every((path) => !path.includes("?summary=")));
@@ -162,14 +162,14 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => errors.push(error.message));
-    await openLesson(page, lesson, mobile);
+    await openLesson(page, lesson);
     await inspectTrace(page, lesson, mobile);
     await persistLesson(page, lesson);
     if (!mobile && !home) home = page;
   }
   assert.ok(home);
   await home.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await home.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(home, "DSA", "Problems & roadmap");
   await home.reload();
   for (const lesson of cases) await home.getByRole("button", { name: "Review " + lesson.title, exact: true }).waitFor();
   const lambdas = cases.find(({ ref }) => ref === "java-lambdas-and-optional@1");

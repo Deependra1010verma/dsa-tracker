@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import { checkDevopsPaths, checkEveryConcept } from "./theory-devops-browser.mjs";
 import { checkDesignPaths } from "./theory-design-browser.mjs";
 import { checkSpringPath } from "./theory-spring-browser.mjs";
@@ -152,7 +153,7 @@ try {
       /WorkspaceStudio-|\/api\/theory|Journey-|LastTicket-|IndexEpisode-/.test(url),
     ),
   );
-  await button(first, "Theory Studio Interactive episodes").click();
+  await destination(first, "Theory", "Theory Studio");
   const catalog = first.getByRole("region", { name: /Finding One/ });
   await catalog
     .getByRole("button", { name: "Start The Last Ticket" })

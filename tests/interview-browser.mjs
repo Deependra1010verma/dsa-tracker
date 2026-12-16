@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -27,11 +28,10 @@ const curricula = [
   { sidebar: "Java Collections", label: "Java Collections", entry: "Collections", content: "java-collections-interview@1", count: 12 },
   { sidebar: "Core Java", label: "Core Java", entry: "Core Java", content: "core-java-interview@1", count: 10 },
 ];
-async function open(page, curriculum, mobile = false) {
+async function open(page, curriculum) {
   await page.goto(url);
   await signIn(page);
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: new RegExp(curriculum.sidebar) }).click();
+  await destination(page, "Theory", curriculum.sidebar);
   await page.getByRole("button", { name: "Open " + curriculum.entry + " interview lab" }).click();
   await page.getByRole("heading", { name: "Set up an interview" }).waitFor();
 }
@@ -115,7 +115,7 @@ try {
 
     // Keep a draft open on the desktop while another device confirms a newer answer.
     await output(page).fill("local answer written before the other device");
-    await open(mobile, curriculum, true);
+    await open(mobile, curriculum);
     await lab(mobile).getByRole("button", { name: /Resume interview/ }).click();
     await select(mobile);
     assert.equal(await output(mobile).inputValue(), "a distinct first draft");
@@ -185,8 +185,7 @@ try {
     assert.notEqual(replay.id, interview.id);
     assert.deepEqual(replay.questions, interview.questions);
     await active(mobile).getByRole("heading", { name: "Question 1 of " + curriculum.count }).waitFor();
-    await mobile.getByLabel("Open menu").click();
-    await mobile.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+    await destination(mobile, "DSA", "Problems & roadmap");
     await mobile.getByRole("button", { name: "Practice interview follow-up" }).click();
     await mobile.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name: "Practice", exact: true }).waitFor();
     assert.deepEqual(errors, []);

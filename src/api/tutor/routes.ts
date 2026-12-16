@@ -20,6 +20,7 @@ import {
   validCommand,
 } from "./session.js";
 import { studyDayKey } from "../studyCalendar.js";
+import { config } from "../config.js";
 
 // Generate variable-length activities against the time left after fixed items.
 function remaining(settings: Settings, session: Session | null) {
@@ -47,6 +48,9 @@ export function tutorRoutes(
     const now = new Date(),
       zone = res.locals.studyTimeZone;
     const { bookmark, preview, ...query } = req.query;
+    // The Vercel /api/:path* rewrite forwards its unused capture as a query
+    // parameter. Strip only this endpoint's exact routing value on Vercel.
+    if (config.vercel && query.path === "tutor") delete query.path;
     if (
       bookmark !== undefined &&
       (typeof bookmark !== "string" ||

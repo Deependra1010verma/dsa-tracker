@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -23,14 +24,13 @@ const refIteration = "java-iteration@1";
 const area = (page, title) => page.getByRole("region", { name: title + " learning lab" });
 const section = (page, name) => page.getByRole("navigation", { name: "Java lesson sections" }).getByRole("button", { name, exact: true }).click();
 
-async function login(page, title, mobile = false) {
+async function login(page, title) {
   page.setDefaultTimeout(10_000);
   await page.goto(base);
   await page.getByLabel("Username").fill("collection-usage-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open " + title + " lab", exact: true }).click();
 }
 async function checkA11y(page) {
@@ -135,7 +135,7 @@ try {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const mobile = await phone.newPage();
   mobile.on("pageerror", (error) => errors.push(error.message));
-  await login(mobile, iteration, true);
+  await login(mobile, iteration);
   const iterationLab = area(mobile, iteration);
   await iterationLab.getByRole("button", { name: "Choose the right mutation path" }).click();
   const trace = iterationLab.getByRole("region", { name: "Iteration and mutation playground" });
@@ -172,7 +172,7 @@ try {
   await phone.close();
 
   await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.reload();
   await page.getByRole("button", { name: "Open views and copies review" }).waitFor();
   await page.getByRole("button", { name: "Open iteration review" }).click();

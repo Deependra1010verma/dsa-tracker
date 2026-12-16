@@ -1,3 +1,4 @@
+import { destination } from "./fixtures/context-navigation.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -27,9 +28,8 @@ async function login(page) {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator(".auth-form button").click();
 }
-async function openEquality(page, mobile = false) {
-  if (mobile) await page.getByLabel("Open menu").click();
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+async function openEquality(page) {
+  await destination(page, "Theory", "Java Collections");
   await page.getByRole("button", { name: "Open equality and hash-key lab" }).click();
 }
 async function accessibility(page) {
@@ -51,7 +51,7 @@ try {
   const browserErrors = [];
   page.on("pageerror", (error) => browserErrors.push(error.message));
   await login(page);
-  await page.locator(".sidebar").getByRole("button", { name: /Java Collections/ }).click();
+  await destination(page, "Theory", "Java Collections");
   await study(page, "Practice");
   await page.getByLabel("Exercise", { exact: true }).selectOption("seeded-counter");
   await page.getByLabel("Exercise seed").selectOption("1");
@@ -137,7 +137,7 @@ try {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const mobile = await phone.newPage();
   await login(mobile);
-  await openEquality(mobile, true);
+  await openEquality(mobile);
   const mobileLab = mobile.getByRole("region", { name });
   await mobileLab.getByRole("button", { name: "Keep key identity stable" }).click();
   await mobileLab.getByLabel("Key design").selectOption("stable");
@@ -162,7 +162,7 @@ try {
   await phone.close();
 
   await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
-  await page.locator(".sidebar").getByRole("button", { name: /Study overview/ }).click();
+  await destination(page, "DSA", "Problems & roadmap");
   await page.reload();
   await page.getByRole("button", { name: "Open equality review" }).click();
   await lab.getByText(/Review saved · Recalled with a hint/).waitFor();

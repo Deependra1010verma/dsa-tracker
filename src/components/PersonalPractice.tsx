@@ -16,11 +16,13 @@ export default function PersonalPractice({
   problems,
   now,
   open,
+  expanded,
 }: {
   set: string;
   problems: Problem[];
   now: Date;
   open: (problem: Problem, ids?: string[]) => void;
+  expanded?: boolean;
 }) {
   const key = localKey("personal-practice:" + set);
   function read() {
@@ -119,7 +121,7 @@ export default function PersonalPractice({
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return (
-    <details className="personal-practice">
+    <details className="personal-practice" open={expanded}>
       <summary>
         Monthly targets and collections · {set}
         {target ? ` · ${solved}/${target} in ${month}` : ""}

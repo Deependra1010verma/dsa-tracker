@@ -76,6 +76,7 @@ import { ProblemDrawer } from "./components/ProblemDrawer";
 import { StudyPlan } from "./components/StudyPlan";
 import { DashboardStats } from "./components/DashboardStats";
 import { AppSidebar } from "./components/AppSidebar";
+import { navigationAliases, workspaceCommands, workspaceLocation } from "./workspaceNavigation";
 import { AppHero } from "./components/AppHero";
 import { ProblemListView, type ProblemTopicGroup } from "./components/ProblemListView";
 import { RevisionDashboard } from "./components/RevisionDashboard";
@@ -103,7 +104,23 @@ const javaReferences = Object.keys(javaViews) as LearningReference[];
 
 const Finder=lazy(()=>import("./components/WorkspaceFinder"));
 const CareerHub=lazy(()=>import("./components/career/CareerHub"));
-const careerSection=()=>location.hash.startsWith("#career/mission/")?"mission":location.hash.startsWith("#career/planner?")?"planner":/^#career\/projects(?:\/|$)/.test(location.hash)?"projects":/^#career\/(mission|planner|interviews|assessments)$/.exec(location.hash)?.[1] ?? (/^#career\/interviews\/practice\/[a-z]+:[a-z-]+$/.test(location.hash)?"interviews":undefined);
+function topicFromHash(hash: string) {
+  if (Object.hasOwn(navigationAliases, hash)) return navigationAliases[hash];
+  if (["#home", "#settings", "#revision", "#tutor"].includes(hash)) return hash.slice(1);
+  if (hash.startsWith("#engineering")) return "engineering";
+  if (hash.startsWith("#knowledge")) return "knowledge";
+  if (hash.startsWith("#dsa/mixed")) return "mixed_practice";
+  if (hash.startsWith("#tutor/challenge/")) return "tutor_challenge";
+  if (hash === "#dsa/interview") return "dsa_interview";
+  if (hash === "#dsa") return "all";
+  if (hash === "#theory" || hash.startsWith("#theory/")) return "theory";
+  const career = /^#career\/(mission|projects)(?:\/|$)/.exec(hash)?.[1] ??
+    /^#career\/(planner)(?:\?|$)/.exec(hash)?.[1] ??
+    /^#career\/(interviews|assessments)$/.exec(hash)?.[1] ??
+    (/^#career\/interviews\/practice\/[a-z]+:[a-z-]+$/.test(hash) ? "interviews" : undefined);
+  return career ? "career_" + career : undefined;
+}
+
 const EngineeringLab=lazy(()=>import("./components/EngineeringLab"));
 const KnowledgeMap=lazy(()=>import("./components/KnowledgeMap"));
 const StudyTutor = lazy(() => import("./components/StudyTutor"));
@@ -115,13 +132,18 @@ const InterviewLab = lazy(() => import("./components/InterviewLab").then(({ Inte
 const interviewTopic = "java_interview";
 const coreInterviewTopic = "core_java_interview";
 const PilotEvidenceOverview = lazy(() => import("./components/PilotEvidenceOverview").then(({ PilotEvidenceOverview }) => ({ default: PilotEvidenceOverview })));
-function PilotEvidencePanel({ onOpen, onInterview }: { onInterview:()=>void; onOpen: (id: string, attempt?: string) => void }) {
+function PilotEvidencePanel({ mode, onOpen, onInterview }: { mode?: "patterns" | "mistakes"; onInterview:()=>void; onOpen: (id: string, attempt?: string) => void }) {
   const [open, setOpen] = useState(location.hash === "#dsa");
   useEffect(()=>{
     const enter=()=>{if(location.hash==="#dsa")setOpen(true);};
     window.addEventListener("hashchange",enter);
     return ()=>window.removeEventListener("hashchange",enter);
   },[]);
+  if (mode) return <section className="practice-strip pilot-overview">
+    <Suspense fallback={<p role="status">Opening evidence summary…</p>}>
+      <PilotEvidenceOverview mode={mode} onInterview={onInterview} onOpen={onOpen} />
+    </Suspense>
+  </section>;
   return <details id="dsa" open={open} className="practice-strip pilot-overview" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>DSA Intelligence</summary>
     {open && <Suspense fallback={<p role="status">Opening evidence summary…</p>}>
@@ -177,7 +199,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const pinQueue = useRef(new Map<string,boolean>());
   const [pendingPins,setPendingPins] = useState(new Map<string,boolean>());
   const problems = useMemo(()=>confirmedProblems.map(p=>pendingPins.has(p._id) ? {...p,isPinned:pendingPins.get(p._id)!,bookmarkSaving:true} : p),[confirmedProblems,pendingPins]);
-  const [filters,setFilters]=useState({...emptyFilters,...persistedViewState.filters});
+  const [filters,setFilters]=useState({...emptyFilters,...persistedViewState.filters, ...(location.hash === "#dsa/bookmarks" ? {bookmarked: true} : {})});
   const [notesOpen,setNotesOpen]=useState(!!persistedViewState.notesOpen);
   const companyNamesByProblem = useMemo(() => new Map(problems.map(problem => [
     problem._id, companyAssociations(problem).map(company => company.name),
@@ -201,7 +223,14 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [interviewPreset,setInterviewPreset]=useState<{content:string;minutes:number}>();
   const [returnToSession,setReturnToSession]=useState(()=>readLocal<boolean>(localKey("session-return"))??false);
   useEffect(()=>{const keys=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setFinding(v=>!v);}};window.addEventListener("keydown",keys);return()=>window.removeEventListener("keydown",keys);},[]);
-  const [selectedTopic, setSelectedTopic] = useState<string>(() => location.hash.startsWith("#engineering")?"engineering":location.hash.startsWith("#knowledge")?"knowledge":location.hash.startsWith("#dsa/mixed")?"mixed_practice":["#home","#settings","#revision"].includes(location.hash)?location.hash.slice(1):careerSection() ? "career_"+careerSection() : location.hash.startsWith("#tutor/challenge/") ? "tutor_challenge" : location.hash==="#tutor" ? "tutor" : location.hash==="#dsa/interview" ? "dsa_interview" : location.hash==="#dsa" ? "all" : (location.hash === "#theory" || location.hash.startsWith("#theory/")) ? "theory" : persistedViewState.selectedTopic ?? "home");
+  const [selectedTopic, setSelectedTopic] = useState(() => topicFromHash(location.hash) ?? persistedViewState.selectedTopic ?? "home");
+  const [, setNavigationHash] = useState(location.hash);
+  const [collapsed, setCollapsed] = useState(() => readLocal(localKey("sidebar-collapsed")) === true);
+  const [pins, setPins] = useState(() => {
+    const saved = readLocal<unknown>(localKey("navigation-pins"));
+    return Array.isArray(saved) ? workspaceCommands.filter(item => saved.includes(item.href)).map(item => item.href).slice(0, 4) : [];
+  });
+
   const theoryActive = selectedTopic === "theory";
   const [theoryRefresh, setTheoryRefresh] = useState(0);
   const interviewContent = selectedTopic === interviewTopic ? capstoneRef
@@ -318,7 +347,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [completingRevisionIds, setCompletingRevisionIds] = useState<Set<string>>(() => new Set());
   const [snoozingRevisionIds, setSnoozingRevisionIds] = useState<Set<string>>(() => new Set());
   const [now, setNow] = useState(() => Date.now());
-  const [revisitSubTab, setRevisitSubTab] = useState<"queue" | "heatmap" | "all">("queue");
+  const [revisitSubTab, setRevisitSubTab] = useState<"queue" | "heatmap" | "all">(location.hash === "#activity" ? "heatmap" : "queue");
   const [revisionSearch, setRevisionSearch] = useState("");
   const [revisionDifficulty, setRevisionDifficulty] = useState<Difficulty | "all">("all");
   const [srsPresetKey, setSrsPresetKey] = useState<SrsPresetKey>(() => {
@@ -754,7 +783,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     if (document.querySelector(".library-table")) listPosition.current=window.scrollY;
     setCollectionIds(collection);
     setNotesOpen(notes);
-    if(["#dsa","#revision"].includes(location.hash)) history.replaceState(null,"",location.pathname+location.search);
+    if (topicFromHash(location.hash) === "all" || topicFromHash(location.hash) === "revision") {
+      history.replaceState(null, "", location.pathname + location.search);
+      setNavigationHash("");
+    }
     const version = ++viewVersion.current;
     setComparison(null);setDetailLoading(true); setError(""); setPreviewNoteProblem(null); setDrawerOpen(false); setActiveProblem(null);
     try {
@@ -1170,43 +1202,59 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     });
   }, []);
 
-  const focusTopicList = useCallback((topicId: string, nextStatus: Status | "all" | "revisit") => {
-    viewVersion.current++; setDetailLoading(false);
+  const focusTopicList = useCallback((topicId: string, nextStatus: Status | "all" | "revisit", fromHash = false) => {
+    viewVersion.current++;
+    setDetailLoading(false);
     setActiveProblem(null);
     setDrawerOpen(false);
     setSelectedTopic(topicId);
-    if(["home","settings","revision"].includes(topicId)&&location.hash!=="#"+topicId)location.hash=topicId;
-    if(["#home","#settings","#revision"].includes(location.hash)&&location.hash!=="#"+topicId)history.replaceState(null,"",location.pathname+location.search);
-    if(topicId.startsWith("career_") && careerSection()!==topicId.slice(7))location.hash="career/"+topicId.slice(7);
-    if(location.hash.startsWith("#career/")&&!topicId.startsWith("career_"))history.replaceState(null,"",location.pathname+location.search);
-    if(topicId==="engineering"&&!location.hash.startsWith("#engineering"))location.hash="engineering";
-    if(topicId!=="engineering"&&location.hash.startsWith("#engineering"))history.replaceState(null,"",location.pathname+location.search);
-    if(topicId==="knowledge"&&!location.hash.startsWith("#knowledge"))location.hash="knowledge";
-    if(topicId!=="knowledge"&&location.hash.startsWith("#knowledge"))history.replaceState(null,"",location.pathname+location.search);
-    if(topicId==="tutor" && location.hash!=="#tutor") location.hash="tutor";
-    if(location.hash.startsWith("#tutor") && !["tutor","tutor_challenge"].includes(topicId))history.replaceState(null,"",location.pathname+location.search);
-    if ((location.hash === "#theory" || location.hash.startsWith("#theory/")) && topicId !== "theory") history.replaceState(null, "", location.pathname + location.search);
-    if(location.hash.startsWith("#dsa") && topicId!=="dsa_interview" && topicId!=="mixed_practice" && !(topicId==="all" && location.hash==="#dsa")) history.replaceState(null,"",location.pathname+location.search);
+    if (!fromHash && topicFromHash(location.hash) !== topicId) {
+      const next = ["home", "settings", "revision", "engineering", "knowledge", "tutor", "theory"].includes(topicId)
+        ? "#" + topicId
+        : topicId.startsWith("career_") ? "#career/" + topicId.slice(7) : "";
+      if (next) location.hash = next;
+      else if (topicFromHash(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    }
+    setNavigationHash(location.hash);
     setStatusFilter(nextStatus);
     setMobileSidebarOpen(false);
   }, []);
 
-  useEffect(() => {
-    const openTheoryLink = () => {
-      if(["#home","#settings","#revision"].includes(location.hash))focusTopicList(location.hash.slice(1),"all");
-      if(careerSection())focusTopicList("career_"+careerSection(),"all");
-      if(location.hash.startsWith("#engineering"))focusTopicList("engineering","all");
-      if(location.hash.startsWith("#knowledge"))focusTopicList("knowledge","all");
-      if(location.hash==="#tutor") focusTopicList("tutor","all");
-      if(location.hash.startsWith("#tutor/challenge/")) focusTopicList("tutor_challenge","all");
-      if(location.hash.startsWith("#dsa/mixed"))focusTopicList("mixed_practice","all");
-      if(location.hash==="#dsa/interview") focusTopicList("dsa_interview","all");
-      if(location.hash==="#dsa") focusTopicList("all","all");
-      if (location.hash === "#theory" || location.hash.startsWith("#theory/")) focusTopicList("theory", "all");
-    };
-    window.addEventListener("hashchange", openTheoryLink);
-    return () => window.removeEventListener("hashchange", openTheoryLink);
+  const applyNavigation = useCallback((hash: string, topic: string) => {
+    if (hash === "#learn/collections" || hash === "#learn/java") setJavaSection("Learn");
+    if (topic === "revision") setRevisitSubTab(hash === "#activity" ? "heatmap" : "queue");
+    if (hash === "#dsa/bookmarks") {
+      setFilters({ ...emptyFilters, bookmarked: true });
+      setSearch("");
+    } else if (hash === "#dsa/problems") {
+      setFilters(previous => previous.bookmarked ? { ...previous, bookmarked: false } : previous);
+    }
+    focusTopicList(topic, "all", true);
   }, [focusTopicList]);
+
+  useEffect(() => {
+    function followHash() {
+      const hash = location.hash;
+      const topic = topicFromHash(hash);
+      if (topic) applyNavigation(hash, topic);
+      else if (!hash) applyNavigation(hash, history.state?.careerTopic ?? "home");
+    }
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [applyNavigation]);
+
+  function navigate(href: string) {
+    if (!location.hash) history.replaceState({ ...history.state, careerTopic: selectedTopic }, "");
+    if (location.hash === href) {
+      const topic = topicFromHash(href);
+      if (topic) applyNavigation(href, topic);
+    } else location.hash = href;
+    setMobileSidebarOpen(false);
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      document.getElementById("workspace-content")?.focus({ preventScroll: true });
+    });
+  }
 
   const openAddDrawer = useCallback((topicId?: string) => {
     viewVersion.current++; setDetailLoading(false); setError("");
@@ -1385,7 +1433,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
 
     restoredViewRef.current = true;
     const activeProblemId = persistedViewState.activeProblemId;
-    if (!activeProblemId || location.hash.startsWith("#engineering") || location.hash.startsWith("#knowledge") || ["#home","#settings","#revision"].includes(location.hash) || careerSection() || location.hash.startsWith("#dsa") || location.hash.startsWith("#tutor")) {
+    if (!activeProblemId || topicFromHash(location.hash)) {
       return;
     }
 
@@ -1585,40 +1633,75 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       ? Math.round((visibleStats.solvedProblems / visibleStats.totalProblems) * 100)
       : 0;
 
+  const { workspace, page } = workspaceLocation(selectedTopic, location.hash, javaActive);
+  const pinned = pins.includes(page);
+  const overviewOpen = location.hash === "#dsa";
+  const bookmarkPage = location.hash === "#dsa/bookmarks";
+  const focusedEvidence = selectedTopic === "dsa_patterns" || selectedTopic === "dsa_mistakes";
+  const pageHeadings: Readonly<Record<string, string>> = {
+    mixed_practice: "Mixed practice",
+    dsa_patterns: "Pattern Intelligence",
+    dsa_mistakes: "Mistake Intelligence",
+    engineering: page === "#engineering?path=investigation" ? "Company Assessment Lab" : "Software Engineering Lab",
+    knowledge: "Knowledge map",
+    home: "Today",
+    settings: "Workspace settings",
+    career_assessments: "Assessment sessions",
+    career_projects: "Project Studio",
+    career_mission: "Career mission control",
+    career_planner: "Working professional planner",
+    career_interviews: "Interview Lab",
+    tutor: "Personalized study tutor",
+    tutor_challenge: "Pattern practice",
+    theory: "Theory Studio",
+    general_notes: "Study notes",
+    revision: "Revision",
+  };
+  const heading = overviewOpen ? "DSA overview" :
+    bookmarkPage ? "Bookmarks" :
+    location.hash === "#dsa/collections" ? "Collections and targets" :
+    interviewContent ? interviewCurricula[interviewContent].title + " Interview Lab" :
+    javaActive ? javaViews[lessonRef].title :
+    Object.hasOwn(pageHeadings, selectedTopic) ? pageHeadings[selectedTopic] :
+    activeProblem ? (notesOpen ? "Problem notes" : "Problem workspace") :
+    selectedTopicData?.name ?? "Problems";
+  const evidencePanel = (mode?: "patterns" | "mistakes") =>
+    <PilotEvidencePanel key={mode ?? "overview"} mode={mode}
+      onInterview={() => navigate("#dsa/interview")}
+      onOpen={(id, attempt) => {
+        if (mode) focusTopicList("all", "all");
+        void openDetails({ _id: id }, false, attempt);
+      }} />;
+
   const dashboardView = (
-    <div className="app-shell focus-mode">
-      <a className="skip-link" href="#workspace-content">Skip to workspace</a>
+    <div className={`app-shell focus-mode context-shell${collapsed ? " context-collapsed" : ""}`}>
+      <a className="skip-link" href="#workspace-content" onClick={event => {
+        event.preventDefault();
+        document.getElementById("workspace-content")?.focus();
+      }}>Skip to workspace</a>
       <AppSidebar hasLegacySet={hasLegacySet}
+        workspace={workspace}
+        page={page}
+        collapsed={collapsed}
+        pins={pins}
         isOpen={mobileSidebarOpen}
         selectedTopic={selectedTopic}
         selectedProblemSet={selectedProblemSet}
         topics={topics}
-        problemCount={problems.length}
-        generalNotesCount={generalNotes.length}
         dueRevisionCount={dueRevisionProblems.length}
         topicStatsMap={topicStatsMap}
         onOpen={() => setMobileSidebarOpen(true)}
         onClose={() => setMobileSidebarOpen(false)}
-        onRefresh={() => void loadData()}
+        onCollapse={() => {
+          writeLocal(localKey("sidebar-collapsed"), !collapsed);
+          setCollapsed(!collapsed);
+        }}
+        onNavigate={navigate}
         onProblemSetChange={(set) => {
-          currentSetRef.current = set; refreshId.current++; setProblems([]); setTopics([]); setActivities([]); setHistoricalActivities([]); setLoading(true); setSelectedProblemSet(set); focusTopicList("all", "all"); setSearch("");
+          currentSetRef.current = set; refreshId.current++; setProblems([]); setTopics([]); setActivities([]); setHistoricalActivities([]); setLoading(true); setSelectedProblemSet(set); setSearch("");
+          navigate("#dsa/problems");
         }}
-        onFocusTopic={focusTopicList}
-        onOpenRevision={() => {
-          focusTopicList("revision", "revisit");
-          setStatusFilter("revisit");
-          setMobileSidebarOpen(false);
-        }}
-        onOpenTheory={() => focusTopicList("theory", "all")}
-        javaActive={(javaActive && !coreActive) || interviewContent === capstoneRef}
-        onOpenJava={() => { setJavaSection("Learn"); focusTopicList("java_collections", "all"); }}
-        coreJavaActive={coreActive || interviewContent === coreCapstoneRef}
-        onOpenCoreJava={() => { setJavaSection("Learn"); focusTopicList(coreLessonCatalog.values.ref, "all"); }}
-        onOpenGeneralNotes={() => {
-          focusTopicList("general_notes", "all");
-          setStatusFilter("all");
-          setMobileSidebarOpen(false);
-        }}
+        onFocusTopic={topic => focusTopicList(topic, "all")}
       />
 
       <main className="content" id="workspace-content" tabIndex={-1}>
@@ -1627,8 +1710,13 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);setTheoryRefresh((value) => value + 1);
           void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));
         }}/>}
-        <AppHero onFind={()=>setFinding(true)} showProblemActions={!activeProblem && !(["settings","home","knowledge","engineering"].includes(selectedTopic)) && !selectedTopic.startsWith("career_") && !selectedTopic.startsWith("tutor") && !javaActive && !interviewActive && !theoryActive} onBackup={()=>setBackupOpen(true)}
-          heading={selectedTopic==="engineering"?"Software Engineering Lab":selectedTopic==="knowledge"?"Knowledge map":selectedTopic==="home"?"Today":selectedTopic==="settings"?"Workspace settings":selectedTopic.startsWith("career_")?({career_assessments:"Company assessment lab",career_projects:"Project Studio",career_mission:"Career mission control",career_planner:"Working professional planner",career_interviews:"Interview Lab"}[selectedTopic]??"Career workspace"):selectedTopic==="tutor" ? "Personalized study tutor" : selectedTopic==="tutor_challenge" ? "Pattern practice" : theoryActive ? "Theory Studio" : interviewContent ? interviewCurricula[interviewContent].title + " Interview Lab" : javaActive ? javaViews[lessonRef].title : selectedTopic === "general_notes" ? "Study notes" : selectedTopic === "revision" ? "Revision" : activeProblem ? (notesOpen?"Problem notes":"Problem workspace") : selectedTopicData?.name ?? "Problems"}
+        <AppHero workspace={workspace} onSettings={() => navigate("#settings")} onTutor={() => navigate("#tutor")}
+          onPin={!page || (!pinned && pins.length >= 4) ? undefined : () => {
+            const next = pinned ? pins.filter(href => href !== page) : [...pins, page];
+            writeLocal(localKey("navigation-pins"), next);
+            setPins(next);
+          }} pinned={pinned} onFind={()=>setFinding(true)} showProblemActions={!focusedEvidence && selectedTopic !== "mixed_practice" && !activeProblem && !(["settings","home","knowledge","engineering"].includes(selectedTopic)) && !selectedTopic.startsWith("career_") && !selectedTopic.startsWith("tutor") && !javaActive && !interviewActive && !theoryActive} onBackup={()=>setBackupOpen(true)}
+          heading={heading}
           editMode={editMode}
           exportingData={exportingData}
           onAdd={() => openAddDrawer()}
@@ -1649,8 +1737,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         {error && <div role="alert" className="banner error">{error} <button onClick={() => { void loadData(); void loadGeneralNotes().catch(err => setError(err.message)); }}>Retry</button></div>}
 
         {returnToSession&&selectedTopic!=="tutor"&&<div className="session-return"><a href="#tutor">← Return to study session</a></div>}
-        {finding&&<Suspense fallback={<p role="status">Opening search…</p>}><Finder close={()=>setFinding(false)} openProblem={id=>openTutorCard({destination:{kind:"problem",id}})}/></Suspense>}
-        {selectedTopic==="engineering"?<Suspense fallback={<p role="status">Opening engineering lab…</p>}><EngineeringLab refresh={learningRefresh}/></Suspense>:selectedTopic==="knowledge"?<Suspense fallback={<p role="status">Opening knowledge map…</p>}><KnowledgeMap open={openTutorCard} refresh={learningRefresh}/></Suspense>:["home","settings"].includes(selectedTopic)?<Suspense fallback={<p role="status">Loading your workspace…</p>}><LearningHome practice={<PersonalPractice key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>{focusTopicList("all","all");void openDetails(p,false,undefined,false,ids);}}/>} onSessionState={setReturnToSession} open={openTutorCard} settings={selectedTopic==="settings"} backup={()=>setBackupOpen(true)}/></Suspense>:selectedTopic.startsWith("career_")?<Suspense fallback={<p role="status">Opening career workspace…</p>}><CareerHub openActivity={openTutorCard} section={selectedTopic.slice(7)} native={(k,id)=>{if(id)writeLocal(localKey(k==="collections"?"interview-active":"interview-active:"+(k==="core"?coreCapstoneRef:dsaInterviewRef)),id);focusTopicList(k==="dsa"?"dsa_interview":k==="core"?coreInterviewTopic:interviewTopic,"all");}}/></Suspense>:selectedTopic==="tutor" ? <Suspense fallback={<p role="status">Opening study tutor…</p>}><StudyTutor preferences={studyPreferences} refreshVersion={learningRefresh} onSessionState={setReturnToSession} onOpen={openTutorCard}/></Suspense> : selectedTopic==="tutor_challenge" ? <Suspense fallback={<p role="status">Opening challenge…</p>}><TutorChallenge preferred={location.hash.split("/")[2]} onEvidenceChange={()=>{}} onOpenProblem={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense> : theoryActive ? <Suspense fallback={<p role="status">Opening Theory Studio…</p>}>
+        {finding&&<Suspense fallback={<p role="status">Opening search…</p>}><Finder navigate={navigate} close={()=>setFinding(false)} openProblem={id=>openTutorCard({destination:{kind:"problem",id}})}/></Suspense>}
+        {selectedTopic==="mixed_practice"?<Suspense fallback={<p role="status">Opening practice…</p>}><MixedPractice onOpen={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense>
+        :focusedEvidence ? evidencePanel(selectedTopic==="dsa_patterns" ? "patterns" : "mistakes")
+        :selectedTopic==="engineering"?<Suspense fallback={<p role="status">Opening engineering lab…</p>}><EngineeringLab refresh={learningRefresh}/></Suspense>:selectedTopic==="knowledge"?<Suspense fallback={<p role="status">Opening knowledge map…</p>}><KnowledgeMap open={openTutorCard} refresh={learningRefresh}/></Suspense>:["home","settings"].includes(selectedTopic)?<Suspense fallback={<p role="status">Loading your workspace…</p>}><LearningHome practice={<PersonalPractice key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>{focusTopicList("all","all");void openDetails(p,false,undefined,false,ids);}}/>} onSessionState={setReturnToSession} open={openTutorCard} settings={selectedTopic==="settings"} backup={()=>setBackupOpen(true)}/></Suspense>:selectedTopic.startsWith("career_")?<Suspense fallback={<p role="status">Opening career workspace…</p>}><CareerHub openActivity={openTutorCard} section={selectedTopic.slice(7)} native={(k,id)=>{if(id)writeLocal(localKey(k==="collections"?"interview-active":"interview-active:"+(k==="core"?coreCapstoneRef:dsaInterviewRef)),id);focusTopicList(k==="dsa"?"dsa_interview":k==="core"?coreInterviewTopic:interviewTopic,"all");}}/></Suspense>:selectedTopic==="tutor" ? <Suspense fallback={<p role="status">Opening study tutor…</p>}><StudyTutor preferences={studyPreferences} refreshVersion={learningRefresh} onSessionState={setReturnToSession} onOpen={openTutorCard}/></Suspense> : selectedTopic==="tutor_challenge" ? <Suspense fallback={<p role="status">Opening challenge…</p>}><TutorChallenge preferred={location.hash.split("/")[2]} onEvidenceChange={()=>{}} onOpenProblem={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense> : theoryActive ? <Suspense fallback={<p role="status">Opening Theory Studio…</p>}>
           <TheoryStudio refresh={theoryRefresh}
             onPathStudy={(ref, section) => { setJavaSection(section); focusTopicList(javaViews[ref].topic, "all"); }}
             onPathInterview={(ref) => focusTopicList(coreLessonEntries.some(lesson => lesson.ref === ref) ? coreInterviewTopic : interviewTopic, "all")}
@@ -1690,6 +1780,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           />
         ) : (
           <>
+            {overviewOpen && !loading && !error && !activeProblem && evidencePanel()}
             {selectedTopic !== "revision" && !activeProblem && <DashboardStats
               selectedTopic={selectedTopic}
               visibleStats={visibleStats}
@@ -1903,9 +1994,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           />
         ) : selectedTopic !== "revision" ? (
           <>
-            <Suspense fallback={null}><PersonalPractice key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>void openDetails(p,false,undefined,false,ids)}/></Suspense>
-            <ProblemListView sortedProblems={sortedFilteredProblems} filters={filters} companies={companies} patterns={patterns} onFilter={part=>setFilters(f=>({...f,...part}))}
-              setStatusFilter={setStatusFilter} onClear={()=>{setFilters(emptyFilters);setSearch("");setStatusFilter("all");setRatingFilter("all");setDifficultyFilter("all");setFocusFilter("");setSortByFilter("optimal");setSelectedTopic("all");}} focusFilter={focusFilter} setFocusFilter={setFocusFilter}
+            <Suspense fallback={null}><PersonalPractice expanded={location.hash === "#dsa/collections"} key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>void openDetails(p,false,undefined,false,ids)}/></Suspense>
+            <ProblemListView sortedProblems={sortedFilteredProblems} filters={filters} companies={companies} patterns={patterns} onFilter={part=>{
+                setFilters(previous => ({ ...previous, ...part }));
+                if (bookmarkPage && part.bookmarked === false) navigate("#dsa/problems");
+              }}
+              setStatusFilter={setStatusFilter} onClear={()=>{setFilters(bookmarkPage ? { ...emptyFilters, bookmarked: true } : emptyFilters);setSearch("");setStatusFilter("all");setRatingFilter("all");setDifficultyFilter("all");setFocusFilter("");setSortByFilter("optimal");setSelectedTopic("all");}} focusFilter={focusFilter} setFocusFilter={setFocusFilter}
               search={search}
               sortByFilter={sortByFilter}
               difficultyFilter={difficultyFilter}
@@ -1943,8 +2037,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         )}
         {!loading && !error && selectedTopic === "all" && !activeProblem && <StudyPlan preferences={studyPreferences} streak={activityInsights.currentStreak} problems={problems} activities={activities} now={nowDate}
           due={dueRevisionProblems} timeZone={studyTimeZone} onStudy={openStudyView} onRevision={() => focusTopicList("revision", "revisit")} />}
-        {!loading && !error && selectedTopic === "all" && !activeProblem &&
-          <PilotEvidencePanel onInterview={()=>{ location.hash="dsa/interview"; focusTopicList("dsa_interview","all"); }} onOpen={(id, attempt) => void openDetails({ _id: id }, false, attempt)} />}
+        {!overviewOpen && !loading && !error && selectedTopic === "all" && !activeProblem && evidencePanel()}
         {!loading && selectedTopic === "all" && !activeProblem && interviewSuggestion && (
           <section className="java-due" aria-label="Collections interview follow-up">
             <div><strong>{interviewSuggestion.label}</strong><p>{interviewSuggestion.reason}</p></div>
@@ -2006,6 +2099,5 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     </div>
   );
 
-  if(selectedTopic==="mixed_practice")return <Suspense fallback={<p role="status">Opening practice…</p>}><MixedPractice onOpen={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense>;
   return dashboardView;
 }
