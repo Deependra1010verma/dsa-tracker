@@ -115,6 +115,9 @@ export function useFilmPlayback(total: number, initial: number) {
           ...(clock.current.seconds >= total ? { seconds: 0 } : {}),
         });
     },
+    playFrom(seconds: number) {
+      update({ seconds, playing: true });
+    },
     seek(seconds: number, pause = false) {
       update(pause ? { seconds, playing: false } : { seconds });
     },

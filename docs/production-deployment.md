@@ -1,6 +1,6 @@
 # Phase 2 environment audit and Vercel deployment checklist
 
-The [Phase 3A release audit](phase-3a-audit.md) records the latest local verification and hosted sign-off requirements.
+Use the [Batch 46 production gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) and [rollback runbook](sprint-batch-43-final-release-audit.md#safe-production-release-and-rollback) before acting. The earlier phase instructions below are historical. No hosting authorization is implied.
 
 ## Automatic Production deployment
 
@@ -19,7 +19,7 @@ Branch and pull request Previews can deploy on the same GitHub integration. To u
 | Vercel Preview and custom targets | Environment-scoped Vercel settings | Set `PREVIEW_MONGODB_URI` to a disposable database. The account should have access to that database only. | Set a separate preview login pair. Use a separate signing key if configured. Sessions require HTTPS. |
 | Vercel Production | Vercel Production settings | Keep the existing `MONGODB_URI` and its database name and user. | Keep the existing login pair and optional secret. Sessions require HTTPS. Sign in once after the upgrade. |
 
-Preview and Production can both run with `NODE_ENV=production`. The API uses `VERCEL_TARGET_ENV` or `VERCEL_ENV` to identify the deployment. An unidentified Vercel function returns 503. An identified Preview cannot use the `MONGODB_URI` binding, even if a team or project setting exposes it there. Local scripts remain available on macOS without linking the directory to Vercel. [Vercel environments](https://vercel.com/docs/deployments/environments) · [Vercel system variables](https://vercel.com/docs/environment-variables/system-environment-variables)
+Preview and Production can both run with `NODE_ENV=production`. The API uses `VERCEL_TARGET_ENV` or `VERCEL_ENV` to identify the deployment. An unidentified Vercel function returns 503. An identified Preview selects only `PREVIEW_MONGODB_URI` and rejects an exact duplicate of the exposed production URI. Different strings can still reach the same database. Independently verify destination identity and privileges. Local scripts remain available on macOS without linking the directory to Vercel. [Vercel environments](https://vercel.com/docs/deployments/environments) · [Vercel system variables](https://vercel.com/docs/environment-variables/system-environment-variables)
 
 ## Environment variable inventory
 
@@ -138,4 +138,4 @@ The corrected local daily-use path can reopen the original configured Atlas work
 
 Login now creates one operational `workspaceloginsessions` document with a token digest and an expiry index. Allow read, insert, delete and index creation for this collection in the intended database. Its TTL index removes expired rows. The server also checks the signed expiry on each use. Current aliases and signing configuration still apply. Previously issued cookies require one new login. Other devices keep their independent sessions after one device signs out. Application snapshots exclude operational logins.
 
-The deployment still assumes one owner per database binding. Login throttling is per process and cannot enforce a global limit across serverless replicas. Verify shared edge throttling, owner/database isolation, Preview bindings, HTTPS, operational recovery and current advisories before a hosted release. The local rehearsal grants no deployment approval.
+The deployment still assumes one owner per database binding. Hosted workers now share one operational workspaceloginwindows counter per owner database. Permit reads, atomic updates with upsert, majority acknowledgement and TTL index creation. Eight failed credentials in a ten-minute window block new logins for its remainder, including valid ones. Already authenticated sessions remain independent. Failed counter access refuses sign-in. Local development uses process-local limits. A pre-Batch 45 rollback loses the shared counter enforcement. Keep ingress controls in place. Verify shared edge throttling, owner/database isolation, Preview bindings, HTTPS, operational recovery and current advisories before a hosted release. The local rehearsal grants no deployment approval.

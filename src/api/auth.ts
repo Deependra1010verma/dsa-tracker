@@ -2,6 +2,8 @@ import { Schema, model } from "mongoose";
 import crypto from "node:crypto";
 import type { Express, Request, Response } from "express";
 
+import { json } from "express";
+import { connectDb } from "./db.js";
 import { config } from "./config.js";
 
 const { hosted, username, password, configured, temporary, demo } = config;
@@ -73,6 +75,36 @@ async function startSession(res: Response) {
     .json({ success: true, draftScope });
 }
 
+// One owner per database. This operational counter is independent of the
+// worker, submitted username and forwarding headers. Never export it.
+const LoginWindow = model("WorkspaceLoginWindow", new Schema(
+  { _id: String, count: Number, until: { type: Date, expires: 0 } },
+  { versionKey: false },
+));
+const maxFailures = 8;
+const windowMs = 600_000;
+async function sharedRetryAfter(valid: boolean, now: number) {
+  // Connect without seeding or reconciling study data on a failed login.
+  await connectDb(config.mongoUri);
+  const active = { $gt: ["$until", new Date(now)] };
+  const blocked = { $and: [active, { $gte: ["$count", maxFailures] }] };
+  // The pre-image decides admission in the same atomic operation as the
+  // increment. Blocked traffic cannot extend the lock or reset the counter.
+  const windows = LoginWindow.db.db!.collection<{_id: string; count: number; until: Date}>(LoginWindow.collection.name);
+  const previous = await windows.findOneAndUpdate(
+    { _id: "owner" },
+    [{ $set: {
+      count: { $cond: [blocked, "$count", valid ? 0 :
+        { $add: [1, { $cond: [active, "$count", 0] }] }] },
+      until: { $cond: [blocked, "$until", valid ? new Date(now) :
+        { $cond: [active, "$until", new Date(now + windowMs)] }] },
+    }}],
+    { upsert: true, returnDocument: "before", includeResultMetadata: false, writeConcern: { w: "majority" } },
+  );
+  return previous && previous.count >= maxFailures
+    ? Math.max(0, previous.until.getTime() - now) : 0;
+}
+
 export function registerAuth(app: Express, storageReady: () => Promise<boolean>) {
   async function authenticated(req: Request) {
     const token = signedToken(req);
@@ -84,14 +116,13 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
   }
   const failures = new Map<string, { count: number; until: number }>();
   app.use("/api", (req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
     const origin = req.get("origin");
     if (origin && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
       let sameHost = false;
       try {
         const url = new URL(origin);
         const protocol = hosted || req.secure ? "https:" : "http:";
-        sameHost = url.host === req.get("host") && url.protocol === protocol;
+        sameHost = url.origin === origin && url.host === req.get("host") && url.protocol === protocol;
       } catch {
         /* Reject malformed origins. */
       }
@@ -125,7 +156,7 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
     }
     await startSession(res);
   });
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", json({ limit: "16kb" }), async (req, res) => {
     if (!configured) {
       res
         .status(503)
@@ -133,34 +164,39 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       return;
     }
     const now = Date.now();
-    for (const [id, attempt] of failures)
-      if (attempt.until <= now) failures.delete(id);
-    const id = req.ip || "local";
-    const attempt = failures.get(id);
-    if (attempt && attempt.count >= 8) {
-      res
-        .set("Retry-After", String(Math.ceil((attempt.until - now) / 1000)))
-        .status(429)
-        .json({ message: "Too many attempts. Try again in 10 minutes." });
+    const body = req.body ?? {};
+    const userMatches = typeof body.username === "string" && equal(body.username.trim(), username);
+    const passwordMatches = typeof body.password === "string" && equal(body.password, password);
+    const valid = userMatches && passwordMatches;
+    let retry = 0;
+    if (hosted && config.mongoUri) {
+      try {
+        retry = await sharedRetryAfter(valid, now);
+      } catch {
+        res.status(503).json({ message: "Workspace storage is unavailable." });
+        return;
+      }
+    } else {
+      for (const [id, attempt] of failures)
+        if (attempt.until <= now) failures.delete(id);
+      const id = req.ip || "local";
+      const attempt = failures.get(id);
+      if (attempt && attempt.count >= maxFailures) retry = attempt.until - now;
+      else if (valid) failures.delete(id);
+      else failures.set(id, {
+        count: (attempt?.count ?? 0) + 1,
+        until: attempt?.until ?? now + windowMs,
+      });
+    }
+    if (retry > 0) {
+      res.set("Retry-After", String(Math.ceil(retry / 1000))).status(429)
+        .json({ message: "Too many attempts. Try again in " + Math.ceil(retry / 60000) + " min." });
       return;
     }
-    const body = req.body ?? {};
-    if (
-      !(
-        typeof body.username === "string" &&
-        typeof body.password === "string" &&
-        equal(body.username.trim(), username) &&
-        equal(body.password, password)
-      )
-    ) {
-      failures.set(id, {
-        count: (attempt?.count ?? 0) + 1,
-        until: attempt?.until ?? now + 600_000,
-      });
+    if (!valid) {
       res.status(401).json({ message: "Invalid username or password." });
       return;
     }
-    failures.delete(id);
     if (!temporary && !(await storageReady())) {
       res.status(503).json({ message: "Workspace storage is unavailable." });
       return;

@@ -1852,3 +1852,48 @@ test("engineering cases require authentication and only one concurrent first res
   assert.ok(backup.features.includes("engineering-lab-v1"));
   assert.deepEqual(backup.records.theory.find((t:{_id:string})=>t._id==="engineering.access@1").lab.initial.answer,locked.entry.answer);
 });
+
+test("private routes reject before parsing, login errors are bounded and uncached",async()=>{
+  const send=(path:string,body:string,headers:Record<string,string>={})=>fetch(base+path,{
+    method:"POST",body,headers:{"content-type":"application/json",...headers}
+  });
+  for(const [response,status] of [
+    [await send("/backup/apply","{"),401],
+    [await send("/auth/login","{",{origin:"https://example.invalid"}),403],
+    [await send("/auth/login","{"),400],
+    [await send("/auth/login",JSON.stringify({username:"x".repeat(17000)})),413],
+    [await send("/auth/login","{}",{"content-encoding":"unsupported"}),415],
+  ] as const){
+    assert.equal(response.status,status);
+    assert.equal(response.headers.get("cache-control"),"no-store");
+    assert.equal(response.headers.get("x-frame-options"),"DENY");
+    assert.equal(response.headers.get("set-cookie"),null);
+    assert.ok((await response.text()).length<200);
+  }
+});
+
+test("marked v5 device plans retain occurrence identity, reject downgrade and stay outside database records", async () => {
+  const key = "personal-practice:set4";
+  const plan = {version:1,set:"set4",targets:{"2027-01":7},collections:[{name:"Private fixture",ids:["legacy","archived"]}]};
+  const devicePreferences = {[key]: JSON.stringify(plan)};
+  const exported = await request("/backup/export?version=5","POST",{devicePreferences});
+  assert.equal(exported.status,200);
+  const backup = await exported.json();
+  assert.deepEqual(backup.devicePreferences,devicePreferences);
+  assert.ok(backup.features.includes("device-practice-plans-v1"));
+  assert.equal(JSON.stringify(backup.records).includes("Private fixture"),false);
+  assert.equal((await request("/backup/export?version=4","POST",{devicePreferences})).status,409);
+  for (const bad of [{...plan, set:"set1"},{...plan,notes:"private"},{...plan,targets:{"2027-01":-1}}]) {
+    assert.equal((await request("/backup/export","POST",{devicePreferences:{[key]:JSON.stringify(bad)}})).status,400);
+  }
+  const preview = (file:unknown) => request("/backup/preview","POST",{backup:file});
+  assert.equal((await preview({...backup,features:backup.features.filter((f:string)=>f!=="device-practice-plans-v1")})).status,400);
+  assert.equal((await preview({...backup,devicePreferences:{[key]:JSON.stringify({...plan,targets:{}})}})).status,400);
+  const result=await preview(backup);
+  assert.equal(result.status,200);
+  const {token,report}=await result.json();
+  assert.equal(report.added,0);
+  assert.equal((await request("/backup/apply","POST",{backup,token})).status,200);
+  assert.equal((await (await preview(backup)).json()).report.added,0);
+  assert.equal((await (await request("/backup")).json()).devicePreferences,undefined);
+});

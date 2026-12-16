@@ -198,6 +198,9 @@ button:disabled { cursor: default; opacity: .6; }
 .notebook label,.notebook fieldset { display:grid; gap:.35rem; }
 .notebook details > label,.notebook fieldset { margin:.65rem 0; }
 .notebook textarea,.notebook input,.notebook select { width:100%; box-sizing:border-box; padding:.65rem; color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:6px; }
+.notebook .backup-form > p { margin:0; line-height:1.45; }
+.notebook .backup-plans { display:flex; align-items:center; gap:.6rem; cursor:pointer; min-height:2.75rem; }
+.notebook .backup-plans input { margin:0; width:1.2rem; height:1.2rem; flex:none; }
 .notebook-page { font: .95rem/1.65 ui-monospace,monospace; resize:vertical; }
 .notebook-tools { display:flex; gap:.5rem; flex-wrap:wrap; }
 .notebook button:not(.primary-btn),.practice-strip button,.workspace-outline button { font:inherit; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:6px; padding:.4rem .65rem; cursor:pointer; }

@@ -129,6 +129,10 @@ export default function WatchFilm({
       setAudio(false);
       setCaptions(true);
     };
+    // Leave time to read subtitles before a short or accelerated cue ends.
+    const cueMs = (cue.seconds * 1000) / speed;
+    const timeout = window.setTimeout(fallback, Math.min(5000, cueMs / 2));
+    speech.onstart = () => window.clearTimeout(timeout);
     speech.onerror = fallback;
     try {
       engine.speak(speech);
@@ -136,6 +140,7 @@ export default function WatchFilm({
       fallback();
     }
     return () => {
+      window.clearTimeout(timeout);
       live = false;
       engine.cancel();
     };
@@ -249,8 +254,10 @@ export default function WatchFilm({
       )}
       {audio && voice && (
         <p className="film-help">
-          Narration resumes at the next chapter after seeking or changing
-          playback mid-chapter.
+          After a mid-chapter change, narration resumes at the next chapter.{" "}
+          <button type="button" onClick={() => playback.playFrom(timeline[chapter])}>
+            Restart chapter for narration
+          </button>
         </p>
       )}
       <details className="film-script">

@@ -13,7 +13,10 @@ export function resolveConfig(env: Environment) {
   // Only an explicitly identified Production function may use the production binding.
   const productionTarget = target === "production" && (!env.VERCEL_ENV || env.VERCEL_ENV === "production");
   const mongoVariable = vercel && !productionTarget ? "PREVIEW_MONGODB_URI" : "MONGODB_URI";
-  const mongoUri = vercel && !target ? "" : (env[mongoVariable] || "").trim();
+  const binding = (env[mongoVariable] || "").trim();
+  // Reject an accidentally duplicated production binding before opening a preview connection.
+  const sharedBinding = vercel && !productionTarget && binding === env.MONGODB_URI?.trim();
+  const mongoUri = (vercel && !target) || sharedBinding ? "" : binding;
   // Retain the precedence used by the original deployed server, including mixed aliases.
   const username = (env.USERNAME || env.LOGIN_USERNAME || "").trim();
   const password = env.PASSWORD || env.LOGIN_PASSWORD || "";

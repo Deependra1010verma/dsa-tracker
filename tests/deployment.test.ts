@@ -989,3 +989,44 @@ test("every written prompt withholds its rubric until disclosure in the saved ed
     assert.deepEqual(retake.prior,["behavior:conflict"]);assert.equal(retake.questions[0].reference,undefined);
   } finally {await host.close();await db.close();}
 });
+
+test("preview refuses identical preview and production bindings", async () => {
+  const { resolveConfig } = await import("../src/api/config");
+  const uri = "mongodb://127.0.0.1:1/shared_fixture";
+  const preview = resolveConfig({VERCEL_ENV:"preview",MONGODB_URI:uri,PREVIEW_MONGODB_URI:" "+uri});
+  assert.equal(preview.mongoUri,"");
+  assert.ok(preview.missingPrivateSettings.includes("PREVIEW_MONGODB_URI"));
+});
+
+test("hosted login window is atomic across workers and expires without TTL cleanup", {skip: !localPort}, async () => {
+  const uri = "mongodb://127.0.0.1:"+localPort+"/qa_limits_"+randomUUID().replaceAll("-","");
+  const settings = {VERCEL_ENV:"preview",PREVIEW_MONGODB_URI:uri,DSA_RESTORE_EMPTY:"1"};
+  const conn = await mongoose.createConnection(uri).asPromise();
+  const hosts = await Promise.all([startFunction(settings),startFunction(settings)]);
+  try {
+    const failed = (i:number) => loginRequest(hosts[i%2].base,{username:"fixture-"+i,password:"invalid"});
+    const results = await Promise.all(Array.from({length:12},(_,i)=>failed(i)));
+    assert.equal(results.filter(r=>r.status===401).length,8);
+    assert.equal(results.filter(r=>r.status===429).length,4);
+    const blocked = await loginRequest(hosts[1].base);
+    assert.equal(blocked.status,429);
+    assert.ok(Number(blocked.headers.get("retry-after"))>0);
+    assert.equal(blocked.headers.get("set-cookie"),null);
+    assert.equal(blocked.headers.get("cache-control"),"no-store");
+    const windows = conn.db!.collection<{_id:string;count:number;until:Date}>("workspaceloginwindows");
+    assert.equal((await windows.findOne({_id:"owner"}))?.count,8);
+    await windows.updateOne({_id:"owner"},{$set:{until:new Date(0)}});
+    const cookie = await signIn(hosts[0].base);
+    const check = () => fetch(hosts[1].base+"/auth/check",{headers:{cookie}});
+    assert.equal((await check()).status,200);
+    const logout = await fetch(hosts[0].base+"/auth/logout",{method:"POST",headers:{cookie}});
+    assert.equal(logout.status,200);
+    assert.equal((await check()).status,401);
+    assert.equal((await failed(1)).status,401);
+  } finally {
+    await Promise.all(hosts.map(h=>h.close()));
+    assert.match(conn.name!,/^qa_limits_[a-f0-9]{32}$/);
+    await conn.dropDatabase();
+    await conn.close();
+  }
+});

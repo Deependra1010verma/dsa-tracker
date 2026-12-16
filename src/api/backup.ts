@@ -1,3 +1,4 @@
+import { planSet } from "./personalPlan.js";
 import {validSessionLinks} from "./career/assessment.js";
 
 import {labOf,investigation} from "./engineering/contract.js";
@@ -469,7 +470,8 @@ const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
-const supportedFeatures = [integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const planFeature = "device-practice-plans-v1";
+const supportedFeatures = [planFeature,integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
     if (action === "center") return true;
@@ -515,6 +517,10 @@ export function makeBackup(rows: Rows, store: Store, options: {
   validateRows(rows, store, legacyAllowed);
   const historical = legacyAllowed ? legacyInventory(rows) : undefined;
   const features = featuresFor(rows);
+  if (Object.keys(devicePreferences ?? {}).some(planSet)) {
+    if(version !== 5) throw new BackupError("Personal practice plans require a version 5 backup.",409);
+    features.push(planFeature);
+  }
   if (historical) features.push(legacyFeature);
   if (version < 5 && features.includes(theoryFeature))
     throw new BackupError("Theory progress requires a marked version 5 backup.", 409);
@@ -588,6 +594,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if (Buffer.byteLength(JSON.stringify(file)) > limit) throw tooLarge(limit);
   if (typeof file.exportedAt !== "string" || !Number.isFinite(Date.parse(file.exportedAt))) reject("Invalid export timestamp.");
   if (file.devicePreferences !== undefined && !validBackupPreferences(file.devicePreferences)) reject("Invalid device preferences.");
+  if (Object.keys(file.devicePreferences ?? {}).some(planSet) !== !!file.features?.includes(planFeature))
+    reject("Device practice plans require their matching v5 marker.");
   const version = file.version;
   const hasTheory = version === 5 && file.features?.includes(theoryFeature);
   const tableNames = tables.filter((table) =>
@@ -614,6 +622,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   }
   validateRows(rows, store, historical);
   const features = featuresFor(rows);
+  if (Object.keys(file.devicePreferences ?? {}).some(planSet)) features.push(planFeature);
   if (historical) {
     const expected = legacyInventory(rows);
     if (!expected || !record(file.historical) || checksum(file.historical) !== checksum(expected))

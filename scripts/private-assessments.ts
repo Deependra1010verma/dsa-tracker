@@ -13,6 +13,7 @@ export const privateModules = [
 export const privateFiles = [
   "**/*.env", "**/*.env.*", "**/.envrc", "**/.envrc.*", "**/*.{key,p12,pfx}",
   "**/{backups,dump,local-db,CareerOS-Recovery}/**", "**/*.{bson,wt,archive,partial}", "**/*.{bson,archive}.gz",
+  "**/personal-practice*.json", "**/last-ticket-*.json",
   "**/dsa-tracker-backup-*.json", "**/dsa-workspace-v*.json", "**/workspace-v*.json", "**/WiredTiger*", "**/mongod.log*",
   "**/dist/api/**", "**/docs/**", "**/tests/**", "**/scripts/**",
   ...privateModules.map(path => "**/src/api/" + path + ".*"),

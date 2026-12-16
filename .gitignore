@@ -35,3 +35,6 @@ client/node_modules
 **/WiredTiger*
 **/mongod.log*
 **/.careeros-local-replica
+**/personal-practice*.json
+**/last-ticket-*.json
+**/*.crt

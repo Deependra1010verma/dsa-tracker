@@ -1,0 +1,43 @@
+.personal-practice {
+  border-block: 1px solid var(--line);
+  padding: 0.8rem 0;
+  overflow-wrap: anywhere;
+}
+.personal-practice summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.personal-practice fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  margin: 1rem 0;
+  padding: 1rem;
+}
+.personal-practice :is(input, select, button) {
+  max-width: 100%;
+  font: inherit;
+  padding: 0.45rem;
+  border: 1px solid var(--muted);
+  color: inherit;
+  background: transparent;
+  border-radius: 0.45rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.personal-practice :is(label, button) {
+  display: inline-block;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  max-width: 100%;
+}
+.personal-practice button {
+  cursor: pointer;
+  text-align: left;
+}
+.personal-practice button:hover {
+  border-color: currentColor;
+}
+.personal-practice a {
+  color: inherit;
+  text-decoration: underline;
+}

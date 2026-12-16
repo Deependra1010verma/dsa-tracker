@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { AuthView } from "./components/AuthView";
 import { api, ApiError, clearAuthToken } from "./utils/storageUtils";
 
 import { setDraftScope } from "./utils/drafts";
-const Workspace = lazy(() => import("./Workspace"));
+
 type Session = {
   authenticated: boolean;
   draftScope?: string;
@@ -12,6 +12,7 @@ type Session = {
   temporary: boolean;
 };
 export default function App() {
+  const [Workspace, setWorkspace] = useState<typeof import("./Workspace").default>();
   const [session, setSession] = useState<Session | null>(null);
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
@@ -42,6 +43,16 @@ export default function App() {
       window.removeEventListener("dsa-unauthorized", expired);
     };
   }, [attempt]);
+  useEffect(() => {
+    if (!session?.authenticated || Workspace) return;
+    let active = true;
+    import("./Workspace").then(module => {
+      if (active) setWorkspace(() => module.default);
+    }).catch(() => {
+      if (active) setError("Could not open the workspace. Reload to retry.");
+    });
+    return () => { active = false; };
+  }, [session?.authenticated, Workspace]);
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !session) return;
@@ -76,7 +87,10 @@ export default function App() {
     </main>
   );
   if (!session && !error) return loading;
-  if (session?.authenticated)
+  if (session?.authenticated && !Workspace) return error
+    ? <main role="alert">{error} <button onClick={() => location.reload()}>Reload</button></main>
+    : loading;
+  if (session?.authenticated && Workspace)
     return (
       <Suspense fallback={loading}>
         {error && (

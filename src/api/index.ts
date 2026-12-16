@@ -334,6 +334,14 @@ let storageMode: "mongo" | "memory" = "mongo";
 let databaseReady = false;
 let databaseInitPromise: Promise<void> | null = null;
 app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "no-referrer");
+  res.set("X-Frame-Options", "DENY");
+  res.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  next();
+});
+app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 if (process.env.CAREEROS_WORKSPACE_DEV === "1") {
   app.get("/api/workspace-version", (_req, res) => {
     res.set("Cache-Control", "no-store").json({ version: workspaceApiVersion });
@@ -343,19 +351,13 @@ if (process.env.CAREEROS_WORKSPACE_DEV === "1") {
     else res.status(412).json({ message: workspaceVersionMismatch });
   });
 }
-app.use((_req, res, next) => {
-  res.set("X-Content-Type-Options", "nosniff");
-  res.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.set("X-Frame-Options", "DENY");
-  next();
-});
-app.use("/api/backup", express.json({ limit: "4mb" }));
-app.use(express.json({ limit: "2mb" }));
 registerAuth(app, async () => {
   await ensureStorage();
   return databaseReady;
 });
 
+app.use("/api/backup", express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "2mb" }));
 const asyncHandler = (handler: RequestHandler): RequestHandler => {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -2801,6 +2803,7 @@ app.use(
     if (failure.name === "CastError" || failure.name === "ValidationError" || failure.status === 400) {
       res.status(400).json({ message: "Invalid request. Check the fields and try again." }); return;
     }
+    if (failure.status === 415) { res.status(415).json({ message: "Unsupported request encoding." }); return; }
     if (failure.status === 413) { res.status(413).json({ message: "Request is too large." }); return; }
     if (config.mongoUri && (mongoose.connection.readyState !== 1 || [
       "MongoServerSelectionError", "MongoNetworkError", "MongoNetworkTimeoutError", "PoolClearedError",

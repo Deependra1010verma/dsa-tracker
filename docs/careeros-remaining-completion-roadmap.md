@@ -4,6 +4,22 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
+## Batch 46 · Development freeze
+
+The [closure report and 59 decisions](sprint-batch-46-release-closure.md) supersede the earlier review requests. Fast narration now falls back to subtitles within the chapter. No known local functional gap remains. Keep protocol 28, private manual handoffs and the 19A hold. Use the [owner checklist](sprint-batch-46-release-closure.md#owner-acceptance) and [release gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) when applicable. External access and release remain unauthorized.
+
+## Batch 45 · Previous release gates
+
+Follow the [individual dispositions and release checklist](sprint-batch-45-production-readiness.md). Protocol 28 adds opt-in v5 portability for browser plans. Keep separate exports for excluded plans or large workspaces. The hosted login counter now shares one Mongo window across workers. Verify actual ingress limits, privileges and recovery on authorized infrastructure. Independent review of the changed candidate remains open.
+
+Next collect real-device, listening, first-exposure, workweek and project evidence. Keep unknown provider mappings, missing authorization, optional extension consent, the original Batch 15 timeout and 19A owner hold separate. Historical packet counts below describe earlier points in time.
+
+## Batch 44 · Previous remaining work
+
+[Functional completion and per-ID decisions](sprint-batch-44-functional-completion.md) supersede the earlier freeze for the requested corrections. HOME-04 now includes both owner-selected controls. Try two monthly goals and a named list, then export the device-only plan separately. Packet 23F declined five candidate links pending reuse authority. Keep 23E unimplemented pending explicit consent. Preserve manual handoffs. A reproducible Tutor retry stall is fixed. Retain the original Batch 15 finding until matching evidence exists.
+
+Use the [owner checklist](sprint-batch-43-final-release-audit.md#owner-acceptance-checklist) with the completed feature choice replaced by the trial above. Keep the 19A hold, two-language listening review, real phone and workweek, external project and delayed study gates. Review the changed candidate independently before release. The [production checklist](sprint-batch-44-functional-completion.md#minimal-production-checklist) remains open.
+
 ## Batch 43 · Release closure and feature freeze
 
 The [independent final audit](sprint-batch-43-final-release-audit.md) closes the local technical review. The corrected candidate passed 786 replica tests with zero skips. Keep the existing feature set frozen. The remaining work is acceptance and release operation under the [owner checklist and runbook](sprint-batch-43-final-release-audit.md#owner-acceptance-checklist). The earlier briefs provide historical scope.

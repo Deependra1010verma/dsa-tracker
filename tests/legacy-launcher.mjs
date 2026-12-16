@@ -33,6 +33,7 @@ try {
   let cookie="";
   for(let attempt=0;attempt<2;attempt++) {
     const env={PATH:process.env.PATH,HOME:process.env.HOME,NO_COLOR:"1",MONGODB_URI:"mongodb://127.0.0.1:1/stale",USERNAME:"stale",PASSWORD:"stale"};
+    const started=performance.now();
     const child=spawn("npm",["run","dev:workspace"],{cwd:dir,detached:true,env,stdio:["ignore","pipe","pipe"]});
     const exit=once(child,"close");
     const timer=setTimeout(()=>{try{process.kill(-child.pid,"SIGTERM");}catch{}},30000);
@@ -40,6 +41,7 @@ try {
       const base=await Promise.race([exit.then(()=>{throw Error("Launcher stopped before readiness");}),new Promise(resolve=>{
         let output="";child.stdout.on("data",s=>{output+=s;const match=output.match(/Local:\s+(http:\/\/localhost:\d+)/);if(match)resolve(match[1]+"/api");});
       })]);
+      console.log("Workspace launcher ready ms",Math.round(performance.now()-started));
       async function request(route,method="GET",body) {return fetch(base+route,{method,headers:{cookie,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});}
       assert.equal((await (await request("/auth/status")).json()).demo,false);
       if(!cookie){const r=await request("/auth/login","POST",{username,password});assert.equal(r.status,200);cookie=r.headers.get("set-cookie").split(";")[0];}
@@ -52,6 +54,10 @@ try {
       const endpoint="/theory/"+edition;
       const readCase=async()=> (await request(endpoint+"/transfer/initial")).json();
       if (!attempt) {
+        for (const filename of ["personal-practice.json","last-ticket-fixture.json"]) {
+          await writeFile(path.join(dir,filename),"{}");
+          assert.equal((await fetch(base.slice(0,-4)+"/"+filename+"?raw")).status,403);
+        }
         for (const suffix of ["","?raw","?url"]) {
           const source=edition.startsWith("flow.")?"flowFeedback":"javaFeedback";
           const blocked=await fetch(base.slice(0,-4)+"/src/api/theory/"+source+".ts"+suffix);
@@ -155,7 +161,7 @@ try {
           const attemptedSave=page.waitForRequest(request=>request.method()==="PATCH" && request.url().endsWith(String(problem)));
           await note.fill("Draft written during the API restart");
           await page.getByText("Save failed",{exact:true}).waitFor();
-          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "27");
+          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "28");
           assert.equal((await db.collection("problems").findOne({_id:problem})).longNote,undefined);
           await writeFile(entryPoint,source+"\n// Watcher recovery fixture\n");
           await waitForApi(200);

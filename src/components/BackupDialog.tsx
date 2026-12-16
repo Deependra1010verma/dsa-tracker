@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { planKeys, planSet, checkPlan } from "../api/personalPlan";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useDialog } from "../hooks/useDialog";
 import { api } from "../utils/storageUtils";
 import { localKey, legacyPreference, writeLocal } from "../utils/drafts";
@@ -26,12 +27,19 @@ type Preview = {
 };
 const prefKey = (key: string) => (key === "dsa-theme" ? key : localKey(key));
 const syncedLegacyKeys = new Set(Object.values(legacyStudyPreferenceKeys));
-function preferences(version: number) {
+function preferences(version: number, includePlans: boolean) {
   const result: Preferences = {};
   for (const [k, rule] of Object.entries(preferenceRules)) {
     if (version >= 3 && syncedLegacyKeys.has(k)) continue;
     const v = localStorage.getItem(prefKey(k)) ?? legacyPreference(k);
     if (v !== null && rule.test(v)) result[k] = v;
+  }
+  if (includePlans) {
+    if (version !== 5) throw new Error("Choose version 5 to include personal practice plans.");
+    for (const key of planKeys) {
+      const raw = localStorage.getItem(prefKey(key));
+      if (raw !== null) result[key] = JSON.stringify(checkPlan(raw, planSet(key)!));
+    }
   }
   return result;
 }
@@ -42,12 +50,21 @@ export function BackupDialog({
   onClose: () => void;
   onRestored: () => void;
 }) {
+  const [includePlans, setIncludePlans] = useState(false);
   const dialog = useDialog<HTMLDivElement>(true, onClose);
   const [file, setFile] = useState<FileData>(),
     [preview, setPreview] = useState<Preview>();
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [result, setResult] = useState("");
+  // Disabling or removing the initiating control can drop keyboard focus
+  // onto the document body. Keep Escape and Tab within this modal.
+  const feedback = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (document.activeElement !== document.body) return;
+    const target = feedback.current ?? dialog.current?.querySelector("button");
+    target?.focus();
+  }, [busy, result, error, preview, dialog]);
   const [archived, setArchived] =
     useState<{ id: string; type: string; title: string; at: string }[]>();
   async function loadArchives() {
@@ -71,7 +88,7 @@ export function BackupDialog({
   async function download(version = currentBackupVersion) {
     const data = await api<FileData>("/api/backup/export?version=" + version, {
       method: "POST",
-      body: JSON.stringify({ devicePreferences: preferences(version) }),
+      body: JSON.stringify({ devicePreferences: preferences(version,includePlans) }),
     });
     const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
     const url = URL.createObjectURL(blob),
@@ -121,7 +138,14 @@ export function BackupDialog({
     try {
       for (const [k, v] of Object.entries(file?.devicePreferences ?? {})) {
         if ((file?.version ?? 0) >= 3 && syncedLegacyKeys.has(k)) continue;
-        if (localStorage.getItem(prefKey(k)) === null && legacyPreference(k) === null) {
+        if (planSet(k)) {
+          const key = prefKey(k);
+          await navigator.locks.request(key, () => {
+            if (localStorage.getItem(key) !== null) { kept++; return; }
+            localStorage.setItem(key, v);
+            copied++;
+          });
+        } else if (localStorage.getItem(prefKey(k)) === null && legacyPreference(k) === null) {
           localStorage.setItem(prefKey(k), v);
           if (syncedLegacyKeys.has(k)) writeLocal(localKey(studyPreferenceMigrationKey));
           copied++;
@@ -160,7 +184,7 @@ export function BackupDialog({
             ×
           </button>
         </header>
-        <div className="gnote-modal-form">
+        <div className="gnote-modal-form backup-form">
           <p>
             Download your study records, notes, revisions, interviews, tutor sessions and career history together. Keep this private file somewhere safe.
           </p>
@@ -174,7 +198,16 @@ export function BackupDialog({
             <p>Above 32 MB use the independent BSON snapshot procedure. Never split or hand-edit a backup. See docs/data-reliability.md.</p>
           </details>
           <p>
-            Expanded career storage needs a compatible v5 reader.
+            Expanded career storage and personal practice plans need a compatible v5 reader.
+          </p>
+          <label className="backup-plans">
+            <input type="checkbox" checked={includePlans} disabled={!!busy}
+              onChange={event=>setIncludePlans(event.target.checked)} />
+            Include monthly targets and collections
+          </label>
+          <p>
+            This sends saved plans from all sets on this browser to the workspace API for this private download only.
+            For a larger backup, export plans separately from Home.
           </p>
           <button
             className="primary-btn"
@@ -241,6 +274,8 @@ export function BackupDialog({
                 </details>
               )}
               <p>
+                {Object.keys(file?.devicePreferences ?? {}).some(planSet) &&
+                  "This backup includes personal plans. Only sets without a local plan will receive them. "}
                 Existing device settings take precedence. Use an empty recovery
                 database if record identities conflict.
               </p>
@@ -288,8 +323,8 @@ export function BackupDialog({
             ))}
           </details>
           {busy && <p role="status">{busy}</p>}
-          {result && <p role="status">{result}</p>}
-          {error && <p role="alert">{error}</p>}
+          {result && <p ref={feedback} tabIndex={-1} role="status">{result}</p>}
+          {error && <p ref={feedback} tabIndex={-1} role="alert">{error}</p>}
         </div>
       </div>
     </div>

@@ -63,6 +63,7 @@ export default function StudyTutor({
   const serial = useRef(0);
   const inflight = useRef(false);
   useEffect(() => {
+    if (inflight.current) return;
     const number = ++serial.current,
       controller = new AbortController();
     setLoading(true);
@@ -153,7 +154,10 @@ export default function StudyTutor({
     : 0;
   async function save(cmd: Change) {
     if (inflight.current) return;
+    // A recovered operation may supersede the first read after refresh.
+    // Its stale response can no longer clear the loading indicator.
     ++serial.current;
+    setLoading(false);
     inflight.current = true;
     setBusy(true);
     setPending(cmd);

@@ -56,11 +56,13 @@ export function Setup({ backup }: { backup: () => void }) {
   );
 }
 export default function LearningHome({
+  practice,
   open,
   backup,
   settings,
   onSessionState,
 }: {
+  practice: React.ReactNode;
   open: (c: Card) => void;
   backup: () => void;
   settings: boolean;
@@ -153,6 +155,7 @@ export default function LearningHome({
           </aside>
         </section>
       )}
+      {practice}
       <div className="home-strip">
         <section>
           <h2>Continue learning</h2>

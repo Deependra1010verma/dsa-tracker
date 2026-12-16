@@ -56,6 +56,7 @@ async function checkPlayback(context, base) {
           speak(utterance) {
             if (active) trace.overlaps++;
             active = utterance;
+            if (!trace.stall) utterance.onstart?.();
             trace.active = true;
             trace.starts.push([utterance.rate, utterance.lang, utterance.text]);
           },
@@ -172,6 +173,29 @@ async function checkPlayback(context, base) {
       [2, "en-IN"],
     );
     await press("Pause film");
+    await page.evaluate(() => { window.transportSpeech.stall = true; });
+    await timeline.fill("11");
+    await press("Restart chapter for narration");
+    near(await position(), 8);
+    assert.equal(await page.evaluate(() => window.transportSpeech.active), true);
+    await speed.selectOption("1");
+    await press("Restart chapter for narration");
+    await page.clock.runFor(5100);
+    await page.getByText(/The voice stopped/).waitFor();
+    assert.equal(await page.getByLabel("Narration", {exact:true}).isChecked(), false);
+    assert.ok(await caption.isVisible());
+    await speed.selectOption("2");
+    await press("Pause film");
+    // At 2× the eight-second opening ends before a five-second watchdog.
+    await timeline.fill("2");
+    await page.getByLabel("Subtitles", { exact: true }).uncheck();
+    await page.getByLabel("Narration", { exact: true }).check();
+    await press("Restart chapter for narration");
+    await page.clock.runFor(5100);
+    near(await position(), 10.2);
+    assert.equal(await page.getByLabel("Narration", { exact: true }).isChecked(), false);
+    assert.ok(await caption.isVisible());
+    await press("Pause film");
     await page.clock.resume();
 
     await controls("Fullscreen").click();
@@ -196,6 +220,10 @@ async function checkPlayback(context, base) {
 
     await page.reload();
     assert.equal(await speed.inputValue(), "2");
+    // Fallback affects the current player only. Restore the shared test preference.
+    const subtitles = page.getByLabel("Subtitles", { exact: true });
+    assert.equal(await subtitles.isChecked(), false);
+    await subtitles.check();
     await speed.selectOption("1");
     console.log(
       "Film transport passed speed continuity, cue cancellation and stale speech events, pauses, mixed seeking, keyboard, fullscreen, fallback and speed persistence.",

@@ -174,7 +174,32 @@ try {
   ]);
   assert.equal(patched.status(), 200);
   await clickSaved(m, "Move earlier");
-  await clickSaved(m, "Pause session");
+  // Recover a pending pause while the initial mobile evidence read is stalled.
+  const tutorPath = "**/api/tutor";
+  let unlock;
+  const stalled = new Promise((resolve) => { unlock = resolve; });
+  const started = performance.now();
+  await m.route(tutorPath, async (route) => {
+    if (route.request().method() === "GET") {
+      await stalled;
+      await route.continue();
+    } else await route.fulfill({status: 503, json: {message: "Pause unavailable"}});
+  });
+  await button(m, "Pause session").click();
+  await m.getByText("Pause unavailable").waitFor();
+  const initial = m.waitForRequest(r => r.url().endsWith("/api/tutor"));
+  await m.reload();
+  await initial;
+  await button(m, "Retry same change").click();
+  await m.getByText("Pause unavailable").waitFor();
+  const resumed = m.waitForResponse(r => r.url().endsWith("/api/tutor") && r.request().method() === "GET");
+  unlock();
+  await resumed;
+  await m.unroute(tutorPath);
+  console.log("Mobile #tutor retry 503, elapsed ms", Math.round(performance.now()-started));
+  await m.getByText(/Loading learning evidence/).waitFor({state:"detached"});
+  await clickSaved(m, "Retry same change");
+  await button(m, "Resume session").waitFor();
   await p.reload();
   await button(p, "Resume session").waitFor();
   await clickSaved(p, "Resume session");
@@ -255,6 +280,8 @@ try {
   await requested;
   await m.getByText("Loading learning evidence…", { exact: true }).waitFor();
   assert.equal(await m.getByLabel("Find an activity").count(), 0);
+  await button(m, "Retry loading").click();
+  await m.getByText("Loading learning evidence…", { exact: true }).waitFor();
   release();
   await m
     .getByRole("alert")

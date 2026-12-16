@@ -27,12 +27,13 @@ try {
     ["tablet", 820, "light"],
     ["mobile", 390, "dark"],
   ]) {
-    const p = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width, height: 860 },
       colorScheme: scheme,
       reducedMotion: "reduce",
       hasTouch: width < 900,
     });
+    const p = await context.newPage();
     const errors = [],
       requests = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -68,6 +69,18 @@ try {
           animations: "disabled",
         });
     };
+    if (view === "desktop") {
+      const interrupted = await context.newPage();
+      await interrupted.route("**/assets/Workspace-*.js",route=>route.abort());
+      await interrupted.goto(base);
+      await interrupted.getByRole("button",{name:"Open Demo Workspace"}).click();
+      await interrupted.getByText(/Could not open the workspace/).waitFor();
+      await interrupted.unroute("**/assets/Workspace-*.js");
+      await interrupted.getByRole("button",{name:"Reload",exact:true}).click();
+      await interrupted.locator(".home-feature").waitFor();
+      await interrupted.close();
+      await context.clearCookies();
+    }
     await p.goto(base);
     await p.getByRole("button", { name: "Open Demo Workspace" }).click();
     const start = performance.now();
@@ -221,11 +234,13 @@ try {
         (u) => u.includes("snapshot-replay") && u.includes(".mp4"),
       ),
     );
-    await p.getByRole("button",{name:"Play film",exact:true}).click();
+    await p.getByRole("button", { name: "Play film", exact: true }).click();
     await supplemental.click();
-    await p.getByRole("button",{name:/^(Resume film|Play film)$/}).waitFor();
-    const timeline=p.getByRole("slider",{name:"Playback position"});
-    const stoppedAt=await timeline.inputValue();
+    await p
+      .getByRole("button", { name: /^(Resume film|Play film)$/ })
+      .waitFor();
+    const timeline = p.getByRole("slider", { name: "Playback position" });
+    const stoppedAt = await timeline.inputValue();
     const video = p.locator(".film-script video");
     await video.waitFor();
     const media = await video.evaluate(async (el) => {
@@ -242,7 +257,7 @@ try {
         cues: el.textTracks[0].cues?.length,
       };
     });
-    assert.equal(await timeline.inputValue(),stoppedAt);
+    assert.equal(await timeline.inputValue(), stoppedAt);
     assert.deepEqual(media, { duration: 16, width: 840, height: 420, cues: 4 });
     if (shots) {
       await video.scrollIntoViewIfNeeded();
@@ -294,8 +309,144 @@ try {
       if (hash === "tutor") await p.locator(".tutor-next").waitFor();
       await shot(id, selector);
     }
+    await p.goto(base + "/#home");
+    const plan = p.locator(".personal-practice");
+    const action = (name) => plan.getByRole("button", { name, exact: true });
+    await plan.locator("summary").click();
+    await plan.getByLabel("Target solves").fill("12");
+    await action("Save target").click();
+    await plan.locator("summary").filter({ hasText: "/12" }).waitFor();
+    const month = await plan.getByLabel("Study month").inputValue();
+    await plan.getByLabel("Study month").fill("2031-03");
+    await plan.getByLabel("Target solves").fill("24");
+    await action("Save target").click();
+    await plan.locator("summary").filter({ hasText: "/24" }).waitFor();
+    await plan.getByLabel("Saved targets").selectOption(month);
+    assert.equal(await plan.getByLabel("Target solves").inputValue(), "12");
+    await plan.getByLabel("New collection").fill("Weekend drills");
+    await action("Create collection").click();
+    const add = plan.getByRole("button", { name: /^Add / }).first();
+    await add.click();
+    await plan.locator("li").waitFor();
+    await add.click();
+    await plan.locator("li").nth(1).waitFor();
+    await shot("practice", ".personal-practice");
+    const file = p.waitForEvent("download");
+    await action("Export private plan").click();
+    const data = JSON.parse(
+      await (await file).createReadStream().then(async (stream) => {
+        let text = "";
+        for await (const chunk of stream) text += chunk;
+        return text;
+      }),
+    );
+    assert.equal(data.collections[0].ids.length, 2);
+    assert.equal(data.targets[month], 12);
+    assert.equal(data.targets["2031-03"], 24);
+    data.collections[0].ids.unshift("archived");
+    await p.reload();
+    await plan.locator("summary").filter({ hasText: "/12" }).click();
+    await plan.getByLabel("Restore private plan").setInputFiles({
+      name: "restore.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await action("Confirm replacement").click();
+    await plan.getByText(/Unavailable · archived/).waitFor();
+    if (view === "desktop") {
+      const sibling = await p.context().newPage();
+      await sibling.goto(base + "/#home");
+      const peer = sibling.locator(".personal-practice");
+      await peer.locator("summary").click();
+      await plan.getByLabel("Target solves").fill("13");
+      await action("Save target").click();
+      await plan.locator("summary").filter({ hasText: "/13" }).waitFor();
+      await peer.getByLabel("Target solves").fill("14");
+      await peer.getByRole("button", { name: "Save target" }).click();
+      await peer.getByText(/Another tab changed/).waitFor();
+      await peer.getByRole("button", { name: "Reload saved plan" }).click();
+      assert.equal(await peer.getByLabel("Target solves").inputValue(), "13");
+      await sibling.close();
+    }
+    await p.goto(base + "/#settings");
+    await p
+      .getByRole("button", { name: "Backup and restore", exact: true })
+      .click();
+    const dialog = p.getByRole("dialog", { name: "Backup and restore" });
+    const include = dialog.getByLabel(
+      "Include monthly targets and collections",
+    );
+    assert.equal(await include.isChecked(), false);
+    await include.check();
+    await shot("backup",'.gnote-modal-backdrop [role="dialog"]');
+    const downloading = p.waitForEvent("download");
+    await dialog
+      .getByRole("button", { name: "Download workspace backup" })
+      .click();
+    const backup = await downloading;
+    const chunks = [];
+    for await (const chunk of await backup.createReadStream())
+      chunks.push(chunk);
+    const buffer = Buffer.concat(chunks);
+    const snapshot = JSON.parse(buffer.toString());
+    const key = "personal-practice:" + data.set;
+    assert.ok(snapshot.features.includes("device-practice-plans-v1"));
+    const saved = snapshot.devicePreferences[key];
+    assert.deepEqual(JSON.parse(saved).collections, data.collections);
+    // Only remove the verified synthetic preference in this isolated browser.
+    const slot = await p.evaluate(
+      ([key, saved]) => {
+        const slot = Object.keys(localStorage).find(
+          (k) => k.endsWith(":" + key) && localStorage.getItem(k) === saved,
+        );
+        if (slot) localStorage.removeItem(slot);
+        return slot;
+      },
+      [key, saved],
+    );
+    assert.ok(slot);
+    const newer = JSON.parse(saved);
+    newer.targets[month] = 37;
+    const changed = JSON.stringify(newer);
+    for (let pass = 0; pass < 3; pass++) {
+      await dialog
+        .getByLabel("Preview a workspace backup")
+        .setInputFiles({
+          name: "v5.json",
+          mimeType: "application/json",
+          buffer,
+        });
+      await dialog.getByText(/This backup includes personal plans/).waitFor();
+      // A second tab can save a different target after preview but before apply.
+      if (pass === 2)
+        await p.evaluate(([k, v]) => localStorage.setItem(k, v), [slot, changed]);
+      await dialog.getByRole("button", { name: "Confirm restore" }).click();
+      await dialog.getByText(/Restore completed/).waitFor();
+      assert.equal(
+        await p.evaluate((k) => localStorage.getItem(k), slot),
+        pass === 2 ? changed : saved,
+      );
+    }
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+    await p.goto(base + "/#home");
+    await plan.locator("summary").click();
+    await plan.getByText(/Unavailable · archived/).waitFor();
+    await action("Start collection").click();
+    await p
+      .locator(".problem-workspace .workspace-nav-meta")
+      .filter({ hasText: /[12] \/ 2/ })
+      .waitFor();
+    const pos = p.locator(".problem-workspace .workspace-nav-meta");
+    const first = (await pos.innerText()).includes("1 /");
+    await p
+      .locator(".problem-workspace")
+      .getByRole("button", { name: first ? "Next" : "Previous", exact: true })
+      .click();
+    await pos.filter({ hasText: first ? "2 / 2" : "1 / 2" }).waitFor();
     assert.deepEqual(errors, []);
-    await p.close();
+    await context.close();
   }
   console.log(
     "Three viewport journeys passed Home action, curriculum search, case walkthrough, revision, interview deep link, pattern-to-occurrence navigation, continuation, backup dialog and module inspection.",

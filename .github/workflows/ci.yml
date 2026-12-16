@@ -5,6 +5,12 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
 jobs:
   build:
     name: Build Application
@@ -13,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -22,6 +30,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check locked dependencies for high severity advisories
+        run: npm audit --audit-level=high
 
       - name: Set up Java 21 for content verification
         uses: actions/setup-java@v4
@@ -48,7 +59,9 @@ jobs:
             sleep 1
           done
           docker exec dsa-recovery mongosh --quiet --port 27018 --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)'
-          DSA_TEST_MONGO_PORT=27018 npm test
+          set -o pipefail
+          DSA_TEST_MONGO_PORT=27018 npm test | tee "$RUNNER_TEMP/replica.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/replica.tap"
 
       - name: Build backend and frontend
         run: |
@@ -69,6 +82,13 @@ jobs:
           node tests/interview-browser.mjs
           node tests/core-foundations-browser.mjs
           node tests/dsa-evidence-browser.mjs
+
+      - name: Exercise mobile recovery and private plan portability
+        env:
+          DSA_AXE_PATH: node_modules/axe-core/axe.min.js
+        run: |
+          node tests/tutor-browser.mjs
+          node tests/product-browser.mjs
 
       - name: Verify project decisions and the confirmed Planner return
         env:
