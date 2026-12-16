@@ -1,3 +1,7 @@
+import { studioFor } from "../api/theory/javaPilot";
+import { TraceLab } from "./studio/TraceLab";
+import { Transfer } from "./java/pilot/Transfer";
+import "./java/pilot/pilot.css";
 import {CasePreview} from "./CasePreview";
 import {useLessonMode} from "./useLessonMode";
 import { useConceptVisit } from "./conceptVisits";
@@ -12,16 +16,16 @@ type Concept<Lab extends string> = {
   sources: readonly (readonly [string, string])[]; lab?: Lab;
 };
 
-type Mode = "overview" | "watch" | "explore" | "quick" | "interview";
+type Mode = "trace" | "transfer" | "overview" | "watch" | "explore" | "quick" | "interview";
 export default function VisualConceptPath<Lab extends string>({
   title, className, groups, id, choose, back, reference, supplementary, related, assessment,
   film, experiment,
 }: {
   title: string; className: string; groups: readonly {title: string; concepts: readonly Concept<Lab>[]}[];
   id: string; choose: (id: string) => void; back: () => void; reference: (id: string) => ReactNode;
-  supplementary?: (id: string) => ReactNode; related: (id: string | undefined) => ReactNode; assessment: string;
-  film: (lab: Lab, title: string, explore: () => void) => ReactNode;
-  experiment: (lab: Lab) => ReactNode;
+  supplementary?: (id: string) => ReactNode; related: (id: string | undefined) => ReactNode; assessment?: string;
+  film?: (lab: Lab, title: string, explore: () => void) => ReactNode;
+  experiment?: (lab: Lab) => ReactNode;
 }) {
   const concepts = groups.flatMap((group) => group.concepts);
   const index = Math.max(0, concepts.findIndex((item) => item.id === id));
@@ -29,12 +33,14 @@ export default function VisualConceptPath<Lab extends string>({
   useConceptVisit(item.id, item.title);
   const previous = concepts[index - 1];
   const next = concepts[index + 1];
-  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview");
+  const studio = studioFor(item.id);
+  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, "#theory/" + item.id.split(":")[0] + "/" + item.id);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [item.id]);
   const modes: readonly (readonly [Mode,string])[] = [
     ["overview","Visual overview"],
     ...(item.lab ? [["watch","Watch & Learn"],["explore","Explore & Experiment"]] as const : []),
+    ...(studio ? [["trace","Trace lab"],["transfer","Try unseen case"]] as const : []),
     ["quick","Quick Revision"],["interview","Interview Mode"],
   ];
   return <section className={"java-study-path " + className} aria-label={title + " visual path"}>
@@ -50,12 +56,14 @@ export default function VisualConceptPath<Lab extends string>({
       <span>{index + 1} of {concepts.length} · {title}</span>
     </nav>
     <h1 ref={heading} tabIndex={-1}>{item.title}</h1>
-      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={item.id} id={item.id}/>}
+      {mode!=="overview"?null:<CasePreview key={item.id} id={item.id}/>}
     <nav className="film-modes" aria-label="Concept modes">
       {modes.map(([value, label]) => <button key={value} aria-current={mode === value ? "page" : undefined}
         onClick={() => setMode(value)}>{label}</button>)}
     </nav>
-    {mode === "overview" && <article className="java-study-overview">
+    {studio && mode === "trace" && <TraceLab key={studio} edition={studio} open={() => setMode("transfer")} />}
+      {studio && mode === "transfer" && <Transfer key={studio} edition={studio} explore={() => setMode("trace")} />}
+      {mode === "overview" && <article className="java-study-overview">
       <StoryDiagram diagram={item.diagram} />
       <p>{item.explanation}</p>
       {supplementary?.(item.id)}
@@ -65,8 +73,8 @@ export default function VisualConceptPath<Lab extends string>({
       </div>
       <details><summary>Common mistake</summary><p>{item.mistake}</p></details>
     </article>}
-    {mode === "watch" && item.lab && film(item.lab, item.title, () => setMode("explore"))}
-    {mode === "explore" && item.lab && experiment(item.lab)}
+    {mode === "watch" && item.lab && film?.(item.lab, item.title, () => setMode("explore"))}
+    {mode === "explore" && item.lab && experiment?.(item.lab)}
     {mode === "quick" && <QuickSheet title="At a glance" visual={<StoryDiagram diagram={item.diagram} />}
       distinctions={[["Explain it",item.explanation],["Choose the trade-off",item.tradeoff],["Avoid the mistake",item.mistake]]} />}
     {mode === "interview" && <article className="java-study-overview">
@@ -74,8 +82,11 @@ export default function VisualConceptPath<Lab extends string>({
       <p>Start with the relevant requirement. Sketch your decision, then explain what happens when an assumption changes. This practice is ungraded.</p>
       <details><summary>Open self-review guide</summary><p>{item.tradeoff}</p><p>{item.mistake}</p></details>
       <nav className="design-assess" aria-label="Independent practice">
-        <a href={`#theory/recall/${assessment}/interview`}>Open protected interview</a>
-        <a href={`#theory/recall/${assessment}/transfer`}>Try the independent transfer</a>
+        {assessment && <>
+          <a href={`#theory/recall/${assessment}/interview`}>Open protected interview</a>
+          <a href={`#theory/recall/${assessment}/transfer`}>Try the independent transfer</a>
+        </>}
+        {!assessment && studio && <button onClick={() => setMode("transfer")}>Open independent check</button>}
       </nav>
     </article>}
     <details className="java-study-references">

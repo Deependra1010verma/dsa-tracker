@@ -1647,7 +1647,7 @@ app.post("/api/problems/:id/attempts", asyncHandler(async (req, res) => {
     }
     const committed = await Problem.findOneAndUpdate({ _id: id, "attempts.id": { $ne: attempt.id },
       ...(provenance ? { $nor: observationCollision(provenance) } : {}) },
-      { $push: { attempts: attempt }, $inc: { __v: 1 } }, { new: true }).lean<Parameters<typeof summarizeStudyEvidence>[0]>();
+      { $push: { attempts: attempt }, $inc: { __v: 1 } }, { returnDocument: "after" }).lean<Parameters<typeof summarizeStudyEvidence>[0]>();
     if (committed) { res.json(attemptResult(committed, attempt)); return; }
   }
   res.status(409).json({ message: "The attempt changed. Reopen the problem and retry your saved draft." });
@@ -1683,7 +1683,7 @@ async function appendAttemptObservation(id: string, attemptId: string, evidence:
       id: attemptId, ["evidence." + (observationLimit - 1)]: { $exists: false },
     } }, $nor: observationCollision(evidence) }, {
       $push: { "attempts.$.evidence": evidence }, $inc: { __v: 1 },
-    }, { new: true }).lean<{ attempts: Attempt[] }>();
+    }, { returnDocument: "after" }).lean<{ attempts: Attempt[] }>();
     if (committed) return { status: 200, body: { attempt: committed.attempts.find((row) => row.id === attemptId), evidence } };
   }
   return { status: 409, body: { message: "The attempt changed. Retry with the same evidence identity." } };
@@ -1735,7 +1735,7 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
     }
     const committed = await Problem.findOneAndUpdate({ _id: id, attempts: { $elemMatch: {
       id: attemptId, ["mistakeEdits." + change.revision]: { $exists: false },
-    } } }, { $push: { "attempts.$.mistakeEdits": edit }, $inc: { __v: 1 } }, { new: true }).lean<{ attempts: Attempt[] }>();
+    } } }, { $push: { "attempts.$.mistakeEdits": edit }, $inc: { __v: 1 } }, { returnDocument: "after" }).lean<{ attempts: Attempt[] }>();
     if (committed) { res.json({ attempt: committed.attempts?.find((row) => row.id === attemptId), edit }); return; }
   }
   res.status(409).json({ message: "Mistake labels changed. Reopen this attempt before retrying." });
@@ -2013,7 +2013,7 @@ app.patch(
       const saved = next.isPinned === problem.isPinned ? problem : await Problem.findOneAndUpdate(
         { _id: problem._id, __v: problem.__v ?? null, updatedAt: problem.updatedAt ?? null },
         { $set: { isPinned: next.isPinned }, $inc: { __v: 1 } },
-        { new: true },
+        { returnDocument: "after" },
       );
       if (!saved) {
         res.status(409).json({ message: "The record changed. Refresh and try again." });
@@ -2580,7 +2580,7 @@ app.put("/api/study-preferences", asyncHandler(async (req, res) => {
 
   const saved = current
     ? await StudyPreferenceModel.findOneAndUpdate(
-      { _id: studyPreferencesId, version: expectedVersion }, { $set: { ...preferenceValues(next), version: next.version } }, { new: true, runValidators: true },
+      { _id: studyPreferencesId, version: expectedVersion }, { $set: { ...preferenceValues(next), version: next.version } }, { returnDocument: "after", runValidators: true },
     ).lean()
     : await StudyPreferenceModel.create(next).catch((error: unknown) => {
       if ((error as { code?: number }).code === 11000) return null;
@@ -2637,7 +2637,7 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
         ? await LearningModel.findOneAndUpdate({ _id: ref, version: current.version }, {
           $set: { version: next.version, attempts: next.attempts, reviews: next.reviews, nextReviewAt: next.nextReviewAt,
             nextReviewAttemptId: next.nextReviewAttemptId },
-        }, { new: true }).lean()
+        }, { returnDocument: "after" }).lean()
         : await LearningModel.create(next).catch((error: unknown) => {
           if ((error as { code?: number }).code === 11000) return null;
           throw error;

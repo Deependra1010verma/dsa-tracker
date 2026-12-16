@@ -231,7 +231,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
     (v.studios?.[item.id]?.stages??[]).filter(stage=>!stage.removed).map(stage=>["project/"+item.id+"/"+stage.id,item.values.Name+" · "+stage.spec.name])));
   const [split,setSplit]=useState(true);
   const [edit, setEdit] = useState(false),
-    [context, setContext] = useState(task.startsWith("career/")?"career":task?"projects":"office"),
+    [context, setContext] = useState(task.startsWith("defense/")?"interview":task.startsWith("career/")?"career":task?"projects":"office"),
     [minutes, setMinutes] = useState(0),
     [preview, setPreview] = useState<Proposal>(),
     [error, setError] = useState(""),
@@ -247,7 +247,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
           "/api/career/plan?" +
             new URLSearchParams({
               context,
-              task: (context==="projects"||context==="career")?task:"",
+              task: (context==="projects"||context==="career"||context==="interview")?task:"",
               subject,
               split:split?"1":"0", days: String(days),
               minutes: String(minutes),
@@ -334,6 +334,13 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
               setPreview(undefined);
             }}
           />
+          {context==="interview" && <Select name="Interview gap" options={{
+            "":"Suggest interview practice",
+            ...Object.fromEntries(v.rounds.filter(r=>r.decision?.debrief?.pending).map(r=>
+              ["defense/"+r.id,r.decision!.area+" · "+localTime(r.start,zone)])),
+            ...(task && !v.rounds.some(r=>"defense/"+r.id===task && r.decision?.debrief?.pending)
+              ? {[task]:"Review unavailable · choose another"} : {})
+          }} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           {context==="career"&&<Select name="Career action" options={{"":"Suggest a recorded task",...Object.fromEntries(workItems(v.items).map(w=>[w.key,w.title+" · "+title(w.item)]))}} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           {context==="projects"&&<Select name="Project milestone" options={{"":"Suggest next milestone",...projectChoices,...(task&&!projectChoices[task]?{[task]:"Unavailable · choose another milestone"}:{})}} value={task} onChange={value=>{setTask(value);setPreview(undefined)}}/>}
           <label>
@@ -363,6 +370,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
         {preview && (
           <>
             <h3>Proposed timeline</h3>
+            {context==="interview" && task && !preview.blocks.length && <p role="status">No block available. Check for an existing booking, a completed reflection or fewer than five free minutes.</p>}
             {context==="career"&&!preview.blocks.length&&<p>No available action fits. Check commitments, active records and the daily cap.</p>}
             {context==="projects"&&!preview.blocks.length&&<p>No project block fits. Check that the milestone is active, the project is not already scheduled and the daily cap leaves at least five unbooked minutes.</p>}{preview.blocks.length===7&&<p>Showing seven blocks. Confirm these before generating more.</p>}
             {preview.windows.length ? (
@@ -503,6 +511,8 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
                 <p>
                   {b.titles.join(" → ")} · {session?.phase ?? b.state}
                 </p>
+                {b.keys.filter(k=>k.startsWith("defense/")).map(k=>
+                  <a key={k} href="#career/interviews" onClick={()=>writeLocal(localKey("career-round"),k.slice(8))}>Return to interview debrief</a>)}
                 {v.scheduleHistory[b.id]?.length > 1 && (
                   <details>
                     <summary>Schedule history</summary>

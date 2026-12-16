@@ -4,7 +4,35 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
-## Current priority · Batch 38 · 16 December 2026
+## Batch 43 · Release closure and feature freeze
+
+The [independent final audit](sprint-batch-43-final-release-audit.md) closes the local technical review. The corrected candidate passed 786 replica tests with zero skips. Keep the existing feature set frozen. The remaining work is acceptance and release operation under the [owner checklist and runbook](sprint-batch-43-final-release-audit.md#owner-acceptance-checklist). The earlier briefs provide historical scope.
+
+Keep the 19A owner hold, real-week and real-project rehearsal, voluntary seven-day outcome study, native device review and external permissions open. The audit reconciles all 59 requirements and 44 overlapping owner checks. Internet release remains on hold pending authorized hosted CI, security, environment isolation, recovery and explicit promotion approval.
+
+## Prior priority · Batch 42 · Final review
+
+[Integration evidence and bounded audit](sprint-batch-42-production-readiness.md) supersede the earlier 25C hold. Local implementation connects Project Studio, Interview Lab, Assessment sessions and Planner. Use the checklist for the independent frozen-candidate rerun and the owner's full-stack rehearsal. Keep the 19A review, personal outcomes, real-device checks, consent-dependent integrations and hosted readiness open. The earlier numbered briefs remain historical scope.
+
+## Batch 41 · Frontend Engineering
+
+[Frontend curriculum verification](sprint-batch-41-frontend-engineering.md) closes the authored curriculum work in 26B across 24 objectives. The [objective ledger](premium-theory-objectives.csv) includes 239 premium editions, retaining all 215 Batch 40 objectives. The existing lending form is the practical handoff for keyboard behavior, controlled failures, reordered replies and draft recovery.
+
+**Owner review.** Independently change the loan client to preserve a draft through retry. Compare desktop and phone behavior, explain the elapsed request and rendering stages, and return to a changed case after seven days. The external delivery and owner evidence for ENG-02, the original 19A gate and physical-device checks remain open. The subsequent Batch 42 instruction released 25C.
+
+## Prior priority · Batch 40 · 16 December 2026
+
+[HLD and DevOps verification](sprint-batch-40-premium-hld-devops.md) completes the subject implementation sequence through 21B.1–4 and 21C.1–3. The [curriculum ledger](premium-theory-objectives.csv) maps 215/215 objectives to four original pilot editions and 211 visual traces with distinct protected transfer and delayed cases. No unimplemented subject objective remains in this inventory. Earlier priority sections preserve historical plans and counts.
+
+**Next review.** Observe an owner prediction about replication lag, then compare candidate and aggregate error rates during a rollback decision. Record assistance and a genuine seven-day changed return. Owner acceptance for 19A, technical accessibility on real devices and independent learning outcomes remain open. Keep Interview 25C and new Assessment Lab work on hold pending owner direction.
+
+## Prior priority · Batch 39 · 16 December 2026
+
+[Spring Boot and low-level design ledger](sprint-batch-39-premium-spring-lld.md) covers 20C.1–5 and 21A.1–3. The 30 Spring and 20 LLD objectives now have narrated sequences, adjustable traces and protected first and seven-day cases. This brings individual visual editions to 170 of 215. Keep 19A and the learner evidence for TH-04/05 open.
+
+**Next review.** Explain a committed write after an exception. Then defend an occupancy token against a delayed exit and a competing claim. Test changed cases after seven days. The next indexed subject packet is 21B.1 (high-level design), subject to owner direction. The remaining 45 objectives are 21B.1–4 HLD (25) and 21C.1–3 DevOps (20). Keep Interview 25C and Assessment Lab expansion on hold.
+
+## Prior priority · Batch 38 · 16 December 2026
 
 [Systems and networks ledger](sprint-batch-38-premium-systems-networks.md) records implementation of 20A.1–3 and 20B.1–3. All 40 objectives have bilingual traces, adjustable simulations and two protected cases each. This brings visual editions to 120 of 215. Retain the four earlier systems labs. TH-03 still needs independent learner evidence.
 

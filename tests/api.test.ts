@@ -1672,7 +1672,7 @@ test("discovery only serves authorized title projections and home only interpret
  for(const path of ["/discovery","/career/home"])assert.equal((await request(path,"GET",undefined,false)).status,401);
  const index=await(await request("/discovery")).json();
  assert.ok(index.problems.length>900);assert.equal(index.patterns.length,23);
- assert.equal(index.prompts.length,223);
+ assert.equal(index.prompts.length,247);
  for(const p of index.prompts){assert.deepEqual(Object.keys(p).sort(),["id","route","title"]);assert.ok(p.route.endsWith("/"+p.id+"/interview")||p.route==="#career/interviews/practice/"+p.id);}
  for(const p of index.problems)assert.deepEqual(Object.keys(p).sort(),["id","key","set","title"]);
  const before=await(await request("/career")).json();

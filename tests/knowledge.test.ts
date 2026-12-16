@@ -48,6 +48,28 @@ const fresh: Evidence = {
 };
 const detail = (id: string, e: Partial<Evidence> = {}) =>
   mapView({ ...fresh, ...e }, [], now, zone, { id })!.detail!;
+test("visual recall remains reachable alongside trace transfers for every shared objective", () => {
+  const targets = {
+    journey: ["net:http"],
+    jvm: ["java:reachability"],
+    indexes: ["db:index-range", "db:index-cost"],
+    isolation: ["db:isolation"],
+    locks: ["os:deadlock"],
+    spring: ["spring:transactions", "spring:idempotency", "spring:mvc"],
+    lld: ["lld:requirements", "lld:reservation"],
+    hld: ["hld:queues", "hld:outbox"],
+    devops: ["devops:release", "devops:deployment"],
+  };
+  for (const [episode, ids] of Object.entries(targets)) {
+    for (const id of ids) {
+      const view = detail(id);
+      assert.equal(view.recall, "#theory/recall/" + (episode === "journey" ? "" : episode + "/"), id);
+      assert.equal(view.lesson, view.route + "/transfer", id);
+    }
+  }
+  assert.equal(detail("db:transactions").recall, undefined);
+  assert.equal(detail("frontend:http-cache").recall, undefined);
+});
 const plan = (e: Partial<Evidence>, s: Partial<Settings> = {}) =>
   recommend({ ...fresh, ...e }, { ...defaults, ...s }, now, zone).cards;
 function pilot(
@@ -147,8 +169,8 @@ function uncertain(key: string) {
   return career;
 }
 test("stable catalog covers every objective, alias, pattern, Java resource and written question", () => {
-  assert.equal(nodes.size, 244);
-  assert.equal(catalog.length, 215);
+  assert.equal(nodes.size, 268);
+  assert.equal(catalog.length, 239);
   for (const c of catalog) {
     assert.equal(resolve(c.route)?.id, c.id);
     for (const pre of c.prereqs)
@@ -156,7 +178,7 @@ test("stable catalog covers every objective, alias, pattern, Java resource and w
         edges.some((e) => e.from === c.id && e.to === pre && e.why.length > 20),
       );
   }
-  assert.equal(bank.size, 223);
+  assert.equal(bank.size, 247);
   for (const id of bank.keys()) assert.ok(nodes.has(promptId(id)));
   assert.equal(new Set(allGuides.map((g) => familyId(g.family))).size, 23);
   for (const [name, pre] of patterns) {

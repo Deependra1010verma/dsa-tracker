@@ -65,7 +65,7 @@ test("all eighty original identities retain guided coverage with additional trac
     ),
     ...Object.values({ ...pilotRoutes, ...studioRoutes })
       .map(([, id]) => id)
-      .filter((id) => !/^(os|net):/.test(id)),
+      .filter((id) => !/^(os|net|spring|lld|hld|devops|frontend):/.test(id)),
   ];
   assert.equal(original.length, 80);
   assert.equal(new Set(current).size, 80);
@@ -82,7 +82,7 @@ test("each of the original 80 objectives has its own protected edition even with
     .sort();
   const protectedIds = Object.values({ ...pilotRoutes, ...studioRoutes })
     .map(([, id]) => id)
-    .filter((id) => !/^(os|net):/.test(id))
+    .filter((id) => !/^(os|net|spring|lld|hld|devops|frontend):/.test(id))
     .sort();
   const allSystems = systemsConcepts.map((c) => c.id);
   assert.equal(allSystems.length, 40);
@@ -134,11 +134,11 @@ test("database and Hibernate choices change the displayed example and keep polic
   assert.equal(simulate("flow.layers@1", [2, 1]).at(-1), "Status draft");
   assert.equal(simulate("flow.layers@1", [2, 0]).at(-1), "Status paid");
 });
-test("all 580 trace cues carry timed bilingual narration and code", () => {
+test("all 1175 trace cues carry timed bilingual narration and code", () => {
   const cues = Object.values(stories).flat();
-  assert.equal(cues.length, 580);
+  assert.equal(cues.length, 1175);
   for (const k of ["en", "hinglish"] as const) {
-    assert.equal(new Set(cues.map((c) => c[k])).size, 580);
+    assert.equal(new Set(cues.map((c) => c[k])).size, 1175);
     for (const cue of cues)
       assert.ok(cue.code && cue.seconds >= cue[k].split(" ").length / 2 + 2);
   }
@@ -185,7 +185,8 @@ test("guided models enumerate every visible combination with no empty result", (
       24 +
       32 +
       32 +
-      28,
+      28 +
+      476,
   );
 });
 test("checkout, ordered short circuit, abrupt assignment and rejected payment match JVM fixtures", () => {
@@ -695,6 +696,482 @@ const answers: Record<StudioRef, number[][]> = {
   "flow.flush@1": [
     [1, 0],
     [0, 1],
+  ],
+  "flow.springBoot@1": [
+    [2, 2],
+    [0, 0],
+  ],
+  "flow.springDi@1": [
+    [2, 1],
+    [2, 0],
+  ],
+  "flow.springBeans@1": [
+    [2, 2],
+    [2, 2],
+  ],
+  "flow.springAutoconfig@1": [
+    [1, 0],
+    [0, 2],
+  ],
+  "flow.springConfiguration@1": [
+    [2, 1],
+    [0, 2],
+  ],
+  "flow.springProfiles@1": [
+    [1, 2],
+    [0, 0],
+  ],
+  "flow.springMvc@1": [
+    [0, 1],
+    [1, 2],
+  ],
+  "flow.springValidation@1": [
+    [2, 1],
+    [0, 2],
+  ],
+  "flow.springErrors@1": [
+    [0, 0],
+    [0, 1],
+  ],
+  "flow.springService@1": [
+    [0, 0],
+    [2, 1],
+  ],
+  "flow.springTransactions@1": [
+    [1, 1],
+    [0, 1],
+  ],
+  "flow.springPropagation@1": [
+    [0, 1],
+    [1, 2],
+  ],
+  "flow.springRepositories@1": [
+    [0, 2],
+    [1, 2],
+  ],
+  "flow.springPagination@1": [
+    [0, 0],
+    [1, 2],
+  ],
+  "flow.springSecurityBoundary@1": [
+    [2, 1],
+    [0, 0],
+  ],
+  "flow.springSecurityFilters@1": [
+    [0, 0],
+    [2, 1],
+  ],
+  "flow.springCors@1": [
+    [1, 2],
+    [1, 0],
+  ],
+  "flow.springCsrf@1": [
+    [1, 1],
+    [2, 1],
+  ],
+  "flow.springTesting@1": [
+    [1, 0],
+    [0, 2],
+  ],
+  "flow.springIntegrationTests@1": [
+    [1, 0],
+    [2, 2],
+  ],
+  "flow.springActuator@1": [
+    [0, 2],
+    [0, 1],
+  ],
+  "flow.springMetrics@1": [
+    [1, 1],
+    [2, 2],
+  ],
+  "flow.springAsync@1": [
+    [1, 0],
+    [2, 2],
+  ],
+  "flow.springEvents@1": [
+    [2, 2],
+    [1, 2],
+  ],
+  "flow.springCache@1": [
+    [0, 2],
+    [2, 2],
+  ],
+  "flow.springResilience@1": [
+    [2, 1],
+    [0, 0],
+  ],
+  "flow.springIdempotency@1": [
+    [1, 2],
+    [0, 0],
+  ],
+  "flow.springDeployment@1": [
+    [0, 1],
+    [2, 1],
+  ],
+  "flow.springSecurityTesting@1": [
+    [2, 2],
+    [2, 0],
+  ],
+  "flow.springSpringInterview@1": [
+    [0, 2],
+    [2, 1],
+  ],
+  "flow.lldRequirements@1": [
+    [0, 2],
+    [2, 0],
+  ],
+  "flow.lldResponsibilities@1": [
+    [1, 0],
+    [2, 0],
+  ],
+  "flow.lldValueObjects@1": [
+    [1, 1],
+    [1, 1],
+  ],
+  "flow.lldBoundaries@1": [
+    [2, 2],
+    [1, 2],
+  ],
+  "flow.lldUml@1": [
+    [2, 2],
+    [2, 2],
+  ],
+  "flow.lldStrategy@1": [
+    [0, 0],
+    [1, 0],
+  ],
+  "flow.lldFactory@1": [
+    [1, 2],
+    [1, 2],
+  ],
+  "flow.lldAdapter@1": [
+    [2, 1],
+    [1, 0],
+  ],
+  "flow.lldDecorator@1": [
+    [2, 2],
+    [2, 1],
+  ],
+  "flow.lldObserver@1": [
+    [0, 2],
+    [0, 2],
+  ],
+  "flow.lldState@1": [
+    [2, 1],
+    [1, 2],
+  ],
+  "flow.lldCommands@1": [
+    [0, 1],
+    [2, 2],
+  ],
+  "flow.lldRepository@1": [
+    [2, 2],
+    [0, 2],
+  ],
+  "flow.lldErrors@1": [
+    [1, 2],
+    [1, 2],
+  ],
+  "flow.lldConcurrency@1": [
+    [1, 0],
+    [0, 0],
+  ],
+  "flow.lldTesting@1": [
+    [0, 2],
+    [2, 0],
+  ],
+  "flow.lldReservation@1": [
+    [1, 0],
+    [1, 0],
+  ],
+  "flow.lldScheduler@1": [
+    [1, 1],
+    [2, 0],
+  ],
+  "flow.lldRefactoring@1": [
+    [2, 1],
+    [0, 2],
+  ],
+  "flow.lldLldInterview@1": [
+    [0, 2],
+    [1, 0],
+  ],
+  "flow.hldRequirements@1": [
+    [2, 1],
+    [0, 0],
+  ],
+  "flow.hldEstimation@1": [
+    [0, 0],
+    [2, 0],
+  ],
+  "flow.hldApis@1": [
+    [1, 0],
+    [2, 1],
+  ],
+  "flow.hldOwnership@1": [
+    [1, 0],
+    [1, 1],
+  ],
+  "flow.hldBalancing@1": [
+    [1, 2],
+    [1, 1],
+  ],
+  "flow.hldScaling@1": [
+    [2, 0],
+    [2, 0],
+  ],
+  "flow.hldCache@1": [
+    [2, 0],
+    [0, 1],
+  ],
+  "flow.hldInvalidation@1": [
+    [0, 1],
+    [0, 1],
+  ],
+  "flow.hldCdn@1": [
+    [0, 0],
+    [2, 2],
+  ],
+  "flow.hldPartitioning@1": [
+    [0, 2],
+    [0, 1],
+  ],
+  "flow.hldReplication@1": [
+    [2, 1],
+    [2, 0],
+  ],
+  "flow.hldMultiRegion@1": [
+    [0, 0],
+    [2, 1],
+  ],
+  "flow.hldQueues@1": [
+    [0, 2],
+    [0, 2],
+  ],
+  "flow.hldStreaming@1": [
+    [1, 1],
+    [1, 1],
+  ],
+  "flow.hldOutbox@1": [
+    [1, 0],
+    [2, 0],
+  ],
+  "flow.hldSagas@1": [
+    [0, 2],
+    [0, 1],
+  ],
+  "flow.hldRateLimit@1": [
+    [0, 0],
+    [0, 0],
+  ],
+  "flow.hldOverload@1": [
+    [2, 2],
+    [1, 0],
+  ],
+  "flow.hldReliability@1": [
+    [2, 0],
+    [2, 2],
+  ],
+  "flow.hldObservability@1": [
+    [0, 1],
+    [1, 1],
+  ],
+  "flow.hldDisasterRecovery@1": [
+    [1, 2],
+    [0, 0],
+  ],
+  "flow.hldFeed@1": [
+    [2, 0],
+    [1, 1],
+  ],
+  "flow.hldStorage@1": [
+    [1, 0],
+    [0, 2],
+  ],
+  "flow.hldNotifications@1": [
+    [2, 2],
+    [1, 2],
+  ],
+  "flow.hldHldInterview@1": [
+    [1, 0],
+    [2, 0],
+  ],
+  "flow.devopsGit@1": [
+    [2, 2],
+    [1, 0],
+  ],
+  "flow.devopsBuild@1": [
+    [0, 0],
+    [1, 0],
+  ],
+  "flow.devopsCi@1": [
+    [0, 1],
+    [2, 2],
+  ],
+  "flow.devopsDeployment@1": [
+    [0, 1],
+    [1, 2],
+  ],
+  "flow.devopsContainers@1": [
+    [1, 0],
+    [2, 1],
+  ],
+  "flow.devopsImageSecurity@1": [
+    [1, 1],
+    [1, 2],
+  ],
+  "flow.devopsNetworking@1": [
+    [2, 1],
+    [1, 0],
+  ],
+  "flow.devopsConfig@1": [
+    [2, 2],
+    [2, 1],
+  ],
+  "flow.devopsIam@1": [
+    [1, 1],
+    [0, 1],
+  ],
+  "flow.devopsStorage@1": [
+    [0, 1],
+    [1, 0],
+  ],
+  "flow.devopsCompute@1": [
+    [1, 0],
+    [0, 1],
+  ],
+  "flow.devopsOrchestration@1": [
+    [2, 2],
+    [1, 2],
+  ],
+  "flow.devopsProbes@1": [
+    [1, 0],
+    [0, 1],
+  ],
+  "flow.devopsRelease@1": [
+    [1, 0],
+    [1, 0],
+  ],
+  "flow.devopsIac@1": [
+    [2, 2],
+    [0, 2],
+  ],
+  "flow.devopsObservability@1": [
+    [2, 0],
+    [0, 2],
+  ],
+  "flow.devopsIncident@1": [
+    [2, 0],
+    [2, 1],
+  ],
+  "flow.devopsBackup@1": [
+    [2, 0],
+    [2, 0],
+  ],
+  "flow.devopsCost@1": [
+    [1, 2],
+    [2, 0],
+  ],
+  "flow.devopsDevopsInterview@1": [
+    [1, 1],
+    [0, 1],
+  ],
+  "flow.frontendForms@1": [
+    [2, 2],
+    [0, 1],
+  ],
+  "flow.frontendResponsive@1": [
+    [0, 0],
+    [0, 1],
+  ],
+  "flow.frontendFocus@1": [
+    [1, 2],
+    [2, 0],
+  ],
+  "flow.frontendClosures@1": [
+    [2, 1],
+    [1, 0],
+  ],
+  "flow.frontendEventLoop@1": [
+    [2, 0],
+    [1, 0],
+  ],
+  "flow.frontendPromises@1": [
+    [0, 1],
+    [0, 2],
+  ],
+  "flow.frontendNarrowing@1": [
+    [1, 2],
+    [0, 2],
+  ],
+  "flow.frontendUnions@1": [
+    [2, 0],
+    [0, 2],
+  ],
+  "flow.frontendRendering@1": [
+    [1, 0],
+    [2, 2],
+  ],
+  "flow.frontendHttpCache@1": [
+    [2, 1],
+    [1, 1],
+  ],
+  "flow.frontendStorage@1": [
+    [0, 1],
+    [1, 2],
+  ],
+  "flow.frontendState@1": [
+    [1, 2],
+    [1, 1],
+  ],
+  "flow.frontendEffects@1": [
+    [0, 2],
+    [1, 0],
+  ],
+  "flow.frontendKeys@1": [
+    [1, 2],
+    [0, 0],
+  ],
+  "flow.frontendArchitecture@1": [
+    [2, 0],
+    [0, 0],
+  ],
+  "flow.frontendRaces@1": [
+    [0, 0],
+    [1, 1],
+  ],
+  "flow.frontendNextRendering@1": [
+    [0, 0],
+    [2, 2],
+  ],
+  "flow.frontendNextCache@1": [
+    [2, 1],
+    [0, 1],
+  ],
+  "flow.frontendNextRouting@1": [
+    [2, 1],
+    [2, 1],
+  ],
+  "flow.frontendPerformance@1": [
+    [1, 2],
+    [1, 2],
+  ],
+  "flow.frontendSecurity@1": [
+    [0, 0],
+    [2, 0],
+  ],
+  "flow.frontendTesting@1": [
+    [0, 2],
+    [0, 2],
+  ],
+  "flow.frontendApiRecovery@1": [
+    [0, 1],
+    [2, 2],
+  ],
+  "flow.frontendDebugging@1": [
+    [1, 1],
+    [2, 1],
   ],
 };
 for (const ref of ids)

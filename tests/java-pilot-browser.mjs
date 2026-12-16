@@ -29,9 +29,15 @@ const base = "http://127.0.0.1:" + server.address().port;
 const { memoryTheory } = await import("../dist/api/theory/progress.js");
 const { pilotRoutes, studioRoutes } =
   await import("../dist/api/theory/javaPilot.js");
-const ranges = {net3:[110,116],net2:[103,110],net1:[96,103],os3:[90,96],os2:[83,90],os1:[76,83],orm3:[75,76],orm2:[68,75],orm1:[63,68],db4:[59,63],db3:[52,59],original:[0,8],values:[8,15],"19b2":[15,22],"19b3":[22,28],oop1:[28,33],oop2:[33,40],db1:[40,45],db2:[45,52]};
+const inspectDiagrams=process.argv.includes("--inspect40");
+const ranges = {f41a:[211,219],f41b:[219,227],f41c:[227,235],inspect40:[166,211],h40a:[166,173],h40b:[173,180],h40c:[180,187],h40d:[187,191],v40a:[191,198],v40b:[198,205],v40c:[205,211],s39a:[116,130],s39b:[130,138],s39c:[138,146],d39a:[146,153],d39b:[153,160],d39c:[160,166],spring39:[116,146],lld39:[146,166],net3:[110,116],net2:[103,110],net1:[96,103],os3:[90,96],os2:[83,90],os1:[76,83],orm3:[75,76],orm2:[68,75],orm1:[63,68],db4:[59,63],db3:[52,59],original:[0,8],values:[8,15],"19b2":[15,22],"19b3":[22,28],oop1:[28,33],oop2:[33,40],db1:[40,45],db2:[45,52]};
 const range = Object.entries(ranges).find(([name])=>process.argv.includes("--"+name))?.[1];
-const changed = process.argv.includes("--systems-diagrams")
+const diagramSample=process.argv.includes("--diagram-sample40");
+const changed = diagramSample
+  ? Object.entries(studioRoutes).filter(([, [,id]])=>["hld:scaling","hld:replication","hld:rate-limit","devops:git","devops:ci"].includes(id))
+  : process.argv.includes("--computed39")
+  ? Object.entries(studioRoutes).filter(([, [,id]])=>["spring:pagination","spring:metrics","spring:resilience","spring:deployment","lld:adapter","lld:value-objects","lld:state","spring:profiles","spring:transactions","spring:propagation","lld:responsibilities","lld:strategy","lld:boundaries","lld:repository","lld:factory"].includes(id))
+  : process.argv.includes("--systems-diagrams")
   ? Object.entries(studioRoutes).filter(([key])=>["spaces","pathname","bits","gap"].some(id=>key==="flow."+id+"@1"))
   : null;
 const group = Boolean(range || changed);
@@ -100,6 +106,28 @@ try {
       const chapter = label("Chapter"),
         slider = label("Playback position");
       await chapter.waitFor();
+      if (/^(hld|devops|frontend):/.test(id)) {
+        const nodes=p.getByRole("group",{name:"Interactive diagram"}).getByRole("button",{name:/\S/});
+        const history=p.locator(".trace-history");
+        assert.equal(await nodes.count(),3,id);
+        await nodes.nth(0).press("Enter");
+        await chapter.selectOption("4");
+        assert.equal((await history.innerText()).split(" → ").length,5,id);
+        await nodes.nth(1).click();
+        assert.equal(await nodes.nth(0).getAttribute("aria-pressed"),"false");
+        assert.equal(await nodes.nth(1).getAttribute("aria-pressed"),"true");
+        await check();
+        if(inspectDiagrams && shots)
+          await root.screenshot({path:shots+"/"+ref.split(".")[1].split("@")[0]+"-"+width+".png"});
+        await nodes.nth(1).press("Space");
+        assert.equal(await nodes.nth(1).getAttribute("aria-pressed"),"false");
+        await chapter.selectOption("0");
+        if(inspectDiagrams){
+          assert.equal(memoryTheory.size,0);
+          console.log(width,ref,"inspected");
+          continue;
+        }
+      }
       assert.equal(memoryTheory.size, index);
       await label("Playback speed").selectOption("0.5");
       await slider.fill("8");
@@ -151,7 +179,7 @@ try {
           );
           assert.equal(local, true);
           // The player spells technical acronyms aloud. Require exact speech at the active caption.
-          assert.equal(spoken, caption.replace(/\b(SQL|DNS|TCP|TLS|HTTP|HTTPS|OS)\b/g, word=>word.split("").join(" ")));
+          assert.equal(spoken, caption.replace(/\b(SQL|DNS|TCP|TLS|HTTP|HTTPS|OS|JVM|GC|HTML)\b/g, word=>word.split("").join(" ")));
           if(trace){
             const {stories}=await import("../src/theory/studio/stories.ts");
             assert.equal(caption,stories[ref][0][language]);
@@ -241,13 +269,16 @@ try {
       const result = p.locator(trace ? ".trace-trial" : ".pilot-lab output");
       if (trace) {
         const destinations = await result.locator("aside a").evaluateAll(links=>links.map(link=>link.hash));
-        assert.equal(destinations.length,4);
+        const extra = /^(spring|lld|hld|devops|frontend):/.test(id) ? ["#career/projects","#career/interviews"] : [];
+        assert.equal(destinations.length,4+extra.length);
         assert.match(destinations[0],/^#engineering\/[a-z]+$/);
-        assert.deepEqual(destinations.slice(1),["#career/assessments","#knowledge/"+id,"#tutor"]);
+        assert.deepEqual(destinations.slice(1),["#career/assessments","#knowledge/"+id,"#tutor",...extra]);
         await button("Trace my choices").click();
         const steps = result.locator("li");
         assert.ok((await steps.count()) >= 2);
         const old = await steps.allTextContents();
+        const compare=/^(hld|devops|frontend):/.test(id);
+        if(compare)await button("Pin this run").click();
         const example = result.locator("pre code");
         assert.equal(await example.count(), 1);
         const beforeChange = await example.innerText();
@@ -261,6 +292,12 @@ try {
         assert.notEqual(await example.innerText(), beforeChange);
         await button("Trace my choices").press("Enter");
         assert.notDeepEqual(await steps.allTextContents(), old);
+        if(compare){
+          const pinned=result.locator(".architecture-pin");
+          assert.ok((await pinned.innerText()).includes(old.join(" → ")));
+          await button("Clear comparison").click();
+          assert.equal(await pinned.count(),0);
+        }
       } else {
         await button("Quick Revision").click();
         await p.getByText("Recall aloud", { exact: false }).waitFor();
@@ -426,7 +463,8 @@ try {
       await chapter.waitFor();
       console.log(width, ref, "verified");
     }
-    if(group)assert.equal(memoryTheory.size,changed ? 4 : range[1]-range[0]);
+    if(inspectDiagrams)assert.equal(memoryTheory.size,0);
+    else if(group)assert.equal(memoryTheory.size,changed ? (diagramSample ? 5 : process.argv.includes("--computed39") ? 15 : 4) : range[1]-range[0]);
     else if (trace) {
       const { pairs } = await import("../src/theory/studio/pairs.ts");
       for (const [id, [question, , a, , b, hi]] of Object.entries(pairs)) {
@@ -451,7 +489,7 @@ try {
           id,
         );
       }
-      assert.equal(memoryTheory.size, 116);
+      assert.equal(memoryTheory.size, 235);
       await check();
       console.log(width, "68 pairs verified");
     }
@@ -459,7 +497,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    trace ? "All trace workflows passed" : "All pilot workflows passed",
+    inspectDiagrams ? "All diagram inspections passed" : trace ? "All trace workflows passed" : "All pilot workflows passed",
   );
 } finally {
   await browser.close();

@@ -2186,5 +2186,247 @@ export default [
    "devops:incident",
    "devops:iam"
   ]
+ },
+ {
+  "id": "frontend:forms",
+  "prompt": "Which path submits the loan when the borrower never uses a pointer?",
+  "referenceText": "A native form owns submission for its submit button and eligible implicit Enter presses.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:forms",
+  "prereqs": []
+ },
+ {
+  "id": "frontend:responsive",
+  "prompt": "Why does a form overflow even after both columns use fractions?",
+  "referenceText": "Grid tracks can keep an automatic minimum large enough for the content.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:responsive",
+  "prereqs": [
+   "frontend:forms"
+  ]
+ },
+ {
+  "id": "frontend:focus",
+  "prompt": "Where does focus go when the dialog opens and closes?",
+  "referenceText": "A dialog opening changes the user's working context and requires a meaningful focus destination.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:focus",
+  "prereqs": [
+   "frontend:forms"
+  ]
+ },
+ {
+  "id": "frontend:closures",
+  "prompt": "Which value does a callback see when it finally runs?",
+  "referenceText": "A closure reads bindings from its lexical environment when its body runs.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:closures",
+  "prereqs": []
+ },
+ {
+  "id": "frontend:event-loop",
+  "prompt": "Why can a zero-delay timer run after a long chain of callbacks?",
+  "referenceText": "A browser drains microtasks at checkpoints after the current stack unwinds.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:event-loop",
+  "prereqs": [
+   "frontend:closures"
+  ]
+ },
+ {
+  "id": "frontend:promises",
+  "prompt": "Can a rejected combined request prove that its sibling stopped?",
+  "referenceText": "Promise.all rejects when an input rejects. It does not cancel its sibling operations.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:promises",
+  "prereqs": [
+   "frontend:event-loop"
+  ]
+ },
+ {
+  "id": "frontend:narrowing",
+  "prompt": "Where does TypeScript learn that a network value is a number?",
+  "referenceText": "A static assertion changes the compiler's view. A runtime guard establishes a property of the incoming value.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:narrowing",
+  "prereqs": []
+ },
+ {
+  "id": "frontend:unions",
+  "prompt": "How do result types prevent a receipt from appearing on a failed save?",
+  "referenceText": "A discriminant ties each state to the fields it guarantees.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:unions",
+  "prereqs": [
+   "frontend:narrowing"
+  ]
+ },
+ {
+  "id": "frontend:rendering",
+  "prompt": "Why does a geometry read make an innocent update expensive?",
+  "referenceText": "A dirty document can require synchronous layout when code reads current geometry.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:rendering",
+  "prereqs": [
+   "frontend:event-loop"
+  ]
+ },
+ {
+  "id": "frontend:http-cache",
+  "prompt": "Why can an HTTP response reuse bytes after making a request?",
+  "referenceText": "A fresh cached body can satisfy a request without contacting the origin. A stale one can be validated using its ETag.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:http-cache",
+  "prereqs": [
+   "net:http-cache"
+  ]
+ },
+ {
+  "id": "frontend:storage",
+  "prompt": "Which draft survives a reload, and which may appear in another tab?",
+  "referenceText": "Web Storage has origin boundaries. sessionStorage additionally belongs to a top-level browsing context.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:storage",
+  "prereqs": [
+   "frontend:forms"
+  ]
+ },
+ {
+  "id": "frontend:state",
+  "prompt": "Why does clicking Add Two count only once?",
+  "referenceText": "A render's handlers close over its state snapshot. Functional updates receive the next queued base.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:state",
+  "prereqs": [
+   "frontend:closures"
+  ]
+ },
+ {
+  "id": "frontend:effects",
+  "prompt": "When does a room subscription stop listening to the old room?",
+  "referenceText": "Effects synchronize a committed UI with external resources. Dependency changes run cleanup for the previous setup before the new setup.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:effects",
+  "prereqs": [
+   "frontend:state"
+  ]
+ },
+ {
+  "id": "frontend:keys",
+  "prompt": "Why does a note move to another item when a row is inserted?",
+  "referenceText": "Keys let React match sibling elements over time when the component type is stable.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:keys",
+  "prereqs": [
+   "frontend:state"
+  ]
+ },
+ {
+  "id": "frontend:architecture",
+  "prompt": "Which source owns the filter after Back navigation?",
+  "referenceText": "A shareable filter can live in the URL, while local input state can represent a draft before applying it.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:architecture",
+  "prereqs": [
+   "frontend:state",
+   "frontend:keys"
+  ]
+ },
+ {
+  "id": "frontend:races",
+  "prompt": "Which response may update the screen after a newer query starts?",
+  "referenceText": "The latest active request owns results for the current query. Cancellation and a sequence guard protect different boundaries.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:races",
+  "prereqs": [
+   "frontend:effects",
+   "frontend:promises"
+  ]
+ },
+ {
+  "id": "frontend:next-rendering",
+  "prompt": "When is rendered HTML visible before an interactive control works?",
+  "referenceText": "App Router pages and layouts are Server Components by default. A Client Component can still produce initial HTML before hydration.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:next-rendering",
+  "prereqs": [
+   "frontend:state"
+  ]
+ },
+ {
+  "id": "frontend:next-cache",
+  "prompt": "Why does a rerender still show the old catalog?",
+  "referenceText": "In the Next.js 16 App Router previous caching model, explicit fetch cache options control server-side reuse. Route output and browser-held segments have separate lifetimes.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:next-cache",
+  "prereqs": [
+   "frontend:next-rendering",
+   "frontend:http-cache"
+  ]
+ },
+ {
+  "id": "frontend:next-routing",
+  "prompt": "Which parts of the app can survive a link transition?",
+  "referenceText": "An App Router Link can navigate by changing the route segments below a shared layout. A full document reload creates a new tree.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:next-routing",
+  "prereqs": [
+   "frontend:next-rendering"
+  ]
+ },
+ {
+  "id": "frontend:performance",
+  "prompt": "Why can a search feel frozen when its HTTP response is fast?",
+  "referenceText": "A long task can delay input handling and the next paint even with no network wait.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:performance",
+  "prereqs": [
+   "frontend:rendering"
+  ]
+ },
+ {
+  "id": "frontend:security",
+  "prompt": "How can a client display user text safely without trusting it?",
+  "referenceText": "Text rendering preserves a string as data. Inserting HTML hands content to the browser parser and requires a different trust contract.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:security",
+  "prereqs": [
+   "frontend:narrowing",
+   "spring:security-boundary"
+  ]
+ },
+ {
+  "id": "frontend:testing",
+  "prompt": "Which test would catch success shown before the server confirms a save?",
+  "referenceText": "Each test boundary observes different effects. A good delayed API fixture separates optimistic presentation from confirmed persistence.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:testing",
+  "prereqs": [
+   "frontend:forms",
+   "frontend:races"
+  ]
+ },
+ {
+  "id": "frontend:api-recovery",
+  "prompt": "What should the retry preserve after an uncertain save?",
+  "referenceText": "A lost response leaves durability unknown. A stable operation ID, payload and expected revision support reconciliation.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:api-recovery",
+  "prereqs": [
+   "frontend:races",
+   "frontend:http-cache",
+   "spring:idempotency"
+  ]
+ },
+ {
+  "id": "frontend:debugging",
+  "prompt": "What observation distinguishes a stale reply from a lost update?",
+  "referenceText": "A symptom can fit several histories. Compare request identities, completion order and durable state before naming the failing layer.",
+  "level": "practical",
+  "route": "#theory/frontend/frontend:debugging",
+  "prereqs": [
+   "frontend:api-recovery",
+   "frontend:performance"
+  ]
  }
 ];

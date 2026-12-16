@@ -94,7 +94,7 @@ if (process.argv.includes("--check")) {
   if(readFileSync(tutorFile,"utf8")!==tutorData) throw new Error("Tutor prerequisite catalog is stale.");
   if (readFileSync(file, "utf8") !== markdown) throw new Error("Curriculum manifest is stale. Run npm run content:manifest.");
   if (readFileSync(indexFile, "utf8") !== searchData) throw new Error("Theory search index is stale. Run npm run content:manifest.");
-  console.log("Content contracts and prerequisite graph checked for 215 objective routes. Curriculum manifest and search index are current.");
+  console.log(`Content contracts and prerequisite graph checked for ${index.reduce((count, group) => count + group.concepts.length, 0)} objective routes. Curriculum manifest and search index are current.`);
 } else {
   writeFileSync(interviewFile,interviewData);
   writeFileSync(tutorFile,tutorData);

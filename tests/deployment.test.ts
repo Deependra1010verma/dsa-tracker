@@ -967,13 +967,13 @@ test("every written prompt withholds its rubric until disclosure in the saved ed
     const cookie=await signIn(host.base);
     const read=async()=>{const r=await fetch(host.base+"/career",{headers:{cookie}});assert.equal(r.status,200);return r.json();};
     assert.equal((await fetch(host.base+"/career")).status,401);
-    assert.equal(entries.length,223);
+    assert.equal(entries.length,247);
     for(const stage of ["initial","locked","opened"]) {
       if(stage!=="initial") {
         entries.forEach((q,i)=>stage==="locked" ? append("answer",{round:ids[i],key:q.id,text:"Original independent response",confidence:"Unrated"}) : append("reveal",{round:ids[i],key:q.id}));
         await store.updateOne({_id:"career@1"},{$set:{events:journal.events}});
       }
-      const state=await read();assert.equal(state.rounds.length,223);
+      const state=await read();assert.equal(state.rounds.length,247);
       for(const [i,round] of state.rounds.entries()){
         const q=round.questions[0];
         assert.equal(q.id,entries[i].id);assert.equal(q.prompt,entries[i].prompt);

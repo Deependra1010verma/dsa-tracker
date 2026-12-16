@@ -59,3 +59,30 @@
   color: #103d37;
   border-radius: 9px;
 }
+
+.architecture-inputs {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.architecture-inputs fieldset, .architecture-pin {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .7rem;
+  margin-block: .6rem;
+}
+.architecture-inputs legend { font-weight: 650; padding-inline: .4rem; }
+.architecture-pin { border-inline-start: 4px solid #339782; }
+.trace-history {
+  padding: .55rem 1rem;
+  background: #152a40;
+  color: #eff8ff;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.trace-scene [role="button"] { cursor: pointer; }
+.trace-scene [role="button"]:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.trace-scene [aria-pressed="true"] text { text-decoration: underline; }

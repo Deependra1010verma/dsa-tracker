@@ -8,16 +8,16 @@ import { devopsConcepts } from "../src/theory/devops/content";
 import catalog from "../src/theory/curriculum-index.json";
 import { conceptRoute, learningPaths } from "../src/theory/curriculumRoutes";
 
-test("published curriculum has 215 distinct concepts, 29 lab routes and four reachable paths", () => {
+test("published curriculum has 239 distinct concepts, 53 experiments and five reachable paths", () => {
   const entries = catalog.flatMap((subject) => subject.concepts);
   const ids = new Set(entries.map(({id}) => id));
   const routes = new Set(entries.map(({id}) => conceptRoute(id)));
-  assert.equal(catalog.length,10);
-  assert.equal(ids.size,215);
-  assert.equal(routes.size,215);
-  assert.equal(entries.filter((entry) => entry.interactive).length,29);
+  assert.equal(catalog.length,11);
+  assert.equal(ids.size,239);
+  assert.equal(routes.size,239);
+  assert.equal(entries.filter((entry) => entry.interactive).length,53);
   assert.deepEqual(devopsConcepts.flatMap(({lab}) => lab ?? []),["pipeline","container","kubernetes","release"]);
-  assert.equal(learningPaths.length,4);
+  assert.equal(learningPaths.length,5);
   for (const path of learningPaths) assert.equal(path.lessons.filter((id) => ids.has(id)).length,path.lessons.length);
 });
 

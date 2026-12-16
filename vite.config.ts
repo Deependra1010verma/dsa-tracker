@@ -43,7 +43,13 @@ export default defineConfig({
   envPrefix: [],
   plugins: [react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
   define: { "import.meta.env.CAREEROS_WORKSPACE_DEV": JSON.stringify(workspaceDev) },
-  build: { outDir: "dist/web" },
+  build: {
+    outDir: "dist/web",
+    // Cache the public bilingual scripts separately from player and experiment code.
+    rollupOptions: { output: { manualChunks(id) {
+      if (id.endsWith("/src/theory/studio/stories.ts")) return "theory-narration";
+    } } },
+  },
   server: {
     fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", ...privateFiles] },
     host: "localhost",

@@ -1253,7 +1253,7 @@ export function recommend(
   const reviews = new Set<string>();
   for(const r of [...(input.career?.rounds??[])].reverse()){
     const q=r.ids[0];
-    if(!r.defense || !r.finished || r.finished>now.toISOString() || reviews.has(q)) continue;
+    if(!r.defense || !r.finished || r.finished>now.toISOString() || (reviews.has(q) && !bookmarkKeys.includes("defense/"+r.id))) continue;
     const {debrief,area}=defenseView(r);
     if(!debrief?.pending)continue;
     reviews.add(q);

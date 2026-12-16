@@ -155,7 +155,7 @@ try {
           const attemptedSave=page.waitForRequest(request=>request.method()==="PATCH" && request.url().endsWith(String(problem)));
           await note.fill("Draft written during the API restart");
           await page.getByText("Save failed",{exact:true}).waitFor();
-          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "23");
+          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "27");
           assert.equal((await db.collection("problems").findOne({_id:problem})).longNote,undefined);
           await writeFile(entryPoint,source+"\n// Watcher recovery fixture\n");
           await waitForApi(200);

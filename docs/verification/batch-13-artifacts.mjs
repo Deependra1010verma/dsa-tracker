@@ -12,9 +12,9 @@ import { privateModules } from "../../scripts/private-assessments.ts";
 import { caseFile } from "../../src/api/theory/javaFeedback.ts";
 import { pilotRoutes, studioRoutes } from "../../src/api/theory/javaPilot.ts";
 const entries = [...bank.values()];
-assert.equal(entries.length,223);
-assert.equal(new Set(entries.map(q=>q.referenceText)).size,223);
-assert.equal(entries.filter(q=>q.kind==="public-practice").length,215);
+assert.equal(entries.length,247);
+assert.equal(new Set(entries.map(q=>q.referenceText)).size,247);
+assert.equal(entries.filter(q=>q.kind==="public-practice").length,239);
 assert.equal(entries.filter(q=>q.kind==="protected-case").length,8);
 async function files(dir) {
   const paths = await readdir(dir,{withFileTypes:true});
@@ -77,8 +77,8 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
     assert.equal(includes(compare(id,second).name),false,"Engineering comparison in "+dir);
   console.log(dir,Object.keys(incidents).length*2,"engineering cases and reviews withheld");
   const publicCount=entries.filter(q=>q.teaching && includes(q.teaching)).length;
-  console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 223 protected rubric values or long sentences.");
-  if(dir === "dist/web") assert.equal(publicCount,215);
+  console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 247 protected rubric values or long sentences.");
+  if(dir === "dist/web") assert.equal(publicCount,239);
 }
 
 // Positive control exercises the actual Vite graph hook on a browser entry with a private dependency.

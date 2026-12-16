@@ -31,6 +31,7 @@ export const studioSubjects = {
   lld: "Low-level design",
   hld: "High-level design",
   devops: "DevOps and cloud",
+  frontend: "Frontend Engineering",
 };
 export const subjects = {
   any: "All subjects",

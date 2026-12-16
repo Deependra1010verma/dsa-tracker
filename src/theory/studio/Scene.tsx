@@ -1,4 +1,6 @@
 import type { StudioRef } from "../../api/theory/javaPilot";
+import { Architecture } from "./Architecture";
+import { Sequence } from "./Sequence";
 import { stories } from "./stories";
 const ink = "#fffbf1",
   mint = "#69ebc5",
@@ -71,6 +73,1854 @@ function draw(id: StudioRef, i: number, t: number) {
   const u = step((t - 0.07) * 1.6),
     done = u > 0.88;
   switch (id) {
+    case "flow.springBoot@1":
+      return (
+        <Sequence
+          actors={["Launcher", "Context", "Runner"]}
+          steps={[
+            "01 Start",
+            "10 Refresh",
+            "02 Warm up",
+            "20 Return",
+            "01 Accept traffic",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springDi@1":
+      return (
+        <Sequence
+          actors={["Container", "Checkout", "Gateway"]}
+          steps={[
+            "02 Find gateways",
+            "01 Resolve",
+            "02 Narrow set",
+            "01 Construct",
+            "12 Charge",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springBeans@1":
+      return (
+        <Sequence
+          actors={["Singleton", "Provider", "Prototype"]}
+          steps={[
+            "01 Resolve once",
+            "12 Allocate",
+            "02 Reuse",
+            "01 Ask again",
+            "12 Allocate J2",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springAutoconfig@1":
+      return (
+        <Sequence
+          actors={["Application", "Condition", "Registry"]}
+          steps={[
+            "02 Scan",
+            "01 Import defaults",
+            "12 Check type",
+            "21 Back off",
+            "10 Inspect report",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springConfiguration@1":
+      return (
+        <Sequence
+          actors={["Environment", "Binder", "Pool"]}
+          steps={[
+            "01 Read inputs",
+            "01 Override",
+            "12 Convert",
+            "21 Validate",
+            "10 Diagnose",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springProfiles@1":
+      return (
+        <Sequence
+          actors={["Environment", "Registry", "Dispatcher"]}
+          steps={[
+            "01 Activate",
+            "12 File route",
+            "12 Queue route",
+            "21 Ambiguity",
+            "01 Exclude prod",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springMvc@1":
+      return (
+        <Sequence
+          actors={["Dispatcher", "Adapter", "Controller"]}
+          steps={[
+            "01 Map route",
+            "10 Read body",
+            "12 Invoke",
+            "21 Return DTO",
+            "10 Write response",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springValidation@1":
+      return (
+        <Sequence
+          actors={["Converter", "Validator", "Handler"]}
+          steps={[
+            "01 Decode",
+            "10 Reject zero",
+            "01 Repair input",
+            "12 Dispatch",
+            "21 Check stock",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springErrors@1":
+      return (
+        <Sequence
+          actors={["Handler", "Advice", "Client"]}
+          steps={[
+            "01 Detect conflict",
+            "12 Map outcome",
+            "12 Name the error",
+            "20 Change basket",
+            "01 Unexpected fault",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springService@1":
+      return (
+        <Sequence
+          actors={["Controller", "Service", "Inventory"]}
+          steps={[
+            "01 Extract command",
+            "12 Own policy",
+            "12 Guard update",
+            "21 Count rows",
+            "10 Return result",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springTransactions@1":
+      return (
+        <Sequence
+          actors={["Caller", "Proxy", "Target"]}
+          steps={[
+            "01 Enter proxy",
+            "12 Write",
+            "21 Throw",
+            "10 Commit",
+            "01 Change rule",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springPropagation@1":
+      return (
+        <Sequence
+          actors={["Outer", "Audit proxy", "Database"]}
+          steps={[
+            "01 Suspend",
+            "12 Acquire",
+            "12 Commit audit",
+            "10 Resume",
+            "02 Roll back order",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springRepositories@1":
+      return (
+        <Sequence
+          actors={["Migrator", "Repository", "Database"]}
+          steps={[
+            "02 Add column",
+            "12 Parse property",
+            "21 Read old row",
+            "02 Backfill",
+            "20 Enforce",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springPagination@1":
+      return (
+        <Sequence
+          actors={["Reader", "Query", "Rows"]}
+          steps={[
+            "01 First page",
+            "21 Insert",
+            "12 Offset",
+            "01 Anchor",
+            "10 Explain limits",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springSecurityBoundary@1":
+      return (
+        <Sequence
+          actors={["Principal", "Policy", "Orders"]}
+          steps={[
+            "01 Identify",
+            "12 Scope query",
+            "21 No match",
+            "10 Conceal",
+            "01 Own order",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springSecurityFilters@1":
+      return (
+        <Sequence
+          actors={["Proxy", "API chain", "Fallback"]}
+          steps={[
+            "01 Match API",
+            "10 Select first",
+            "01 Check rule",
+            "10 Deny",
+            "02 Compare order",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springCors@1":
+      return (
+        <Sequence
+          actors={["Browser", "CORS policy", "Handler"]}
+          steps={[
+            "01 Preflight",
+            "10 Permit origin",
+            "02 Send actual",
+            "20 Read response",
+            "02 Simple form",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springCsrf@1":
+      return (
+        <Sequence
+          actors={["Browser", "CSRF filter", "Transfer"]}
+          steps={[
+            "01 Attach cookie",
+            "10 Reject",
+            "01 Present token",
+            "12 Continue",
+            "21 Read safely",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springTesting@1":
+      return (
+        <Sequence
+          actors={["Test", "MVC", "Service"]}
+          steps={[
+            "02 Direct call",
+            "20 Green test",
+            "01 Dispatch",
+            "10 Reject early",
+            "02 Widen boundary",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springIntegrationTests@1":
+      return (
+        <Sequence
+          actors={["Test", "HTTP worker", "Database"]}
+          steps={[
+            "02 Begin test",
+            "01 Real request",
+            "12 Commit order",
+            "02 Roll back test",
+            "20 Inspect fresh",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springActuator@1":
+      return (
+        <Sequence
+          actors={["Kubelet", "Health group", "Router"]}
+          steps={[
+            "01 Poll readiness",
+            "12 Remove endpoint",
+            "01 Check liveness",
+            "10 Local failure",
+            "12 Rejoin",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springMetrics@1":
+      return (
+        <Sequence
+          actors={["Request", "Meter", "Trace"]}
+          steps={[
+            "01 Observe",
+            "10 Aggregate",
+            "02 Correlate",
+            "21 Compare",
+            "12 Investigate",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springAsync@1":
+      return (
+        <Sequence
+          actors={["Caller", "Executor", "Worker"]}
+          steps={["01 Submit", "10 Return", "12 Run", "21 Fail", "10 Observe"]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springEvents@1":
+      return (
+        <Sequence
+          actors={["Order", "Commit", "Relay"]}
+          steps={[
+            "01 Store intent",
+            "10 Commit",
+            "12 Recover",
+            "21 Publish",
+            "02 Deduplicate",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springCache@1":
+      return (
+        <Sequence
+          actors={["Reader", "Cache", "Store"]}
+          steps={[
+            "01 Miss",
+            "02 Snapshot",
+            "21 Evict",
+            "01 Late fill",
+            "10 Recheck",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springResilience@1":
+      return (
+        <Sequence
+          actors={["Caller", "Budget", "Dependency"]}
+          steps={[
+            "01 Set deadline",
+            "12 Attempt",
+            "21 Reserve",
+            "10 Compare",
+            "02 Reconcile",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springIdempotency@1":
+      return (
+        <Sequence
+          actors={["Buyer", "Receipt", "Order"]}
+          steps={[
+            "01 Claim key",
+            "12 Create once",
+            "20 Lose reply",
+            "01 Retry",
+            "10 Reject reuse",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springDeployment@1":
+      return (
+        <Sequence
+          actors={["Router", "Server", "Request"]}
+          steps={[
+            "01 Withdraw",
+            "12 Drain",
+            "21 Estimate",
+            "10 Limit",
+            "02 Reconcile",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springSecurityTesting@1":
+      return (
+        <Sequence
+          actors={["Test", "Filters", "Service"]}
+          steps={[
+            "01 Wrong proof",
+            "10 Stop early",
+            "01 Isolate rule",
+            "12 Deny mutation",
+            "20 Positive control",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.springSpringInterview@1":
+      return (
+        <Sequence
+          actors={["Client", "API", "Database"]}
+          steps={[
+            "01 Correlate",
+            "12 Inspect",
+            "21 Confirm",
+            "10 Explain loss",
+            "01 Rehearse",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldRequirements@1":
+      return (
+        <Sequence
+          actors={["Buyer", "Booking", "Capacity"]}
+          steps={[
+            "01 Clarify",
+            "12 Hold",
+            "21 Compete",
+            "12 Expire",
+            "10 Late payment",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldResponsibilities@1":
+      return (
+        <Sequence
+          actors={["Counter", "Fare", "Receipt"]}
+          steps={[
+            "01 Quote",
+            "10 Freeze amount",
+            "02 Render",
+            "20 Reprint",
+            "01 Evolve policy",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldValueObjects@1":
+      return (
+        <Sequence
+          actors={["Order", "Money", "Set"]}
+          steps={[
+            "01 Construct",
+            "12 Insert",
+            "12 Repeat",
+            "12 Change unit",
+            "20 Count orders",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldBoundaries@1":
+      return (
+        <Sequence
+          actors={["Use case", "Stock port", "SQL adapter"]}
+          steps={[
+            "01 Require",
+            "21 Implement",
+            "12 Delegate",
+            "21 Substitute",
+            "10 Verify contract",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldUml@1":
+      return (
+        <Sequence
+          actors={["Driver", "Ticket", "Gate"]}
+          steps={[
+            "01 Present ticket",
+            "12 Request entry",
+            "21 Check state",
+            "12 Authorize",
+            "20 Return",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldStrategy@1":
+      return (
+        <Sequence
+          actors={["Checkout", "Policy", "Provider"]}
+          steps={[
+            "01 Select method",
+            "12 Authorize",
+            "21 Wait",
+            "10 Return outcome",
+            "01 Fulfil",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldFactory@1":
+      return (
+        <Sequence
+          actors={["Request", "Factory", "Client"]}
+          steps={[
+            "01 Configure",
+            "12 Allocate",
+            "01 Ask again",
+            "21 Reuse A",
+            "10 Share transport",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldAdapter@1":
+      return (
+        <Sequence
+          actors={["Checkout", "Adapter", "Legacy"]}
+          steps={[
+            "01 Set units",
+            "12 Convert",
+            "21 Decode result",
+            "10 Translate",
+            "01 Simplify",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldDecorator@1":
+      return (
+        <Sequence
+          actors={["Caller", "Wrapper", "Delegate"]}
+          steps={[
+            "01 Wrap",
+            "12 Attempt one",
+            "12 Attempt two",
+            "10 Report",
+            "02 Reorder",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldObserver@1":
+      return (
+        <Sequence
+          actors={["Publisher", "Listener A", "Listener B"]}
+          steps={[
+            "01 Notify A",
+            "10 Throw",
+            "02 Isolate",
+            "20 Return",
+            "01 Replay A",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldState@1":
+      return (
+        <Sequence
+          actors={["Member", "Reservation", "Ledger"]}
+          steps={[
+            "01 Book",
+            "12 Cancel",
+            "21 Commit",
+            "01 Repeat cancel",
+            "10 Reject reopen",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldCommands@1":
+      return (
+        <Sequence
+          actors={["Client", "Handler", "Journal"]}
+          steps={[
+            "01 Execute",
+            "12 Record",
+            "21 Later edit",
+            "01 Undo request",
+            "10 Conflict",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldRepository@1":
+      return (
+        <Sequence
+          actors={["Use case", "Repository", "Database"]}
+          steps={[
+            "01 Ask for page",
+            "12 Scope query",
+            "21 Return rows",
+            "12 Count scoped",
+            "10 Return slice",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldErrors@1":
+      return (
+        <Sequence
+          actors={["Caller", "Booking", "Partner"]}
+          steps={[
+            "01 Request",
+            "12 Submit",
+            "21 Lose reply",
+            "10 Represent doubt",
+            "02 Reconcile",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldConcurrency@1":
+      return (
+        <Sequence
+          actors={["Worker A", "Seat", "Worker B"]}
+          steps={[
+            "01 Read A",
+            "21 Read B",
+            "01 Write A",
+            "21 Write B",
+            "10 Atomic claim",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldTesting@1":
+      return (
+        <Sequence
+          actors={["Test", "Policy", "Clock"]}
+          steps={[
+            "01 Set expiry",
+            "12 Read time",
+            "21 Just before",
+            "02 Freeze at ten",
+            "10 Compare",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldReservation@1":
+      return (
+        <Sequence
+          actors={["Entrance", "Allocation", "Exit"]}
+          steps={[
+            "01 Allocate",
+            "21 Release",
+            "01 Reassign",
+            "21 Late exit",
+            "12 Protect B",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldScheduler@1":
+      return (
+        <Sequence
+          actors={["Producer", "Queue", "Worker"]}
+          steps={[
+            "01 Submit burst",
+            "12 Start A",
+            "01 Queue B and C",
+            "10 Reject D",
+            "21 Advance",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldRefactoring@1":
+      return (
+        <Sequence
+          actors={["Client", "Old rule", "New rule"]}
+          steps={[
+            "01 Price lines",
+            "10 Per line",
+            "02 Combine",
+            "20 Compare",
+            "01 Preserve",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.lldLldInterview@1":
+      return (
+        <Sequence
+          actors={["Interviewer", "Designer", "Store"]}
+          steps={[
+            "01 Set scope",
+            "12 Start small",
+            "01 Change scale",
+            "12 Move invariant",
+            "20 Defend tradeoff",
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldRequirements@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Fast requests", "Slow requests", "Slow allowance"]}
+          frames={[
+            [0, 1, "100", "0", "5"],
+            [0, 2, "100", "0", "5"],
+            [0, 1, "96", "4", "5"],
+            [2, 1, "94", "6", "5"],
+            [1, 2, "95", "5", "5"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldEstimation@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Average per s", "Peak per s", "Capacity per s"]}
+          frames={[
+            [0, 1, "100", "100", "100"],
+            [0, 1, "100", "400", "100"],
+            [1, 2, "100", "400", "450"],
+            [2, 1, "100", "400", "300"],
+            [1, 2, "100", "400", "600"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldApis@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Old app", "Order API", "Parser"]}
+          frames={[
+            [0, 1, "reads id", "v1", "ready"],
+            [1, 2, "v1 client", "v2", "+currency"],
+            [2, 0, "error", "v2", "strict"],
+            [1, 2, "reads id", "v2", "tolerant"],
+            [1, 0, "blocked", "id removed", "missing id"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldOwnership@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Inventory", "Cart A", "Cart B"]}
+          frames={[
+            [1, 0, "1 free", "saw 1", "idle"],
+            [2, 0, "1 free", "saw 1", "saw 1"],
+            [0, 1, "0 free", "granted", "pending"],
+            [0, 2, "0 free", "granted", "refused"],
+            [1, 0, "0 free", "same claim", "refused"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldBalancing@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Router", "Worker A", "Worker B"]}
+          frames={[
+            [0, 1, "2 sockets", "1 socket", "0 sockets"],
+            [0, 2, "2 sockets", "1 socket", "1 socket"],
+            [0, 1, "10 requests", "9 requests", "1 request"],
+            [0, 2, "per request", "5 requests", "5 requests"],
+            [1, 0, "shared state", "session S", "needs S"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldScaling@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Offered per s", "App ceiling", "Completed per s"]}
+          frames={[
+            [0, 1, "300", "100", "100"],
+            [1, 2, "300", "300", "150"],
+            [0, 2, "300", "300", "300"],
+            [1, 2, "300", "300", "150"],
+            [0, 1, "150", "300", "150"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldCache@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Gateway", "Private cache", "Owner API"]}
+          frames={[
+            [0, 2, "buyer A", "empty", "A receipt"],
+            [0, 1, "buyer A", "path → A", "A receipt"],
+            [1, 0, "buyer B", "path → A", "not reached"],
+            [0, 2, "buyer B", "bypass", "B receipt"],
+            [0, 1, "buyer B", "B → B", "B receipt"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldInvalidation@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Time", "Cache", "Store"]}
+          frames={[
+            [0, 2, "0 s", "empty", "10"],
+            [2, 1, "0 s", "10", "10"],
+            [0, 2, "5 s", "10", "11"],
+            [1, 0, "20 s", "10", "11"],
+            [2, 1, "30 s", "11", "11"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldCdn@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Browser", "Edge", "Origin"]}
+          frames={[
+            [0, 2, "first visit", "cold", "logo v1"],
+            [2, 1, "sees v1", "v1 fresh", "logo v1"],
+            [0, 2, "refresh", "v1 fresh", "logo v2"],
+            [1, 0, "sees v1", "v1 fresh", "logo v2"],
+            [0, 2, "new URL", "new key", "logo v2"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldPartitioning@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Shard A per s", "Shard B per s", "Shard C per s"]}
+          frames={[
+            [0, 1, "20", "20", "0"],
+            [2, 0, "110", "20", "0"],
+            [0, 2, "100", "10", "20"],
+            [0, 1, "55", "55", "20"],
+            [1, 2, "90", "20", "20"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldReplication@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Reader", "Leader", "Follower"]}
+          frames={[
+            [0, 1, "save", "v8", "v8"],
+            [1, 0, "needs v9", "v9", "v8"],
+            [2, 0, "sees v8", "v9", "v8"],
+            [0, 1, "needs v9", "v9", "v8"],
+            [1, 2, "sees v9", "v9", "v9"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldMultiRegion@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Traffic", "East", "West"]}
+          frames={[
+            [0, 1, "East", "writer 7", "copy 6"],
+            [0, 2, "West", "unknown", "copy 6"],
+            [2, 0, "read only", "unknown", "copy 6"],
+            [0, 1, "West", "fenced", "copy 6"],
+            [1, 2, "West", "fenced", "writer 7"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldQueues@1":
+      return (
+        <Architecture
+          kind="queue"
+          actors={["Deliveries", "Committed effects", "Receipt checks"]}
+          frames={[
+            [0, 1, "1", "0", "0"],
+            [1, 2, "1", "1", "1"],
+            [2, 0, "2", "1", "1"],
+            [0, 1, "2", "1", "2"],
+            [1, 2, "2", "2", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldStreaming@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Record", "Next offset", "Effect count"]}
+          frames={[
+            [0, 1, "42", "42", "0"],
+            [0, 2, "42", "42", "1"],
+            [1, 0, "42 again", "42", "1"],
+            [0, 2, "42 again", "42", "2"],
+            [2, 1, "done", "43", "2"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldOutbox@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Order", "Outbox", "Broker"]}
+          frames={[
+            [0, 1, "pending", "pending", "empty"],
+            [1, 0, "saved", "E ready", "empty"],
+            [1, 2, "saved", "E ready", "E received"],
+            [2, 1, "saved", "E ready", "E twice"],
+            [1, 2, "saved", "E sent", "2 copies"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldSagas@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Inventory", "Payment", "Saga"]}
+          frames={[
+            [0, 2, "held", "none", "started"],
+            [2, 1, "held", "pending", "waiting"],
+            [1, 2, "held", "declined", "release due"],
+            [2, 0, "held", "declined", "retry due"],
+            [0, 2, "released", "declined", "closed"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldRateLimit@1":
+      return (
+        <Architecture
+          kind="queue"
+          actors={["Available tokens", "Accepted calls", "Denied calls"]}
+          frames={[
+            [0, 1, "3", "0", "0"],
+            [0, 1, "0", "3", "0"],
+            [0, 2, "0", "3", "1"],
+            [0, 1, "1", "3", "1"],
+            [0, 1, "0", "4", "1"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldOverload@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Incoming per s", "Service per s", "Excess per s"]}
+          frames={[
+            [0, 1, "120", "100", "20"],
+            [0, 2, "120", "100", "20"],
+            [2, 1, "180", "100", "80"],
+            [0, 1, "80", "100", "0"],
+            [1, 2, "90", "100", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldReliability@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Bad reads", "Budget", "Remaining"]}
+          frames={[
+            [0, 1, "0", "10", "10"],
+            [0, 2, "4", "10", "6"],
+            [1, 0, "4", "10", "6"],
+            [0, 1, "9", "10", "1"],
+            [0, 2, "11", "10", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldObservability@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Request ms", "Pool wait ms", "SQL ms"]}
+          frames={[
+            [0, 1, "900", "0", "0"],
+            [0, 2, "900", "0", "40"],
+            [0, 1, "900", "780", "40"],
+            [1, 2, "140", "20", "40"],
+            [0, 1, "180", "60", "40"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldDisasterRecovery@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Clock", "Recovery point", "Service"]}
+          frames={[
+            [0, 1, "10:00", "10:00", "healthy"],
+            [0, 2, "10:18", "10:00", "unavailable"],
+            [1, 2, "10:24", "10:00", "isolated"],
+            [0, 1, "10:27", "10:17", "validating"],
+            [2, 0, "10:30", "10:17", "available"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldFeed@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Followers", "Inbox writes", "Reads to merge"]}
+          frames={[
+            [0, 1, "20", "20", "0"],
+            [0, 1, "1000", "1000", "0"],
+            [0, 2, "1000", "0", "100"],
+            [1, 2, "1000", "0", "900"],
+            [2, 1, "1000", "100", "800"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldStorage@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Uploader", "Object store", "Catalog"]}
+          frames={[
+            [0, 1, "scoped", "key K", "pending"],
+            [1, 0, "uploaded", "K v1", "pending"],
+            [1, 2, "waiting", "v1 checked", "quarantine"],
+            [2, 1, "waiting", "K v2", "v1 approved"],
+            [1, 2, "authorized", "v1 read", "published"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldNotifications@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Request", "Provider", "Recipient"]}
+          frames={[
+            [0, 1, "queued", "none", "unknown"],
+            [1, 2, "sent to API", "accepted", "unknown"],
+            [2, 1, "tracked", "P7", "delivered"],
+            [1, 0, "tracked", "accepted", "delivered"],
+            [0, 2, "one delivery", "P7", "delivered"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.hldHldInterview@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Resolver", "Cache", "Link store"]}
+          frames={[
+            [0, 2, "create X", "cold", "X → page A"],
+            [2, 0, "307", "cold", "page A"],
+            [0, 1, "X requested", "X → A", "online"],
+            [1, 0, "307", "valid hit", "offline"],
+            [0, 2, "503", "miss", "offline"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsGit@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Left name", "Right name", "Parser"]}
+          frames={[
+            [0, 1, "left", "right", "valid"],
+            [0, 2, "shared", "right", "valid"],
+            [1, 2, "left", "shared", "valid"],
+            [0, 2, "shared", "shared", "syntax error"],
+            [2, 1, "primary", "shared", "valid"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsBuild@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Source", "Packager", "Digest"]}
+          frames={[
+            [0, 1, "revision A", "JDK 21", "pending"],
+            [1, 2, "same classes", "time T1", "hash A"],
+            [1, 2, "same classes", "time T2", "hash B"],
+            [0, 1, "pinned", "fixed date", "pending"],
+            [2, 1, "same classes", "fixed date", "match"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsCi@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Compile", "Integration", "Promotion"]}
+          frames={[
+            [0, 1, "pass", "queued", "blocked"],
+            [1, 2, "pass", "failed", "skipped"],
+            [0, 1, "new build", "pass", "waiting"],
+            [1, 2, "pass", "pass", "approval due"],
+            [2, 1, "pass", "pass", "eligible"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsDeployment@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Built", "Tested", "Production"]}
+          frames={[
+            [0, 1, "digest A", "pending", "old"],
+            [1, 2, "digest A", "A passed", "old"],
+            [0, 2, "digest B", "A passed", "B running"],
+            [1, 2, "digest A", "A passed", "A running"],
+            [2, 1, "digest A", "A passed", "verify SLI"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsContainers@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Image", "Writable layer", "Volume"]}
+          frames={[
+            [0, 1, "base v1", "empty", "empty"],
+            [1, 2, "base v1", "tmp order", "saved order"],
+            [0, 1, "base v1", "tmp order", "saved order"],
+            [0, 2, "base v1", "empty", "saved order"],
+            [2, 1, "base v1", "empty", "gone"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsImageSecurity@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Base", "Build", "Runtime"]}
+          frames={[
+            [0, 1, "base A", "pinned", "A"],
+            [1, 2, "base A", "multi-stage", "A"],
+            [2, 1, "base A", "inventory", "A identified"],
+            [0, 1, "base B", "rebuilt", "A running"],
+            [1, 2, "base B", "tested", "B running"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsNetworking@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Client", "Ingress", "Backend"]}
+          frames={[
+            [0, 1, "name found", "edge IP", "unknown"],
+            [1, 0, "TLS ready", "listening", "unknown"],
+            [1, 2, "waiting", "route API", "port 8080"],
+            [2, 1, "502", "connect fail", "loopback"],
+            [1, 2, "response", "forwarded", "reachable"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsConfig@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Setting", "Process A", "Process B"]}
+          frames={[
+            [0, 1, "limit 9", "9", "absent"],
+            [0, 2, "limit 5", "9", "absent"],
+            [0, 2, "limit 5", "9", "5"],
+            [1, 0, "order 7", "accept", "refuse"],
+            [0, 1, "limit 5", "5", "5"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsIam@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Worker", "Read bucket", "Write bucket"]}
+          frames={[
+            [0, 1, "report job", "private", "private"],
+            [1, 0, "authenticated", "read yes", "private"],
+            [0, 2, "report job", "read yes", "write yes"],
+            [0, 1, "write denied", "read only", "write yes"],
+            [2, 0, "job ended", "policy kept", "token ends"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsStorage@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Application", "Block volume", "Object store"]}
+          frames={[
+            [0, 1, "local path", "mounted", "objects"],
+            [0, 2, "export", "live data", "report v1"],
+            [2, 0, "download", "live data", "report v1"],
+            [0, 2, "new export", "live data", "report v2"],
+            [1, 0, "two paths", "random I/O", "whole object"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsCompute@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Requests", "Ready slots", "Waiting requests"]}
+          frames={[
+            [0, 1, "0", "0", "0"],
+            [0, 2, "8", "0", "8"],
+            [1, 2, "8", "4", "4"],
+            [1, 2, "8", "8", "0"],
+            [0, 1, "8", "4", "4"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsOrchestration@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Desired pods", "Present pods", "Ready endpoints"]}
+          frames={[
+            [0, 1, "3", "3", "3"],
+            [1, 2, "3", "2", "2"],
+            [0, 1, "3", "3", "2"],
+            [1, 2, "3", "3", "3"],
+            [0, 2, "3", "3", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsProbes@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Startup", "Readiness", "Restarts"]}
+          frames={[
+            [0, 1, "waiting", "not ready", "0"],
+            [0, 2, "passed", "ready", "0"],
+            [1, 0, "passed", "unready", "0"],
+            [1, 2, "reset", "unready", "1"],
+            [0, 1, "passed", "ready", "1"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsRelease@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Candidate errors %", "Overall errors %", "Stop at %"]}
+          frames={[
+            [0, 1, "1", "1", "5"],
+            [0, 2, "30", "2.45", "5"],
+            [1, 2, "30", "8.25", "5"],
+            [0, 2, "30", "2.45", "5"],
+            [1, 0, "30", "1", "5"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsIac@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Declared", "Observed", "Reviewed plan"]}
+          frames={[
+            [0, 1, "3 nodes", "2 nodes", "none"],
+            [1, 2, "3 nodes", "2 nodes", "add 1"],
+            [0, 1, "3 nodes", "4 nodes", "stale"],
+            [1, 2, "3 nodes", "4 nodes", "remove 1"],
+            [2, 0, "4 nodes", "4 nodes", "no change"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsObservability@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Minute", "Healthy pods", "Good orders"]}
+          frames={[
+            [0, 1, "10:00", "4 of 4", "100 of 100"],
+            [0, 2, "10:01", "4 of 4", "70 of 100"],
+            [2, 1, "10:02", "4 of 4", "v2 20 of 50"],
+            [1, 0, "10:03", "4 of 4", "trace K"],
+            [0, 2, "10:04", "4 of 4", "99 of 100"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsIncident@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Incoming per s", "Successful per s", "Queued work"]}
+          frames={[
+            [0, 1, "100", "60", "40"],
+            [1, 2, "100", "60", "80"],
+            [0, 1, "20", "60", "40"],
+            [2, 0, "20", "60", "0"],
+            [0, 1, "100", "100", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsBackup@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Source", "Backup", "Restore drill"]}
+          frames={[
+            [0, 1, "3 owners", "3 owners", "empty"],
+            [1, 2, "3 owners", "hash matches", "empty"],
+            [0, 2, "untouched", "immutable", "3 owners"],
+            [2, 1, "untouched", "hash matches", "bad owner ID"],
+            [1, 2, "untouched", "correct copy", "repeat +0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsCost@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Compute credits", "Egress credits", "Total credits"]}
+          frames={[
+            [0, 1, "80", "20", "100"],
+            [0, 2, "40", "20", "60"],
+            [1, 2, "40", "100", "140"],
+            [1, 0, "40", "40", "80"],
+            [0, 2, "50", "40", "90"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.devopsDevopsInterview@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Release lead", "Stable", "Candidate"]}
+          frames={[
+            [0, 1, "plan", "v1", "v2 staged"],
+            [0, 2, "5% to v2", "healthy", "errors"],
+            [2, 0, "hold", "healthy", "paused"],
+            [0, 1, "route to v1", "compatible", "drain"],
+            [0, 2, "forward fix", "blocked", "repaired v2"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendForms@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Keyboard", "Form", "Server"]}
+          frames={[
+            [0, 1, "Tab", "label read", "idle"],
+            [1, 2, "Enter", "submit", "waiting"],
+            [1, 0, "stays", "invalid", "idle"],
+            [1, 2, "sent", "valid", "checks stock"],
+            [2, 1, "remains", "error shown", "409"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendResponsive@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Container px", "Content px", "Overflow px"]}
+          frames={[
+            [0, 1, "640", "640", "0"],
+            [1, 2, "320", "480", "160"],
+            [2, 1, "320", "320", "0"],
+            [0, 2, "320", "320", "0"],
+            [1, 0, "250", "250", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendFocus@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Trigger", "Dialog", "Keyboard"]}
+          frames={[
+            [0, 1, "Edit button", "opens", "on trigger"],
+            [1, 2, "saved trigger", "named", "quantity"],
+            [2, 1, "saved trigger", "saving", "quantity"],
+            [1, 2, "still present", "closed", "returning"],
+            [2, 0, "Edit button", "closed", "on trigger"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendClosures@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Handler", "Binding", "Result"]}
+          frames={[
+            [0, 1, "scheduled", "A", "pending"],
+            [1, 2, "scheduled", "A", "read selected"],
+            [0, 1, "scheduled", "B", "pending"],
+            [1, 2, "stable ID", "A", "reads id"],
+            [2, 0, "targets A", "B", "A saved"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendEventLoop@1":
+      return (
+        <Architecture
+          kind="queue"
+          actors={["Task steps", "Microtasks", "Timer tasks"]}
+          frames={[
+            [0, 1, "1", "0", "0"],
+            [1, 2, "1", "0", "1"],
+            [0, 1, "1", "1", "1"],
+            [1, 0, "0", "0", "1"],
+            [2, 0, "0", "0", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendPromises@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Caller", "Promise A", "Promise B"]}
+          frames={[
+            [0, 1, "all waiting", "pending", "pending"],
+            [1, 0, "all rejected", "failed", "pending"],
+            [2, 0, "handled", "failed", "complete"],
+            [0, 2, "abort sent", "failed", "signal seen"],
+            [2, 1, "check receipt", "failed", "unknown write"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendNarrowing@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Payload", "Runtime check", "Typed code"]}
+          frames={[
+            [0, 1, "unknown", "pending", "blocked"],
+            [1, 2, "text qty", "skipped", "assumed num"],
+            [0, 1, "text qty", "rejected", "blocked"],
+            [1, 2, "number qty", "passed", "number"],
+            [2, 0, "same response", "verified", "predictable"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendUnions@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Result kind", "Field present", "UI branch"]}
+          frames={[
+            [0, 1, "loading", "no receipt", "spinner"],
+            [1, 2, "done", "receipt", "confirmation"],
+            [0, 1, "failed", "error", "retry"],
+            [1, 2, "conflict", "server copy", "compare"],
+            [2, 0, "handled", "all cases", "checked"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendRendering@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["DOM", "Geometry", "Pixels"]}
+          frames={[
+            [0, 1, "dirty", "old", "present"],
+            [1, 2, "dirty", "needed", "present"],
+            [0, 1, "dirty", "invalid", "present"],
+            [1, 2, "updated", "one batch", "pending"],
+            [2, 0, "updated", "ready", "painted"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendHttpCache@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Browser cache", "Origin", "Body"]}
+          frames={[
+            [0, 1, "v1 stored", "v1", "received v1"],
+            [1, 2, "v1 fresh", "not reached", "v1"],
+            [0, 1, "v1 stale", "checks tag", "v1 pending"],
+            [1, 2, "v1 validated", "304", "v1 reused"],
+            [2, 1, "v2 stored", "200", "v2"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendStorage@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Origin", "Tab", "Storage"]}
+          frames={[
+            [0, 1, "same site", "A edits", "saved"],
+            [1, 2, "same site", "A reloads", "restored"],
+            [2, 1, "same site", "B new", "empty session"],
+            [1, 2, "same site", "B new", "local draft"],
+            [2, 0, "account scope", "edited", "verify server"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendState@1":
+      return (
+        <Architecture
+          kind="queue"
+          actors={["Queued updates", "Snapshot", "Next count"]}
+          frames={[
+            [0, 1, "0", "0", "0"],
+            [0, 2, "2", "0", "1"],
+            [2, 0, "0", "0", "1"],
+            [0, 2, "2", "0", "2"],
+            [2, 0, "0", "2", "2"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendEffects@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Render", "Effect", "Subscription"]}
+          frames={[
+            [0, 1, "room A", "setup A", "active A"],
+            [1, 2, "room A", "listening", "active A"],
+            [0, 1, "room B", "cleanup A", "closing A"],
+            [1, 2, "room B", "setup B", "active B"],
+            [2, 1, "gone", "cleanup B", "none"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendKeys@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Row order", "Mounted edit", "Draft owner"]}
+          frames={[
+            [0, 1, "A then B", "draft at 0", "A"],
+            [1, 2, "C then A", "index 0 moved", "pending"],
+            [2, 1, "C then A", "key 0 reused", "C shows A"],
+            [0, 2, "C then A", "key A follows", "A keeps text"],
+            [1, 0, "record D", "new key", "new draft"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendArchitecture@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Filter control", "Table", "URL state"]}
+          frames={[
+            [0, 1, "draft open", "show all", "all"],
+            [1, 2, "open", "show open", "open"],
+            [2, 0, "draft open", "observes URL", "all"],
+            [0, 1, "all applied", "show all", "all"],
+            [1, 2, "copied link", "show all", "all"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendRaces@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Search UI", "Request A", "Request B"]}
+          frames={[
+            [0, 1, "query A", "pending", "idle"],
+            [0, 2, "query B", "pending", "pending"],
+            [2, 0, "B results", "pending", "resolved"],
+            [1, 0, "still B", "obsolete", "resolved"],
+            [2, 1, "query B", "abort if able", "current"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendNextRendering@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Server", "HTML", "Client module"]}
+          frames={[
+            [0, 1, "server data", "pending", "not loaded"],
+            [1, 2, "rendered", "visible", "loading"],
+            [2, 1, "rendered", "visible", "listening"],
+            [1, 0, "cookies read", "fresh HTML", "loading"],
+            [2, 0, "default", "matching", "effect reads"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendNextCache@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Origin", "Server data cache", "Rendered route"]}
+          frames={[
+            [0, 1, "price 10", "price 10", "shows 10"],
+            [0, 2, "price 12", "price 10", "shows 10"],
+            [1, 2, "price 12", "hit 10", "shows 10"],
+            [0, 1, "price 12", "skip cache", "shows 12"],
+            [2, 1, "price 12", "refilled", "check client"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendNextRouting@1":
+      return (
+        <Architecture
+          kind="route"
+          actors={["Root layout", "Products segment", "Orders segment"]}
+          frames={[
+            [0, 1, "mounted", "active", "unloaded"],
+            [0, 2, "same layout", "exiting", "pending"],
+            [2, 1, "same layout", "gone", "loading state"],
+            [0, 2, "same layout", "gone", "active"],
+            [1, 0, "new layout", "gone", "active"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendPerformance@1":
+      return (
+        <Architecture
+          kind="bars"
+          actors={["Task ms", "Frame budget ms", "Wait ms"]}
+          frames={[
+            [0, 1, "0", "16.7", "0"],
+            [1, 2, "90", "16.7", "75"],
+            [2, 1, "20", "16.7", "0"],
+            [0, 1, "10", "16.7", "0"],
+            [2, 0, "10", "16.7", "0"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendSecurity@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Response data", "UI sink", "Authorization"]}
+          frames={[
+            [0, 1, "label text", "pending", "server owns"],
+            [1, 2, "same string", "literal", "unchanged"],
+            [2, 1, "same string", "element", "unchanged"],
+            [1, 2, "request", "button hidden", "check owner"],
+            [2, 0, "foreign", "error shown", "denied"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendTesting@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Layer", "Observation", "Remaining gap"]}
+          frames={[
+            [0, 1, "decoder", "valid", "DOM absent"],
+            [1, 2, "browser", "edit visible", "save pending"],
+            [2, 1, "browser", "pending", "assertion"],
+            [1, 2, "browser", "retry", "draft kept"],
+            [2, 0, "browser", "confirmed", "verified"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendApiRecovery@1":
+      return (
+        <Architecture
+          kind="history"
+          actors={["Draft", "Operation", "Authority"]}
+          frames={[
+            [0, 1, "quantity 2", "idle", "revision 4"],
+            [1, 2, "quantity 2", "K at r4", "pending"],
+            [2, 1, "draft kept", "K unconfirmed", "maybe applied"],
+            [1, 2, "draft kept", "same K", "receipt check"],
+            [2, 0, "later draft", "confirmed", "revision 5"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
+    case "flow.frontendDebugging@1":
+      return (
+        <Architecture
+          kind="chain"
+          actors={["Browser view", "Network", "Service"]}
+          frames={[
+            [0, 1, "shows two", "two calls", "unknown"],
+            [1, 2, "stale view", "A and B", "request IDs"],
+            [2, 1, "shows two", "K1 late", "stores three"],
+            [1, 0, "shows two", "K2 failed", "stores two"],
+            [0, 2, "shows three", "old ignored", "three"],
+          ]}
+          i={i}
+          u={u}
+        />
+      );
     case "flow.members@1":
       return (
         <>
@@ -3217,6 +5067,9 @@ export function Scene({
   progress: number;
   still: boolean;
 }) {
+  const visual = draw(edition, i, still ? 1 : progress);
+  // Interactive diagrams own their focusable SVG and live history.
+  if (visual.type === Architecture) return visual;
   return (
     <svg
       viewBox="0 0 544 246"
@@ -3224,7 +5077,7 @@ export function Scene({
       className="trace-scene"
       aria-label={stories[edition][i].en}
     >
-      {draw(edition, i, still ? 1 : progress)}
+      {visual}
     </svg>
   );
 }

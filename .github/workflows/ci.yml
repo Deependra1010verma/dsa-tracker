@@ -10,17 +10,6 @@ jobs:
     name: Build Application
     runs-on: ubuntu-latest
 
-    services:
-      mongo:
-        image: mongo:8.0
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -46,11 +35,6 @@ jobs:
       - name: Lint, type check and test
         run: npm run lint && npm run typecheck && npm test
 
-      - name: Verify MongoDB preservation and deployment scopes
-        run: npm test
-        env:
-          DSA_TEST_MONGO_PORT: '27017'
-
       - name: Rehearse atomic backup restoration
         run: |
           docker run -d --name dsa-recovery -p 127.0.0.1:27018:27018 mongo:8.0 --replSet qa --port 27018 --bind_ip_all
@@ -59,10 +43,18 @@ jobs:
             sleep 1
           done
           docker exec dsa-recovery mongosh --quiet --port 27018 --eval 'rs.initiate({_id:"qa",members:[{_id:0,host:"127.0.0.1:27018"}]})'
+          for attempt in {1..30}; do
+            if docker exec dsa-recovery mongosh --quiet --port 27018 --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)'; then break; fi
+            sleep 1
+          done
+          docker exec dsa-recovery mongosh --quiet --port 27018 --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)'
           DSA_TEST_MONGO_PORT=27018 npm test
 
       - name: Build backend and frontend
-        run: npm run build
+        run: |
+          npm run build
+          npm run theory:build
+          node --import tsx docs/verification/batch-13-artifacts.mjs
 
       - name: Exercise the built app in Chrome
         run: |
@@ -77,3 +69,9 @@ jobs:
           node tests/interview-browser.mjs
           node tests/core-foundations-browser.mjs
           node tests/dsa-evidence-browser.mjs
+
+      - name: Verify project decisions and the confirmed Planner return
+        env:
+          DSA_TEST_MONGO_PORT: '27018'
+          DSA_AXE_PATH: node_modules/axe-core/axe.min.js
+        run: node --import ./tests/fixtures/test-environment.mjs --import tsx tests/defense-browser.mjs 390

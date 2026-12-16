@@ -225,7 +225,7 @@ export function theoryRoutes(memory: () => boolean) {
           ? await TheoryProgress.findOneAndReplace(
               { _id: ref, revision: input.expected },
               next,
-              { new: true },
+              { returnDocument: "after" },
             ).lean()
           : await TheoryProgress.create(next).catch((error: unknown) => {
               if ((error as { code?: number }).code !== 11000) throw error;

@@ -98,6 +98,12 @@
 .career-hub button {
   margin: 0.25rem;
 }
+/* A pending write disables the whole fieldset, including the debrief controls. */
+.career-hub .career-body:disabled button {
+  opacity: 1;
+  border: 1px dashed var(--muted);
+  cursor: default;
+}
 .career-hub small,
 .career-hub dt {
   color: var(--muted);

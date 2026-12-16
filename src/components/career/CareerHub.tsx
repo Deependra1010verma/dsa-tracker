@@ -1,17 +1,17 @@
 import {Assessments, SessionClock} from "./Assessments";
 
 import {CareerStorage} from "./CareerStorage";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { draftSlot, localKey, readLocal, writeLocal } from "../../utils/drafts";
 import { api, ApiError } from "../../utils/storageUtils";
 import type { Card } from "../../api/tutor/contract";
 import type { Command } from "../../api/career/contract";
-import {ProjectStudio} from "./ProjectStudio";
-import { Mission } from "./Mission";
-import { Planner } from "./Planner";
-import { Rounds } from "./Rounds";
 import type { View, Save } from "./shared";
 import "./career.css";
+const Mission = lazy(() => import("./Mission").then(m => ({ default: m.Mission })));
+const ProjectStudio = lazy(() => import("./ProjectStudio").then(m => ({ default: m.ProjectStudio })));
+const Rounds = lazy(() => import("./Rounds").then(m => ({ default: m.Rounds })));
+const Planner = lazy(() => import("./Planner").then(m => ({ default: m.Planner })));
 export default function CareerHub({
   section,
   native,
@@ -40,6 +40,7 @@ export default function CareerHub({
     }
   }
   useEffect(() => {
+    if (section !== "interviews") select("");
     void load();
   }, [section]);
   async function submit(c: Command) {
@@ -133,9 +134,11 @@ export default function CareerHub({
         </div>
       )}
       {!v ? (
-        <button onClick={() => void load()}>Load workspace</button>
+        error ? <button onClick={() => { err(""); void load(); }}>Load workspace</button>
+          : <p role="status">Loading career records…</p>
       ) : (
         <fieldset className="career-body" disabled={busy || !!pending}>
+          <Suspense fallback={<p role="status">Opening career section…</p>}>
           {section==="assessments"?<Assessments v={v} save={save}/>:section==="projects"?<ProjectStudio v={v} save={save} practice={id=>{select(id);location.hash="career/interviews";}}/>:section === "planner" ? (
             <Planner v={v} save={save} refresh={load} />
           ) : section === "interviews" ? (
@@ -151,6 +154,7 @@ export default function CareerHub({
               }}
             />
           )}
+          </Suspense>
         </fieldset>
       )}
     </div>

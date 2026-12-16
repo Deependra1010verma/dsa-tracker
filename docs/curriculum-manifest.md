@@ -48,7 +48,7 @@ Generated with `npm run content:manifest`. The content check detects drift. Vali
 
 ## CareerOS theory concept map
 
-215 planned objectives across 10 subjects. 215 map to authored, reviewed and locally available visual material. All routes use the same local preview.
+239 planned objectives across 11 subjects. 239 map to authored, reviewed and locally available visual material. All routes use the same local preview.
 
 The presentation column describes available modes. A visual objective can share a written reference with other objectives. The integrated Java capstones remain linked above.
 
@@ -64,6 +64,7 @@ The presentation column describes available modes. A visual objective can share 
 | Low-Level Design | 20 | 20 | 0 |
 | High-Level Design | 25 | 25 | 0 |
 | DevOps and Cloud | 20 | 20 | 0 |
+| Frontend Engineering | 24 | 24 | 0 |
 
 ### Core Java
 
@@ -329,3 +330,32 @@ The presentation column describes available modes. A visual objective can share 
 | `devops:backup` | **Cloud backup and restore drills.** Demonstrate recovery from a retained copy in an isolated environment. | `devops:storage`, `hld:disaster-recovery` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/devops/devops:backup) |
 | `devops:cost` | **Cost and capacity decisions.** Find the main cost drivers in a small deployment. | `devops:compute`, `devops:storage` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/devops/devops:cost) |
 | `devops:devops-interview` | **Delivery and operations interview.** Defend a deployment with safe rollback and access boundaries. | `devops:incident`, `devops:iam` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/devops/devops:devops-interview) |
+
+### Frontend Engineering
+
+| Stable ID | Concept and learning objective | Prerequisites | Presentation | Interview relevance | Authorship, review and availability |
+| --- | --- | --- | --- | --- | --- |
+| `frontend:forms` | **Semantic HTML and forms.** Trace keyboard submission, labels, native constraints and server validation. | — | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:forms) |
+| `frontend:responsive` | **Responsive Grid and intrinsic sizing.** Use intrinsic sizes and breakpoints to keep forms readable. | `frontend:forms` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:responsive) |
+| `frontend:focus` | **Accessible focus and status.** Manage logical focus, accessible names and asynchronous feedback. | `frontend:forms` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:focus) |
+| `frontend:closures` | **JavaScript closures and references.** Distinguish captured bindings and captured object identity. | — | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:closures) |
+| `frontend:event-loop` | **Event loop and asynchronous ordering.** Predict tasks, microtasks and rendering opportunities. | `frontend:closures` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:event-loop) |
+| `frontend:promises` | **Promises and cancellation.** Reason about combined results, cancellation and late side effects. | `frontend:event-loop` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:promises) |
+| `frontend:narrowing` | **TypeScript narrowing and runtime validation.** Validate unknown values and narrow them before use. | — | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:narrowing) |
+| `frontend:unions` | **TypeScript state unions and generics.** Represent legal alternatives and verify exhaustive consumers. | `frontend:narrowing` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:unions) |
+| `frontend:rendering` | **Rendering and layout dependencies.** Trace style invalidation, layout, paint and compositing. | `frontend:event-loop` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:rendering) |
+| `frontend:http-cache` | **Browser requests and HTTP caching.** Distinguish fresh reuse, conditional requests and error handling. | `net:http-cache` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:http-cache) |
+| `frontend:storage` | **Browser storage and ownership.** Choose memory, session or origin storage and scope drafts. | `frontend:forms` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:storage) |
+| `frontend:state` | **React state snapshots and batching.** Predict update queue results and derived state. | `frontend:closures` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:state) |
+| `frontend:effects` | **React effects and cleanup.** Synchronize subscriptions with dependencies and clean up old resources. | `frontend:state` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:effects) |
+| `frontend:keys` | **React reconciliation and keys.** Preserve state by stable identity when list order changes. | `frontend:state` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:keys) |
+| `frontend:architecture` | **React state ownership and URL state.** Choose a single owner for shareable and ephemeral state. | `frontend:state`, `frontend:keys` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:architecture) |
+| `frontend:races` | **React request races and cancellation.** Protect visible state against out-of-order responses. | `frontend:effects`, `frontend:promises` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:races) |
+| `frontend:next-rendering` | **Next.js rendering and hydration.** Distinguish request rendering, prerendering and interactive client boundaries. | `frontend:state` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:next-rendering) |
+| `frontend:next-cache` | **Next.js caching and revalidation.** Separate server data, route output and client navigation caches. | `frontend:next-rendering`, `frontend:http-cache` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:next-cache) |
+| `frontend:next-routing` | **Next.js routing and loading boundaries.** Trace segment layouts, client transitions and route loading. | `frontend:next-rendering` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:next-routing) |
+| `frontend:performance` | **Frontend performance and interaction latency.** Measure queue delay, processing and presentation before optimizing. | `frontend:rendering` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:performance) |
+| `frontend:security` | **Frontend security boundaries.** Render untrusted strings as text and enforce authorization at the server. | `frontend:narrowing`, `spring:security-boundary` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:security) |
+| `frontend:testing` | **Testing frontend behavior.** Choose unit, integration and browser checks for distinct evidence. | `frontend:forms`, `frontend:races` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:testing) |
+| `frontend:api-recovery` | **API integration and draft recovery.** Handle HTTP failures, uncertain writes, conditional versions and exact retry. | `frontend:races`, `frontend:http-cache`, `spring:idempotency` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:api-recovery) |
+| `frontend:debugging` | **Frontend debugging and evidence.** Correlate events, request IDs, state commits and server records. | `frontend:api-recovery`, `frontend:performance` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/frontend/frontend:debugging) |

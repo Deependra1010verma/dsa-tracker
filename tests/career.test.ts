@@ -196,7 +196,7 @@ test("seeded mixed interview covers the selected topics, first responses lock, d
     id = action(s, "round", { config, project: "" }),
     r = s.rounds[0],
     key = r.ids[0];
-  assert.equal(bank.size, 223);
+  assert.equal(bank.size, 247);
   assert.deepEqual(selectQuestions(config, id, []), r.ids);
   assert.equal(new Set(r.ids.map((k) => k.split(":")[0])).size, 2);
   action(s, "reveal", { round: id, key });
@@ -302,7 +302,7 @@ test("divide a daily budget between two free windows after a commute, reserve di
 });
 
 test("all original public interview explanations remain available to historical rounds", () => {
-  const rows = [...bank.values()].filter(q => q.kind === "public-practice").map(q => [q.id, q.legacyTeaching]).sort((a,b) => a[0]! < b[0]! ? -1 : 1);
+  const rows = [...bank.values()].filter(q => q.kind === "public-practice" && !q.id.startsWith("frontend:")).map(q => [q.id, q.legacyTeaching]).sort((a,b) => a[0]! < b[0]! ? -1 : 1);
   assert.equal(rows.length,215);
   assert.equal(createHash("sha256").update(JSON.stringify(rows)).digest("hex"),"716ff07edcfaf423c4bd06275556220cced7cdbb2da1aad9e401fb0e1b8c93bc");
 });

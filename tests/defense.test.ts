@@ -1,3 +1,4 @@
+import { checksum } from "../src/api/checksum";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { journalFixture } from "./fixtures/growth";
@@ -42,6 +43,11 @@ const expected: Record<string, [number, RegExp[], RegExp[]]> = {
     [/staging/, /unaccounted/, /cannot migrate/],
     [/mixed-version/, /coverage gap/, /extension/],
   ],
+  "spring:transactions": [1, [new RegExp("What if every wo"), new RegExp("Why did a transa"), new RegExp("The callback cat")], [new RegExp("Workers can star"), new RegExp("Both joined the "), new RegExp("Mark rollback-on")]],
+  "lld:reservation": [1, [new RegExp("A delayed releas"), new RegExp("Can a volatile o"), new RegExp("Two adjacent sea")], [new RegExp("Compare a unique"), new RegExp("Visibility canno"), new RegExp("Use one aggregat")]],
+  "os:deadlock": [1, [new RegExp("What if two reso"), new RegExp("Would priority s"), new RegExp("Both workers ret")], [new RegExp("Use a stable uni"), new RegExp("Neither blocked "), new RegExp("This is livelock")]],
+  "frontend:races": [1, [new RegExp("An older rejecti"), new RegExp("Would comparing "), new RegExp("The component un")], [new RegExp("Guard error and "), new RegExp("The first A can "), new RegExp("Invalidate on un")]],
+  "devops:build": [1, [new RegExp("The registry del"), new RegExp("Does pinning onl"), new RegExp("The archive and ")], [new RegExp("Retain the previ"), new RegExp("Toolchain, depen"), new RegExp("Verify a signed ")]],
 };
 const now = new Date("2026-12-14T00:06:00.000Z");
 const start = (key: string, guided = false) => ({
@@ -100,12 +106,12 @@ function trial(key = "java:atomicity", guided = false) {
   return { ...f, round, write: add, r, view, input, ledger, reject };
 }
 
-test("seven canonical cases with different changed constraints and no discovery of references from setup", () => {
+test("twelve canonical cases with different changed constraints and no discovery of references from setup", () => {
   assert.deepEqual(Object.keys(cases).sort(), Object.keys(expected).sort());
   assert.equal(
     new Set(Object.values(cases).flatMap((c) => c.branches.map((b) => b[2])))
       .size,
-    21,
+    36,
   );
   for (const key in expected) assert.ok(nodes.has(key), key);
 });
@@ -326,4 +332,79 @@ test("A valid alternative and a complete unaided defense introduce no artificial
   write(first(round, 2));
   write(op(round, "follow", "finish"));
   assert.equal(view().debrief!.reasons, "You skipped the changed constraint.");
+});
+
+test("Project decisions retain source identity through mixed retakes and v5 replay", () => {
+  const f = journalFixture();
+  const { project } = f.mix();
+  for (const key of ["lld:reservation", "behavior:conflict", "lld:reservation"]) {
+    const round = f.add("defense", { ...start(key), project });
+    f.add("defense", first(round, 0));
+    f.add("defense", follow(round));
+    f.add("defense", op(round, "done", "finish"));
+  }
+  const saved = decodeBackup(makeBackup(f.rows, "mongo"), "mongo");
+  assert.deepEqual(saved.career, [f.j]);
+  const rounds = replay(f.j).rounds.slice(-3);
+  assert.ok(rounds.every(r => r.project === project && r.defense?.follow));
+  assert.deepEqual(rounds.map(r => r.prior), [[], [], ["lld:reservation"]]);
+  f.add("defense", { ...start("java:atomicity"), project: rounds[0].id });
+  assert.throws(() => replay(f.j), /active private project/);
+});
+
+test("A mixed project mock preserves native deadlines, exact round references and feedback boundaries", async () => {
+  const { mockHistory, checkMockSources } = await import("../src/api/career/assessment");
+  const f = journalFixture();
+  const {project} = f.mix();
+  const sections = ["lld:reservation","behavior:conflict"].map(key => ({
+    key:"decision/"+key, stage:"decision", minutes:15, project,
+  }));
+  const id = f.add("mock", {op:"start", edition:1, company:"", role:"Developer", sections});
+  const open = (index:number) => f.add("mock",{op:"launch",id,index});
+  const firstId = open(0);
+  checkMockSources(replay(f.j), [], f.j.events.at(-1)!);
+  open(1);
+  assert.throws(()=>replay(f.j),/previous section/);
+  f.j.events.pop();
+  f.add("defense", first(firstId,1));
+  assert.equal(mockHistory(replay(f.j),[])[0].sections[0].notes,"");
+  f.add("defense",follow(firstId));
+  f.add("defense",op(firstId,"done","finish"));
+  const secondId = open(1);
+  const state = replay(f.j);
+  const history = mockHistory(state,[])[0];
+  assert.deepEqual(history.sections.map(x=>x.round),[firstId,secondId]);
+  assert.match(history.sections[0].notes,/misses a constraint/);
+  assert.equal(history.sections[1].topic,"behavior:conflict");
+  for (const r of state.rounds.slice(-2)) {
+    assert.equal(r.project,project);
+    assert.equal(Date.parse(r.end)-Date.parse(r.start),900000);
+  }
+  const backup = makeBackup(f.rows,"mongo");
+  assert.deepEqual(decodeBackup(backup,"mongo").career,[f.j]);
+  assert.ok(backup.features?.includes("integrated-interviews-v1"));
+  const { checksum: _, ...rest } = backup;
+  rest.features = rest.features!.filter(x=>x!=="integrated-interviews-v1");
+  assert.throws(()=>decodeBackup({...rest,checksum:checksum(rest)},"mongo"),/Integrated interviews/);
+});
+
+test("Planner targets the selected older gap once and never substitutes another review", async () => {
+  const { propose } = await import("../src/api/career/routes");
+  const {round,write,input} = trial();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const id = attempt ? write(start("java:atomicity")) : round;
+    write(first(id,1));
+    write(op(id,"follow","finish"));
+  }
+  const data = input();
+  const state = data.career;
+  state.availability.rules = [1,2].map(day=>({day,kind:"Study",start:"08:00",end:"09:00"}));
+  const task = "defense/"+round;
+  const plan = (key:string) => propose(state,data,now,7,"interview",0,[],"",true,key).blocks;
+  assert.deepEqual(plan("defense/missing"),[]);
+  const blocks = plan(task);
+  assert.deepEqual(blocks.map(b=>[b.minutes,b.keys]),[[5,[task]]]);
+  state.blocks.push(...blocks);
+  assert.deepEqual(plan(task),[]);
+  assert.deepEqual(plan("defense/"+state.rounds.at(-1)!.id),[]);
 });

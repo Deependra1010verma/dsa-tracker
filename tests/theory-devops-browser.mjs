@@ -25,9 +25,10 @@ export async function checkEveryConcept(page, base, button) {
       await page.goto(base + "/" + route(entry.id));
       await page.waitForFunction((id) => document.querySelector('select[aria-label="Concept"]')?.value === id,entry.id);
       const modes = page.getByRole("navigation",{name:"Concept modes"});
-      assert.equal(await modes.getByText("Watch & Learn",{exact:true}).count(),Number(entry.interactive),entry.id + " watch");
-      assert.equal(await modes.getByText("Explore & Experiment",{exact:true}).count(),Number(entry.interactive),entry.id + " explore");
-      labs += Number(entry.interactive);
+      assert.equal(await modes.getByText("Watch & Learn",{exact:true}).count(),Number(entry.interactive && !entry.id.startsWith("frontend:")),entry.id + " watch");
+      assert.equal(await modes.getByText("Explore & Experiment",{exact:true}).count(),Number(entry.interactive && !entry.id.startsWith("frontend:")),entry.id + " explore");
+      if (entry.id.startsWith("frontend:")) await modes.getByRole("button",{name:"Trace lab",exact:true}).waitFor();
+      labs += Number(entry.interactive && !entry.id.startsWith("frontend:"));
       await button(page,"Visual overview").click();
       assert.equal(await page.locator(".java-study-overview .story-diagram").count(),1,entry.id + " visual");
       assert.ok((await page.locator(".java-study-overview").innerText()).length > 80,entry.id + " teaching body");
@@ -44,7 +45,7 @@ export async function checkEveryConcept(page, base, button) {
       count++;
     }
   }
-  assert.equal(count,215);
+  assert.equal(count,239);
   assert.equal(labs,29);
   console.log(`Curriculum route audit passed ${count} objectives, ${labs} Watch/Explore routes, ${count} visual revisions and interview prompts, and ${referenceCount} internal link instances.`);
 }
@@ -83,7 +84,7 @@ export async function checkDevopsPaths({first,second,base,button}) {
   await first.goto(base + "/#theory");
   await first.getByRole("link",{name:"Browse and search the curriculum"}).click();
   await first.getByRole("heading",{name:"Theory curriculum",exact:true}).waitFor();
-  assert.equal(await first.getByLabel("Curriculum subject").locator("option").count(),11);
+  assert.equal(await first.getByLabel("Curriculum subject").locator("option").count(),12);
   await first.getByText("Java Backend Engineer",{exact:true}).click();
   await first.getByText("Full Backend Engineering Journey",{exact:true}).click();
   await first.getByRole("link",{name:"The Deployment That Went Wrong",exact:true}).click();

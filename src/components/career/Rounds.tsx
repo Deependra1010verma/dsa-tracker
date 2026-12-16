@@ -563,7 +563,7 @@ export function Rounds({
       ) : (
         <section>
           <ExternalSetup v={v} save={save}/>
-          <DefenseSetup v={v} save={save}/>
+          <DefenseSetup project={project} v={v} save={save}/>
           <h3>Configure practice</h3>
           <div className="career-grid">
             {[

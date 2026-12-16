@@ -442,6 +442,18 @@ const theoryFeature = "theory-progress-v1";
 const externalFeature="external-report-v1";
 const expandedFeature="dsa-rotation-v1";
 const expanded=(rows:Rows)=>rows.theory.some(r=>r.mixed&&(r.mixed.order.length===69||r.mixed.entries.some((e:import('./dsaChallenge/mixed.js').Entry)=>e.after||e.hintAt)));
+const integratedFeature = "integrated-interviews-v1";
+const originalDecisions = new Set([
+  "java:atomicity", "db:conditional-update", "net:timeouts", "dsa:paths",
+  "hld:queues", "project:incident", "behavior:conflict",
+]);
+function needsIntegratedInterview({command: {action, data}}: Journal["events"][number]) {
+  if (data.op !== "start") return false;
+  if (action === "mock") return Array.isArray(data.sections) &&
+    data.sections.some(part => part?.stage === "decision");
+  return action === "defense" && !data.external &&
+    (!!data.project || !originalDecisions.has(String(data.key)));
+}
 const mockFeature="company-mock-v1";
 const codingFeature="external-rehearsal-v1";
 const defenseFeature="interview-decisions-v1";
@@ -457,7 +469,7 @@ const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
-const supportedFeatures = [mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const supportedFeatures = [integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
     if (action === "center") return true;
@@ -472,6 +484,7 @@ function featuresFor(rows: Rows) {
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
     ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
+    ...(rows.career?.some(row => (row as Journal).events.some(needsIntegratedInterview)) ? [integratedFeature] : []),
     ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="mock"))?[mockFeature]:[]),
     ...(rows.career?.some(row=>expandedCareer(row as Journal))?[growthFeature]:[]),
     ...(rows.career?.some(row=>(row as Journal).events.some(({command:c})=>c.action==="defense" && c.data.external===true))?[codingFeature]:[]),
@@ -616,6 +629,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if(features.includes(externalFeature)!==!!file.features?.includes(externalFeature))reject("External practice reports require the matching v5 feature marker.");
   if(features.includes(expandedFeature)!==!!file.features?.includes(expandedFeature))reject("Expanded exercises require the matching v5 feature marker.");
   if(features.includes(growthFeature)!==!!file.features?.includes(growthFeature))reject("Expanded career storage requires its matching v5 marker.");
+  if(features.includes(integratedFeature)!==!!file.features?.includes(integratedFeature))reject("Integrated interviews require their matching v5 marker.");
   if(features.includes(mockFeature)!==!!file.features?.includes(mockFeature))reject("Assessment sessions require their matching v5 marker.");
   if(features.includes(codingFeature)!==!!file.features?.includes(codingFeature))reject("External rehearsals require their matching v5 marker.");
   if(features.includes(defenseFeature)!==!!file.features?.includes(defenseFeature))reject("Interview decisions require their matching v5 marker.");

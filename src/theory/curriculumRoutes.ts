@@ -6,6 +6,8 @@ export function conceptRoute(id: string) {
 }
 
 export const learningPaths = [
+  { name: "Frontend Engineering", description: "Deliver a loan form and diagnose its behavior from input to API confirmation.",
+    lessons: ["frontend:forms","frontend:responsive","frontend:event-loop","frontend:narrowing","frontend:state","frontend:races","frontend:api-recovery","frontend:debugging"] },
   { name: "Java Backend Engineer", description: "From Java semantics to tested delivery.",
     lessons: ["java:types","oop:constructors","db:transactions","hibernate:states","spring:service","devops:ci"] },
   { name: "Computer Science Interview Foundations", description: "Objects, execution, communication and data.",

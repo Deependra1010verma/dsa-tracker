@@ -1,3 +1,7 @@
+import { studioFor } from "../../api/theory/javaPilot";
+import { TraceLab } from "../studio/TraceLab";
+import { Transfer } from "../java/pilot/Transfer";
+import "../java/pilot/pilot.css";
 import {CasePreview} from "../CasePreview";
 import {useLessonMode} from "../useLessonMode";
 import { useConceptVisit } from "../conceptVisits";
@@ -45,7 +49,7 @@ const related: Record<string, readonly [string, string]> = {
   ],
 };
 
-type Mode = "overview" | "watch" | "explore" | "quick" | "interview";
+type Mode = "trace" | "transfer" | "overview" | "watch" | "explore" | "quick" | "interview";
 export default function SpringPath({
   id,
   choose,
@@ -61,7 +65,8 @@ export default function SpringPath({
   );
   const item = springConcepts[index];
   useConceptVisit(item.id, item.title);
-  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview");
+  const studio = studioFor(item.id);
+  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, "#theory/" + item.id.split(":")[0] + "/" + item.id);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -74,6 +79,7 @@ export default function SpringPath({
           ["explore", "Explore & Experiment"],
         ] as const)
       : []),
+    ...(studio ? [["trace","Trace lab"],["transfer","Try unseen case"]] as const : []),
     ["quick", "Quick Revision"],
     ["interview", "Interview Mode"],
   ];
@@ -111,7 +117,7 @@ export default function SpringPath({
       <h1 ref={heading} tabIndex={-1}>
         {item.title}
       </h1>
-      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={item.id} id={item.id}/>}
+      {mode!=="overview"?null:<CasePreview key={item.id} id={item.id}/>}
       <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([key, label]) => (
           <button
@@ -123,6 +129,8 @@ export default function SpringPath({
           </button>
         ))}
       </nav>
+      {studio && mode === "trace" && <TraceLab key={studio} edition={studio} open={() => setMode("transfer")} />}
+      {studio && mode === "transfer" && <Transfer key={studio} edition={studio} explore={() => setMode("trace")} />}
       {mode === "overview" && (
         <article className="java-study-overview">
           <StoryDiagram diagram={item.diagram} />

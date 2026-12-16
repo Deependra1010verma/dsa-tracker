@@ -1,3 +1,4 @@
+import { cases as decisions } from "./defenses.js";
 import type { Event, State } from "./contract.js";
 import { applyDefense, defenseView } from "./defense.js";
 import { briefs } from "./external.js";
@@ -15,7 +16,8 @@ import type { Progress } from "../theory/contract.js";
 
 export type Part = {
   key: string;
-  stage: "initial" | "return" | "external";
+  stage: "initial" | "return" | "external" | "decision";
+  project?: string;
   minutes: number;
 };
 export type Mock = {
@@ -38,7 +40,13 @@ const label = (x: unknown): x is string =>
   x === x.trim() &&
   x.length <= 80 &&
   Array.from(x).every((c) => c.charCodeAt(0) >= 32);
-function validPart(x: unknown): x is Part {
+function validPart(x: unknown, s: State): x is Part {
+  if (object(x) && x.stage === "decision")
+    return only(x, ["key", "stage", "minutes", "project"]) &&
+      typeof x.key === "string" && x.key.startsWith("decision/") &&
+      Object.hasOwn(decisions, x.key.slice(9)) && x.minutes === 15 &&
+      (x.project === undefined || s.items.some(i =>
+        i.id === x.project && i.kind === "project" && !i.archived));
   return (
     object(x) &&
     only(x, ["key", "stage", "minutes"]) &&
@@ -69,7 +77,7 @@ export function applyMock(s: State, e: Event) {
         Array.isArray(d.sections) &&
         d.sections.length > 0 &&
         d.sections.length <= 6 &&
-        d.sections.every(validPart),
+        d.sections.every((x): x is Part => validPart(x,s)),
     );
     const sections = d.sections.map((x) => ({ ...x }));
     requireMock(
@@ -113,7 +121,7 @@ export function applyMock(s: State, e: Event) {
     );
   const part = last.sections[index];
   part.launch = e.at;
-  if (part.stage === "external") {
+  if (part.stage === "external" || part.stage === "decision") {
     applyDefense(s, {
       at: e.at,
       command: {
@@ -121,9 +129,10 @@ export function applyMock(s: State, e: Event) {
         action: "defense",
         data: {
           op: "start",
-          external: true,
+          ...(part.stage === "external" ? {external: true} : {}),
+          ...(part.project ? {project: part.project} : {}),
           edition: 1,
-          key: part.key,
+          key: part.stage === "decision" ? part.key.slice(9) : part.key,
           minutes: part.minutes,
           guided: false,
         },
@@ -171,7 +180,7 @@ export function checkMockSources(s: State, rows: Progress[], e: Event) {
   const available = availableSections(rows, new Date(e.at));
   for (const [i, p] of m.sections.entries()) {
     if (op === "launch" && i !== index) continue;
-    if (p.stage !== "external")
+    if (p.stage !== "external" && p.stage !== "decision")
       requireMock(
         available.some((a) => a.key === p.key && a.available === p.stage),
         "This case has already opened or is not yet due. Return to the source record.",
@@ -193,7 +202,7 @@ function finishedBefore(
   rows: Progress[],
   at: string,
 ) {
-  if (p.stage === "external") return true;
+  if (p.stage === "external" || p.stage === "decision") return true;
   const entry = workFor(rows, p.key as Investigation)?.[p.stage];
   return !!(
     entry?.submitted &&
@@ -221,8 +230,9 @@ export function mockHistory(s: State, rows: Progress[]) {
     sections: m.sections.map((p) => {
       const external = p.stage === "external",
         key = p.key as Investigation;
-      const title = external ? briefs[p.key].area : cases[key].path;
-      const topic = external
+      const decision = p.stage === "decision" ? p.key.slice(9) : "";
+      const title = decision ? decisions[decision].area : external ? briefs[p.key].area : cases[key].path;
+      const topic = decision ? decision : external
         ? p.key
         : assessedSkill(key, p.stage === "return" ? "return" : "initial");
       const base = { ...p, title, topic };
@@ -242,10 +252,10 @@ export function mockHistory(s: State, rows: Progress[]) {
       if (!p.launch) return blank;
       const inside = (t?: string) =>
         t && t >= p.launch! && (!m.closed || t <= m.closed) ? t : "";
-      if (p.stage === "external") {
+      if (p.stage === "external" || p.stage === "decision") {
         const r = s.rounds.find((r) => r.id === p.round)!;
         const completed = inside(r.finished);
-        const a = r.answers[p.key],
+        const a = r.answers[topic],
           d = r.defense!;
         if (!completed)
           return { ...blank, opened: r.start, exposed: !!r.prior.length };
@@ -267,14 +277,14 @@ export function mockHistory(s: State, rows: Progress[]) {
             ? [
                 review.verdict,
                 review.reasons,
-                d.external?.run?.work?.outcome ?? "No run reported",
+                decision ? "Explanation ungraded" : d.external?.run?.work?.outcome ?? "No run reported",
               ].join(" · ")
-            : "No locked plan. Unassessed.",
+            : decision ? "No locked decision. Unassessed." : "No locked plan. Unassessed.",
           repairs: review?.reasons
             ? [review.repair]
             : !a
               ? [
-                  "Rehearse an explicit plan and one failure case before coding.",
+                  decision ? "Explain one choice and a counterexample." : "Rehearse an explicit plan and one failure case before coding.",
                 ]
               : [],
         };

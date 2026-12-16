@@ -1,4 +1,5 @@
-import { pilotFor } from "../src/api/theory/javaPilot.js";
+import { frontendConcepts } from "../src/theory/frontend/content.js";
+import { pilotFor, studioFor } from "../src/api/theory/javaPilot.js";
 import { devopsConcepts } from "../src/theory/devops/content.js";
 import { conceptRoute, curriculumPort, learningPaths } from "../src/theory/curriculumRoutes.js";
 import { devopsTrack } from "../src/theory/devops/manifest.js";
@@ -175,8 +176,16 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
       throw new Error(
         title + " expected " + target + " concepts, got " + concepts.length,
       );
-    return { area, title, concepts };
+    return { area: String(area), title: String(title), concepts };
   });
+  groups.push({area:"frontend",title:"Frontend Engineering",concepts:frontendConcepts.map((lesson)=>{
+    if(!studioFor(lesson.id)) throw new Error("Missing protected edition for " + lesson.id);
+    return {
+      id:lesson.id, name:lesson.title, title:lesson.title, prompt:lesson.interview, referenceText:lesson.why,
+      objective:lesson.objective, interview:"practical", prereqs:lesson.prerequisites, interactive:true,
+      diagram:lesson.diagram, route:conceptRoute(lesson.id), reference:null,
+    };
+  })});
   const concepts = groups.flatMap((group) => group.concepts);
   const byId = new Map(concepts.map((concept) => [concept.id, concept]));
   if (byId.size !== concepts.length)

@@ -29,7 +29,8 @@ async function openLesson(page, lesson, mobile) {
   page.on("request", (request) => {
     if (request.method() === "GET" && request.url().startsWith(base + "/api/learning")) paths.push(request.url().slice(base.length));
   });
-  await page.goto(base);
+  // The aggregate learning summary belongs to Study overview.
+  await page.goto(base + "/#dsa");
   await page.getByLabel("Username").fill("core-foundations-browser");
   await page.getByLabel("Password", { exact: true }).fill(password);
   const homeSummary = page.waitForResponse(base + "/api/learning");

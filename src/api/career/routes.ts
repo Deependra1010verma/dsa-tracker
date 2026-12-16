@@ -61,6 +61,8 @@ export function propose(
           ? (context as Settings["context"])
           : "focused";
 
+  const gap = ctx === "interview" && task.startsWith("defense/");
+  const targeted = gap || ctx === "projects" || ctx === "career";
   const base: Settings = {
     ...defaults,
     context: ctx,
@@ -104,18 +106,18 @@ export function propose(
       if (budget < 5 || blocks.length === 7) break;
       const minutes = Math.min(
         g.minutes,
-        ctx==="projects"?15:ctx==="career"?10:240,
+        gap ? 5 : ctx==="projects"?15:ctx==="career"?10:240,
         split && budget >= 10 && index === 0 && gaps.length > 1
           ? Math.ceil(budget / 2)
           : budget,
       );
       const settings = { ...base, minutes };
       const candidates = recommend({...input,career:s,scheduledDay:day}, settings, now, a.zone, existing, [
-        ...reserved, ...((ctx==="projects"||ctx==="career")&&task?[task]:[]),
+        ...reserved, ...(targeted&&task?[task]:[]),
       ]).cards;
       for (const c of candidates) if (reserved.has(c.key)) seen.add(c.target);
       const all = candidates.filter(
-        (c) => (!task || (ctx!=="projects"&&ctx!=="career") || task===c.key) && !reserved.has(c.key) && !seen.has(c.target),
+        (c) => (!task || !targeted || task===c.key) && !reserved.has(c.key) && !seen.has(c.target),
       );
       const chosen = fillPlan(all, minutes, ctx === "mixed");
       if (!chosen.length) continue;
@@ -132,6 +134,7 @@ export function propose(
         titles: chosen.map((c) => c.title),
         state: "planned",
       });
+      if (gap) return { blocks, windows: free, date };
       budget -= minutes;
       if (!split) break;
     }
@@ -695,7 +698,7 @@ export function careerRoutes(
             new Date(),
             s.availability.zone,
             [],
-            [...keys,...((b.settings.context==="projects"||b.settings.context==="career")?b.keys:[])],
+            [...keys,...((b.settings.context==="projects"||b.settings.context==="career"||b.settings.context==="interview")?b.keys:[])],
           ).cards;
           for (const c of candidates)
             if (keys.has(c.key)) targets.add(c.target);

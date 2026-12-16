@@ -102,8 +102,11 @@ try {
     p.setDefaultTimeout(7500);
     p.on("pageerror", (e) => errors.push(e.message));
   }
-  if (process.argv.includes("--systems-only")) {
-    for (const [page,subject,id] of [[first,"os","processes"],[second,"net","layers"]]) {
+  const springDesign = process.argv.includes("--spring-design-only");
+  const architecture = process.argv.includes("--architecture-only");
+  const frontend = process.argv.includes("--frontend-only");
+  if (frontend || architecture || springDesign || process.argv.includes("--systems-only")) {
+    for (const [page,subject,id] of (frontend ? [[first,"frontend","forms"],[second,"frontend","forms"]] : architecture ? [[first,"hld","requirements"],[second,"devops","git"]] : springDesign ? [[first,"spring","boot"],[second,"lld","requirements"]] : [[first,"os","processes"],[second,"net","layers"]])) {
       await open(page,"/#theory/"+subject);
       await button(page,"Trace lab").click();
       assert.equal(page.url(),base+"/#theory/"+subject+"/"+subject+":"+id+"/trace");
@@ -116,7 +119,26 @@ try {
       await button(page,"Visual overview").click();
       assert.equal(page.url(),base+"/#theory/"+subject+"/"+subject+":"+id);
     }
-    await checkSystemsPaths({first,second,base,button});
+    if (frontend) {
+      await first.goto(base+"/#theory");
+      await first.getByRole("link",{name:"Open Frontend Engineering",exact:true}).click();
+      await first.getByRole("heading",{name:"Semantic HTML and forms",exact:true}).waitFor();
+      await first.getByRole("link",{name:"Investigate the loan form",exact:true}).click();
+      await first.getByRole("heading",{name:"The second Enter key",exact:true}).waitFor();
+      await first.goto(base+"/#theory/curriculum");
+      await first.getByLabel("Curriculum subject").selectOption("frontend");
+      await first.getByText(/24 objectives found/).waitFor();
+      await first.getByRole("searchbox").fill("hydration");
+      await first.getByText("1 objective found",{exact:true}).waitFor();
+      await checkEveryConcept(first,base,button);
+    } else if (architecture) {
+      await checkDesignPaths({first,second,base,button});
+      await checkDevopsPaths({first,second,base,button});
+      await checkEveryConcept(first,base,button);
+    } else if (springDesign) {
+      await checkSpringPath({first,second,base,button});
+      await checkDesignPaths({first,second,base,button});
+    } else await checkSystemsPaths({first,second,base,button});
     assert.deepEqual(errors,[]);
   } else {
   const requests = [];

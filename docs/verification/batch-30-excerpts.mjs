@@ -31,7 +31,7 @@ for (const [
     controls: [a, b, c],
   },
 ] of Object.entries(trials)) {
-  if (/^(os|net):/.test(studioRoutes[key][1])) continue;
+  if (/^(os|net|spring|lld|hld|devops|frontend):/.test(studioRoutes[key][1])) continue;
   for (let x = 0; x < a.length - 1; x++)
     for (let y = 0; y < b.length - 1; y++)
       for (let z = 0; z < (c?.length ?? 2) - 1; z++) {

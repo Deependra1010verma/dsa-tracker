@@ -6,8 +6,8 @@ import { excerpt, simulate, trials } from "./model";
 import { stories } from "./stories";
 import "./trace.css";
 import { studioRoutes } from "../../api/theory/javaPilot";
-import type { Investigation } from "../../api/engineering/contract";
-const practice: Record<StudioRef, [Investigation, string, string]> = {
+import type { Lab } from "../../api/engineering/contract";
+const practice: Record<StudioRef, [Lab, string, string]> = {
   "flow.copies@1": [
     "patchwork",
     "Minimal repairs",
@@ -588,6 +588,613 @@ const practice: Record<StudioRef, [Investigation, string, string]> = {
     "Network boundaries",
     "What additional observation would distinguish edge rejection from application failure?",
   ],
+  "flow.springBoot@1": [
+    "wiring",
+    "Spring lifecycle",
+    "Why can a port open before a service is ready?",
+  ],
+  "flow.springDi@1": [
+    "wiring",
+    "Spring lifecycle",
+    "When does constructor injection fail before a request arrives?",
+  ],
+  "flow.springBeans@1": [
+    "wiring",
+    "Spring lifecycle",
+    "Why can two requests mutate the same prototype?",
+  ],
+  "flow.springAutoconfig@1": [
+    "wiring",
+    "Spring lifecycle",
+    "How would you distinguish a scan miss from conditional backoff?",
+  ],
+  "flow.springConfiguration@1": [
+    "wiring",
+    "Spring lifecycle",
+    "How do you diagnose a bad limit without printing credentials?",
+  ],
+  "flow.springProfiles@1": [
+    "wiring",
+    "Spring lifecycle",
+    "How would you support simultaneous profiles without ambiguous wiring?",
+  ],
+  "flow.springMvc@1": [
+    "boundary",
+    "REST boundaries",
+    "How can you prove a rejected request never entered the controller?",
+  ],
+  "flow.springValidation@1": [
+    "boundary",
+    "REST boundaries",
+    "Which evidence separates unreadable input from a failed constraint?",
+  ],
+  "flow.springErrors@1": [
+    "decode",
+    "Exception investigation",
+    "What can a client depend on when exception classes change?",
+  ],
+  "flow.springService@1": [
+    "ticket",
+    "Developer tickets",
+    "How would a second entry point reuse the same stock rule?",
+  ],
+  "flow.springTransactions@1": [
+    "rollback",
+    "Spring testing",
+    "Why might a failed call leave a committed row?",
+  ],
+  "flow.springPropagation@1": [
+    "rollback",
+    "Spring testing",
+    "What price does independent audit durability impose?",
+  ],
+  "flow.springRepositories@1": [
+    "fetching",
+    "Hibernate access",
+    "How can a derived query be valid while deployment fails?",
+  ],
+  "flow.springPagination@1": [
+    "report",
+    "Database performance",
+    "When does a unique tie breaker still repeat an item?",
+  ],
+  "flow.springSecurityBoundary@1": [
+    "access",
+    "Security review",
+    "Why is a buyer role insufficient to read a specific order?",
+  ],
+  "flow.springSecurityFilters@1": [
+    "access",
+    "Security review",
+    "How does chain order affect which policies actually run?",
+  ],
+  "flow.springCors@1": [
+    "boundary",
+    "REST boundaries",
+    "Does a browser error prove the write never happened?",
+  ],
+  "flow.springCsrf@1": [
+    "access",
+    "Security review",
+    "Why does a valid session fail to prove the user's intent?",
+  ],
+  "flow.springTesting@1": [
+    "testwork",
+    "Failing test triage",
+    "What would a passing controller unit test leave untested?",
+  ],
+  "flow.springIntegrationTests@1": [
+    "rollback",
+    "Spring testing",
+    "Why might a rolling-back test still leave rows?",
+  ],
+  "flow.springActuator@1": [
+    "dock",
+    "Container readiness",
+    "When would restarting every instance make the incident worse?",
+  ],
+  "flow.springMetrics@1": [
+    "signal",
+    "Latency investigation",
+    "How do you find a slow dependency without a series per customer?",
+  ],
+  "flow.springAsync@1": [
+    "progress",
+    "Concurrency and progress",
+    "When can submitting a task look successful despite a later failure?",
+  ],
+  "flow.springEvents@1": [
+    "delivery",
+    "Message consistency",
+    "Can an after-commit callback guarantee eventual delivery?",
+  ],
+  "flow.springCache@1": [
+    "freshness",
+    "Data freshness",
+    "Why can eviction after commit still leave an old price?",
+  ],
+  "flow.springResilience@1": [
+    "cascade",
+    "Dependency resilience",
+    "How do time and side effects jointly constrain retries?",
+  ],
+  "flow.springIdempotency@1": [
+    "replay",
+    "API reliability",
+    "What happens when the original response disappears?",
+  ],
+  "flow.springDeployment@1": [
+    "dock",
+    "Container readiness",
+    "How can a clean build still interrupt an in-flight request?",
+  ],
+  "flow.springSecurityTesting@1": [
+    "access",
+    "Security review",
+    "How can a correct denial status conceal a missing ownership check?",
+  ],
+  "flow.springSpringInterview@1": [
+    "checkout",
+    "Request to database",
+    "How would you defend a retry policy using evidence from a failed order?",
+  ],
+  "flow.lldRequirements@1": [
+    "ticket",
+    "Developer tickets",
+    "What exact promise does the last seat make before payment?",
+  ],
+  "flow.lldResponsibilities@1": [
+    "evolve",
+    "Contract evolution",
+    "Which module changes for a tax rule versus receipt layout?",
+  ],
+  "flow.lldValueObjects@1": [
+    "patchwork",
+    "Minimal repairs",
+    "When do equal amounts collapse in a set and when must orders stay distinct?",
+  ],
+  "flow.lldBoundaries@1": [
+    "tracework",
+    "Reading a service",
+    "What must an in-memory substitute promise about a stock claim?",
+  ],
+  "flow.lldUml@1": [
+    "tracework",
+    "Reading a service",
+    "Which relationship survives after the gate opens?",
+  ],
+  "flow.lldStrategy@1": [
+    "evolve",
+    "Contract evolution",
+    "When does a new payment method require a different contract?",
+  ],
+  "flow.lldFactory@1": [
+    "wiring",
+    "Spring lifecycle",
+    "Why can correct construction still leak one customer's state to another?",
+  ],
+  "flow.lldAdapter@1": [
+    "tracework",
+    "Reading a service",
+    "What must a payment adapter preserve besides a method signature?",
+  ],
+  "flow.lldDecorator@1": [
+    "cascade",
+    "Dependency resilience",
+    "How does moving a metric across retry change its meaning?",
+  ],
+  "flow.lldObserver@1": [
+    "relay",
+    "Reliable messaging",
+    "When should one failing observer prevent the next from running?",
+  ],
+  "flow.lldState@1": [
+    "ticket",
+    "Developer tickets",
+    "How do you prevent cancellation from refunding twice?",
+  ],
+  "flow.lldCommands@1": [
+    "replay",
+    "API reliability",
+    "What must undo reference after another user edits the same object?",
+  ],
+  "flow.lldRepository@1": [
+    "grain",
+    "SQL correctness and plans",
+    "Why must a count and a result page share the same visibility rule?",
+  ],
+  "flow.lldErrors@1": [
+    "decode",
+    "Exception investigation",
+    "How should a caller handle an unknown outcome differently from a rejection?",
+  ],
+  "flow.lldConcurrency@1": [
+    "counter",
+    "Java concurrency",
+    "Which operation must be atomic across all claimants?",
+  ],
+  "flow.lldTesting@1": [
+    "testwork",
+    "Failing test triage",
+    "How do you test the exact expiration boundary without sleeping?",
+  ],
+  "flow.lldReservation@1": [
+    "ticket",
+    "Developer tickets",
+    "How do you prevent one car from releasing another car's space?",
+  ],
+  "flow.lldScheduler@1": [
+    "progress",
+    "Concurrency and progress",
+    "How do you bound both running work and waiting work?",
+  ],
+  "flow.lldRefactoring@1": [
+    "evolve",
+    "Contract evolution",
+    "Which counterexample exposes a changed rounding contract?",
+  ],
+  "flow.lldLldInterview@1": [
+    "align",
+    "Team decisions",
+    "How would a second service instance change your design argument?",
+  ],
+  "flow.hldRequirements@1": [
+    "tail",
+    "API performance",
+    "How would you turn a promise of fast checkout into an enforceable target?",
+  ],
+  "flow.hldEstimation@1": [
+    "tail",
+    "API performance",
+    "Which assumption drives the peak fleet size?",
+  ],
+  "flow.hldApis@1": [
+    "evolve",
+    "Contract evolution",
+    "When can an additive response field break a deployed client?",
+  ],
+  "flow.hldOwnership@1": [
+    "delivery",
+    "Message consistency",
+    "Where should two services arbitrate the last unit?",
+  ],
+  "flow.hldBalancing@1": [
+    "tail",
+    "API performance",
+    "Why do equal connection counts produce unequal load?",
+  ],
+  "flow.hldScaling@1": [
+    "tail",
+    "API performance",
+    "Which tier limits a catalog sale after adding servers?",
+  ],
+  "flow.hldCache@1": [
+    "freshness",
+    "Data freshness",
+    "Which inputs determine whether a cached response is safe to reuse?",
+  ],
+  "flow.hldInvalidation@1": [
+    "freshness",
+    "Data freshness",
+    "When does an accurate cache become a convincing lie?",
+  ],
+  "flow.hldCdn@1": [
+    "freshness",
+    "Data freshness",
+    "Why does replacing a file at the origin leave old pixels on screen?",
+  ],
+  "flow.hldPartitioning@1": [
+    "tail",
+    "API performance",
+    "When does adding a shard leave the bottleneck untouched?",
+  ],
+  "flow.hldReplication@1": [
+    "freshness",
+    "Data freshness",
+    "Which read can honor a just-confirmed write?",
+  ],
+  "flow.hldMultiRegion@1": [
+    "canary",
+    "Release triage",
+    "What must move besides traffic during regional recovery?",
+  ],
+  "flow.hldQueues@1": [
+    "delivery",
+    "Message consistency",
+    "What does a lost acknowledgement repeat?",
+  ],
+  "flow.hldStreaming@1": [
+    "relay",
+    "Reliable messaging",
+    "Which crash interval replays a completed write?",
+  ],
+  "flow.hldOutbox@1": [
+    "relay",
+    "Reliable messaging",
+    "Can a committed sale survive a crash without losing its event?",
+  ],
+  "flow.hldSagas@1": [
+    "delivery",
+    "Message consistency",
+    "Who owns recovery after inventory commits but payment fails?",
+  ],
+  "flow.hldRateLimit@1": [
+    "surge",
+    "Service reliability",
+    "How can a rate limiter admit a sudden burst and still slow a sustained flood?",
+  ],
+  "flow.hldOverload@1": [
+    "cascade",
+    "Dependency resilience",
+    "Why does a retry policy make an overloaded dependency slower to recover?",
+  ],
+  "flow.hldReliability@1": [
+    "signal",
+    "Latency investigation",
+    "How much of the reliability budget did one incident consume?",
+  ],
+  "flow.hldObservability@1": [
+    "signal",
+    "Latency investigation",
+    "Is the slow request waiting for SQL or for a connection?",
+  ],
+  "flow.hldDisasterRecovery@1": [
+    "rollout",
+    "Release compatibility",
+    "Which promise fails when a restore is fast but the data is old?",
+  ],
+  "flow.hldFeed@1": [
+    "tail",
+    "API performance",
+    "Should an author with a million followers use the same fan-out path?",
+  ],
+  "flow.hldStorage@1": [
+    "access",
+    "Security review",
+    "Why can a completed upload remain unavailable for download?",
+  ],
+  "flow.hldNotifications@1": [
+    "relay",
+    "Reliable messaging",
+    "What can a receipt prove about email delivery?",
+  ],
+  "flow.hldHldInterview@1": [
+    "align",
+    "Team decisions",
+    "How would you defend a redirect policy during an origin outage?",
+  ],
+  "flow.devopsGit@1": [
+    "integrate",
+    "Git integration",
+    "How can a conflict-free merge fail before any test runs?",
+  ],
+  "flow.devopsBuild@1": [
+    "integrate",
+    "Git integration",
+    "Why might identical source produce different release bytes?",
+  ],
+  "flow.devopsCi@1": [
+    "testwork",
+    "Failing test triage",
+    "Which evidence must exist before the pipeline may promote?",
+  ],
+  "flow.devopsDeployment@1": [
+    "rollout",
+    "Release compatibility",
+    "How can the approved revision differ from what is running?",
+  ],
+  "flow.devopsContainers@1": [
+    "dock",
+    "Container readiness",
+    "Which file survives replacement of the container?",
+  ],
+  "flow.devopsImageSecurity@1": [
+    "reviewwork",
+    "Review a change",
+    "Why can a small final image still contain an outdated runtime?",
+  ],
+  "flow.devopsNetworking@1": [
+    "transport",
+    "Network boundaries",
+    "Why does a reachable gateway still produce a failed request?",
+  ],
+  "flow.devopsConfig@1": [
+    "wiring",
+    "Spring lifecycle",
+    "Why can two copies of the same image enforce different limits?",
+  ],
+  "flow.devopsIam@1": [
+    "access",
+    "Security review",
+    "Which exact operation does a workload identity permit?",
+  ],
+  "flow.devopsStorage@1": [
+    "rollout",
+    "Release compatibility",
+    "Why does a file-like name fail to guarantee file-system behavior?",
+  ],
+  "flow.devopsCompute@1": [
+    "tail",
+    "API performance",
+    "What does scale-to-zero cost the first burst?",
+  ],
+  "flow.devopsOrchestration@1": [
+    "dock",
+    "Container readiness",
+    "Where do requests go while the controller replaces a pod?",
+  ],
+  "flow.devopsProbes@1": [
+    "dock",
+    "Container readiness",
+    "Which failed check actually restarts a container?",
+  ],
+  "flow.devopsRelease@1": [
+    "canary",
+    "Release triage",
+    "Can a small canary hide a large regression?",
+  ],
+  "flow.devopsIac@1": [
+    "rollout",
+    "Release compatibility",
+    "When should a reviewed infrastructure plan be retired?",
+  ],
+  "flow.devopsObservability@1": [
+    "signal",
+    "Latency investigation",
+    "How can every health endpoint pass during an outage?",
+  ],
+  "flow.devopsIncident@1": [
+    "escalate",
+    "Incident leadership",
+    "When is a quiet alert insufficient to close an incident?",
+  ],
+  "flow.devopsBackup@1": [
+    "rollout",
+    "Release compatibility",
+    "How can a backup pass its checksum but fail to restore service?",
+  ],
+  "flow.devopsCost@1": [
+    "tail",
+    "API performance",
+    "Why did the bill grow after compute became cheaper?",
+  ],
+  "flow.devopsDevopsInterview@1": [
+    "canary",
+    "Release triage",
+    "Can a deployment be reversed without reversing history?",
+  ],
+  "flow.frontendForms@1": [
+    "client",
+    "Frontend engineering",
+    "Which path submits the loan when the borrower never uses a pointer?",
+  ],
+  "flow.frontendResponsive@1": [
+    "client",
+    "Frontend engineering",
+    "Why does a form overflow even after both columns use fractions?",
+  ],
+  "flow.frontendFocus@1": [
+    "client",
+    "Frontend engineering",
+    "Where does focus go when the dialog opens and closes?",
+  ],
+  "flow.frontendClosures@1": [
+    "patchwork",
+    "Minimal repairs",
+    "Which value does a callback see when it finally runs?",
+  ],
+  "flow.frontendEventLoop@1": [
+    "tail",
+    "API performance",
+    "Why can a zero-delay timer run after a long chain of callbacks?",
+  ],
+  "flow.frontendPromises@1": [
+    "testwork",
+    "Failing test triage",
+    "Can a rejected combined request prove that its sibling stopped?",
+  ],
+  "flow.frontendNarrowing@1": [
+    "tracework",
+    "Reading a service",
+    "Where does TypeScript learn that a network value is a number?",
+  ],
+  "flow.frontendUnions@1": [
+    "tracework",
+    "Reading a service",
+    "How do result types prevent a receipt from appearing on a failed save?",
+  ],
+  "flow.frontendRendering@1": [
+    "tail",
+    "API performance",
+    "Why does a geometry read make an innocent update expensive?",
+  ],
+  "flow.frontendHttpCache@1": [
+    "freshness",
+    "Data freshness",
+    "Why can an HTTP response reuse bytes after making a request?",
+  ],
+  "flow.frontendStorage@1": [
+    "client",
+    "Frontend engineering",
+    "Which draft survives a reload, and which may appear in another tab?",
+  ],
+  "flow.frontendState@1": [
+    "client",
+    "Frontend engineering",
+    "Why does clicking Add Two count only once?",
+  ],
+  "flow.frontendEffects@1": [
+    "runtime",
+    "JVM diagnostics",
+    "When does a room subscription stop listening to the old room?",
+  ],
+  "flow.frontendKeys@1": [
+    "client",
+    "Frontend engineering",
+    "Why does a note move to another item when a row is inserted?",
+  ],
+  "flow.frontendArchitecture@1": [
+    "client",
+    "Frontend engineering",
+    "Which source owns the filter after Back navigation?",
+  ],
+  "flow.frontendRaces@1": [
+    "client",
+    "Frontend engineering",
+    "Which response may update the screen after a newer query starts?",
+  ],
+  "flow.frontendNextRendering@1": [
+    "client",
+    "Frontend engineering",
+    "When is rendered HTML visible before an interactive control works?",
+  ],
+  "flow.frontendNextCache@1": [
+    "freshness",
+    "Data freshness",
+    "Why does a rerender still show the old catalog?",
+  ],
+  "flow.frontendNextRouting@1": [
+    "client",
+    "Frontend engineering",
+    "Which parts of the app can survive a link transition?",
+  ],
+  "flow.frontendPerformance@1": [
+    "tail",
+    "API performance",
+    "Why can a search feel frozen when its HTTP response is fast?",
+  ],
+  "flow.frontendSecurity@1": [
+    "access",
+    "Security review",
+    "How can a client display user text safely without trusting it?",
+  ],
+  "flow.frontendTesting@1": [
+    "testwork",
+    "Failing test triage",
+    "Which test would catch success shown before the server confirms a save?",
+  ],
+  "flow.frontendApiRecovery@1": [
+    "client",
+    "Frontend engineering",
+    "What should the retry preserve after an uncertain save?",
+  ],
+  "flow.frontendDebugging@1": [
+    "client",
+    "Frontend engineering",
+    "What observation distinguishes a stale reply from a lost update?",
+  ],
+};
+const designLens: Partial<Record<StudioRef, string>> = {
+  "flow.lldResponsibilities@1":
+    "Single responsibility · Change receipt layout without touching tax arithmetic. Which test should stay green?",
+  "flow.lldStrategy@1":
+    "Open/closed · Add a second instant payment policy without changing checkout. Would a delayed settlement still fit that extension point?",
+  "flow.lldBoundaries@1":
+    "Dependency inversion · Let checkout own the stock contract. Sketch an adapter swap that leaves the decision unchanged.",
+  "flow.lldRepository@1":
+    "Interface segregation · Give a listing client only a scoped read operation. Would this caller ever need delete or save?",
+  "flow.lldFactory@1":
+    "Liskov substitution · Replace a fresh-session factory with a caching one. Which identity or isolation promises would a client lose?",
 };
 export function TraceLab({
   edition,
@@ -598,6 +1205,8 @@ export function TraceLab({
 }) {
   const [choice, set] = useState([0, 0, 0]),
     [show, reveal] = useState(false);
+  const architecture = /^(hld|devops|frontend):/.test(studioRoutes[edition][1]);
+  const [baseline, pin] = useState<number[]>();
   const bridge = practice[edition];
   const { ask, controls, boundary } = trials[edition];
   return (
@@ -618,24 +1227,26 @@ export function TraceLab({
       <section className="trace-trial" aria-label="Experiment">
         <h2>{ask}</h2>
         <p>{boundary}</p>
-        {controls.map(([name, ...values], i) => (
-          <fieldset key={name}>
-            <legend>{name}</legend>
-            {values.map((s, k) => (
-              <button
-                type="button"
-                key={s}
-                aria-pressed={choice[i] === k}
-                onClick={() => {
-                  set(choice.map((v, j) => (i === j ? k : v)));
-                  reveal(false);
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </fieldset>
-        ))}
+        <div className={architecture ? "architecture-inputs" : undefined}>
+          {controls.map(([name, ...values], i) => (
+            <fieldset key={name}>
+              <legend>{name}</legend>
+              {values.map((s, k) => (
+                <button
+                  type="button"
+                  key={s}
+                  aria-pressed={choice[i] === k}
+                  onClick={() => {
+                    set(choice.map((v, j) => (i === j ? k : v)));
+                    reveal(false);
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+            </fieldset>
+          ))}
+        </div>
         <pre className="film-code">
           <code>{excerpt(edition, choice)}</code>
         </pre>
@@ -660,6 +1271,21 @@ export function TraceLab({
             </ol>
           )}
         </div>
+        {architecture && show && (
+          <button type="button" onClick={() => pin(choice)}>
+            Pin this run
+          </button>
+        )}
+        {baseline && (
+          <aside className="architecture-pin" aria-label="Pinned experiment">
+            <strong>Compare with the pinned run</strong>
+            <p>{excerpt(edition, baseline)}</p>
+            <p>{simulate(edition, baseline).join(" → ")}</p>
+            <button type="button" onClick={() => pin(undefined)}>
+              Clear comparison
+            </button>
+          </aside>
+        )}
         <button type="button" onClick={open}>
           Open independent check
         </button>
@@ -667,11 +1293,22 @@ export function TraceLab({
         <aside aria-label="Apply the idea">
           <h3>Explain it in an interview</h3>
           <p>{bridge[2]}</p>
+          {designLens[edition] && <p>{designLens[edition]}</p>}
           <p>
             <a href={"#engineering/" + bridge[0]}>{bridge[1]}</a> ·{" "}
             <a href="#career/assessments">Build an assessment</a> ·{" "}
             <a href={"#knowledge/" + studioRoutes[edition][1]}>Knowledge map</a>{" "}
             · <a href="#tutor">Study tutor</a>
+            {/^(spring|lld|hld|devops|frontend):/.test(
+              studioRoutes[edition][1],
+            ) && (
+              <>
+                {" · "}
+                <a href="#career/projects">Apply in Project Studio</a>
+                {" · "}
+                <a href="#career/interviews">Interview Lab</a>
+              </>
+            )}
           </p>
         </aside>
       </section>

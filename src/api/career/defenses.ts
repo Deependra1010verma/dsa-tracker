@@ -245,4 +245,154 @@ export const cases: Record<string, Case> = {
     repair:
       "Rehearse the competing priority, a decision criterion, your own action and what you would do if the evidence changed.",
   },
+  "spring:transactions": {
+    "area": "Spring \u00b7 transaction boundaries",
+    "stem": "A proxied Spring bean has a nontransactional import method calling its own annotated save method. Each row needs a distinct transaction, even inside an outer transaction. Choose a boundary.",
+    "hint": "Draw the caller and interceptor for one row.",
+    "repair": "Sketch two rows, one failed commit and the outer rollback.",
+    "miss": 1,
+    "branches": [
+      [
+        "Call a separate proxied bean with REQUIRES_NEW",
+        "The interceptor suspends any existing transaction for each call.",
+        "What if every worker holds an outer connection and the pool is full?",
+        "Count available leases.",
+        "Workers can starve waiting for inner connections. Remove the outer scope if possible or budget spare capacity and bound concurrency."
+      ],
+      [
+        "Keep the self-call and add REQUIRES_NEW",
+        "The direct call bypasses the proxy, so the propagation rule never runs.",
+        "Why did a transactional test still roll back both rows?",
+        "Inspect the test boundary.",
+        "Both joined the test transaction. Test through the proxy without the test wrapper and verify committed rows from a fresh transaction."
+      ],
+      [
+        "Execute each row with a REQUIRES_NEW TransactionTemplate",
+        "An explicit template creates the boundary even without proxied self-invocation.",
+        "The callback catches an invalid row after its first insert. How do you prevent partial commit?",
+        "Check how the callback exits.",
+        "Mark rollback-only or propagate a runtime exception and handle it outside the template. Verify no partial row remains."
+      ]
+    ]
+  },
+  "lld:reservation": {
+    "area": "Low-level design \u00b7 reservations",
+    "stem": "Two callers race to hold the same seat in one process. A hold must have exactly one owner. Choose a design and trace both callers.",
+    "hint": "Find the instant ownership changes.",
+    "repair": "Draw the hold, expiry and release transitions with ownership checks.",
+    "miss": 1,
+    "branches": [
+      [
+        "Serialize commands through one seat actor",
+        "A single mailbox orders transitions if handlers finish the state change before yielding.",
+        "A delayed release arrives after a new hold. What must the command carry?",
+        "Seat identity can outlive a hold.",
+        "Compare a unique hold token with the current token before release. Ignore a stale release."
+      ],
+      [
+        "Read availability then set the owner in separate synchronized methods",
+        "Both reads can observe free before either write.",
+        "Can a volatile owner alone fix that trace?",
+        "Separate visibility and atomicity.",
+        "Visibility cannot combine two calls. Check and install the hold under one lock."
+      ],
+      [
+        "Use compare-and-set from free to an immutable hold",
+        "Only one transition from the same free state succeeds.",
+        "Two adjacent seats must now be acquired together. What changes?",
+        "Consider an observer between two updates.",
+        "Use one aggregate state transition or lock both seats in stable order before checking and updating either."
+      ]
+    ]
+  },
+  "os:deadlock": {
+    "area": "Operating systems \u00b7 deadlock",
+    "stem": "Two workers need both mutexes A and B. One takes A first, the other takes B first. Prevent circular wait and explain why.",
+    "hint": "Draw a wait-for cycle.",
+    "repair": "Trace the two acquisitions, cancellation path and release order.",
+    "miss": 1,
+    "branches": [
+      [
+        "Require ascending lock IDs everywhere",
+        "Every wait edge between held and requested locks increases in rank.",
+        "What if two resources have equal ranks?",
+        "Check the tie rule.",
+        "Use a stable unique tie-breaker shared by all callers. A local argument order can restore the cycle."
+      ],
+      [
+        "Sleep briefly before taking the second lock",
+        "Timing changes do not rule out both workers holding their first lock.",
+        "Would priority scheduling remove the cycle?",
+        "Can the highest priority worker run while blocked?",
+        "Neither blocked worker can release its lock simply by gaining priority. Break circular wait with a global order."
+      ],
+      [
+        "Use try-lock for the second and release the first on failure",
+        "No worker blocks while retaining its first lock waiting for the second.",
+        "Both workers retry in sync forever. Name the failure and a mitigation.",
+        "They are running but not finishing.",
+        "This is livelock. Jitter can help but gives no hard guarantee. A fair coordinator can serialize acquisition."
+      ]
+    ]
+  },
+  "frontend:races": {
+    "area": "Frontend \u00b7 stale replies",
+    "stem": "Search A starts before B but returns last. Only the latest request may update results. Choose a render policy and trace the two completions.",
+    "hint": "Compare request identity at publication time.",
+    "repair": "Rehearse A, B, A with a late error from the first request.",
+    "miss": 1,
+    "branches": [
+      [
+        "Check a monotonically increasing request ID before committing",
+        "Only the current generation publishes.",
+        "An older rejection clears the spinner in finally. How do you repair it?",
+        "Inspect every state write.",
+        "Guard error and loading changes by generation too, including cleanup in finally."
+      ],
+      [
+        "Commit every successful reply",
+        "A late success can replace the newer results.",
+        "Would comparing the query text suffice for A, B, A?",
+        "The two identical strings may have different results.",
+        "The first A can overwrite the last A. Track distinct request generations."
+      ],
+      [
+        "Invalidate the previous request with a per-request flag checked before publishing",
+        "Each new request disables its predecessor before launching.",
+        "The component unmounts without another search. What changes?",
+        "Identify the final cleanup owner.",
+        "Invalidate on unmount too. Abort pending work where supported and still check validity after awaits."
+      ]
+    ]
+  },
+  "devops:build": {
+    "area": "DevOps \u00b7 release provenance",
+    "stem": "Production must run the exact artifact tested in staging. Select a promotion strategy and identify the verification point.",
+    "hint": "Separate source revision from artifact identity.",
+    "repair": "Trace a release and rollback with artifact and configuration identities.",
+    "miss": 1,
+    "branches": [
+      [
+        "Promote a verified content digest",
+        "A digest identifies bytes independently of mutable names.",
+        "The registry deletes the previous digest. Can you still roll back?",
+        "Identity does not imply availability.",
+        "Retain the previous artifact under a retention policy, verify retrieval and test rollback before promotion."
+      ],
+      [
+        "Rebuild the same branch for production",
+        "The branch can move and build inputs may drift.",
+        "Does pinning only the commit guarantee identical output?",
+        "Consider dependencies and timestamps.",
+        "Toolchain, dependencies and timestamps can differ. Verify the resulting digest against the tested artifact or promote those bytes directly."
+      ],
+      [
+        "Copy the tested archive and verify its checksum against a trusted release record",
+        "Matching a trusted digest checks artifact continuity.",
+        "The archive and checksum are replaced together. Which trust boundary matters?",
+        "Locate the trusted comparison value.",
+        "Verify a signed release manifest with an independently trusted key and check the archive against that manifest."
+      ]
+    ]
+  },
 };

@@ -27,13 +27,18 @@ export function applyDefense(s: State, e: Event) {
   if (op === "start") {
     const { minutes, guided } = d;
     const external = d.external === true;
+    const project = d.project;
+    if (project !== undefined)
+      requireValid(!external && typeof project === "string" &&
+        s.items.some(i => i.kind === "project" && i.id === project && !i.archived),
+        "Choose an active private project.");
     requireValid(
       exact(
         "edition",
         "key",
         "minutes",
         "guided",
-        ...(external ? ["external"] : []),
+        ...(external ? ["external"] : ["project"]),
       ) &&
         d.edition === 1 &&
         typeof key === "string" &&
@@ -56,7 +61,7 @@ export function applyDefense(s: State, e: Event) {
         Guidance: guided ? "Guided" : "Independent",
         Minutes: String(minutes),
       },
-      project: "",
+      project: project ?? "",
       ids: [key],
       start: at,
       end: minutes

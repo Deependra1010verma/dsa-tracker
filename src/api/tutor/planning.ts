@@ -34,10 +34,15 @@ const drills: Record<string, string[]> = {
   lld: ["lld:requirements", "lld:case-lending"],
   hld: ["hld:queues", "hld:case-export"],
   devops: ["devops:release", "devops:containers"],
+  frontend: ["frontend:api-recovery", "frontend:races", "frontend:forms"],
   theory: ["db:transactions", "net:http", "os:threads"],
 };
 // A review link is a question to test, never a grade or a prerequisite lock.
 export const bridges: Record<string, [string, string]> = {
+  frontend: [
+    "spring:idempotency",
+    "If a save reply disappears, what evidence tells you whether the original command committed?",
+  ],
   oop: [
     "java:reference-copy",
     "If a constructor keeps a caller’s list, can a later change break the object's invariant?",

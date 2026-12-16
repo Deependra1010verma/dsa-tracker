@@ -1,5 +1,6 @@
 // Run with --import ./tests/fixtures/test-environment.mjs --import tsx after building.
 import assert from "node:assert/strict";
+import { newProfile, newSpec } from "../src/api/career/studio.ts";
 import { cases } from "../src/api/career/defenses.ts";
 import {rm} from "node:fs/promises";
 import {base,browser,dir,errors,launch,enter,click,visible,audit,read,scan,start,stop,width} from "./fixtures/interview-browser.mjs";
@@ -8,12 +9,30 @@ try {
   let p = await launch();
   assert.equal((await p.request.get(base + "/api/career")).status(), 401);
   await enter(p);
+  const project = crypto.randomUUID();
+  async function seed(action, data) {
+    const expected = (await read(p, "career")).revision;
+    const result = await p.request.post(base + "/api/career", {
+      headers: { origin: base },
+      data: { id: crypto.randomUUID(), expected, action, data },
+    });
+    assert.equal(result.status(), 200, await result.text());
+  }
+  await seed("availability", {
+    zone:"UTC", minutes:30, light:10, blackouts:[],
+    rules:Array.from({length:7}, (_,day)=>({day, kind:"Study", start:"08:00", end:"09:00"})),
+  });
+  await seed("studio", {op:"create", project, value:{...newProfile(), name:"Synthetic ledger"},
+    seeds:[{id:crypto.randomUUID(),spec:{...newSpec(),name:"Review",objective:"Test",criterion:"Compare"}}]});
+  await p.reload();
   await scan(p);
   const label = (name) => p.getByLabel(name, { exact: true });
   const button = (name) => p.getByRole("button", { name, exact: true });
   const java = cases["java:atomicity"],
     branch = java.branches[0];
+  await label("Private project for this decision").waitFor();
   await audit(p, "setup");
+  await label("Private project for this decision").selectOption(project);
   await button("Start decision round").focus();
   await p.keyboard.press("Enter");
   await visible(p, java.stem);
@@ -35,6 +54,8 @@ try {
   await click(p, "Lock first response");
   await visible(p, branch[2]);
   const active = (await read(p, "career")).rounds[0];
+  assert.equal(active.project, project);
+  await p.getByText(/Which project component would change/).waitFor();
   assert.ok(!active.decision.alternatives && !active.decision.comparison);
   assert.equal(active.answers["java:atomicity"].assisted, false);
   await label("My response to the change").fill(
@@ -71,7 +92,8 @@ try {
   console.log(
     "Unaided response, draft reload, lost reply and identical retry passed",
   );
-  await click(p, "Round setup");
+  await p.getByText("Continue with another area").click();
+  assert.equal(await label("Private project for this decision").inputValue(), project);
   await label("Decision case").selectOption("db:conditional-update");
   await label("Decision minutes").selectOption("15");
   await label("Guided decision practice").check();
@@ -131,6 +153,16 @@ try {
       saved.decision.debrief.pending,
   );
   await scan(p);
+  await p.getByRole("link", { name: "Plan five minutes for this gap" }).click();
+  assert.equal(await label("Interview gap").inputValue(), "defense/"+saved.id);
+  await click(p, "Generate week");
+  await click(p, "Confirm proposed blocks");
+  await p.getByText("Return to interview debrief").waitFor();
+  const blocks = (await read(p, "career")).blocks;
+  assert.deepEqual(blocks.map(b=>[b.minutes,b.keys]), [[5,["defense/"+saved.id]]]);
+  await audit(p,"gap");
+  await p.getByText("Return to interview debrief").click();
+  await visible(p, "Decision misses a constraint");
   await p.getByRole("link", { name: "Concept evidence" }).click();
   await click(p, "Rehearse the changed constraint");
   await visible(p, "Decision debrief");
@@ -144,6 +176,11 @@ try {
   await visible(p, "Rehearse again · SQL & transactions");
   await click(p, "Open activity only");
   await visible(p, "Decision debrief");
+  const reviewContext = await browser.browser().newContext();
+  const reviewer = await reviewContext.newPage();
+  reviewer.setDefaultTimeout(12000);
+  await enter(reviewer);
+  await reviewer.getByLabel("My revised explanation").fill("Compare this peer draft.");
   await label("My revised explanation").fill(
     "Use a guarded update and check affected rows.",
   );
@@ -160,6 +197,11 @@ try {
     (await read(p, "career")).rounds.at(-1).decision.debrief.pending,
     false,
   );
+  await click(reviewer, "Save reflection");
+  await click(reviewer, "Discard request and compare saved state");
+  await visible(reviewer, "Reflection · Use a guarded update and check affected rows.");
+  await reviewer.getByText(/Compare this peer draft/).first().waitFor();
+  await reviewContext.close();
   await click(p, "Round setup");
   await visible(p, "Start decision round");
   await click(p, "Start decision round");
@@ -167,6 +209,32 @@ try {
   assert.ok(
     (await read(p, "career")).rounds.at(-1).prior.includes("java:atomicity"),
   );
+  await p.getByRole("link",{name:"Assessment sessions",exact:true}).click();
+  const section = p.locator(".mock-desk select").filter({has:p.locator("option", {hasText:"Choose an exercise"})});
+  for (const key of ["frontend:races","behavior:conflict"]) {
+    await section.selectOption("decision/"+key);
+    await label("Decision project").selectOption(project);
+    await click(p,"Add section");
+  }
+  await click(p,"Start session");
+  for (const key of ["frontend:races","behavior:conflict"]) {
+    await click(p,"Launch next section");
+    await p.getByRole("link",{name:"Open section",exact:true}).click();
+    await visible(p,cases[key].stem);
+    await p.getByRole("radio").first().check();
+    await label("My reasoning").fill("Trace the disputed boundary.");
+    await click(p,"Lock first response");
+    await visible(p,cases[key].branches[0][2]);
+    await label("My response to the change").fill("Show the contrary evidence.");
+    await click(p,"Lock follow-up");
+    await click(p,"Finish and reveal debrief");
+    await visible(p,"Decision debrief");
+    await p.getByRole("link",{name:"Session budget"}).click();
+  }
+  await p.getByRole("link",{name:"Review source",exact:true}).nth(1).waitFor();
+  const summary = (await read(p,"career")).mocks.at(-1);
+  assert.ok(summary.sections.every(x=>x.project===project && x.completed && x.round));
+  await audit(p,"mixed");
   assert.deepEqual(errors, []);
   console.log(width, "passed", browser.browser().version());
 } catch (e) {

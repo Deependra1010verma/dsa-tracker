@@ -112,7 +112,7 @@ async function read(p, path) {
 const visible = (p, s) => p.getByText(s, { exact: true }).first().waitFor();
 async function scan(p) {
   const data = JSON.stringify(await read(p, "discovery"));
-  assert.equal(bank.size, 223);
+  assert.equal(bank.size, 247);
   for (const q of bank.values())
     assert.ok(!data.includes(q.referenceText), q.id);
   for (const [id, c] of Object.entries(cases))

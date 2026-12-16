@@ -240,7 +240,8 @@ int main(){
  }
  emit(best);
  V sites{1,2,8,12,17};best=0;
- for(int i:sites)for(int j:sites)for(int k:sites)best=max(best,min(j-i,k-j));emit(best);
+ for(int i:sites)for(int j:sites)for(int k:sites)best=max(best,min(j-i,k-j));
+ emit(best);
  sum=0;for(int x:{1,2,2,2,5,9})sum+=x>=2&&x<=5;emit(sum);
  auto dist=paths(6,{{0,1,1},{0,2,1},{1,3,1},{3,4,1},{2,5,1}},true);
  best=0;for(auto row:dist)best=max(best,*max_element(row.begin(),row.end()));emit(best);
@@ -274,7 +275,8 @@ int main(){
  emit(sum);
  emit(paths(4,{{0,1,8},{0,2,2},{2,1,1},{1,3,3},{2,3,9}},false)[0][3]);
  vector<Edge> flights{{0,1,1},{1,2,1},{0,2,6},{2,3,1},{1,3,9}};best=999;
- for(auto x:flights)for(auto y:flights)if(!x[0]&&x[1]==y[0]&&y[1]==3)best=min(best,x[2]+y[2]);emit(best);
+ for(auto x:flights)for(auto y:flights)if(!x[0]&&x[1]==y[0]&&y[1]==3)best=min(best,x[2]+y[2]);
+ emit(best);
  emit(paths(4,{{0,1,4},{1,3,4},{0,2,1},{2,3,6},{1,2,3}},true,true)[0][3]);
  best=999;for(int triples=0;triples<=2;triples++)best=min(best,4*triples+2*(8-3*triples));emit(best);
  emit(sales({1,2,3,0,2},0,false,false));

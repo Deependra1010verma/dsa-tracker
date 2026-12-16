@@ -75,7 +75,7 @@ export function interviewRoutes(useMemory: () => boolean) {
         return;
       }
       const saved = await InterviewModel.findOneAndUpdate({ _id: id, revision: current.revision },
-        { $set: { revision: next.revision, writes: next.writes, completion: next.completion } }, { new: true }).lean();
+        { $set: { revision: next.revision, writes: next.writes, completion: next.completion } }, { returnDocument: "after" }).lean();
       if (saved) { res.json({ interview: viewInterview(saved, new Date()) }); return; }
       // Retry the read to distinguish a confirmed duplicate from a stale competing write.
     }

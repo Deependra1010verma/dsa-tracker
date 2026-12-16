@@ -1,3 +1,21 @@
+import {
+  changeCache,
+  coldCache,
+  estimateLinks,
+  routeTraffic,
+  takeToken,
+  resolveLink,
+} from "../design/models";
+import {
+  buildLayers,
+  containerStep,
+  newContainer,
+  orderInContainer,
+  runPipeline,
+  usageCost,
+  reconcilePods,
+  traceRelease,
+} from "../devops/models";
 import { tcpAck } from "../systems/models";
 import type { StudioRef } from "../../api/theory/javaPilot";
 type Control = [string, ...string[]];
@@ -1071,9 +1089,2086 @@ export const trials: Record<StudioRef, Setup> = {
     boundary:
       "Simulation · Fresh isolated navigation with no fallback. Hiding phase records also hides the final response. Use only displayed evidence.",
   },
+  "flow.springBoot@1": {
+    ask: "Can the catalog serve its first request?",
+    boundary:
+      "Simulation · Normal Boot startup with one synchronous loader. Observe immediately after successful refresh starts the runner.",
+    controls: [
+      ["Loader", "Running", "Finished"],
+      ["Router", "Port check", "Readiness check"],
+    ],
+  },
+  "flow.springDi@1": {
+    ask: "Which gateway reaches checkout?",
+    boundary:
+      "Simulation · Single parameter g. Distinct bean names, no primary or priority. Only card has the card qualifier.",
+    controls: [
+      ["Adapters", "Bank only", "Bank and card"],
+      ["Parameter", "Plain", "Card qualifier"],
+    ],
+  },
+  "flow.springBeans@1": {
+    ask: "Do two calls share a buffer?",
+    boundary:
+      "Simulation · Unproxied bean in one context. Field resolved once or provider queried per call.",
+    controls: [
+      ["Scope", "Singleton", "Prototype"],
+      ["Access", "Field", "Provider"],
+    ],
+  },
+  "flow.springAutoconfig@1": {
+    ask: "Who supplies the exporter?",
+    boundary:
+      "Simulation · Independent custom exporter. Default requires SDK and absence of any Exporter after user registration.",
+    controls: [
+      ["Custom", "Outside scan", "Registered"],
+      ["SDK", "Absent", "Present"],
+    ],
+  },
+  "flow.springConfiguration@1": {
+    ask: "Will binding produce a usable limit?",
+    boundary:
+      "Simulation · Packaged limit 8. CLI enabled. Validated integer minimum 1. No other sources.",
+    controls: [
+      ["CLI", "Absent", "Present"],
+      ["Candidate", "2", "0"],
+    ],
+  },
+  "flow.springProfiles@1": {
+    ask: "Can dispatch resolve one sink?",
+    boundary:
+      "Simulation · File requires local, queue requires prod. No primary or other candidates.",
+    controls: [
+      ["Local", "Off", "On"],
+      ["Prod", "Inactive", "Active"],
+    ],
+  },
+  "flow.springMvc@1": {
+    ask: "How far does a create request get?",
+    boundary:
+      "Simulation · Mapped POST consumes JSON only. Default MVC handling, valid credentials and no business failure.",
+    controls: [
+      ["Content type", "JSON", "Plain text"],
+      ["Body", "Valid JSON", "Broken JSON"],
+    ],
+  },
+  "flow.springValidation@1": {
+    ask: "Does the handler run?",
+    boundary:
+      "Simulation · Standard MVC body conversion, no BindingResult. Quantity zero if readable. Only body validation can reject zero here.",
+    controls: [
+      ["Payload", "Readable", "Malformed"],
+      ["Validation", "Disabled", "Enabled"],
+    ],
+  },
+  "flow.springErrors@1": {
+    ask: "Who translates the failure?",
+    boundary:
+      "Simulation · Configured MVC advice handles SoldOut as 409 and unknown errors as safe 500. Earlier filter owns its own errors.",
+    controls: [
+      ["Origin", "MVC", "Filter"],
+      ["Failure", "SoldOut", "Unexpected"],
+    ],
+  },
+  "flow.springService@1": {
+    ask: "Can an invalid import reach storage?",
+    boundary:
+      "Simulation · Zero units. Controller always validates web input. Import calls service directly. Observe attempted writes.",
+    controls: [
+      ["Caller", "Web", "Import"],
+      ["Rule", "Web only", "Also service"],
+    ],
+  },
+  "flow.springTransactions@1": {
+    ask: "Will the inserted row survive?",
+    boundary:
+      "Simulation · One successful JDBC insert, no outer transaction, auto-commit outside advice. Escaping exception and default rollback rules.",
+    controls: [
+      ["Call", "Proxy", "Self"],
+      ["Exception", "Runtime", "Checked"],
+    ],
+  },
+  "flow.springPropagation@1": {
+    ask: "Which rows survive?",
+    boundary:
+      "Simulation · Outer order and successful proxied audit use separate tables. Enough connections. Outer failure forces rollback.",
+    controls: [
+      ["Audit", "REQUIRED", "REQUIRES_NEW"],
+      ["Outer", "Commit", "Rollback"],
+    ],
+  },
+  "flow.springRepositories@1": {
+    ask: "Where does the new finder fail?",
+    boundary:
+      "Simulation · Eager derived query, entity property region. Schema validation disabled. Region column needed by valid query.",
+    controls: [
+      ["Finder", "Region", "Regoin typo"],
+      ["Column", "Present", "Missing"],
+    ],
+  },
+  "flow.springPagination@1": {
+    ask: "What is on page two?",
+    boundary:
+      "Simulation · Descending IDs 8,7,6,5. Page size two, fresh read. Cursor is strictly below 7.",
+    controls: [
+      ["Paging", "Offset", "Cursor"],
+      ["Change", "None", "Insert 9"],
+    ],
+  },
+  "flow.springSecurityBoundary@1": {
+    ask: "What can the caller learn?",
+    boundary:
+      "Simulation · Protected read, buyer role if signed in. Conceal foreign orders. No anonymous access.",
+    controls: [
+      ["Identity", "Anonymous", "Buyer A"],
+      ["Order", "Owned by A", "Owned by B"],
+    ],
+  },
+  "flow.springSecurityFilters@1": {
+    ask: "Which configured chain applies?",
+    boundary:
+      "Simulation · First matching chain. Fallback denies all. Specific matcher is API only or includes reports.",
+    controls: [
+      ["Matcher", "API only", "API plus reports"],
+      ["Path", "Orders API", "Reports"],
+    ],
+  },
+  "flow.springCors@1": {
+    ask: "Does the actual request leave the browser?",
+    boundary:
+      "Simulation · Cross-origin fetch. No preflight cache. Policy controls CORS headers only. Exclude other blockers.",
+    controls: [
+      ["Request", "Simple", "Custom header"],
+      ["Origin", "Allowed", "Denied"],
+    ],
+  },
+  "flow.springCsrf@1": {
+    ask: "Does the CSRF gate pass?",
+    boundary:
+      "Simulation · Default protected POST, safe GET. Valid session and no other checks modeled.",
+    controls: [
+      ["Method", "GET", "POST"],
+      ["Token", "Missing", "Matches"],
+    ],
+  },
+  "flow.springTesting@1": {
+    ask: "How many service calls occur?",
+    boundary:
+      "Simulation · Controller delegates unconditionally. MVC applies @Valid minimum one. Direct calls have no interceptors.",
+    controls: [
+      ["Path", "Direct", "MVC"],
+      ["Quantity", "Zero", "One"],
+    ],
+  },
+  "flow.springIntegrationTests@1": {
+    ask: "What survives test rollback?",
+    boundary:
+      "Simulation · One isolated write. Direct REQUIRED joins test. HTTP worker commits independently. Cleanup after rollback removes fixture rows.",
+    controls: [
+      ["Execution", "Direct", "HTTP worker"],
+      ["Cleanup", "None", "Explicit"],
+    ],
+  },
+  "flow.springActuator@1": {
+    ask: "Should the orchestrator restart this pod?",
+    boundary:
+      "Simulation · Thresholds crossed. Readiness needs local progress and DB. Liveness uses local progress only.",
+    controls: [
+      ["Process", "Healthy", "Stuck"],
+      ["DB", "Reachable", "Down"],
+    ],
+  },
+  "flow.springMetrics@1": {
+    ask: "How many nonempty label combinations exist?",
+    boundary:
+      "Simulation · Ten distinct orders per outcome, disjoint IDs. One route template. Count label sets before histogram buckets.",
+    controls: [
+      ["Tag", "Template", "Raw ID"],
+      ["Outcomes", "One", "Two"],
+    ],
+  },
+  "flow.springAsync@1": {
+    ask: "Where is failure observed?",
+    boundary:
+      "Simulation · External proxy with abort policy. Accepted task fails later. No other observers.",
+    controls: [
+      ["Pool", "Accept", "Reject"],
+      ["Caller", "Ignores future", "Joins future"],
+    ],
+  },
+  "flow.springEvents@1": {
+    ask: "Will an unsent intent survive a crash?",
+    boundary:
+      "Simulation · Failure immediately after transaction completion before any callback. Only outbox has recovery polling.",
+    controls: [
+      ["Delivery", "Callback", "Outbox"],
+      ["Finish", "Commit", "Rollback"],
+    ],
+  },
+  "flow.springCache@1": {
+    ask: "What will the next reader see?",
+    boundary:
+      "Simulation · Store now 12. Evicted cache retains version floor 2 for guarded puts. Miss reads store.",
+    controls: [
+      ["Fill", "Old 10 v1", "New 12 v2"],
+      ["Policy", "Blind", "Atomic guard"],
+    ],
+  },
+  "flow.springResilience@1": {
+    ask: "Is another attempt eligible?",
+    boundary:
+      "Simulation · 500 ms total. Reserve 50 for reply. Delay 40 and attempt 120. Ambiguous writes require replay protection.",
+    controls: [
+      ["Elapsed", "200 ms", "320 ms"],
+      ["Write", "Protected", "Unprotected"],
+    ],
+  },
+  "flow.springIdempotency@1": {
+    ask: "Can the retry create an order?",
+    boundary:
+      "Simulation · Existing committed K for buyer A only. Equal payload means equal fingerprint. Fresh claims succeed.",
+    controls: [
+      ["Caller", "Buyer A", "Buyer B"],
+      ["Payload", "Same", "Changed"],
+    ],
+  },
+  "flow.springDeployment@1": {
+    ask: "Can a twelve-second export finish?",
+    boundary:
+      "Simulation · Single shutdown phase, constant remaining work, immediate drain, no extra overhead. Use the earlier limit.",
+    controls: [
+      ["Phase", "10 s", "20 s"],
+      ["Platform", "8 s", "30 s"],
+    ],
+  },
+  "flow.springSecurityTesting@1": {
+    ask: "Which denial did this regression exercise?",
+    boundary:
+      "Simulation · Authenticated POST, valid body, token filter before owner check. Explicit 403 for foreign access.",
+    controls: [
+      ["Token", "Missing", "Valid"],
+      ["Order", "Own", "Foreign"],
+    ],
+  },
+  "flow.springSpringInterview@1": {
+    ask: "Which conclusion does the incident support?",
+    boundary:
+      "Simulation · Atomic order and receipt, one attempt. Primary evidence or statement log only. Delivery can fail independently.",
+    controls: [
+      ["Evidence", "Insert log", "Committed receipt"],
+      ["Reply", "Timed out", "Encoding failed"],
+    ],
+  },
+  "flow.lldRequirements@1": {
+    ask: "May B claim the last seat?",
+    boundary:
+      "Simulation · A holds until time 10 unless confirmed earlier. Single atomic decision. Confirmed bookings stay sold.",
+    controls: [
+      ["State", "Held", "Confirmed"],
+      ["Time", "9", "10"],
+    ],
+  },
+  "flow.lldResponsibilities@1": {
+    ask: "Does a reprint match the original 105?",
+    boundary:
+      "Simulation · Base 100, original tax 5. Reprint reads a snapshot or recalculates.",
+    controls: [
+      ["Source", "Snapshot", "Live policy"],
+      ["Current tax", "5", "8"],
+    ],
+  },
+  "flow.lldValueObjects@1": {
+    ask: "How many distinct keys remain?",
+    boundary:
+      "Simulation · Two orders with different IDs and 100 cents each. Immutable Money record or stable order ID.",
+    controls: [
+      ["Key", "Money", "Order ID"],
+      ["Currency", "Both USD", "USD and EUR"],
+    ],
+  },
+  "flow.lldBoundaries@1": {
+    ask: "Does this substitute preserve the capacity contract?",
+    boundary:
+      "Simulation · One unit. Sequential claims without replenishment. Fake that always grants versus guarded decrement.",
+    controls: [
+      ["Adapter", "Always grant", "Guarded"],
+      ["Claims", "One", "Two"],
+    ],
+  },
+  "flow.lldUml@1": {
+    ask: "What link remains after inspection?",
+    boundary:
+      "Simulation · Gate starts empty. Retaining gate records every inspection including denials. Ticket lives independently.",
+    controls: [
+      ["Storage", "Parameter only", "Keep field"],
+      ["Ticket", "Active", "Expired"],
+    ],
+  },
+  "flow.lldStrategy@1": {
+    ask: "Can checkout release goods?",
+    boundary:
+      "Simulation · This shop ships only after settled payment. Legacy policy treats acceptance as payment. Honest policy distinguishes pending.",
+    controls: [
+      ["Policy", "Legacy", "Explicit"],
+      ["Result", "Settled", "Submitted only"],
+    ],
+  },
+  "flow.lldFactory@1": {
+    ask: "Whose token does B send?",
+    boundary:
+      "Simulation · One region, A calls before B. Bound client retains first token. Stateless client receives token per call.",
+    controls: [
+      ["Lifetime", "Reuse", "Fresh"],
+      ["Credentials", "Captured", "Per call"],
+    ],
+  },
+  "flow.lldAdapter@1": {
+    ask: "What amount does the legacy gateway receive?",
+    boundary:
+      "Simulation · USD cents to decimal dollars. Compare exact scaling with truncating Java integer division.",
+    controls: [
+      ["Conversion", "Scale two", "Divide integers"],
+      ["Cents", "1200", "1250"],
+    ],
+  },
+  "flow.lldDecorator@1": {
+    ask: "How many invocations reach the meter?",
+    boundary:
+      "Simulation · One logical send, at most one safe retry, second attempt succeeds.",
+    controls: [
+      ["Meter", "Outer", "Inside retry"],
+      ["First attempt", "Success", "Transient failure"],
+    ],
+  },
+  "flow.lldObserver@1": {
+    ask: "Who receives the event?",
+    boundary:
+      "Simulation · Ordered synchronous callbacks A then B. B succeeds. Isolation records each failure and continues.",
+    controls: [
+      ["Loop", "Fail fast", "Isolate"],
+      ["A", "Returns", "Throws"],
+    ],
+  },
+  "flow.lldState@1": {
+    ask: "How many new refund intents result?",
+    boundary:
+      "Simulation · Serialized cancellations, paid refunds once, unpaid holds only release. Cancelled is terminal.",
+    controls: [
+      ["Initial", "Held", "Paid"],
+      ["Calls", "Once", "Twice"],
+    ],
+  },
+  "flow.lldCommands@1": {
+    ask: "Does undo erase a later edit?",
+    boundary:
+      "Simulation · Original command wrote Oak at v5 from Elm. A collaborator may write Ash at v6.",
+    controls: [
+      ["Undo", "Blind", "Check v5"],
+      ["Current", "Oak v5", "Ash v6"],
+    ],
+  },
+  "flow.lldRepository@1": {
+    ask: "What total appears above A's page?",
+    boundary:
+      "Simulation · Static five-row dataset. List always owner scoped. Compare a global count with matching predicate.",
+    controls: [
+      ["Count", "All rows", "Scoped"],
+      ["Owner A", "Two rows", "Four rows"],
+    ],
+  },
+  "flow.lldErrors@1": {
+    ask: "Can the UI safely offer a new booking?",
+    boundary:
+      "Simulation · A confirmed refusal guarantees no allocation. Timeout is after submission. No duplicate protection across new bookings.",
+    controls: [
+      ["Signal", "Refusal", "Timeout"],
+      ["UI", "Offer alternative", "Check status"],
+    ],
+  },
+  "flow.lldConcurrency@1": {
+    ask: "How many tickets are issued?",
+    boundary:
+      "Simulation · One shared unit. Split claims blindly write zero after a positive read. Atomic claims test and change together.",
+    controls: [
+      ["Claim", "Split", "Atomic"],
+      ["Order", "Serial", "Overlapping reads"],
+    ],
+  },
+  "flow.lldTesting@1": {
+    ask: "Is the discount valid?",
+    boundary:
+      "Simulation · Fixed instant relative to expiry. Compare strict before with inclusive through.",
+    controls: [
+      ["Policy", "Exclusive", "Inclusive"],
+      ["Clock", "1 ms before", "At expiry"],
+    ],
+  },
+  "flow.lldReservation@1": {
+    ask: "Does the occupied bay remain consistent?",
+    boundary:
+      "Simulation · Space seven is occupied under T2. One exit arrives. Free count increases only on a successful release.",
+    controls: [
+      ["Release", "Space only", "Ticket checked"],
+      ["Event", "T1 stale", "T2 current"],
+    ],
+  },
+  "flow.lldScheduler@1": {
+    ask: "How many of four jobs are rejected?",
+    boundary:
+      "Simulation · Idle fixed workers, immediate dispatch before queueing, no completions during burst. Reject overflow.",
+    controls: [
+      ["Workers", "One", "Two"],
+      ["Waiting slots", "One slot", "Two slots"],
+    ],
+  },
+  "flow.lldRefactoring@1": {
+    ask: "What discount is applied in cents?",
+    boundary:
+      "Simulation · Ten percent discount, positive half-up rounding to cents. Two equal lines.",
+    controls: [
+      ["Rounding", "Per line", "On total"],
+      ["Each line", "5 cents", "10 cents"],
+    ],
+  },
+  "flow.lldLldInterview@1": {
+    ask: "Does the design guarantee one sale?",
+    boundary:
+      "Simulation · One permanent seat, concurrent buyers, no failures. Local maps are independent per replica. Shared uniqueness checked at commit.",
+    controls: [
+      ["Authority", "Local monitor", "Shared unique key"],
+      ["Deployment", "One replica", "Two replicas"],
+    ],
+  },
+  "flow.hldRequirements@1": {
+    ask: "Does the window meet its latency promise?",
+    boundary:
+      "Simulation · Exactly 100 eligible requests. All successes except the indicated late responses.",
+    controls: [
+      ["Target", "95 percent", "99 percent"],
+      ["Late", "One", "Four"],
+    ],
+  },
+  "flow.hldEstimation@1": {
+    ask: "How many workers cover peak plus one loss?",
+    boundary:
+      "Simulation · 150 reads per second per worker. Uniform cost, no shared bottleneck. One extra worker required.",
+    controls: [
+      ["Daily reads", "8.64 million", "17.28 million"],
+      ["Peak factor", "Twice", "Four times"],
+    ],
+  },
+  "flow.hldApis@1": {
+    ask: "Can the old reader decode this receipt?",
+    boundary:
+      "Simulation · Old decoder requires numeric id. New shape either adds currency or replaces id with ref.",
+    controls: [
+      ["Decoder", "Strict", "Tolerant"],
+      ["Shape", "Add field", "Replace id"],
+    ],
+  },
+  "flow.hldOwnership@1": {
+    ask: "How many grants are issued for one unit?",
+    boundary:
+      "Simulation · Both carts read before acting. Shared authority uses guarded decrement. Local authorities trust separate snapshots.",
+    controls: [
+      ["Authority", "Per cart", "Inventory"],
+      ["Buyers", "One", "Two"],
+    ],
+  },
+  "flow.hldBalancing@1": {
+    ask: "Which worker receives the most requests?",
+    boundary:
+      "Simulation · Ten equal-cost calls on two connections pinned to A and B or alternated per request starting at A.",
+    controls: [
+      ["Unit", "Connection", "Request"],
+      ["Split", "Nine to one", "Six to four"],
+    ],
+  },
+  "flow.hldScaling@1": {
+    ask: "How many reads finish each second?",
+    boundary:
+      "Simulation · 300 offered, 100 per app, database limit 150. No waiting or retries. Cache hits bypass storage.",
+    controls: [
+      ["Workers", "Two", "Three"],
+      ["Cache", "Cold", "Half hit"],
+    ],
+  },
+  "flow.hldCache@1": {
+    ask: "Whose receipt does B receive?",
+    boundary:
+      "Simulation · Authorized callers with separate accounts. Empty cache, two reads. Scoped keys use trusted identity, fixed permissions.",
+    controls: [
+      ["Key", "Path only", "Buyer and path"],
+      ["First reader", "A", "B"],
+    ],
+  },
+  "flow.hldInvalidation@1": {
+    ask: "What does a burst of four readers see?",
+    boundary:
+      "Simulation · Warm price 10. Write 11 before expiry. Readers arrive together immediately afterward. Coalescing per key.",
+    controls: [
+      ["On write", "Keep", "Evict"],
+      ["Miss handling", "Separate", "Coalesced"],
+    ],
+  },
+  "flow.hldCdn@1": {
+    ask: "Which image bytes arrive?",
+    boundary:
+      "Simulation · One public edge holds fresh v1 under old path. Origin serves v2 under both paths. No browser cache.",
+    controls: [
+      ["URL", "Old path", "New path"],
+      ["Edge", "Retain", "Purge old"],
+    ],
+  },
+  "flow.hldPartitioning@1": {
+    ask: "Does any shard exceed sixty reads per second?",
+    boundary:
+      "Simulation · Two shards each start at ten. Ninety additional requests either stay on A or split by item.",
+    controls: [
+      ["Partition", "Tenant", "Item"],
+      ["Demand", "Even split", "80 on one item"],
+    ],
+  },
+  "flow.hldReplication@1": {
+    ask: "Can the local follower serve this session now?",
+    boundary:
+      "Simulation · Leader committed v9. No fallback. A guarded read refuses versions below nine.",
+    controls: [
+      ["Follower", "Version 8", "Version 9"],
+      ["Contract", "Any local", "Minimum 9"],
+    ],
+  },
+  "flow.hldMultiRegion@1": {
+    ask: "May West accept writes under the stated rule?",
+    boundary:
+      "Simulation · Promotion requires enforced old-writer fencing and all seven acknowledged events. No alternate recovery source during this decision.",
+    controls: [
+      ["East", "Unknown", "Fenced"],
+      ["West", "Through 6", "Through 7"],
+    ],
+  },
+  "flow.hldQueues@1": {
+    ask: "How many local effects commit?",
+    boundary:
+      "Simulation · One successful processing, one additional delivery only on lost acknowledgement. Unique receipt and effect share one transaction.",
+    controls: [
+      ["Consumer", "Blind", "Receipt guard"],
+      ["ACK", "Observed", "Lost"],
+    ],
+  },
+  "flow.hldStreaming@1": {
+    ask: "What survives a crash between the two commits?",
+    boundary:
+      "Simulation · Single record at offset 42. Crash after first operation. On restart process any pending record once. Guard covers local effects only.",
+    controls: [
+      ["First commit", "Effect", "Cursor"],
+      ["Consumer", "Blind", "Guarded"],
+    ],
+  },
+  "flow.hldOutbox@1": {
+    ask: "How many publications reach the broker?",
+    boundary:
+      "Simulation · Sale commits. One crash at the selected boundary. Only the outbox is recovered. Each send succeeds and the replacement completes.",
+    controls: [
+      ["Publisher", "Direct", "Outbox"],
+      ["Crash", "Before send", "After send before mark"],
+    ],
+  },
+  "flow.hldSagas@1": {
+    ask: "Can this saga close now?",
+    boundary:
+      "Simulation · Room held. Policy reconciles unknown charges first. Definite decline requires observed release. Retry worker available.",
+    controls: [
+      ["Charge", "Declined", "Unknown"],
+      ["Release", "Confirmed", "Unconfirmed"],
+    ],
+  },
+  "flow.hldRateLimit@1": {
+    ask: "How many calls pass in the next burst?",
+    boundary:
+      "Simulation · Initially empty. Capacity three, refill one token per second. All calls arrive after idle time with no interval.",
+    controls: [
+      ["Idle", "1 second", "5 seconds"],
+      ["Burst", "Two calls", "Four calls"],
+    ],
+  },
+  "flow.hldOverload@1": {
+    ask: "How much work is left after five seconds?",
+    boundary:
+      "Simulation · Initial backlog 100, service 100 per second, constant new arrivals. Retries add 40 per second and never cancel prior work.",
+    controls: [
+      ["Fresh traffic", "80 per second", "120 per second"],
+      ["Retries", "None", "40 per second"],
+    ],
+  },
+  "flow.hldReliability@1": {
+    ask: "Does the fixed window pass?",
+    boundary:
+      "Simulation · 10000 known-code attempts. Allow ten bad results. Known failures and timeouts are disjoint. Expected unknown codes outside population.",
+    controls: [
+      ["Failed redirects", "Four", "Eight"],
+      ["Timeouts", "Two", "Five"],
+    ],
+  },
+  "flow.hldObservability@1": {
+    ask: "How much of K is still unexplained?",
+    boundary:
+      "Simulation · Root K lasts 900 ms. SQL K takes 40 ms. Acquisition is disjoint if correlated. Ignore the other trace.",
+    controls: [
+      ["Acquisition", "20 ms", "780 ms"],
+      ["Correlation", "K", "Other request"],
+    ],
+  },
+  "flow.hldDisasterRecovery@1": {
+    ask: "Which recovery targets are met?",
+    boundary:
+      "Simulation · Data gap target at most five minutes. Restore target at most fifteen minutes from outage through validation.",
+    controls: [
+      ["Recovery point", "18 min gap", "1 min gap"],
+      ["Validated service", "12 min", "20 min"],
+    ],
+  },
+  "flow.hldFeed@1": {
+    ask: "Where is the extra work paid?",
+    boundary:
+      "Simulation · One post, 1000 followers. Count inbox writes or read-time merges once per active follower. Ignore the common post write.",
+    controls: [
+      ["Mode", "Push", "Pull"],
+      ["Readers", "100 active", "900 active"],
+    ],
+  },
+  "flow.hldStorage@1": {
+    ask: "Can the catalog publish the requested version?",
+    boundary:
+      "Simulation · Only v1 passed independent review. Require trusted size and digest match for publication. No other gates.",
+    controls: [
+      ["Target", "Version 1", "Version 2"],
+      ["Metadata", "Match", "Mismatch"],
+    ],
+  },
+  "flow.hldNotifications@1": {
+    ask: "What is the strongest supported status?",
+    boundary:
+      "Simulation · One accepted submission. Only a verified matching delivery event advances state. Late acceptance cannot undo delivery.",
+    controls: [
+      ["Evidence", "No delivery event", "Delivery event"],
+      ["Later notice", "None", "Old acceptance"],
+    ],
+  },
+  "flow.hldHldInterview@1": {
+    ask: "Can this resolver distinguish absence from outage?",
+    boundary:
+      "Simulation · Cold cache and temporary redirects. The origin alone can confirm existence. No alternate source.",
+    controls: [
+      ["Code", "Absent", "Exists"],
+      ["Origin", "Up", "Down"],
+    ],
+  },
+  "flow.devopsGit@1": {
+    ask: "Does this clean text merge parse?",
+    boundary:
+      "Simulation · Separate module-level const bindings far apart. Each branch renames a different binding. No other declarations.",
+    controls: [
+      ["First name", "shared", "primary"],
+      ["Second name", "shared", "secondary"],
+    ],
+  },
+  "flow.devopsBuild@1": {
+    ask: "Will the two archives be byte-identical?",
+    boundary:
+      "Simulation · Same fixed packager, ordering and metadata except the indicated entry timestamp. Changed payload has different bytes.",
+    controls: [
+      ["Payload", "Same", "Changed"],
+      ["Timestamp", "Fixed", "Different"],
+    ],
+  },
+  "flow.devopsCi@1": {
+    ask: "Which stage stops this run?",
+    boundary:
+      "Simulation · All stages except the selected integration gate succeed. Manual release policy, approval cannot skip tests. Model only.",
+    controls: [
+      ["Integration", "Pass", "Fail"],
+      ["Approval", "Pending", "Granted"],
+    ],
+  },
+  "flow.devopsDeployment@1": {
+    ask: "What release evidence is missing?",
+    boundary:
+      "Simulation · Staging approved A. Production requires the same digest and valid runtime settings. No rollout health inferred.",
+    controls: [
+      ["Running", "A", "B"],
+      ["Config", "Valid", "Invalid"],
+    ],
+  },
+  "flow.devopsContainers@1": {
+    ask: "Can the next process read order 17?",
+    boundary:
+      "Simulation · Same named volume retained and reattached. No image changes, deletion or external backups. Local layer belongs to one container.",
+    controls: [
+      ["Data", "Local layer", "Volume"],
+      ["Action", "Stop and start", "Replace"],
+    ],
+  },
+  "flow.devopsImageSecurity@1": {
+    ask: "How many layers must rebuild?",
+    boundary:
+      "Simulation · Four sequential cached layers in the existing simplified model. Base or source input changes. No independent stages here.",
+    controls: [
+      ["Change", "Base", "Source"],
+      ["Fleet", "Old digest", "New digest"],
+    ],
+  },
+  "flow.devopsNetworking@1": {
+    ask: "Does ingress reach the service listener?",
+    boundary:
+      "Simulation · Separate namespaces. Gateway connects to service address on correct port. No other failure. Application authorization excluded.",
+    controls: [
+      ["Binding", "Loopback", "Service address"],
+      ["Route", "Available", "Missing"],
+    ],
+  },
+  "flow.devopsConfig@1": {
+    ask: "Does this process accept the order?",
+    boundary:
+      "Simulation · Limit read at launch. Desired limit changed from 9 to 5. Valid quantities are positive and at most the active limit.",
+    controls: [
+      ["Process", "Original", "Replacement"],
+      ["Quantity", "5", "7"],
+    ],
+  },
+  "flow.devopsIam@1": {
+    ask: "Which request is allowed?",
+    boundary:
+      "Simulation · Synthetic allow list for a valid worker. Only read input and create output are granted. Everything else denied.",
+    controls: [
+      ["Resource", "Input", "Output"],
+      ["Action", "Read", "Create"],
+    ],
+  },
+  "flow.devopsStorage@1": {
+    ask: "How many KiB must this client write?",
+    boundary:
+      "Simulation · Idealized payload only. Mounted file supports aligned 4 KiB updates. Object API only accepts whole replacements. Ignore internal amplification.",
+    controls: [
+      ["API", "Block-backed file", "Whole object"],
+      ["Object size", "64 KiB", "1024 KiB"],
+    ],
+  },
+  "flow.devopsCompute@1": {
+    ask: "How many requests must wait at arrival?",
+    boundary:
+      "Simulation · Two simultaneous slots per already warm instance. No completion or new startup during the instant observed.",
+    controls: [
+      ["Warm instances", "Zero", "Two"],
+      ["Burst", "Four", "Eight"],
+    ],
+  },
+  "flow.devopsOrchestration@1": {
+    ask: "How many ready targets does this Service select?",
+    boundary:
+      "Simulation · Three desired, one deleted, replacement starting or ready. Ordinary readiness rules after propagation. Selector matches all or none.",
+    controls: [
+      ["Replacement", "Starting", "Ready"],
+      ["Selector", "Matches", "Misses"],
+    ],
+  },
+  "flow.devopsProbes@1": {
+    ask: "What happens at the failure threshold?",
+    boundary:
+      "Simulation · One running pod. Startup succeeded. Three consecutive failures required. Observe the modeled trigger before recovery, other probes healthy.",
+    controls: [
+      ["Probe", "Readiness", "Liveness"],
+      ["Failures", "Two", "Three"],
+    ],
+  },
+  "flow.devopsRelease@1": {
+    ask: "At what weight does the rollout stop?",
+    boundary:
+      "Simulation · Existing canary model with exact rates, sufficient samples, stable at 1 percent, candidate at 30 percent, threshold 5. Schema affects reversal only.",
+    controls: [
+      ["Gate", "Overall", "Candidate"],
+      ["Schema", "Compatible", "Incompatible"],
+    ],
+  },
+  "flow.devopsIac@1": {
+    ask: "Does the original add-one plan still describe the change?",
+    boundary:
+      "Simulation · Initial desired three and observed two. Compare refreshed counts only, no real infrastructure operations. Any changed input requires review.",
+    controls: [
+      ["Desired", "Three", "Four"],
+      ["Observed", "Two", "Four"],
+    ],
+  },
+  "flow.devopsObservability@1": {
+    ask: "What does the checkout metric say?",
+    boundary:
+      "Simulation · 100 eligible orders. Four process probes pass. Candidate handles 50, stable serves 50 successfully. Goal at least 95 percent.",
+    controls: [
+      ["Candidate successes", "20", "49"],
+      ["Telemetry", "Probes only", "Order counts"],
+    ],
+  },
+  "flow.devopsIncident@1": {
+    ask: "Can the incident be closed under this policy?",
+    boundary:
+      "Simulation · Queue is empty. Policy requires representative traffic and three consecutive healthy intervals. Reduced intake hides rejected demand.",
+    controls: [
+      ["Intake", "Capped", "Normal"],
+      ["Healthy intervals", "One", "Three"],
+    ],
+  },
+  "flow.devopsBackup@1": {
+    ask: "Is this restore candidate eligible?",
+    boundary:
+      "Simulation · Trusted snapshot has two records owned by A. Target count always two. Integrity and owner links both required. No live writes.",
+    controls: [
+      ["Checksum", "Matches", "Fails"],
+      ["References", "Both A", "One missing owner"],
+    ],
+  },
+  "flow.devopsCost@1": {
+    ask: "What is the combined modeled charge?",
+    boundary:
+      "Simulation · Toy credits only. Two credits per instance-hour and per billed GB. No discounts, storage or request charges.",
+    controls: [
+      ["Compute", "20 hours", "40 hours"],
+      ["Egress", "10 GB", "50 GB"],
+    ],
+  },
+  "flow.devopsDevopsInterview@1": {
+    ask: "What response fits the release gate?",
+    boundary:
+      "Simulation · Candidate errors exceed threshold. Routing back requires healthy stable instances and compatible stored data. Otherwise contain and repair.",
+    controls: [
+      ["Stable", "Healthy", "Unhealthy"],
+      ["Data", "Compatible", "Incompatible"],
+    ],
+  },
+  "flow.frontendForms@1": {
+    ask: "Does Enter produce a request?",
+    boundary:
+      "Simulation · One constrained input. Default native validation and no custom key handling. The alternative is a standalone styled div with a pointer-only handler.",
+    controls: [
+      ["Control", "Native form", "Click only"],
+      ["Value", "Valid", "Invalid"],
+    ],
+  },
+  "flow.frontendResponsive@1": {
+    ask: "Does this track set fit?",
+    boundary:
+      "Simulation · Idealized two tracks. Needs at least 480 px with automatic minima. Zero minima plus wrapping fit the container.",
+    controls: [
+      ["Minimum", "Automatic", "Zero plus wrap"],
+      ["Width", "320 px", "640 px"],
+    ],
+  },
+  "flow.frontendFocus@1": {
+    ask: "Where does the learner land after close?",
+    boundary:
+      "Simulation · Explicit focus policy. On close prefer the original enabled trigger. Otherwise focus list heading.",
+    controls: [
+      ["Trigger", "Present", "Removed"],
+      ["Policy", "Restore", "No fallback"],
+    ],
+  },
+  "flow.frontendClosures@1": {
+    ask: "Which book ID will be logged?",
+    boundary:
+      "Simulation · Callback created while selection is A. A snapshot copies the primitive ID. The callback runs after the chosen action.",
+    controls: [
+      ["Read", "Live binding", "Snapshot"],
+      ["Action", "Keep A", "Switch B"],
+    ],
+  },
+  "flow.frontendEventLoop@1": {
+    ask: "What is the first callback after synchronous work?",
+    boundary:
+      "Simulation · One specified callback, plus a timer queued first. No other jobs. Promise is already settled.",
+    controls: [
+      ["Callback", "Promise reaction", "Second timer"],
+      ["Script log", "One line", "Two lines"],
+    ],
+  },
+  "flow.frontendPromises@1": {
+    ask: "What happens to B after A rejects?",
+    boundary:
+      "Simulation · A always rejects first. B is pending, observes an abort if requested before completion, otherwise finishes.",
+    controls: [
+      ["Policy", "No abort", "Signal abort"],
+      ["B", "Supports abort", "Ignores abort"],
+    ],
+  },
+  "flow.frontendNarrowing@1": {
+    ask: "What does qty plus one produce?",
+    boundary:
+      'Simulation · Payload has qty 2 or text "2". Guard accepts numeric properties only. Type assertion emits no conversion.',
+    controls: [
+      ["Boundary", "Assertion", "Guard"],
+      ["Value", "Number", "Text"],
+    ],
+  },
+  "flow.frontendUnions@1": {
+    ask: "Which state can reach the receipt branch?",
+    boundary:
+      "Simulation · Discriminated result with done and failed. Only a correct discriminant check selects done.",
+    controls: [
+      ["Input", "Done", "Failed"],
+      ["UI", "Check kind", "Assume done"],
+    ],
+  },
+  "flow.frontendRendering@1": {
+    ask: "How many modeled geometry flushes occur?",
+    boundary:
+      "Simulation · Four dirtying writes. Geometry reads force pending layout. Reads need only a final measurement, absent other observers.",
+    controls: [
+      ["Schedule", "Alternating", "Batched"],
+      ["Read", "Current bounds", "No read"],
+    ],
+  },
+  "flow.frontendHttpCache@1": {
+    ask: "Does the browser need new response bytes?",
+    boundary:
+      "Simulation · Normal cache use. One public stored v1. If stale, validation is supported and no other cache intervenes.",
+    controls: [
+      ["Age", "Fresh", "Stale"],
+      ["Origin", "Still v1", "Now v2"],
+    ],
+  },
+  "flow.frontendStorage@1": {
+    ask: "Where is the draft visible?",
+    boundary:
+      "Simulation · Same origin and account. Normal storage available. New tab independently opened without an opener.",
+    controls: [
+      ["Store", "Session", "Local"],
+      ["Return", "Reload same tab", "New tab"],
+    ],
+  },
+  "flow.frontendState@1": {
+    ask: "What count appears after this event?",
+    boundary:
+      "Simulation · Initial 0. All updates from one event. No mixed replacements and updater functions.",
+    controls: [
+      ["Update", "Replacement", "Functional"],
+      ["Calls", "Two", "Three"],
+    ],
+  },
+  "flow.frontendEffects@1": {
+    ask: "Which subscriptions remain after switching rooms?",
+    boundary:
+      "Simulation · A to B. Observe after ordinary update effects finish, outside the Strict Mode test cycle.",
+    controls: [
+      ["Dependency", "Room", "Empty list"],
+      ["Cleanup", "Disconnect", "Absent"],
+    ],
+  },
+  "flow.frontendKeys@1": {
+    ask: "Does B inherit A's draft?",
+    boundary:
+      "Simulation · A and B with local editor state. Remove A or append C. Same component type. No external draft store.",
+    controls: [
+      ["Key", "Index", "Record ID"],
+      ["Change", "Remove A", "Append C"],
+    ],
+  },
+  "flow.frontendArchitecture@1": {
+    ask: "What filter is shown after Back or a deep link?",
+    boundary:
+      "Simulation · Applied value starts open. Navigation sets all. The mirrored value has no synchronization after initial mount.",
+    controls: [
+      ["Source", "URL", "Duplicate local"],
+      ["Navigation", "Back", "Fresh URL entry"],
+    ],
+  },
+  "flow.frontendRaces@1": {
+    ask: "What result is visible after both replies?",
+    boundary:
+      "Simulation · A issued before B. Guard compares the completion's ID with the active B ID. No errors or cancellation.",
+    controls: [
+      ["Policy", "Arrival wins", "Latest request"],
+      ["Last reply", "A", "B"],
+    ],
+  },
+  "flow.frontendNextRendering@1": {
+    ask: "Can a click run the React handler now?",
+    boundary:
+      "Simulation · Initial HTML is already visible. No progressive form handler. Matching initial render, successful client script if loaded.",
+    controls: [
+      ["Module", "Not hydrated", "Hydrated"],
+      ["Page", "Prerendered", "Request rendered"],
+    ],
+  },
+  "flow.frontendNextCache@1": {
+    ask: "What price does the next server render use?",
+    boundary:
+      "Simulation · Next.js 16 production, Cache Components disabled. This route renders per request. Explicit server fetch policy, warm cache at 10, origin 12. No later CDN or client cache.",
+    controls: [
+      ["Fetch", "Force cache", "No store"],
+      ["Entry", "Retained", "Invalidated"],
+    ],
+  },
+  "flow.frontendNextRouting@1": {
+    ask: "Does the layout's local toggle survive?",
+    boundary:
+      "Simulation · One internal link between sibling routes under the same root layout or a full document reload. No durable toggle store.",
+    controls: [
+      ["Navigation", "Client link", "Reload"],
+      ["State owner", "Shared layout", "Leaving page"],
+    ],
+  },
+  "flow.frontendPerformance@1": {
+    ask: "How long must input wait before handling?",
+    boundary:
+      "Simulation · Idealized one uninterrupted task. Input arrives at t=15 ms. After task completion this input runs immediately. Ignore all later stages.",
+    controls: [
+      ["Task length", "10 ms", "90 ms"],
+      ["Input", "At 15 ms", "At 5 ms"],
+    ],
+  },
+  "flow.frontendSecurity@1": {
+    ask: "What does the user see?",
+    boundary:
+      "Simulation · Benign label string either plain or containing bold markup. Compare text presentation with a modeled rich rendering path. Protected requests always server checked.",
+    controls: [
+      ["Input", "Title", "Tagged title"],
+      ["Sink", "Text", "Rich rendering"],
+    ],
+  },
+  "flow.frontendTesting@1": {
+    ask: "Which observation can this test establish?",
+    boundary:
+      "Simulation · Decoder unit test has no DOM or HTTP. Browser fixture controls a delayed response and observes the accessible view.",
+    controls: [
+      ["Boundary", "Decoder unit", "Browser"],
+      ["Check", "Validate receipt", "Pending before reply"],
+    ],
+  },
+  "flow.frontendApiRecovery@1": {
+    ask: "What should the client show after exact replay?",
+    boundary:
+      "Simulation · An API that checks saved operation receipts before revision rules. K and body identical. Current revision is already 5.",
+    controls: [
+      ["Receipt", "K saved", "K absent"],
+      ["Client", "Exact retry", "Change only key"],
+    ],
+  },
+  "flow.frontendDebugging@1": {
+    ask: "Which boundary does the evidence support?",
+    boundary:
+      "Simulation · UI shows 2 after two saves. K1 response arrives last. A correlated primary read either shows 3 or is unavailable.",
+    controls: [
+      ["Read", "Shows 3", "Unavailable"],
+      ["Trace", "Old response wrote UI", "No UI commit log"],
+    ],
+  },
 };
 export function simulate(id: StudioRef, [a, b, c]: number[]): string[] {
   switch (id) {
+    case "flow.springBoot@1":
+      return [
+        ["Prices incomplete", "Prices installed"][a],
+        [
+          "Port admits too early",
+          "Readiness holds traffic",
+          "Port admits loaded catalog",
+          "Readiness permits traffic",
+        ][2 * a + b],
+      ];
+    case "flow.springDi@1":
+      return [
+        ["Only bank exists", "Two type matches"][a],
+        [
+          "Bank injected",
+          "No card candidate",
+          "Ambiguous dependency",
+          "Card injected",
+        ][2 * a + b],
+      ];
+    case "flow.springBeans@1":
+      return [
+        ["Context caches instance", "Each lookup constructs"][a],
+        [
+          "Same field",
+          "Same cached bean",
+          "Same captured job",
+          "Distinct jobs",
+        ][2 * a + b],
+      ];
+    case "flow.springAutoconfig@1":
+      return [
+        ["No custom definition", "User definition wins"][a],
+        [
+          "No exporter",
+          "Default exporter",
+          "Custom exporter alone",
+          "Default backs off",
+        ][2 * a + b],
+      ];
+    case "flow.springConfiguration@1":
+      return [
+        ["Use packaged value", "Bind CLI integer"][a],
+        ["Limit 8", "Unused zero, limit 8", "Limit 2", "Validation fails"][
+          2 * a + b
+        ],
+      ];
+    case "flow.springProfiles@1": {
+      const names = [...(a ? ["file"] : []), ...(b ? ["queue"] : [])];
+      return [
+        a ? "File enabled" : "File absent",
+        b ? "Queue enabled" : "Queue absent",
+        names.length === 1
+          ? "Inject " + names[0]
+          : names.length
+            ? "Ambiguous"
+            : "No candidate",
+      ];
+    }
+    case "flow.springMvc@1":
+      return [
+        ["JSON route matches", "Consumes condition rejects"][a],
+        [
+          "Controller called",
+          "400 before handler call",
+          "415 unsupported type",
+          "415 before parsing",
+        ][2 * a + b],
+      ];
+    case "flow.springValidation@1":
+      return [
+        ["Object built", "Cannot construct body"][a],
+        [
+          "Handler receives zero",
+          "Minimum rejects zero",
+          "Conversion fails",
+          "Never reaches validation",
+        ][2 * a + b],
+      ];
+    case "flow.springErrors@1":
+      return [
+        ["MVC resolver sees exception", "No dispatch occurred"][a],
+        [
+          "409 SOLD_OUT",
+          "500 INTERNAL",
+          "Filter must translate conflict",
+          "Filter must handle fault",
+        ][2 * a + b],
+      ];
+    case "flow.springService@1":
+      return [
+        ["Web rejects zero", "Import bypasses controller"][a],
+        [
+          "No write",
+          "Stops at web layer",
+          "Write attempted",
+          "Service rejects zero",
+        ][2 * a + b],
+      ];
+    case "flow.springTransactions@1": {
+      return [
+        a ? "Self call skips advice" : "Proxy starts transaction",
+        a ? "JDBC auto-commit" : "Insert pending",
+        b ? "Checked exception" : "Runtime exception",
+        a || b ? "Row survives" : "Rolled back",
+      ];
+    }
+    case "flow.springPropagation@1": {
+      return [
+        a ? "Separate audit commit" : "Audit joins order",
+        b ? "Outer rollback" : "Outer commit",
+        "Orders " + (1 - b) + " · audits " + (a || !b ? 1 : 0),
+      ];
+    }
+    case "flow.springRepositories@1":
+      return [
+        ["Property resolves", "Java property missing"][a],
+        [
+          "Query can execute",
+          "SQL references missing column",
+          "Repository creation fails",
+          "Typo fails before SQL",
+        ][2 * a + b],
+      ];
+    case "flow.springPagination@1": {
+      const rows = b ? [9, 8, 7, 6, 5] : [8, 7, 6, 5];
+      const rest = a ? rows.filter((id) => id < 7) : rows.slice(2);
+      return [
+        "Now " + rows.join(", "),
+        a ? "Seek below 7" : "Skip " + rows.slice(0, 2).join(", "),
+        "Page " + rest.slice(0, 2).join(", "),
+      ];
+    }
+    case "flow.springSecurityBoundary@1":
+      return [
+        ["Authentication required", "Apply owner scope"][a],
+        [
+          "401 login required",
+          "401 before owner lookup",
+          "200 with own data",
+          "404 concealed",
+        ][2 * a + b],
+      ];
+    case "flow.springSecurityFilters@1":
+      return [
+        ["Only API matches first", "Reports also covered"][a],
+        [
+          "API chain",
+          "Fallback denies",
+          "Specific chain handles API",
+          "Specific chain handles reports",
+        ][2 * a + b],
+      ];
+    case "flow.springCors@1":
+      return [
+        ["No preflight required", "Browser asks permission"][a],
+        [
+          "Sent and readable",
+          "Sent but response hidden",
+          "Sent after preflight",
+          "Blocked before actual call",
+        ][2 * a + b],
+      ];
+    case "flow.springCsrf@1":
+      return [
+        ["Safe read exempt", "Write requires proof"][a],
+        [
+          "Continue without token",
+          "Continue on GET",
+          "403 before transfer",
+          "Continue to authorization",
+        ][2 * a + b],
+      ];
+    case "flow.springTesting@1":
+      return [
+        ["No argument resolver", "MVC checks minimum"][a],
+        [
+          "One invalid delegation",
+          "One valid delegation",
+          "Zero calls",
+          "One validated call",
+        ][2 * a + b],
+      ];
+    case "flow.springIntegrationTests@1":
+      return [
+        ["Joined test transaction", "Server transaction commits"][a],
+        ["No row", "Still empty", "One leaked row", "Fixture removed"][
+          2 * a + b
+        ],
+      ];
+    case "flow.springActuator@1":
+      return [
+        ["Liveness passes", "Liveness fails"][a],
+        [
+          "Serve normally",
+          "Remove traffic only",
+          "Restart instance",
+          "Restart for local failure",
+        ][2 * a + b],
+      ];
+    case "flow.springMetrics@1": {
+      const keys = (a ? 10 : 1) * (b + 1);
+      return [
+        a ? "10 unique values per outcome" : "One template per outcome",
+        1 + b + " outcomes",
+        "Label sets " + keys,
+      ];
+    }
+    case "flow.springAsync@1":
+      return [
+        ["Task queued", "Submission throws"][a],
+        [
+          "Caller misses failure",
+          "Join reports failure",
+          "Immediate rejection",
+          "No future to join",
+        ][2 * a + b],
+      ];
+    case "flow.springEvents@1":
+      return [
+        ["No durable intent", "Intent written with order"][a],
+        [
+          "Callback lost",
+          "No committed order",
+          "Pending row survives",
+          "Intent rolled back",
+        ][2 * a + b],
+      ];
+    case "flow.springCache@1":
+      return [
+        ["Delayed old read", "Current read"][a],
+        [
+          "Hit stale 10",
+          "Reject then load 12",
+          "Hit fresh 12",
+          "Version accepted at 12",
+        ][2 * a + b],
+      ];
+    case "flow.springResilience@1": {
+      const remaining = 500 - (a ? 320 : 200) - 50;
+      return [
+        remaining + " ms available",
+        "Need 40 + 120 = 160 ms",
+        b
+          ? "Unsafe to repeat"
+          : remaining < 160
+            ? "Too little time"
+            : "Eligible for retry",
+      ];
+    }
+    case "flow.springIdempotency@1":
+      return [
+        ["Receipt found", "Different owner scope"][a],
+        [
+          "Replay order 17",
+          "Conflict, no write",
+          "New B order",
+          "New claim for B",
+        ][2 * a + b],
+      ];
+    case "flow.springDeployment@1": {
+      const limit = Math.min(a ? 20 : 10, b ? 30 : 8);
+      return [
+        "Phase " + (a ? 20 : 10) + " s",
+        "Earlier limit " + limit + " s",
+        limit < 12 ? "Export interrupted" : "Export completes",
+      ];
+    }
+    case "flow.springSecurityTesting@1":
+      return [
+        ["Stopped by token filter", "Ownership evaluated"][a],
+        [
+          "403 before own check",
+          "403 without ownership evidence",
+          "Write succeeds",
+          "403 at owner policy",
+        ][2 * a + b],
+      ];
+    case "flow.springSpringInterview@1":
+      return [
+        ["Statement success only", "Durable outcome observed"][a],
+        [
+          "Timeout leaves commit unknown",
+          "Encoding error alone cannot prove commit",
+          "Order survived timeout",
+          "Order survived response error",
+        ][2 * a + b],
+      ];
+    case "flow.lldRequirements@1":
+      return [
+        ["Evaluate live hold", "Confirmed seat consumed"][a],
+        ["Wait for expiry", "Claim now", "Already sold", "Still sold"][
+          2 * a + b
+        ],
+      ];
+    case "flow.lldResponsibilities@1":
+      return [
+        ["Use stored total", "Recompute tax"][a],
+        [
+          "105 preserved",
+          "Still 105",
+          "105 by coincidence",
+          "108 contradicts payment",
+        ][2 * a + b],
+      ];
+    case "flow.lldValueObjects@1": {
+      const values = a ? ["41", "42"] : ["100 USD", b ? "100 EUR" : "100 USD"];
+      return [
+        a ? "Order IDs" : "Money components",
+        values.join(" vs "),
+        "Distinct " + new Set(values).size,
+      ];
+    }
+    case "flow.lldBoundaries@1":
+      return [
+        ["No stock mutation", "Decrement on success"][a],
+        [
+          "One win hides bug",
+          "Two wins violate capacity",
+          "One valid win",
+          "One win then refusal",
+        ][2 * a + b],
+      ];
+    case "flow.lldUml@1":
+      return [
+        ["No field assigned", "Gate retains ticket"][a],
+        [
+          "Open, no link",
+          "Deny, no link",
+          "Open with reference",
+          "Deny with reference",
+        ][2 * a + b],
+      ];
+    case "flow.lldStrategy@1":
+      return [
+        ["Acceptance counts as paid", "Check settlement"][a],
+        [
+          "Ship paid order",
+          "Premature shipment",
+          "Ship after settlement",
+          "Hold pending order",
+        ][2 * a + b],
+      ];
+    case "flow.lldFactory@1":
+      return [
+        ["Reuse first client", "Construct B client"][a],
+        ["Wrong token A", "Explicit token B", "Captured B", "Per-call B"][
+          2 * a + b
+        ],
+      ];
+    case "flow.lldAdapter@1": {
+      const cents = b ? 1250 : 1200;
+      return [
+        a ? "Discard " + (cents % 100) + " cents" : "Scale by 100",
+        "USD " + (a ? Math.trunc(cents / 100) : cents / 100).toFixed(2),
+      ];
+    }
+    case "flow.lldDecorator@1":
+      return [
+        ["Count logical sends", "Count delegate attempts"][a],
+        ["1 operation", "1 operation after retry", "1 attempt", "2 attempts"][
+          2 * a + b
+        ],
+      ];
+    case "flow.lldObserver@1":
+      return [
+        ["Propagate first exception", "Catch per callback"][a],
+        [
+          "A and B succeed",
+          "B skipped",
+          "Both complete",
+          "A fails and B completes",
+        ][2 * a + b],
+      ];
+    case "flow.lldState@1": {
+      let paid = Boolean(a),
+        intents = 0;
+      const steps = [paid ? "Paid" : "Held"];
+      for (let n = 0; n <= b; n++) {
+        if (paid) intents++;
+        steps.push(
+          n
+            ? "Already cancelled"
+            : paid
+              ? "Cancel and queue refund"
+              : "Release unpaid hold",
+        );
+        paid = false;
+      }
+      return [...steps, "Refund intents " + intents];
+    }
+    case "flow.lldCommands@1":
+      return [
+        ["Always restore Elm", "Compare version first"][a],
+        [
+          "Restores Elm",
+          "Loses Ash",
+          "Accept inverse change",
+          "Conflict preserves Ash",
+        ][2 * a + b],
+      ];
+    case "flow.lldRepository@1":
+      return [
+        ["Ignore owner in total", "Reuse visibility predicate"][a],
+        ["5 leaks three", "5 leaks one", "2 accurate", "4 accurate"][2 * a + b],
+      ];
+    case "flow.lldErrors@1":
+      return [
+        ["Known negative result", "Allocation unresolved"][a],
+        [
+          "Safe alternative",
+          "Optional confirmation",
+          "Risk double booking",
+          "Reconcile first",
+        ][2 * a + b],
+      ];
+    case "flow.lldConcurrency@1": {
+      const first = 1,
+        after = first - 1,
+        second = b && !a ? first : after;
+      return [
+        a ? "Guard at update" : "Read then write",
+        "A takes one",
+        "B decides on " + second,
+        "Tickets " + (1 + second),
+      ];
+    }
+    case "flow.lldTesting@1":
+      return [
+        ["Require earlier instant", "Allow equality"][a],
+        [
+          "Valid before",
+          "Expired at equality",
+          "Valid before deadline",
+          "Valid at equality",
+        ][2 * a + b],
+      ];
+    case "flow.lldReservation@1":
+      return [
+        ["Match bay regardless of ticket", "Match current occupancy"][a],
+        [
+          "Incorrectly frees B",
+          "Correctly frees B",
+          "Preserves B",
+          "Releases B once",
+        ][2 * a + b],
+      ];
+    case "flow.lldScheduler@1": {
+      const running = a + 1,
+        waiting = Math.min(b + 1, 4 - running);
+      return [
+        "Running " + running,
+        "Waiting " + waiting,
+        "Rejected " + (4 - running - waiting),
+      ];
+    }
+    case "flow.lldRefactoring@1": {
+      const line = b ? 10 : 5;
+      const units = a ? 2 * line : line;
+      const rounded = Math.round(units / 10);
+      return [
+        a ? "Combine " + units + " cents" : "Each line " + units + " cents",
+        units / 10 + " rounds to " + rounded,
+        "Discount " + (a ? rounded : 2 * rounded) + " cents",
+      ];
+    }
+    case "flow.lldLldInterview@1":
+      return [
+        ["Lock scope is one replica", "All writers share constraint"][a],
+        [
+          "One winner locally",
+          "Both can sell",
+          "One committed winner",
+          "One winner across replicas",
+        ][2 * a + b],
+      ];
+    case "flow.hldRequirements@1": {
+      const late = b ? 4 : 1,
+        goal = a ? 99 : 95;
+      return [
+        "Require " + goal,
+        "On time " + (100 - late),
+        100 - late >= goal ? "Meets target" : "Misses target",
+      ];
+    }
+    case "flow.hldEstimation@1": {
+      const peak = estimateLinks(
+        0,
+        8640000 * (a + 1),
+        1,
+        0,
+        b ? 4 : 2,
+      ).resolvePeak;
+      return [
+        "Mean " + 100 * (a + 1) + " per second",
+        "Peak " + peak,
+        "Install " + (Math.ceil(peak / 150) + 1),
+      ];
+    }
+    case "flow.hldApis@1": {
+      return [
+        a ? "Unknown keys ignored" : "Unknown keys forbidden",
+        b ? "Required id missing" : a ? "Read id 7" : "Reject currency",
+      ];
+    }
+    case "flow.hldOwnership@1": {
+      const wins = a ? 1 : b + 1;
+      return [
+        a ? "One guarded counter" : "Cart snapshots decide",
+        "Grants " + wins,
+        wins > 1 ? "Oversold" : "Within capacity",
+      ];
+    }
+    case "flow.hldBalancing@1": {
+      const x = a ? 5 : b ? 6 : 9;
+      return [
+        a ? "Alternate calls" : "Preserve sockets",
+        "A " + x + " · B " + (10 - x),
+        x === 5 ? "Tie" : "A busiest",
+      ];
+    }
+    case "flow.hldScaling@1": {
+      const x = routeTraffic({
+        offered: 300,
+        instances: a + 2,
+        hitPercent: b * 50,
+        dbLimit: 150,
+        failure: "none",
+      });
+      return [
+        "Admitted " + (300 - x.rejectedAtApp),
+        "Database offered " + x.dbOffered,
+        "Completed " + x.completed,
+      ];
+    }
+    case "flow.hldCache@1": {
+      const hit = !a || b;
+      return [
+        a ? "Scope includes buyer" : "Shared lookup",
+        hit ? "Cache hit" : "Fetch for B",
+        !a && !b ? "Leak A" : "Receipt B",
+      ];
+    }
+    case "flow.hldInvalidation@1": {
+      const warm = changeCache(coldCache, "read", 30, false, false).state;
+      const write = changeCache(warm, "write", 30, !!a, false);
+      const read = changeCache(write.state, "burst", 30, false, !!b);
+      return [write.message, read.message, "Origin reads " + read.dbReads];
+    }
+    case "flow.hldCdn@1": {
+      return [
+        a ? "New key absent" : b ? "Old entry removed" : "Old entry eligible",
+        !a && !b ? "Edge returns v1" : "Origin returns v2",
+      ];
+    }
+    case "flow.hldPartitioning@1": {
+      const x = a ? (b ? 80 : 45) : 90;
+      return [
+        a ? "Route by item" : "All tenant traffic to A",
+        "A " + (10 + x) + " · B " + (100 - x),
+        10 + x > 60 ? "Over capacity" : "Fits",
+      ];
+    }
+    case "flow.hldReplication@1": {
+      return [
+        "Local version " + (8 + a),
+        !a && b ? "Wait or refuse" : "Return v" + (8 + a),
+      ];
+    }
+    case "flow.hldMultiRegion@1": {
+      return [
+        a ? "Exclusive authority" : "Overlap possible",
+        b ? "No event gap" : "Missing event 7",
+        a && b ? "Promote" : "Keep writes paused",
+      ];
+    }
+    case "flow.hldQueues@1": {
+      return [
+        a ? "Check unique message key" : "Always apply",
+        "Deliveries " + (1 + b),
+        "Effects " + (1 + (!a ? b : 0)),
+      ];
+    }
+    case "flow.hldStreaming@1": {
+      return [
+        a ? "Resume at 43" : "Replay 42",
+        b ? "Check event identity" : "Unconditional increment",
+        "Effects " + (a ? 0 : b ? 1 : 2),
+      ];
+    }
+    case "flow.hldOutbox@1": {
+      return [
+        a ? "Pending intent survives" : "No recovery record",
+        b ? "First send completed" : "First send absent",
+        "Publications " + (a + b),
+      ];
+    }
+    case "flow.hldSagas@1": {
+      return [
+        a ? "Reconcile payment" : "Payment refused",
+        b ? "Hold status unresolved" : "Room released",
+        a ? "Investigate charge" : b ? "Retry release" : "Close saga",
+      ];
+    }
+    case "flow.hldRateLimit@1": {
+      let bucket = { time: 0, tokens: 0 },
+        accepted = 0;
+      const time = a ? 5 : 1;
+      for (let n = 0; n < 2 + 2 * b; n++) {
+        const r = takeToken(bucket, time, 3, 1);
+        bucket = r.bucket;
+        accepted += Number(r.allowed);
+      }
+      return [
+        "Start with " + Math.min(3, time),
+        "Accepted " + accepted,
+        "Denied " + (2 + 2 * b - accepted),
+      ];
+    }
+    case "flow.hldOverload@1": {
+      const incoming = 80 + 40 * (a + b);
+      return [
+        "Admit " + incoming + " per second",
+        "Net per second " + (incoming - 100),
+        "Backlog " + Math.max(0, 100 + 5 * (incoming - 100)),
+      ];
+    }
+    case "flow.hldReliability@1": {
+      const bad = 4 + 4 * a + 2 + 3 * b;
+      return [
+        "Server failures " + (4 + 4 * a),
+        "Total bad " + bad,
+        bad <= 10 ? "Pass" : "Breach",
+      ];
+    }
+    case "flow.hldObservability@1": {
+      const wait = a ? 780 : 20;
+      return [
+        "K SQL 40",
+        b ? "Discard unrelated wait" : "K wait " + wait,
+        "Unexplained " + (860 - (b ? 0 : wait)) + " ms",
+      ];
+    }
+    case "flow.hldDisasterRecovery@1": {
+      return [
+        a ? "Data gap within five" : "Too much history lost",
+        b ? "Recovery took too long" : "Service restored in budget",
+        "Targets met " + (a + 1 - b),
+      ];
+    }
+    case "flow.hldFeed@1": {
+      return [
+        a ? "Read-time merge" : "Precompute inboxes",
+        "Active " + (b ? 900 : 100),
+        "Writes " + (a ? 0 : 1000) + " · merges " + (a ? (b ? 900 : 100) : 0),
+      ];
+    }
+    case "flow.hldStorage@1": {
+      return [
+        a ? "Review covers another version" : "Review applies",
+        b ? "Metadata disagrees" : "Metadata matches",
+        a || b ? "Hold publication" : "Publish v1",
+      ];
+    }
+    case "flow.hldNotifications@1": {
+      return [
+        a ? "Delivery confirmed" : "Submission only",
+        b ? "Ignore older notice" : "No new notice",
+        a ? "Delivered" : "Accepted",
+      ];
+    }
+    case "flow.hldHldInterview@1": {
+      const result = resolveLink(!!a, false, !b, false);
+      return [
+        a ? "Fixture has mapping" : "Fixture lacks mapping",
+        result.path,
+        "HTTP " + result.status,
+      ];
+    }
+    case "flow.devopsGit@1": {
+      return [
+        a ? "First binds primary" : "First binds shared",
+        b ? "Second binds secondary" : "Second binds shared",
+        !a && !b ? "Duplicate binding" : "Parses",
+      ];
+    }
+    case "flow.devopsBuild@1": {
+      return [
+        a ? "Class bytes differ" : "Class bytes match",
+        b ? "Entry times differ" : "Entry times fixed",
+        a || b ? "Distinct archives" : "Identical archives",
+      ];
+    }
+    case "flow.devopsCi@1": {
+      const p = runPipeline(a ? "integration" : "none", false, !!b);
+      return [
+        "Integration " + p.steps[3].state,
+        p.image ? "Image built" : "No image",
+        "Deployment " + p.steps.at(-1)!.state,
+      ];
+    }
+    case "flow.devopsDeployment@1": {
+      return [
+        a ? "Untested digest" : "Tested digest",
+        b ? "Runtime invalid" : "Settings valid",
+        "Gates missing " + (a + b),
+      ];
+    }
+    case "flow.devopsContainers@1": {
+      const written = containerStep(newContainer, "write", !!a);
+      const next = containerStep(written, b ? "replace" : "stop-start", !!a);
+      return [
+        a ? "Use mounted volume" : "Use local layer",
+        b ? "Fresh container" : "Same container",
+        orderInContainer(next, !!a) ?? "Missing",
+      ];
+    }
+    case "flow.devopsImageSecurity@1": {
+      const rebuilt = buildLayers(a ? "source" : "base").filter(
+        (row) => row.rebuilt,
+      );
+      return [
+        "First changed " + rebuilt[0].name,
+        "Rebuild " + rebuilt.length,
+        b ? "New image running" : "Old image still running",
+      ];
+    }
+    case "flow.devopsNetworking@1": {
+      return [
+        a ? "Listener on service address" : "Listener limited to loopback",
+        b ? "No route" : "Route exists",
+        a && !b ? "Connected" : "No connection",
+      ];
+    }
+    case "flow.devopsConfig@1": {
+      const limit = a ? 5 : 9;
+      return [
+        "Active limit " + limit,
+        "Quantity " + (5 + 2 * b),
+        5 + 2 * b <= limit ? "Accept" : "Refuse",
+      ];
+    }
+    case "flow.devopsIam@1": {
+      return [
+        a ? "Output allows create" : "Input allows read",
+        b ? "Requests creation" : "Requests reading",
+        a === b ? "Allowed" : "Denied",
+      ];
+    }
+    case "flow.devopsStorage@1": {
+      return [
+        a ? "Replace full payload" : "Write one block",
+        "Source size " + (b ? 1024 : 64),
+        "Client KiB " + (a ? (b ? 1024 : 64) : 4),
+      ];
+    }
+    case "flow.devopsCompute@1": {
+      const slots = a * 4,
+        n = 4 * (1 + b);
+      return [
+        "Warm slots " + slots,
+        "Incoming " + n,
+        "Wait " + Math.max(0, n - slots),
+      ];
+    }
+    case "flow.devopsOrchestration@1": {
+      const p = reconcilePods(3, "deleted")[a ? 3 : 2].pods;
+      const ready = p.filter((x) => x.state === "Ready").length;
+      return [
+        "Present " + p.length,
+        "Ready " + ready,
+        "Selected " + (b ? 0 : ready),
+      ];
+    }
+    case "flow.devopsProbes@1": {
+      const mode = a ? "liveness" : "readiness";
+      const pod = reconcilePods(1, mode)[b].pods[0];
+      return ["Checking " + mode, pod.state, "Restarts " + pod.restarts];
+    }
+    case "flow.devopsRelease@1": {
+      const r = traceRelease(
+        "canary",
+        "errors",
+        a ? "candidate" : "overall",
+        b ? "incompatible" : "compatible",
+      );
+      return [
+        a ? "Inspect candidate" : "Inspect fleet",
+        "Stop at " + r.weight + "%",
+        r.canRollback
+          ? "Traffic reversal allowed"
+          : "Resolve compatibility first",
+      ];
+    }
+    case "flow.devopsIac@1": {
+      const delta = 3 + a - (2 + 2 * b);
+      return [
+        "Target " + (3 + a),
+        "Refreshed delta " + delta,
+        a || b ? "New review required" : "Original inputs match",
+      ];
+    }
+    case "flow.devopsObservability@1": {
+      const good = a ? 99 : 70;
+      return [
+        "Candidate input " + (good - 50),
+        b ? "Observed good " + good : "Order series unavailable",
+        b
+          ? good >= 95
+            ? "Meets goal"
+            : "Below goal"
+          : "Probe data insufficient",
+      ];
+    }
+    case "flow.devopsIncident@1": {
+      return [
+        a ? "Normal demand" : "Load still suppressed",
+        b ? "Stable window" : "Window too short",
+        a && b ? "Close under policy" : "Continue observation",
+      ];
+    }
+    case "flow.devopsBackup@1": {
+      return [
+        a ? "Byte verification fails" : "Bytes verified",
+        b ? "Orphan found" : "Owners resolve",
+        a || b ? "Do not promote" : "Pass modeled checks",
+      ];
+    }
+    case "flow.devopsCost@1": {
+      const hours = 20 * (a + 1),
+        gb = 10 + 40 * b;
+      return [
+        "Compute " + hours * 2,
+        "Egress " + gb * 2,
+        "Credits " + usageCost(hours, gb, 2, 2),
+      ];
+    }
+    case "flow.devopsDevopsInterview@1": {
+      return [
+        a ? "No healthy fallback" : "Stable healthy",
+        b ? "Old reader blocked" : "Old reader compatible",
+        a || b ? "Contain and repair" : "Return traffic and verify",
+      ];
+    }
+    case "flow.frontendForms@1": {
+      return [
+        a ? "No native submit" : "Form owns Enter",
+        b ? "Invalid quantity" : "Valid quantity",
+        a || b ? "No request" : "Submit once",
+      ];
+    }
+    case "flow.frontendResponsive@1": {
+      const width = b ? 640 : 320;
+      return [
+        "Container " + width,
+        "Intrinsic floor " + (a ? 0 : 480),
+        !a && !b ? "Overflow 160" : "Fits",
+      ];
+    }
+    case "flow.frontendFocus@1": {
+      return [
+        a ? "Trigger absent" : "Trigger connected",
+        b
+          ? "Application lost focus context"
+          : a
+            ? "Focus list heading"
+            : "Focus trigger",
+      ];
+    }
+    case "flow.frontendClosures@1": {
+      return [
+        a ? "Copy ID at scheduling" : "Read at invocation",
+        b ? "Selection B" : "Selection A",
+        !a && b ? "Logs B" : "Logs A",
+      ];
+    }
+    case "flow.frontendEventLoop@1": {
+      return [
+        b ? "Sync A, B" : "Sync A",
+        a ? "Two timer registrations" : "Microtask pending",
+        a ? "First timer" : "Promise reaction",
+      ];
+    }
+    case "flow.frontendPromises@1": {
+      return [
+        "Wrapper rejected",
+        a ? "Abort requested" : "No cancellation requested",
+        a && !b ? "B stopped locally" : "B completes",
+      ];
+    }
+    case "flow.frontendNarrowing@1": {
+      return [
+        a ? "Check property type" : "Trust annotation",
+        b ? (a ? "Reject payload" : "Result 21") : "Result 3",
+      ];
+    }
+    case "flow.frontendUnions@1": {
+      return [
+        a ? "Error data" : "Receipt present",
+        a ? (b ? "Invalid access" : "Retry branch") : "Show receipt",
+      ];
+    }
+    case "flow.frontendRendering@1": {
+      return [
+        a ? "Group all writes" : "Alternate operations",
+        b
+          ? "Layout may wait for rendering"
+          : a
+            ? "One synchronous flush"
+            : "Four synchronous flushes",
+      ];
+    }
+    case "flow.frontendHttpCache@1": {
+      return [
+        a ? "Contact origin with validator" : "No origin request",
+        !a ? "Reuse fresh v1" : b ? "200 with v2" : "304 uses v1",
+      ];
+    }
+    case "flow.frontendStorage@1": {
+      return [
+        a ? "Origin-wide area" : "Tab session area",
+        !a && b ? "No draft in independent tab" : "Draft available",
+      ];
+    }
+    case "flow.frontendState@1": {
+      return [
+        a ? "Compose increments" : "Same snapshot every call",
+        "Count " + (a ? 2 + b : 1),
+      ];
+    }
+    case "flow.frontendEffects@1": {
+      return [
+        a ? "No new setup" : "Setup B",
+        a ? "Only A remains" : b ? "A and B active" : "Only B remains",
+      ];
+    }
+    case "flow.frontendKeys@1": {
+      return [
+        a ? "Match by entity" : "Match by position",
+        !a && !b ? "B inherits A draft" : "B retains own state",
+      ];
+    }
+    case "flow.frontendArchitecture@1": {
+      return [
+        a ? "Local initialized once" : "Read current URL",
+        a && !b ? "Stale open filter" : "Filter all",
+      ];
+    }
+    case "flow.frontendRaces@1": {
+      return [
+        b ? "A then B" : "B then A",
+        !a && !b ? "Stale A visible" : "B visible",
+      ];
+    }
+    case "flow.frontendNextRendering@1": {
+      return [
+        b ? "HTML produced for request" : "HTML prepared earlier",
+        a ? "Click handler attached" : "Visible without React handler",
+      ];
+    }
+    case "flow.frontendNextCache@1": {
+      return [
+        a ? "Request origin" : b ? "Cache miss" : "Cache hit",
+        !a && !b ? "Price 10" : "Price 12",
+      ];
+    }
+    case "flow.frontendNextRouting@1": {
+      return [
+        a ? "New document" : "Same root layout",
+        a || b ? "Toggle resets" : "Toggle stays",
+      ];
+    }
+    case "flow.frontendPerformance@1": {
+      const wait = Math.max(0, (a ? 90 : 10) - (b ? 5 : 15));
+      return ["No preemption", "Input delay " + wait + " ms"];
+    }
+    case "flow.frontendSecurity@1": {
+      return [
+        b ? "Rich presentation" : "Text presentation",
+        a ? (b ? "Bold title" : "Literal brackets") : "Plain title",
+      ];
+    }
+    case "flow.frontendTesting@1": {
+      return [
+        a ? "Rendered behavior in harness" : "Pure data boundary",
+        !a && b
+          ? "Phase unobserved"
+          : b
+            ? "Pending state observable"
+            : "Receipt handling checkable",
+      ];
+    }
+    case "flow.frontendApiRecovery@1": {
+      return [
+        b ? "New command lacks receipt" : "Expected revision r4 retained",
+        !a && !b ? "Replay confirmed receipt" : "Compare stale revision",
+      ];
+    }
+    case "flow.frontendDebugging@1": {
+      return [
+        a ? "Durability unobserved" : "Server still stores 3",
+        a || b
+          ? "Need more correlated evidence"
+          : "Stale client reconciliation",
+      ];
+    }
     case "flow.multiplex@1":
       return [
         a ? "Separate ordered streams" : "One ordered byte stream",
@@ -2113,6 +4208,244 @@ export function excerpt(id: StudioRef, choice: number[]) {
     return trials[id].controls[n][choice[n] + 1];
   }
   switch (id) {
+    case "flow.springBoot@1":
+      return `load = ${value(0)}, admission = ${value(1)}`;
+    case "flow.springDi@1":
+      return `Checkout(g) · ${value(0)} · ${value(1)}`;
+    case "flow.springBeans@1":
+      return `@Scope("${value(0)}") · two calls via ${value(1)}`;
+    case "flow.springAutoconfig@1":
+      return `Exporter · ${value(0)} · SDK ${value(1)}`;
+    case "flow.springConfiguration@1":
+      return `file=8 · argument ${value(0)} · candidate ${value(1)}`;
+    case "flow.springProfiles@1":
+      return `local ${value(0)} · prod ${value(1)}`;
+    case "flow.springMvc@1":
+      return `POST /orders · ${value(0)} · ${value(1)}`;
+    case "flow.springValidation@1":
+      return `qty=0 · ${value(0)} · @Valid ${value(1)}`;
+    case "flow.springErrors@1":
+      return `throw ${value(1)} inside ${value(0)}`;
+    case "flow.springService@1":
+      return `${value(0)} → reserve(0) · ${value(1)}`;
+    case "flow.springTransactions@1":
+      return `${value(0)} → insert → throw ${value(1)}`;
+    case "flow.springPropagation@1":
+      return `audit = ${value(0)} · outer = ${value(1)}`;
+    case "flow.springRepositories@1":
+      return `findBy${value(0)} · region ${value(1)}`;
+    case "flow.springPagination@1":
+      return `${value(0)} page 2 · ${value(1)}`;
+    case "flow.springSecurityBoundary@1":
+      return `GET order · ${value(0)} · ${value(1)}`;
+    case "flow.springSecurityFilters@1":
+      return `first = ${value(0)} · request = ${value(1)}`;
+    case "flow.springCors@1":
+      return `fetch · ${value(0)} · ${value(1)}`;
+    case "flow.springCsrf@1":
+      return `${value(0)} · CSRF ${value(1)}`;
+    case "flow.springTesting@1":
+      return `${value(0)} create · quantity ${value(1)}`;
+    case "flow.springIntegrationTests@1":
+      return `${value(0)} insert · rollback test · cleanup ${value(1)}`;
+    case "flow.springActuator@1":
+      return `local ${value(0)} · DB ${value(1)}`;
+    case "flow.springMetrics@1":
+      return `ten IDs per outcome · ${value(0)} · ${value(1)}`;
+    case "flow.springAsync@1":
+      return `submit → ${value(0)} · ${value(1)}`;
+    case "flow.springEvents@1":
+      return `${value(0)} · ${value(1)} → crash`;
+    case "flow.springCache@1":
+      return `put ${value(0)} · ${value(1)}`;
+    case "flow.springResilience@1":
+      return `500 - ${value(0)} - 50 · ${value(1)}`;
+    case "flow.springIdempotency@1":
+      return `POST key K · ${value(0)} · ${value(1)}`;
+    case "flow.springDeployment@1":
+      return `drain ${value(0)} · kill ${value(1)}`;
+    case "flow.springSecurityTesting@1":
+      return `POST edit · token ${value(0)} · ${value(1)}`;
+    case "flow.springSpringInterview@1":
+      return `${value(0)} · ${value(1)}`;
+    case "flow.lldRequirements@1":
+      return `A ${value(0)} · B arrives at ${value(1)}`;
+    case "flow.lldResponsibilities@1":
+      return `reprint ${value(0)} · today tax ${value(1)}`;
+    case "flow.lldValueObjects@1":
+      return `Set of ${value(0)} · ${value(1)}`;
+    case "flow.lldBoundaries@1":
+      return `${value(0)} · ${value(1)} claims`;
+    case "flow.lldUml@1":
+      return `inspect(${value(1)}) · ${value(0)}`;
+    case "flow.lldStrategy@1":
+      return `${value(0)} maps ${value(1)}`;
+    case "flow.lldFactory@1":
+      return `${value(0)} client · ${value(1)} token`;
+    case "flow.lldAdapter@1":
+      return `${value(0)} · ${value(1)} cents`;
+    case "flow.lldDecorator@1":
+      return `meter ${value(0)} · first ${value(1)}`;
+    case "flow.lldObserver@1":
+      return `${value(0)} dispatch · A ${value(1)}`;
+    case "flow.lldState@1":
+      return `${value(0)} → cancel ${value(1)}`;
+    case "flow.lldCommands@1":
+      return `${value(0)} undo · current ${value(1)}`;
+    case "flow.lldRepository@1":
+      return `count ${value(0)} · A owns ${value(1)}`;
+    case "flow.lldErrors@1":
+      return `${value(0)} → ${value(1)}`;
+    case "flow.lldConcurrency@1":
+      return `${value(0)} · ${value(1)} · free=1`;
+    case "flow.lldTesting@1":
+      return `${value(0)} · ${value(1)}`;
+    case "flow.lldReservation@1":
+      return `${value(0)} · exit ${value(1)}`;
+    case "flow.lldScheduler@1":
+      return `burst=4 · ${value(0)} workers · ${value(1)}`;
+    case "flow.lldRefactoring@1":
+      return `10% · ${value(0)} · twice ${value(1)}`;
+    case "flow.lldLldInterview@1":
+      return `${value(0)} · ${value(1)}`;
+    case "flow.hldRequirements@1":
+      return `good = 100 - late · ${value(0)} · ${value(1)} late`;
+    case "flow.hldEstimation@1":
+      return `${value(0)} per day · ${value(1)} peak`;
+    case "flow.hldApis@1":
+      return `decode ${value(1)} with ${value(0)}`;
+    case "flow.hldOwnership@1":
+      return `${value(0)} · ${value(1)} simultaneous claims`;
+    case "flow.hldBalancing@1":
+      return `route by ${value(0)} · traffic ${value(1)}`;
+    case "flow.hldScaling@1":
+      return `workers ${value(0)} · ${value(1)} · DB 150`;
+    case "flow.hldCache@1":
+      return `${value(0)} · first ${value(1)} · next B`;
+    case "flow.hldInvalidation@1":
+      return `write 11 · ${value(0)} · ${value(1)}`;
+    case "flow.hldCdn@1":
+      return `page requests ${value(0)} · ${value(1)}`;
+    case "flow.hldPartitioning@1":
+      return `${value(0)} key · ${value(1)}`;
+    case "flow.hldReplication@1":
+      return `read ${value(0)} · ${value(1)}`;
+    case "flow.hldMultiRegion@1":
+      return `East ${value(0)} · West ${value(1)}`;
+    case "flow.hldQueues@1":
+      return `${value(0)} · ACK ${value(1)}`;
+    case "flow.hldStreaming@1":
+      return `${value(0)} first · crash · ${value(1)}`;
+    case "flow.hldOutbox@1":
+      return `${value(0)} · stop ${value(1)}`;
+    case "flow.hldSagas@1":
+      return `charge ${value(0)} · release ${value(1)}`;
+    case "flow.hldRateLimit@1":
+      return `refill 1 · idle ${value(0)} · ${value(1)}`;
+    case "flow.hldOverload@1":
+      return `queue 100 · ${value(0)} + retries ${value(1)}`;
+    case "flow.hldReliability@1":
+      return `eligible 10000 · ${value(0)} bad + ${value(1)} timeouts`;
+    case "flow.hldObservability@1":
+      return `K total 900 · SQL 40 · wait ${value(0)} on ${value(1)}`;
+    case "flow.hldDisasterRecovery@1":
+      return `RPO check ${value(0)} · RTO check ${value(1)}`;
+    case "flow.hldFeed@1":
+      return `${value(0)} · ${value(1)} · followers 1000`;
+    case "flow.hldStorage@1":
+      return `reviewed v1 · target ${value(0)} · ${value(1)}`;
+    case "flow.hldNotifications@1":
+      return `${value(0)} · ${value(1)}`;
+    case "flow.hldHldInterview@1":
+      return `cold lookup · ${value(0)} · origin ${value(1)}`;
+    case "flow.devopsGit@1":
+      return `const ${value(0)} = 1 … const ${value(1)} = 2`;
+    case "flow.devopsBuild@1":
+      return `payload ${value(0)} · archive metadata ${value(1)}`;
+    case "flow.devopsCi@1":
+      return `integration ${value(0)} · approval ${value(1)}`;
+    case "flow.devopsDeployment@1":
+      return `approved A · running ${value(0)} · settings ${value(1)}`;
+    case "flow.devopsContainers@1":
+      return `write order · ${value(0)} · ${value(1)}`;
+    case "flow.devopsImageSecurity@1":
+      return `changed ${value(0)} · serving ${value(1)}`;
+    case "flow.devopsNetworking@1":
+      return `gateway → ${value(0)} · network route ${value(1)}`;
+    case "flow.devopsConfig@1":
+      return `desired 5 · ${value(0)} · qty ${value(1)}`;
+    case "flow.devopsIam@1":
+      return `worker · ${value(1)} · ${value(0)}`;
+    case "flow.devopsStorage@1":
+      return `modify 4 KiB · ${value(0)} · size ${value(1)}`;
+    case "flow.devopsCompute@1":
+      return `slots = warm × 2 · ${value(0)} · ${value(1)} requests`;
+    case "flow.devopsOrchestration@1":
+      return `replicas 3 · ${value(0)} · selector ${value(1)}`;
+    case "flow.devopsProbes@1":
+      return `${value(0)} · ${value(1)} consecutive · threshold 3`;
+    case "flow.devopsRelease@1":
+      return `${value(0)} guard · ${value(1)} schema`;
+    case "flow.devopsIac@1":
+      return `refresh · desired ${value(0)} · observed ${value(1)}`;
+    case "flow.devopsObservability@1":
+      return `probes 4 of 4 · candidate ${value(0)} of 50 · ${value(1)}`;
+    case "flow.devopsIncident@1":
+      return `queue 0 · ${value(0)} · ${value(1)} intervals`;
+    case "flow.devopsBackup@1":
+      return `digest ${value(0)} · relationships ${value(1)}`;
+    case "flow.devopsCost@1":
+      return `${value(0)} × 2 + ${value(1)} × 2`;
+    case "flow.devopsDevopsInterview@1":
+      return `stop promotion · v1 ${value(0)} · data ${value(1)}`;
+    case "flow.frontendForms@1":
+      return `Enter · ${value(0)} · input ${value(1)}`;
+    case "flow.frontendResponsive@1":
+      return `grid ${value(0)} · card ${value(1)}`;
+    case "flow.frontendFocus@1":
+      return `${value(0)} · ${value(1)}`;
+    case "flow.frontendClosures@1":
+      return `callback ${value(0)} · then ${value(1)}`;
+    case "flow.frontendEventLoop@1":
+      return `first timer · ${value(0)} · sync ${value(1)}`;
+    case "flow.frontendPromises@1":
+      return `all rejects · ${value(0)} · B ${value(1)}`;
+    case "flow.frontendNarrowing@1":
+      return `qty from ${value(1)} · decode using ${value(0)}`;
+    case "flow.frontendUnions@1":
+      return `state ${value(0)} · ${value(1)}`;
+    case "flow.frontendRendering@1":
+      return `${value(0)} writes · ${value(1)}`;
+    case "flow.frontendHttpCache@1":
+      return `cached v1 · ${value(0)} · ${value(1)}`;
+    case "flow.frontendStorage@1":
+      return `${value(0)} storage · ${value(1)}`;
+    case "flow.frontendState@1":
+      return `start 0 · ${value(0)} · ${value(1)} calls`;
+    case "flow.frontendEffects@1":
+      return `effect deps ${value(0)} · cleanup ${value(1)}`;
+    case "flow.frontendKeys@1":
+      return `list ${value(1)} · ${value(0)} key`;
+    case "flow.frontendArchitecture@1":
+      return `${value(0)} · ${value(1)} → all`;
+    case "flow.frontendRaces@1":
+      return `${value(0)} · last ${value(1)}`;
+    case "flow.frontendNextRendering@1":
+      return `${value(1)} HTML · client ${value(0)}`;
+    case "flow.frontendNextCache@1":
+      return `server fetch ${value(0)} · entry ${value(1)}`;
+    case "flow.frontendNextRouting@1":
+      return `${value(0)} · toggle in ${value(1)}`;
+    case "flow.frontendPerformance@1":
+      return `task ${value(0)} · input ${value(1)}`;
+    case "flow.frontendSecurity@1":
+      return `display ${value(0)} · ${value(1)}`;
+    case "flow.frontendTesting@1":
+      return `${value(0)} test · ${value(1)}`;
+    case "flow.frontendApiRecovery@1":
+      return `base r4 · ${value(0)} · ${value(1)}`;
+    case "flow.frontendDebugging@1":
+      return `request K1 late · ${value(0)} · ${value(1)}`;
     case "flow.multiplex@1":
       return value(0) + " · missing " + value(1) + "\nB2 already arrived";
     case "flow.hop@1":

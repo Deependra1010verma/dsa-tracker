@@ -39,6 +39,7 @@ import {
 import type { LearningReference } from "../api/learning/identity";
 import { CoverArt } from "./film/CoverArt";
 const Curriculum = lazy(() => import("./Curriculum"));
+const FrontendPath = lazy(() => import("./frontend/FrontendPath"));
 const DevopsPath = lazy(() => import("./devops/DevopsPath"));
 const DesignPath = lazy(() => import("./design/DesignPath"));
 const SpringPath = lazy(() => import("./spring/SpringPath"));
@@ -200,6 +201,10 @@ function designFromHash() {
   if (subject !== "lld" && subject !== "hld") return null;
   return { subject, id: id || designStarts[subject] } as const;
 }
+function frontendFromHash() {
+  const [, area, id] = location.hash.split("/");
+  return area === "frontend" ? id || "frontend:forms" : null;
+}
 function devopsFromHash() {
   const [, subject, id] = location.hash.split("/");
   return subject === "devops" ? id || "devops:git" : null;
@@ -272,6 +277,7 @@ export default function WorkspaceStudio({
     history.replaceState(null, "", location.pathname + location.search + "#theory/" + subject + "/" + id);
   }
   const [showCurriculum, setShowCurriculum] = useState(showCurriculumFromHash);
+  const [frontend, setFrontend] = useState(frontendFromHash);
   const [devopsStudy, setDevopsStudy] = useState(devopsFromHash);
   const devopsKey = localKey("devops-visual-concept");
   const [recentDevops, setRecentDevops] = useState(() => readLocal<string>(devopsKey));
@@ -346,6 +352,7 @@ export default function WorkspaceStudio({
     setMode(nextMode);
     setStudy(null);
     setShowCurriculum(false);
+    setFrontend(null);
     setDevopsStudy(null);
     setSpringStudy(null);
     setDesignStudy(null);
@@ -372,6 +379,7 @@ export default function WorkspaceStudio({
     const navigate = () => {
       setStudy(javaFromHash());
       setShowCurriculum(showCurriculumFromHash());
+      setFrontend(frontendFromHash());
       setDevopsStudy(devopsFromHash());
       setSpringStudy(springFromHash());
       setDesignStudy(designFromHash());
@@ -471,6 +479,10 @@ export default function WorkspaceStudio({
         ) ?? "diagram"));
   if (showCurriculum)
     return <Suspense fallback={<p role="status">Opening the curriculum…</p>}><Curriculum /></Suspense>;
+  if (frontend)
+    return <Suspense fallback={<p role="status">Opening Frontend Engineering…</p>}>
+      <FrontendPath key={frontend} id={frontend} choose={(id) => { location.hash = "#theory/frontend/" + id; }} back={() => openEpisode()} />
+    </Suspense>;
   if (devopsStudy)
     return <Suspense fallback={<p role="status">Opening DevOps and Cloud…</p>}>
       <DevopsPath key={devopsStudy} id={devopsStudy} choose={openDevopsStudy} back={() => openEpisode()} />
@@ -592,7 +604,7 @@ export default function WorkspaceStudio({
       </header>
       <nav className="theory-curriculum-entry" aria-label="Curriculum discovery">
         <a href="#theory/curriculum">Browse and search the curriculum</a>
-        <span>10 subjects · 4 guided paths</span>
+        <span>11 subjects · 5 guided paths</span>
       </nav>
       <SubjectShelf/>
       {!records && !error && <p role="status">Loading saved episodes…</p>}
@@ -653,6 +665,7 @@ export default function WorkspaceStudio({
                   "Operating Systems",
                   "Spring Boot",
                   "DevOps and Cloud",
+                  "Frontend Engineering",
                   ...Object.values(designTitles),
                   ...new Set(collection.map((item) => item.subject)),
                 ].map((name) => (
@@ -749,6 +762,12 @@ export default function WorkspaceStudio({
                 </button>
               </section>
             ))}
+          {(subject === "All subjects" || subject === "Frontend Engineering") && (
+            <section className="theory-java-links" aria-labelledby="theory-frontend-link">
+              <h3 id="theory-frontend-link">Frontend Engineering</h3>
+              <a className="secondary-btn" href="#theory/frontend/frontend:forms">Open Frontend Engineering</a>
+            </section>
+          )}
           {(subject === "All subjects" || subject === "DevOps and Cloud") && (
             <section className="theory-java-links" aria-labelledby="theory-devops-link">
               <h3 id="theory-devops-link">DevOps and Cloud</h3>

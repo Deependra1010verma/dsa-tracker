@@ -105,6 +105,8 @@ function Builder({ v, save }: { v: View; save: Save }) {
     sections: [],
   });
   const { role, company, sections } = form;
+  const projects = records.filter(i => i.kind === "project");
+  const [project, link] = useState("");
   const [key, choose] = useState(""),
     [minutes, budget] = useState(30);
   const companyRecord = records.find(
@@ -146,6 +148,15 @@ function Builder({ v, save }: { v: View; save: Save }) {
                   : 0,
       };
     }),
+    ...v.defenseCases.map(x => ({
+      key: "decision/" + x.key,
+      stage: "decision" as const,
+      title: x.area,
+      status: v.rounds.some(r => r.defense && !r.defense.external && r.ids[0] === x.key)
+        ? "Repeat practice" : "Decision",
+      rank: 0,
+      reason: "15 min · explanation ungraded",
+    })),
     ...v.externalCases.map((x) => ({
       key: x.key,
       stage: "external" as const,
@@ -160,7 +171,7 @@ function Builder({ v, save }: { v: View; save: Save }) {
   const info = (k: string) => options.find((a) => a.key === k);
   const pick = info(key);
   const total = sections.reduce((n, x) => n + x.minutes, 0);
-  const eligible = sections.every((p) => info(p.key)?.stage === p.stage);
+  const eligible = sections.every((p) => info(p.key)?.stage === p.stage && (!p.project || projects.some(i=>i.id===p.project)));
   return (
     <section className="career-lead">
       <h2>Build a rehearsal</h2>
@@ -217,6 +228,14 @@ function Builder({ v, save }: { v: View; save: Save }) {
           ))}
         </select>
       </label>
+      {pick?.stage === "decision" && projects.length > 0 && (
+        <label>Decision project
+          <select aria-label="Decision project" value={project} onChange={e=>link(e.target.value)}>
+            <option value="">No project</option>
+            {projects.map(i=><option key={i.id} value={i.id}>{i.values.Name}</option>)}
+          </select>
+        </label>
+      )}
       {pick?.stage === "external" && (
         <label>
           External minutes
@@ -241,6 +260,7 @@ function Builder({ v, save }: { v: View; save: Save }) {
                 {
                   key,
                   stage: pick.stage,
+                  ...(pick.stage === "decision" && project ? {project} : {}),
                   minutes: pick.stage === "external" ? minutes : 15,
                 },
               ],
@@ -254,6 +274,7 @@ function Builder({ v, save }: { v: View; save: Save }) {
       <ol>
         {sections.map((p, i) => (
           <li key={p.key}>
+            {p.project && (projects.find(i=>i.id===p.project)?.values.Name ?? "Unavailable project") + " · "}
             {info(p.key)?.title} · {p.minutes} min · {info(p.key)?.status}{" "}
             <button
               aria-label={"Remove section " + (i + 1)}
@@ -277,7 +298,7 @@ function Builder({ v, save }: { v: View; save: Save }) {
       )}
       <p>
         {total} / 240 minutes · The overall clock starts when you press Start.
-        Each investigation starts at Begin investigation. External clocks start
+        Each investigation starts at Begin investigation. Decision and external clocks start
         at launch. Overtime is practice. Only use synthetic material in your own
         IDE.
       </p>
@@ -403,7 +424,7 @@ function Review({ m, v, save }: { m: Session; v: View; save: Save }) {
               ? "Changed retest"
               : p.stage === "external"
                 ? "External rehearsal"
-                : "Initial case"}
+                : p.stage === "decision" ? "Decision rehearsal" : "Initial case"}
             {!p.completed && p.exposed && " · Repeat practice"}
             {p.completed ? (
               <>

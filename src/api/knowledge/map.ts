@@ -60,17 +60,22 @@ export function mapView(
       .filter(([q, to]) => to === id && q !== id)
       .map(([q]) => q);
     if (node.subject !== "dsa") prompt.unshift(id);
-    const lesson = Object.entries(episodeMap).find(
+    // A trace transfer and a visual recall episode can assess the same concept.
+    // Resolve them independently so adding a trace cannot hide scheduled recall.
+    const lessons = Object.entries(episodeMap).filter(
       ([k, v]) =>
         v[1] === id ||
         ["diagram", "transfer"].some(
           (task) => assessedConcept(k as keyof typeof episodeMap, task) === id,
         ),
     );
-    const episode = lesson?.[1][0];
+    const episode = lessons[0]?.[1][0];
+    const visual = lessons.find(([, [path]]) =>
+      path && !path.includes("/") && path !== "last-ticket"
+    )?.[1][0];
     const recall =
-      episode && !episode.includes("/") && episode !== "last-ticket"
-        ? "#theory/recall/" + (episode === "journey" ? "" : episode + "/")
+      visual
+        ? "#theory/recall/" + (visual === "journey" ? "" : visual + "/")
         : undefined;
     const start = Number(query.offset || 0);
     return {

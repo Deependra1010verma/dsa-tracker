@@ -5,13 +5,17 @@ import type { Answer, DecisionDraft } from "../../api/career/contract";
 import type { Save, View } from "./shared";
 
 type Trial = View["rounds"][number];
-export function DefenseSetup({ v, save }: { v: View; save: Save }) {
-  const [key, choose] = useState(v.defenseCases[0].key);
+export function DefenseSetup({ v, save, project = "", previous }: {
+  v: View; save: Save; project?: string; previous?: string;
+}) {
+  const projects = v.items.filter(i => i.kind === "project" && !i.archived);
+  const [linked, link] = useState(projects.some(i => i.id === project) ? project : "");
+  const [key, choose] = useState(v.defenseCases.find(c => c.key !== previous)!.key);
   const [minutes, time] = useState("0");
   const [guided, guide] = useState(false);
   const seen = v.rounds.some((r) => r.defense && r.ids[0] === key);
   return (
-    <article className="decision">
+    <article className={previous ? undefined : "decision"}>
       <h3>Defend a decision</h3>
       <p>
         Make a choice, explain it aloud in English and respond to one changed
@@ -47,6 +51,12 @@ export function DefenseSetup({ v, save }: { v: View; save: Save }) {
             ))}
           </select>
         </label>
+        {!!projects.length && <label>Private project for this decision
+          <select aria-label="Private project for this decision" value={linked} onChange={e => link(e.target.value)}>
+            <option value="">No project</option>
+            {projects.map(i => <option key={i.id} value={i.id}>{i.values.Name}</option>)}
+          </select>
+        </label>}
       </div>
       <label>
         <input
@@ -71,6 +81,7 @@ export function DefenseSetup({ v, save }: { v: View; save: Save }) {
               key,
               guided,
               minutes: +minutes,
+              ...(linked ? { project: linked } : {}),
             })
           }
         >
@@ -436,6 +447,8 @@ export function DefenseRound({
       <h3 tabIndex={-1} ref={!a ? heading : null}>
         {c.stem}
       </h3>
+      {r.project && <p>Private project · {v.items.find(i => i.id === r.project)?.values.Name}.
+        Identify one relevant artifact and distinguish your contribution from the hypothetical scenario.</p>}
       {d.external && <Brief r={r} />}
       {a && (
         <>
@@ -455,6 +468,9 @@ export function DefenseRound({
             Changed constraint
           </h3>
           <p>{c.prompt}</p>
+          {r.project && <p>{key.startsWith("behavior:")
+            ? "Who challenged your decision on this project? Explain what you changed and what evidence is missing."
+            : "Which project component would change? Name a failing check and the observation that would reverse your decision."}</p>}
           {d.external && <Brief changed r={r} />}
           {!d.follow && !r.finished && (
             <p>
@@ -586,13 +602,19 @@ export function DefenseRound({
             />
           )}
           <div className="career-buttons">
+            {result.pending && <a href={"#career/planner?task=defense/" + r.id}>Plan five minutes for this gap</a>}
             <a href={"#knowledge/" + key}>Concept evidence</a>
             <a href="#knowledge?filter=revision">Revision checks</a>
             <a href="#tutor">Study Tutor</a>
-            <a href={result.lab ? "#engineering/" + result.lab : "#dsa/mixed"}>
+            {(result.lab || key.startsWith("dsa:")) && <a href={result.lab ? "#engineering/" + result.lab : "#dsa/mixed"}>
               {result.lab ? "Related engineering lab" : "Mixed DSA practice"}
-            </a>
+            </a>}
           </div>
+          <details>
+            <summary>Continue with another area</summary>
+            <p>Start a separate timed or untimed round. Earlier deadlines and answers stay unchanged.</p>
+            <DefenseSetup v={v} save={save} project={r.project} previous={key} />
+          </details>
         </div>
       )}
     </article>
