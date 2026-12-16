@@ -1,9 +1,11 @@
+import { investigation, assessmentMinutes } from "./contract.js";
+import { mistakeCategories } from "../attempt.js";
 import { cases, compare, assessedSkill } from "./cases.js";
 import { paths } from "./production.js";
 import { checksum } from "../checksum.js";
 import {
   labRefs,
-  labs,
+  allLabs as labs,
   validAnswer,
   validJournal,
   validPractice,
@@ -45,10 +47,7 @@ export function transition(
   const w: Work = structuredClone(current?.lab ?? { initial: { opened: at } });
   if (stage === "return" && (!w.due || w.due > at)) return null;
   const e = w[stage];
-  if (
-    ["open", "inspect", "hint", "schedule"].includes(String(action)) &&
-    v !== undefined
-  )
+  if (["open", "hint", "schedule"].includes(String(action)) && v !== undefined)
     return null;
   if (action === "open") {
     if (current && e) return null;
@@ -74,8 +73,20 @@ export function transition(
     if (history.length >= practiceLimit) return null;
     history.push({ at, response: v });
   } else if (e.submitted) return null;
-  else if (action === "inspect" && !e.inspected) e.inspected = at;
-  else if (action === "draft" && validAnswer(v, false)) e.answer = v;
+  else if (action === "inspect" && !e.inspected) {
+    if (v !== undefined) {
+      if (
+        !investigation(id) ||
+        !validAnswer(v, false) ||
+        Object.entries(v).some(([k, value]) => k !== "hypothesis" && !!value)
+      )
+        return null;
+      e.answer = v;
+    }
+    if (investigation(id) && e.answer?.hypothesis.trim())
+      e.lead = e.answer.hypothesis;
+    e.inspected = at;
+  } else if (action === "draft" && validAnswer(v, false)) e.answer = v;
   else if (!e.inspected) return null;
   else if (action === "hint" && !e.hint) e.hint = at;
   else if (action === "submit" && validAnswer(v, true)) {
@@ -105,6 +116,10 @@ export function score(id: Lab, w: Work, stage: Stage) {
   return {
     checks,
     matched: checks.every(Boolean),
+    overtime:
+      investigation(id) &&
+      Date.parse(e.submitted) - Date.parse(e.opened) >
+        assessmentMinutes * 60000,
     assisted: !!e.hint || answer.help === "With help",
   };
 }
@@ -114,6 +129,7 @@ export function summary(id: Lab, row?: Progress | null) {
   return {
     id,
     production: productionLabs.includes(id),
+    investigation: investigation(id),
     goal,
     minutes,
     level,
@@ -154,11 +170,19 @@ export function view(
     stage,
     revision: row?.revision ?? null,
     entry: e,
+    clock:
+      investigation(id) && e
+        ? {
+            server: +now,
+            deadline: Date.parse(e.opened) + assessmentMinutes * 60000,
+          }
+        : undefined,
     task: e
       ? {
           title: c.title,
           brief: c.brief,
           code: c.code,
+          board: e.inspected ? c.board : undefined,
           trace: e.inspected ? c.trace : undefined,
           probe: e.inspected ? c.probe : undefined,
           hint: e.hint ? c.hint : undefined,
@@ -167,6 +191,16 @@ export function view(
     review: result
       ? {
           ...result,
+          repair: c.repair?.flatMap((step, i) =>
+            result.checks[i]
+              ? []
+              : [
+                  {
+                    step,
+                    category: mistakeCategories[i ? "state" : "model"][0],
+                  },
+                ],
+          ),
           expected: c.expected,
           timeline:
             stage === "initial" && (id === "relay" || id === "rollout")

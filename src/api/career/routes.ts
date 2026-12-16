@@ -1,3 +1,4 @@
+import {checkMockSources,availableSections,mockHistory} from "./assessment.js";
 import {externalCases} from "./external.js";
 import {defenseView,defenseCases} from "./defense.js";
 import {historyOf,upcoming} from "./center.js";
@@ -413,6 +414,10 @@ export function careerRoutes(
     }
     res.json({rows:entries.slice(index,index+25),total:entries.length});
   });
+  router.get("/assessment-clock", async (_req,res)=>{
+    const current=replay(await load()).mocks?.at(-1);
+    res.json({serverNow:Date.now(),end:current?.closed?undefined:current?.end});
+  });
   router.get("/", async (_req, res) => {
     const [j, e, records] = await Promise.all([load(), evidence(), sessions()]);
     const s = replay(j),
@@ -495,6 +500,8 @@ export function careerRoutes(
         ).length,
       })),
       serverNow:Date.now(),externalCases,defenseCases,
+      assessmentOptions:availableSections(e.theory,now),
+      mocks:mockHistory(s,e.theory),
       rounds: roundViews,
       centerHistory, pagedHistory,
       concepts:careerSkills({...e,career:s},now,s.availability.zone,records),
@@ -635,6 +642,7 @@ export function careerRoutes(
         }
       }
       const s = replay(next);
+      if(cmd.action==="mock" && cmd.data.op!=="close") checkMockSources(s,(await evidence()).theory,event);
       if (cmd.action === "round") {
         event.selected = [...s.rounds.at(-1)!.ids];
         checkCapacity(next);

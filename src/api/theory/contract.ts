@@ -1,4 +1,4 @@
-import {labRefs,validWork,type LabRef,type Work} from "../engineering/contract.js";
+import {labOf,investigation,labRefs,validWork,type LabRef,type Work} from "../engineering/contract.js";
 import {isLab} from "../engineering/contract.js";
 import { mixedRef,validDeck,type Deck } from "../dsaChallenge/mixed.js";
 import { isPilotRef, delay, type Attempt, studioRoutes, type StudioRef, type TransferRef, type Pilot, type Prediction } from "./javaPilot.js";
@@ -304,7 +304,7 @@ export function validProgress(value: unknown): value is Progress {
     return false;
   const { _id, updatedAt } = value;
   if(isLab(_id))return value.visual===undefined&&value.pilot===undefined&&value.mixed===undefined&&
-    value.completedAt===undefined&&value.recallExposedAt===undefined&&!Object.keys(value.predictions).length&&validWork(value.lab,updatedAt);
+    value.completedAt===undefined&&value.recallExposedAt===undefined&&!Object.keys(value.predictions).length&&validWork(value.lab,updatedAt,investigation(labOf(_id)??""));
   if(value.lab!==undefined)return false;
   if(_id===mixedRef)return value.visual===undefined && value.pilot===undefined &&
     value.completedAt===undefined && value.recallExposedAt===undefined && !Object.keys(value.predictions).length &&

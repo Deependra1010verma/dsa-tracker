@@ -138,7 +138,7 @@ export const pairs: Record<string, Pair> = {
     "Final likha hai, par kya value compile ke waqt pakki hai?",
   ],
   "java:reachability": [
-    "A completed request remains in a strong-key map held by a live service. Can the request be collected?",
+    "A completed request remains a key in a HashMap held by a live service. Can the request be collected?",
     "Null the handler local",
     "The path from service through map still exists. Local cleanup alone changes nothing there.",
     "Evict the entry and remove every other strong path",

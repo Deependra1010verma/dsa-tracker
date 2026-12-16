@@ -141,6 +141,42 @@ The [pilot ledger and acceptance sheet](sprint-batch-19a-visual-learning-pilot.m
 
 [25B verification](sprint-batch-29-external-oa-machine-coding.md) advances INT-03 to verified functionally. The 59 rows now include **24 implemented** (20 verified functionally, three verified against product criteria and MED-03 implemented but unverified), **28 partial**, **one missing** (EXT-03), **five externally blocked** (EXT-04, CO-02, CO-03, OPS-05, EDU-02) and **one excluded** (EXT-05). **38 overlapping owner checks** include the previous 37 plus INT-03 for an unfamiliar task, a locally implemented change and an explanation of a failure. Keep 19A and 25A owner decisions open.
 
+## Batch 30 · Theory Studio
+
+[Objective ledger and evidence](sprint-batch-30-premium-theory-java-database.md) cover four retained pilots, eight new trace labs and 68 guided comparisons. TH-01/02 remain partial. MED-01–03 and EDU-01/02 keep their prior classifications. Chrome speech starts cannot establish listening comfort or learning gains. The 59 classifications and 38 overlapping owner checks above are unchanged. The 19A decision is open.
+
+## Batch 31 · Investigation foundation
+
+[Separate Assessment Lab register and evidence](sprint-batch-31-investigation-lab-foundation.md) map AL-01–06 onto existing capabilities. Two guided examples and two timed pairs extend ENG-01. Fixed checks cover a claim and an observation. Explanations, broader debugging and delayed learning still need human evidence. No change to the 59 original classifications or their 38 overlapping owner checks.
+
+## Batch 32 · Backend investigation
+
+[Six additional investigation pairs](sprint-batch-32-backend-investigation.md) extend AL-01–06 and provide bounded ENG-01, TH-02/03/04, INT-05 and TUT-02 evidence. The 59 original classifications and 38 overlapping owner checks remain unchanged. The new mechanism checks do not close any Batch 30 objectives.
+
+## Batch 33 · Production investigation
+
+[Seven production families](sprint-batch-33-production-investigation.md) extend AL-01–06 with bounded ENG-01/03, TH-01/03/05/06/07, TUT-01/02/03 and INT-05 evidence. Guided practice, fixed observations and human judgment remain distinct. All 59 original classifications and 38 overlapping owner checks stand.
+
+## Batch 34 · Engineering work simulation
+
+[Code and ticket evidence](sprint-batch-34-engineering-work-simulation.md) extends AL-01–06. ENG-01/02/03, TH-01/02/04, INT-03/05, PROJ-01 and TUT-02 retain their previous scopes. Fixed observations, local author checks and a learner's own implementation are separate evidence. The original 59 classifications and 38 overlapping owner checks are unchanged.
+
+## Batch 35 · Integrated assessments
+
+[Session audit](sprint-batch-35-company-assessment-intelligence.md) extends the separate assessment register with AL-07–09. ENG-01, INT-01/03/05, CAR-03, TUT-01/02/03 and OPS-01/02/03 gain bounded evidence. All original classifications and overlapping owner checks remain open or closed as previously recorded.
+
+## Batch 36 · Theory Studio
+
+[Objective evidence](sprint-batch-36-premium-theory-completion.md) covers 44 additional trace editions and checks the 18 flagged examples. TH-01 still requires learner explanation and owner review. TH-02 has 24 guided-only objectives left. MED-01–03 and EDU-01/02 retain their prior classifications. All 59 rows and 38 overlapping owner checks remain in force.
+
+## Batch 37 · Database and Hibernate
+
+[Database and Hibernate ledger](sprint-batch-37-premium-database-hibernate.md) records 24 additions. All 80 Java, OOP, DBMS and Hibernate objectives now have individual visual editions with protected transfer. Keep the 59 classifications and 38 overlapping owner checks. TH-01 and TH-02 still require learner evidence. The L2 branch models stale shared state. No external cache provider or educational outcome was verified.
+
+## Batch 38 · Operating Systems and Computer Networks
+
+[Systems and networks ledger](sprint-batch-38-premium-systems-networks.md) records 40 additional editions and distinguishes executable checks from simulation. Keep all 59 classifications and 38 overlapping owner checks. Automated playback and clock-shifted retrieval establish behavior only.
+
 ## Daily learning, DSA and practice evidence
 
 | ID · source · benefit and expected experience | Implementation, observed behavior and evidence | Classification | Gap, dependency and criterion for closure or retention |
@@ -168,9 +204,9 @@ The [pilot ledger and acceptance sheet](sprint-batch-19a-visual-learning-pilot.m
 
 | ID · source · benefit and expected experience | Implementation, observed behavior and evidence | Classification | Gap, dependency and criterion |
 | --- | --- | --- | --- |
-| TH-01 · T/S2 · Understand Java value flow and OOP behavior through predictions and code. | theory/java, api/learning. 25 Java + 15 OOP objectives. Seven indexed labs after 19A, four with paired visual experiments, fixed JDK 21 checks and versioned unfamiliar cases. | PARTIALLY IMPLEMENTED | Close all 40 audit inventory rows with a changed input, explainable outcome and deliberate medium. Verify JDK assumptions and test owner ability to explain an unseen case. |
-| TH-02 · T/S3 · Predict SQL and ORM behavior under competing transactions and fetch strategies. | theory/database and author fixtures. 25 DB + 15 Hibernate definitions read, four paired labs. Isolation replay and bilingual playback exercised. | PARTIALLY IMPLEMENTED | Complete the 40 changed cases. Verify row counts, isolation, cold/warm state, durable effects and delayed transfer using independent SQL/ORM observations. |
-| TH-03 · T/S4 · Diagnose OS and network behavior using state, time and measured evidence. | theory/systems, theory/network. 20 + 20 objectives and four indexed labs. Runnable/blocked, translations, ACKs and stage boundaries present. | PARTIALLY IMPLEMENTED | Supply distinguishing observations and unseen diagnoses for all 40 rows. Avoid prescribing animation for definitions. Test contrastive cases and quiet mobile traces. |
+| TH-01 · T/S2 · Understand Java value flow and OOP behavior through predictions and code. | theory/java, api/learning. 25 Java + 15 OOP objectives. Four 19A pilots and 36 trace editions with variable inputs and protected transfer. Retain all 32 guided comparisons. | PARTIALLY IMPLEMENTED | Verify owner ability to predict, explain and revisit unfamiliar cases across all 40 objectives. Keep 19A acceptance separate. |
+| TH-02 · T/S3 · Predict SQL and ORM behavior under competing transactions and fetch strategies. | theory/database and author fixtures. 25 DB + 15 Hibernate definitions, four existing paired labs. 40 SQL/ORM trace labs including 24 Batch 37 additions. Retain 36 guided comparisons. | PARTIALLY IMPLEMENTED | Observe the owner's independent predictions and delayed explanations of fetch cost, isolation and durable effects. Distinguish the simulated shared-cache path from actual first-level behavior. |
+| TH-03 · T/S4 · Diagnose OS and network behavior using state, time and measured evidence. | theory/systems, theory/network. 20 OS and 20 network objectives with bilingual traces, 174 simulation variants, 80 protected cases and four earlier indexed labs. | PARTIALLY IMPLEMENTED | Observe independent diagnosis on changed cases after seven days. Review quiet mobile use and the evidence learners cite to distinguish competing causes. |
 | TH-04 · T/S5 · Trace Spring request, validation, ownership, persistence and failure. | theory/spring, scripts/spring-verification. 30 objectives read and four Watch/Explore labs exercised. | PARTIALLY IMPLEMENTED | Validate changed conditions at the actual owning boundary. Preserve version-specific semantics and do not infer a commit from a returned method. |
 | TH-05 · T/S6/O · Design systems and defend alternatives at low and high levels. | theory/design, LLD/HLD models. 20 + 25 objectives, six labs. Requirements, capacity, trade-offs and failures are present. | PARTIALLY IMPLEMENTED | Turn 45 inventory tasks into decisions with alternatives, ownership diagrams, counterexamples and applied assessment. An unexplained architecture sketch earns no proficiency. |
 | TH-06 · T/S7 · Plan, build, operate and recover a release safely. | theory/devops, scripts/devops-verification. 20 objectives and four labs. 19A removed the clean-merge overclaim and verified the failure with git merge-file and node --check. | PARTIALLY IMPLEMENTED | Keep the negative fixture in 21C.1. Complete all 20 cases with observable claims and reversible decisions. |
@@ -183,7 +219,7 @@ The [pilot ledger and acceptance sheet](sprint-batch-19a-visual-learning-pilot.m
 | TUT-02 · A/T/S9/O · Cross-domain Knowledge Engine with prerequisite reasoning and honest evidence. | src/api/knowledge, KnowledgeMap and tutor/engine. Batch 20 links 215 objectives, 23 DSA families and six explanation skills. The map separates assisted, reported, independent and delayed evidence. Reviewed links inform Tutor, Revision and Interview Lab. Decision v1 adds scoped choice evidence, ungraded writing and round-specific review. | PARTIALLY IMPLEMENTED | Batch 21 adds bounded practical evidence at the assessed skill. Verify usefulness, review coverage independently and retain the Project Studio gate. Keep grades local to the assessor. |
 | TUT-03 · D/T/S9/O · Adapt difficulty, spacing and daily/weekly missions to time, mistakes and deadline. | 19D recommend, fillPlan, tutor/planning and career/calendar. Paired 20-minute control and deadline diverge through a 15-minute prompt. Practice adapts after help, transfer, long absence or changed availability. | PARTIALLY IMPLEMENTED | Measure workday and weekend feasibility, delayed performance and owner acceptance of difficulty shifts. Calendar rules and duration estimates remain heuristics. |
 | TUT-04 · A/O · Maintain a free/private route and distinguish optional AI advice. | Deterministic authored guidance and browser-native playback operate with zero AI credentials. | VERIFIED FUNCTIONALLY | Preserve baseline offline-capable authoring and provider-free core. Require separate opt-in, scope and cost decision for any future model/voice. No model-backed feature needed for ordinary progress. |
-| ENG-01 · O, partial historical T · Learn practical Java/Spring/SQL/REST with realistic test and debugging evidence. | Eleven incident pairs, protected predictions, lending service and 25B repository exercises with expiry races, retry identity and restart checks. | PARTIALLY IMPLEMENTED | Owner implements a real change, links a regression to the decision and explains limitations. Verify broader debugging and refactoring beyond the eleven incidents. Keep external outcomes self-reported. |
+| ENG-01 · O, partial historical T · Learn practical Java/Spring/SQL/REST with realistic test and debugging evidence. | Thirty-five engineering pairs including twenty-four timed investigations, protected predictions, lending service and 25B repository exercises with expiry races, retry identity and restart checks. | PARTIALLY IMPLEMENTED | Owner implements a real change, links a regression to the decision and explains limitations. Verify broader debugging and refactoring beyond the thirty-five pairs. Keep external outcomes self-reported. |
 | ENG-02 · O · Learn frontend engineering and deliver an accessible client for an API. | [Batch 22](sprint-batch-22-advanced-engineering-lab.md) adds a protected client investigation, changed case and keyboard-tested offline form with retry, reordered replies and frame timing. | PARTIALLY IMPLEMENTED | Owner builds an independent change, compares responsive layouts and explains the event, state and rendering trace. Full client delivery remains unobserved. |
 | ENG-03 · O/T · Practice Git collaboration, architecture decisions, tests and deployment concepts. | DevOps labs, LLD/HLD and verified instructor fixtures. Batch 23 adds mixed-reader failure and repair, a private release decision and a simulated rollback boundary to the existing merge review. | PARTIALLY IMPLEMENTED | Walk through a local branch review, ADR, failing test, fixed test and release/rollback decision. Use disposable local samples and voluntary artifact references. |
 | PROJ-01 · S10/O · Plan and complete a multi-stage personal project. | Mission IDs now anchor customizable milestones, criteria, review history, reusable artifact versions and a guided external project. | PARTIALLY IMPLEMENTED | Implement a real change externally, record a refused check and repair, resume on a second device, reopen the project interview and judge whether reuse saves work. |

@@ -201,6 +201,7 @@ export type ScheduleChange = {
   scheduled?: string;
 };
 export type State = {
+  mocks?:import("./assessment.js").Mock[];
   studios?:Record<string,import("./studio.js").Studio>;
   items: Item[];
   availability: Availability;

@@ -115,7 +115,9 @@ export default function JavaStudyPath({
       <h1 ref={heading} tabIndex={-1}>
         {focus?.title ?? concept.title}
       </h1>
-      {mode === "interview" ||
+      {mode === "trace" ||
+      mode === "transfer" ||
+      mode === "interview" ||
       mode === "quick" ||
       mode === "watch" ||
       mode === "explore" ? null : (

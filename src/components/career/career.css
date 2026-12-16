@@ -168,3 +168,8 @@
 .career-hub .decision h3 {scroll-margin-top:6rem}
 .career-hub .decision .round-debrief {padding:.75rem}
 .career-hub .decision input[type=checkbox] {flex:none;width:1.1rem;height:1.1rem;min-height:auto;accent-color:var(--accent)}
+.mock-desk summary {cursor:pointer; font-weight:600; padding-block:.8rem}
+.mock-desk li {margin-block:.65rem}
+.mock-desk .career-grid label {min-width:0;flex:1 1 16rem}
+.mock-desk select,.mock-desk input {width:100%;min-width:0}
+.mock-desk label {grid-template-columns:minmax(0,1fr)}

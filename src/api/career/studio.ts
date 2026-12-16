@@ -1,4 +1,4 @@
-import type { Lab } from "../engineering/contract.js";
+import type { ProjectLab as Lab } from "../engineering/contract.js";
 export const studioBytes = 1_200_000;
 export const studioChanges = 1400;
 export const kinds = {

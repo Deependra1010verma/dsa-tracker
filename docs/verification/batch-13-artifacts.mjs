@@ -57,7 +57,7 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
       }
     }
   }
-  console.log(dir,"no protected transfer, explanation or remediation strings from 24 private cases");
+  console.log(dir,"no protected transfer, explanation or remediation strings from "+(2*Object.keys({...pilotRoutes,...studioRoutes}).length)+" private cases");
   for(const item of cases)for(const fragment of [item.prompt,...item.choices,item.worked,item.complexity,item.repair])
     assert.equal(includes(fragment),false,"Mixed practice private material in "+dir);
   console.log(dir,"69 mixed prompts, options, worked explanations, costs and remediation withheld");
@@ -68,6 +68,8 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
       assert.equal(includes(fragment),false,"Private implementation or return in "+dir);
   }
   for (const lab of Object.values(incidents)) for (const task of [lab.initial,lab.return]) {
+    if(task.board)for(const text of [task.brief,...task.board.files.flatMap(file=>file.lines.filter(line=>line.length>32)),...task.board.claims,task.board.coverage,...task.repair,...task.board.events.map(e=>e[4]).filter(s=>s.length>20)])
+      assert.equal(includes(text),false,"Private investigation data in "+dir);
     for(const value of [task.code,task.trace,task.hint,task.explanation,task.alternative,task.verify,task.reflection,...task.probe])
       assert.equal(includes(value),false,"Engineering assessment material in "+dir);
   }

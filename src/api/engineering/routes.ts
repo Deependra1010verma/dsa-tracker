@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { TheoryProgress, memoryTheory } from "../theory/progress.js";
-import { labs, labRefs, isLab, type Lab } from "./contract.js";
+import { allLabs as labs, labRefs, isLab, type Lab } from "./contract.js";
 import { view, transition, inventory } from "./service.js";
 
 export function engineeringRoutes(memory: () => boolean) {

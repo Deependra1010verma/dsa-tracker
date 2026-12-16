@@ -11,13 +11,74 @@ export const labRefs = {
   access: "engineering.access@1",
   report: "engineering.report@1",
   merge: "engineering.merge@1",
+  escalate: "engineering.escalate@1",
+  align: "engineering.align@1",
+  tracework: "engineering.tracework@1",
+  patchwork: "engineering.patchwork@1",
+  reviewwork: "engineering.reviewwork@1",
+  testwork: "engineering.testwork@1",
+  evolve: "engineering.evolve@1",
+  integrate: "engineering.integrate@1",
+  ticket: "engineering.ticket@1",
+  progress: "engineering.progress@1",
+  runtime: "engineering.runtime@1",
+  tail: "engineering.tail@1",
+  freshness: "engineering.freshness@1",
+  cascade: "engineering.cascade@1",
+  canary: "engineering.canary@1",
+  delivery: "engineering.delivery@1",
+  boundary: "engineering.boundary@1",
+  wiring: "engineering.wiring@1",
+  grain: "engineering.grain@1",
+  fetching: "engineering.fetching@1",
+  transport: "engineering.transport@1",
+  checkout: "engineering.checkout@1",
+  decode: "engineering.decode@1",
+  signal: "engineering.signal@1",
 } as const;
 export type Lab = keyof typeof labRefs;
 export const productionLabs: Lab[] = ["dock", "rollout", "relay", "surge"];
 export type LabRef = (typeof labRefs)[Lab];
-export const labs = Object.keys(labRefs) as Lab[];
+export const workIds = [
+  "tracework",
+  "patchwork",
+  "reviewwork",
+  "testwork",
+  "evolve",
+  "integrate",
+  "ticket",
+] as const;
+export const investigationIds = [
+  "decode",
+  "signal",
+  "boundary",
+  "wiring",
+  "grain",
+  "fetching",
+  "transport",
+  "checkout",
+  ...workIds,
+  "escalate", "align",
+  "progress",
+  "runtime",
+  "tail",
+  "freshness",
+  "cascade",
+  "canary",
+  "delivery",
+] as const;
+export type Investigation = (typeof investigationIds)[number];
+export const investigation = (id: string): id is Investigation =>
+  investigationIds.some((k) => k === id);
+export const allLabs = Object.keys(labRefs) as Lab[];
+// Project Studio's versioned exercise choices stay unchanged.
+export type ProjectLab = Exclude<Lab, Investigation>;
+export const labs = allLabs.filter(
+  (id): id is ProjectLab => !investigation(id),
+);
+export const assessmentMinutes = 15;
 export function labOf(ref: string) {
-  return labs.find((k) => labRefs[k] === ref);
+  return allLabs.find((k) => labRefs[k] === ref);
 }
 export function isLab(ref: string): ref is LabRef {
   return !!labOf(ref);
@@ -63,6 +124,7 @@ export function validPractice(p: unknown): p is Practice {
   );
 }
 export type Entry = {
+  lead?: string;
   practice?: { at: string; response: Practice }[];
   opened: string;
   inspected?: string;
@@ -128,7 +190,11 @@ export function validJournal(j: unknown): j is Journal {
   }
   return true;
 }
-export function validWork(w: unknown, updated: string): w is Work {
+export function validWork(
+  w: unknown,
+  updated: string,
+  assessment = false,
+): w is Work {
   if (
     !object(w) ||
     !only(w, ["initial", "return", "due", "journal", "recorded"])
@@ -144,6 +210,7 @@ export function validWork(w: unknown, updated: string): w is Work {
     if (
       !object(e) ||
       !only(e, [
+        "lead",
         "opened",
         "inspected",
         "hint",
@@ -165,13 +232,18 @@ export function validWork(w: unknown, updated: string): w is Work {
             )))
       );
     if (
+      (e.lead !== undefined &&
+        (!assessment || !string(e.lead) || !e.lead.trim())) ||
       !date(e.inspected, e.opened) ||
       (e.hint !== undefined && !date(e.hint, e.inspected))
     )
       return false;
     if (
       e.answer !== undefined &&
-      !validAnswer(e.answer, e.submitted !== undefined)
+      (!validAnswer(e.answer, e.submitted !== undefined) ||
+        (assessment &&
+          e.answer.first !== "" &&
+          !/^[123]$/.test(e.answer.first)))
     )
       return false;
     if (e.submitted === undefined)
@@ -189,6 +261,7 @@ export function validWork(w: unknown, updated: string): w is Work {
           !object(item) ||
           !only(item, ["response", "at"]) ||
           !validPractice(item.response) ||
+          (assessment && !/^[123]$/.test(item.response.first)) ||
           !date(item.at, previous)
         )
           return false;

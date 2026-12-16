@@ -7,7 +7,7 @@ import {
   empty,
   journalFields,
   fields,
-  labs,
+  allLabs as labs,
   type Lab,
   type Stage,
 } from "../src/api/engineering/contract";
@@ -33,6 +33,28 @@ const now = new Date("2026-12-14T05:30:00Z"),
   later = new Date(+now + delay),
   zone = "Asia/Kolkata";
 const prediction = {
+  escalate:[[2,8],[1,2]],align:[[2,1],[3,2]],
+  tracework:[[2,960],[1,1]],
+  patchwork:[[3,2500],[2,2]],
+  reviewwork:[[1,2],[3,1]],
+  testwork:[[2,0],[1,2]],
+  evolve:[[3,3],[2,1]],
+  integrate:[[1,1],[2,10]],
+  ticket:[[3,2],[1,2]],
+  progress:[[1,2],[3,2]],
+  runtime:[[2,49152],[1,820]],
+  tail:[[3,360],[2,20]],
+  freshness:[[1,7],[2,35]],
+  cascade:[[2,18],[3,1]],
+  canary:[[2,70],[1,1]],
+  delivery:[[3,0],[2,21]],
+  boundary:[[2,0],[3,10]],
+  wiring:[[1,2],[3,8]],
+  grain:[[2,21],[1,49999]],
+  fetching:[[2,13],[3,0]],
+  transport:[[2,0],[1,200]],
+  checkout:[[3,80],[2,1]],
+  decode:[[2,0],[3,2]],signal:[[3,120],[1,95]],
   dock: [
     [2, 1],
     [0, 2],
@@ -178,7 +200,7 @@ for (const id of labs) {
     id + " • wrong prediction, immutable review and distinct delayed return",
     () => {
       const row = inspect(id),
-        cmd = op(row, "submit", { ...answer(id), first: "99999" });
+        cmd = op(row, "submit", { ...answer(id), first: c.initial.board ? (prediction[id][0][0]===1?"2":"1"):"99999" });
       const miss = transition(id, row, cmd, now)!;
       assert.equal(transition(id, miss, cmd, now), miss);
       assert.equal(

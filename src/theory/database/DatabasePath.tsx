@@ -155,7 +155,9 @@ export default function DatabasePath({
       <h1 ref={heading} tabIndex={-1}>
         {lab ? labHeadings[lab] : concept.name}
       </h1>
-      {mode === "interview" ||
+      {mode === "trace" ||
+      mode === "transfer" ||
+      mode === "interview" ||
       mode === "quick" ||
       mode === "watch" ||
       mode === "explore" ? null : (

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 // Deep links can open the public self-review prompt or the revision sheet without revealing an answer.
-export function useLessonMode<T extends string>(initial: T, studio = false) {
+export function useLessonMode<T extends string>(
+  initial: T,
+  studio = false,
+  canonicalPath?: string,
+) {
   const read = () => {
     const tail = location.hash.split("/")[3];
     return (studio && (tail === "trace" || tail === "transfer")) ||
@@ -17,7 +21,8 @@ export function useLessonMode<T extends string>(initial: T, studio = false) {
   }, [initial, studio]);
   const select = (next: T) => {
     if (studio) {
-      const base = location.hash.split("/").slice(0, 3).join("/");
+      const base =
+        canonicalPath ?? location.hash.split("/").slice(0, 3).join("/");
       history.replaceState(
         history.state,
         "",

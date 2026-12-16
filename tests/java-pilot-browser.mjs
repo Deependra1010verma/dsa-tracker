@@ -27,15 +27,22 @@ const server = app.listen(0, "127.0.0.1");
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 const { memoryTheory } = await import("../dist/api/theory/progress.js");
-const trace=process.argv.includes("--trace");
-const { pilotRoutes, studioRoutes } = await import("../dist/api/theory/javaPilot.js");
+const { pilotRoutes, studioRoutes } =
+  await import("../dist/api/theory/javaPilot.js");
+const ranges = {net3:[110,116],net2:[103,110],net1:[96,103],os3:[90,96],os2:[83,90],os1:[76,83],orm3:[75,76],orm2:[68,75],orm1:[63,68],db4:[59,63],db3:[52,59],original:[0,8],values:[8,15],"19b2":[15,22],"19b3":[22,28],oop1:[28,33],oop2:[33,40],db1:[40,45],db2:[45,52]};
+const range = Object.entries(ranges).find(([name])=>process.argv.includes("--"+name))?.[1];
+const changed = process.argv.includes("--systems-diagrams")
+  ? Object.entries(studioRoutes).filter(([key])=>["spaces","pathname","bits","gap"].some(id=>key==="flow."+id+"@1"))
+  : null;
+const group = Boolean(range || changed);
+const trace = process.argv.includes("--trace")||group;
 const { caseFile } = await import("../dist/api/theory/javaFeedback.js");
 const browser = await chromium.launch({ channel: "chrome" });
 const shots = process.env.PILOT_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const errors = [];
 try {
-  for (const width of (trace ? [1366,390,820] : [1366,390])) {
+  for (const width of trace ? [1366, 390, 820] : [1366, 390]) {
     memoryTheory.clear(); // Only this process's synthetic, in-memory test account.
     const mobile = width === 390;
     const p = await browser.newPage({
@@ -74,18 +81,22 @@ try {
     await p.locator(".auth-form button").click();
     await button("Open Java visual path").click();
     for (const [index, [ref, [path, id]]] of Object.entries(
-      trace ? studioRoutes : pilotRoutes,
+      changed ? Object.fromEntries(changed) : range ? Object.fromEntries(Object.entries(studioRoutes).slice(...range)) : trace ? studioRoutes : pilotRoutes,
     ).entries()) {
-      if(trace){
-        console.log("Checking",width,id);
-        await p.goto(base+"/#theory/"+path.split("/transfer")[0]);
-        await p.waitForFunction(id=>document.querySelector("select[aria-label=Concept]")?.value===id,id);
+      if (trace) {
+        console.log("Checking", width, id);
+        await p.goto(base + "/#theory/" + path.split("/transfer")[0]);
+        await p.waitForFunction(
+          (id) =>
+            document.querySelector("select[aria-label=Concept]")?.value === id,
+          id,
+        );
         await button("Trace lab").click();
-      }else{
-      await label("Concept").selectOption(id);
-      await p.waitForURL("**/#theory/java/" + id);
+      } else {
+        await label("Concept").selectOption(id);
+        await p.waitForURL("**/#theory/java/" + id);
       }
-      const diagram=trace?".trace-scene":".pilot-frame svg";
+      const diagram = trace ? ".trace-scene" : ".pilot-frame svg";
       const chapter = label("Chapter"),
         slider = label("Playback position");
       await chapter.waitFor();
@@ -110,7 +121,8 @@ try {
           u.addEventListener("start", () =>
             window.observed.push([
               u.voice.localService,
-              u.text === document.querySelector(".film-caption").textContent,
+              u.text,
+              document.querySelector(".film-caption").textContent,
               u.voice.name,
             ]),
           );
@@ -134,10 +146,16 @@ try {
           await p.locator(".film-play").press("Enter");
           await p.waitForFunction((n) => window.observed.length > n, count);
           await button("Pause film").click();
-          const [local, matches, name] = await p.evaluate(() =>
+          const [local, spoken, caption, name] = await p.evaluate(() =>
             window.observed.at(-1),
           );
-          assert.ok(local && matches);
+          assert.equal(local, true);
+          // The player spells technical acronyms aloud. Require exact speech at the active caption.
+          assert.equal(spoken, caption.replace(/\b(SQL|DNS|TCP|TLS|HTTP|HTTPS|OS)\b/g, word=>word.split("").join(" ")));
+          if(trace){
+            const {stories}=await import("../src/theory/studio/stories.ts");
+            assert.equal(caption,stories[ref][0][language]);
+          }
           console.log(width, ref, language, name);
           await voice.uncheck();
         } else console.log("Local voice unavailable", language);
@@ -147,14 +165,25 @@ try {
       await slider.focus();
       const total = await chapter.locator("option").count();
       for (let i = 0; i < total; i++) {
-        for(let skip=0; skip<4 && Number(await chapter.inputValue())<i;skip++) await slider.press("ArrowRight");
+        for (
+          let skip = 0;
+          skip < 4 && Number(await chapter.inputValue()) < i;
+          skip++
+        )
+          await slider.press("ArrowRight");
         assert.equal(await chapter.inputValue(), String(i));
         assert.equal(
-          await p.locator(trace?".film-code code":".pilot-code [aria-current=step]").count(),
+          await p
+            .locator(
+              trace
+                ? ".film-stage + .film-code code"
+                : ".pilot-code [aria-current=step]",
+            )
+            .count(),
           1,
         );
         const escaped = await p
-          .locator(diagram+" text")
+          .locator(diagram + " text")
           .evaluateAll((nodes) =>
             nodes
               .filter((node) => {
@@ -176,7 +205,7 @@ try {
           ),
         );
       }
-      const frame = trace?3:[3, 3, 5, 5][index];
+      const frame = trace ? 3 : [3, 3, 5, 5][index];
       await chapter.selectOption(String(frame));
       const before = await p.locator(diagram).innerHTML();
       const t = Number(await slider.inputValue());
@@ -192,10 +221,7 @@ try {
         t,
       );
       await button("Pause film").press("Enter");
-      assert.equal(
-        (await p.locator(diagram).innerHTML()) === before,
-        mobile,
-      );
+      assert.equal((await p.locator(diagram).innerHTML()) === before, mobile);
       await slider.fill(String(t + 6));
       await p.reload();
       await chapter.waitFor();
@@ -212,51 +238,64 @@ try {
             width +
             ".png",
         });
-      const result = p.locator(trace?".trace-trial":".pilot-lab output");
-      if(trace){
+      const result = p.locator(trace ? ".trace-trial" : ".pilot-lab output");
+      if (trace) {
+        const destinations = await result.locator("aside a").evaluateAll(links=>links.map(link=>link.hash));
+        assert.equal(destinations.length,4);
+        assert.match(destinations[0],/^#engineering\/[a-z]+$/);
+        assert.deepEqual(destinations.slice(1),["#career/assessments","#knowledge/"+id,"#tutor"]);
         await button("Trace my choices").click();
-        const steps=result.locator("li");
-        assert.ok(await steps.count()>=2);
-        const old=await steps.allTextContents();
-        await result.locator("fieldset").first().getByRole("button").nth(1).click();
-        assert.equal(await steps.count(),0);
+        const steps = result.locator("li");
+        assert.ok((await steps.count()) >= 2);
+        const old = await steps.allTextContents();
+        const example = result.locator("pre code");
+        assert.equal(await example.count(), 1);
+        const beforeChange = await example.innerText();
+        await result
+          .locator("fieldset")
+          .first()
+          .getByRole("button")
+          .nth(1)
+          .click();
+        assert.equal(await steps.count(), 0);
+        assert.notEqual(await example.innerText(), beforeChange);
         await button("Trace my choices").press("Enter");
-        assert.notDeepEqual(await steps.allTextContents(),old);
-      }else{
-      await button("Quick Revision").click();
-      await p.getByText("Recall aloud", { exact: false }).waitFor();
-      await button("Interview Mode").click();
-      await p.getByText("Explain it in English", { exact: true }).waitFor();
-      await button("Explore & Experiment").click();
-
-      if (index === 0) {
-        await button("Redirect p").click();
-        await button("Append via p").click();
-        assert.match(await result.innerText(), /B \[ lime/);
-      } else if (index === 1) {
-        await label("Storage policy").selectOption("2");
-        await p.getByText("Supplier changes Item quantity").click();
-        assert.match(await result.innerText(), /Receipt · qty 2/);
-        await label("Storage policy").selectOption("3");
-        assert.match(await result.innerText(), /Receipt · qty 1/);
-      } else if (index === 2) {
-        await label("Publication").selectOption("1");
-        assert.match(await result.innerText(), /Permitted/);
-        await label("Publication").selectOption("2");
-        assert.match(await result.innerText(), /Excluded/);
+        assert.notDeepEqual(await steps.allTextContents(), old);
       } else {
-        for (const step of [
-          "A · read",
-          "B · read",
-          "A · write 1",
-          "B · write 1",
-        ])
-          await button(step).click();
-        assert.match(await result.innerText(), /count · 1/);
-        await label("Critical section").selectOption("4");
-        await button("A · move one").click();
-        assert.match(await result.innerText(), /= 2/);
-      }
+        await button("Quick Revision").click();
+        await p.getByText("Recall aloud", { exact: false }).waitFor();
+        await button("Interview Mode").click();
+        await p.getByText("Explain it in English", { exact: true }).waitFor();
+        await button("Explore & Experiment").click();
+
+        if (index === 0) {
+          await button("Redirect p").click();
+          await button("Append via p").click();
+          assert.match(await result.innerText(), /B \[ lime/);
+        } else if (index === 1) {
+          await label("Storage policy").selectOption("2");
+          await p.getByText("Supplier changes Item quantity").click();
+          assert.match(await result.innerText(), /Receipt · qty 2/);
+          await label("Storage policy").selectOption("3");
+          assert.match(await result.innerText(), /Receipt · qty 1/);
+        } else if (index === 2) {
+          await label("Publication").selectOption("1");
+          assert.match(await result.innerText(), /Permitted/);
+          await label("Publication").selectOption("2");
+          assert.match(await result.innerText(), /Excluded/);
+        } else {
+          for (const step of [
+            "A · read",
+            "B · read",
+            "A · write 1",
+            "B · write 1",
+          ])
+            await button(step).click();
+          assert.match(await result.innerText(), /count · 1/);
+          await label("Critical section").selectOption("4");
+          await button("A · move one").click();
+          assert.match(await result.innerText(), /= 2/);
+        }
       }
       await check();
       assert.equal(memoryTheory.size, index);
@@ -272,7 +311,7 @@ try {
         .locator(".pilot-lab textarea")
         .fill("Synthetic reasoning for recovery");
       await p.reload();
-      if(!trace)await button("Try unseen case").click();
+      if (!trace) await button("Try unseen case").click();
       assert.equal(
         await p.locator(".pilot-lab textarea").inputValue(),
         "Synthetic reasoning for recovery",
@@ -301,6 +340,11 @@ try {
       const fields = p.locator(".pilot-lab fieldset fieldset");
       for (const [i, n] of [...pair, 1].entries())
         await fields.nth(i).getByRole("radio").nth(n).check();
+      const saves = [];
+      p.on("request", (r) => {
+        if (r.method() === "PUT" && r.url().endsWith("/api/theory/" + ref))
+          saves.push(r.postData());
+      });
       const submit = button("Save first response & compare");
       if (index === 0) {
         await p.route("**/api/theory/" + ref, (r) => r.abort(), { times: 1 });
@@ -310,6 +354,10 @@ try {
       }
       await submit.press("Enter");
       await button("Rebuild the mechanism").waitFor();
+      if (trace && index === 0) {
+        assert.equal(saves.length, 2);
+        assert.equal(saves[0], saves[1]);
+      }
       assert.equal(
         await p
           .locator(".pilot-lab strong")
@@ -327,7 +375,7 @@ try {
       await button("Fairly sure").click();
       await p.getByText(/Confidence after feedback ·/).waitFor();
       await p.reload();
-      if(!trace)await button("Try unseen case").click();
+      if (!trace) await button("Try unseen case").click();
       await p.getByText(/Confidence after feedback ·/).waitFor();
       assert.equal(memoryTheory.get(ref).pilot.initial.after, 1);
       await check();
@@ -338,43 +386,81 @@ try {
           Date.now() - 8 * 86400000,
         ).toISOString();
         await p.reload();
-        if(!trace)await button("Try unseen case").press("Enter");
+        if (!trace) await button("Try unseen case").press("Enter");
         await button("Open seven-day follow-up").press("Enter");
         await p.locator(".pilot-lab textarea").waitFor();
         assert.equal(await p.locator(".pilot-lab blockquote").count(), 0);
         assert.equal(await p.locator(".pilot-lab textarea").inputValue(), "");
+        if (trace)
+          await p
+            .locator(".pilot-lab textarea")
+            .fill("Separate retrieval draft");
         await p.reload();
-        if(!trace)await button("Try unseen case").press("Enter");
+        if (trace) {
+          await button("Open seven-day follow-up").click();
+          assert.equal(
+            await p.locator(".pilot-lab textarea").inputValue(),
+            "Separate retrieval draft",
+          );
+          for (const i of [0, 1, 2])
+            await fields.nth(i).getByRole("radio").first().check();
+          await p.getByLabel(/I used help/).check();
+          await submit.click();
+          await button("First case").waitFor();
+          assert.equal(
+            memoryTheory.get(ref).pilot.delayed.first.assisted,
+            true,
+          );
+          assert.deepEqual(
+            memoryTheory.get(ref).pilot.initial,
+            saved.pilot.initial,
+          );
+          await button("First case").click();
+        }
+        if (!trace) await button("Try unseen case").press("Enter");
       }
+      if (trace) await button("Review first response").click();
       await button("Rebuild the mechanism").click();
       await result.waitFor();
-      if(!trace)await p.locator(".pilot-bridge button").click();
+      if (!trace) await p.locator(".pilot-bridge button").click();
       await chapter.waitFor();
       console.log(width, ref, "verified");
     }
-    if(trace){
-      const {pairs}=await import("../src/theory/studio/pairs.ts");
-      for(const [id,[question,,a,,b,hi]] of Object.entries(pairs)){
-        const section=id.startsWith("db:")?"db":id.startsWith("hibernate:")?"hibernate":"java";
-        await p.goto(base+"/#theory/"+section+"/"+id+"/quick");
-        const panel=p.locator(".comparison");
-        await panel.getByText(question,{exact:true}).waitFor();
+    if(group)assert.equal(memoryTheory.size,changed ? 4 : range[1]-range[0]);
+    else if (trace) {
+      const { pairs } = await import("../src/theory/studio/pairs.ts");
+      for (const [id, [question, , a, , b, hi]] of Object.entries(pairs)) {
+        const section = id.startsWith("db:")
+          ? "db"
+          : id.startsWith("hibernate:")
+            ? "hibernate"
+            : "java";
+        await p.goto(base + "/#theory/" + section + "/" + id + "/quick");
+        const panel = p.locator(".comparison");
+        await panel.getByText(question, { exact: true }).waitFor();
         await panel.getByText("Check my reasoning").press("Enter");
-        await panel.getByText(a,{exact:true}).waitFor();
+        await panel.getByText(a, { exact: true }).waitFor();
         await panel.locator("fieldset button").nth(1).press("Enter");
         await panel.getByText("Check my reasoning").click();
-        await panel.getByText(b,{exact:true}).waitFor();
-        await panel.getByText(hi,{exact:true}).waitFor();
-        assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+        await panel.getByText(b, { exact: true }).waitFor();
+        await panel.getByText(hi, { exact: true }).waitFor();
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+          id,
+        );
       }
-      assert.equal(memoryTheory.size,8);
+      assert.equal(memoryTheory.size, 116);
       await check();
-      console.log(width,"68 pairs verified");
+      console.log(width, "68 pairs verified");
     }
     await p.close();
   }
   assert.deepEqual(errors, []);
-  console.log(trace?"All trace workflows passed":"All pilot workflows passed");
+  console.log(
+    trace ? "All trace workflows passed" : "All pilot workflows passed",
+  );
 } finally {
   await browser.close();
   server.close();

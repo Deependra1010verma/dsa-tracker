@@ -60,6 +60,7 @@ after(async () => {
 
 test("a signed-in workspace is required for every data route", async () => {
   for (const path of [
+    "/career/assessment-clock",
     "/tutor",
     "/topics",
     "/problems",
@@ -1797,7 +1798,7 @@ test("knowledge reads expose only the note signal and leave all backed-up rows i
 });
 
 test("engineering cases require authentication and only one concurrent first response can win", async () => {
-  for (const id of ["client","counter","rollback","dock","rollout","relay","surge"]) {
+  for (const id of ["client","counter","rollback","dock","rollout","relay","surge","decode","signal","boundary","wiring","grain","fetching","transport","checkout","progress","runtime","tail","freshness","cascade","canary","delivery","tracework","patchwork","reviewwork","testwork","evolve","integrate","ticket","align","escalate"]) {
     const route = "/engineering/"+id;
     for (const stage of ["initial","return"]) {
       assert.equal((await request(route+"/"+stage, "GET", undefined, false)).status,401);

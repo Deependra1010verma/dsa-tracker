@@ -4,18 +4,74 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
-## Current sequence after Batch 29 · 15 December 2026
+## Current priority · Batch 38 · 16 December 2026
+
+[Systems and networks ledger](sprint-batch-38-premium-systems-networks.md) records implementation of 20A.1–3 and 20B.1–3. All 40 objectives have bilingual traces, adjustable simulations and two protected cases each. This brings visual editions to 120 of 215. Retain the four earlier systems labs. TH-03 still needs independent learner evidence.
+
+**Next review.** Compare a shared file offset with private bytes, then distinguish a missing TCP segment from a closed receive window. Record help and the changed diagnosis after seven days. The next indexed packet is 20C.1 (Spring), subject to owner direction and the open 19A acceptance gate. Leave the other 95 objectives, Interview 25C and additional Assessment Lab expansion on hold.
+
+## Prior priority · Batch 37 · 16 December 2026
+
+[Database and Hibernate evidence](sprint-batch-37-premium-database-hibernate.md) closes the implementation work in 19D.3–4 and 19E.1–3. The first 80 objectives now have dedicated pilot or trace editions, including all 25 DBMS and 15 Hibernate objectives. Preserve the earlier 68 guided comparisons. 19A owner acceptance, human review of narration and real delayed transfer remain open.
+
+**Next review.** Compare a prediction about a page boundary with the observed result, then diagnose a stale edit separately from fetch cost. Record assistance and revisit the changed case after seven days. The next indexed subject packet is 20A.1, subject to owner direction and the visual acceptance gate. The other 135 objectives remain outside this batch. Keep Interview 25C and additional Assessment Lab expansion on hold.
+
+## Prior priority · Batch 36 · 16 December 2026
+
+[Objective ledger and checks](sprint-batch-36-premium-theory-completion.md) supersede Batch 30 depth counts. 19B.1–4, 19C.1–2 and 19D.1–2 have implementation coverage. Together with two existing Hibernate traces, 56/80 have pilot or trace editions. All 18 outstanding technical examples have author evidence. Educational acceptance remains open, including the four 19A pilots.
+
+**Next · 19D.3**. Use the existing page, plan and recovery fixtures to contrast logical access with observed PostgreSQL plans. Vary visibility, range and selectivity without promising a planner choice. Continue through 19D.4 then 19E.1–3. Eleven DB and thirteen Hibernate objectives still have guided comparisons only. Preserve the two existing Hibernate traces and all other curricula. Interview 25C and further assessment expansion remain on hold.
+
+## Prior priority · Batch 35 · 15 December 2026
+
+[Integrated assessments and audit](sprint-batch-35-company-assessment-intelligence.md) extend AL-01–06 with AL-07–09. The lab combines 24 timed pairs, two external OA tasks and two machine-coding tasks. Owner review of workplace decisions and delayed transfer remains open.
+
+**Resume Theory Studio immediately.** The owner has lifted the investigation hold. Pick up [Batch 30](sprint-batch-30-premium-theory-java-database.md) at 19B.1. Audit the seven Java value, scope, call, null, string, builder and exception objectives against their ledger entries. Preserve working comparisons, verify examples with the JDK and separate guided explanation, independent transfer and changed delayed retrieval. Carry forward all 68 partial comparisons including 18 unchecked examples. Keep all 215 objective identities, all remaining packets, the 19A owner gate and the 25C hold. This priority supersedes earlier sequencing below.
+
+## Prior priority · Batch 34 · 15 December 2026
+
+[Code and tickets](sprint-batch-34-engineering-work-simulation.md) continues the [production ledger](sprint-batch-33-production-investigation.md) under AL-01–06. The assessment desk now offers 22 guides and 22 timed pairs within 33 Engineering Lab pairs. Seven new families cover execution flow, minimal fixes, review, test diagnosis, compatibility, Git integration and incomplete developer tickets.
+
+The dedicated review and workplace editions now exist. Next collect owner evidence for an unfamiliar code change, a defended trade-off, a redacted external test result and a real delayed return. Broader workplace performance remains unverified. Keep 25C and Theory Studio expansion paused, preserve Batch 30’s 68 partial comparisons including 18 unchecked examples and keep 19A acceptance open.
+
+## Prior priority · Batch 33 · 15 December 2026
+
+[Production scenario ledger](sprint-batch-33-production-investigation.md) continues [the backend ledger](sprint-batch-32-backend-investigation.md) under AL-01–06. The Company Assessment Lab now has 15 guides and 15 timed pairs within 26 Engineering Lab pairs. Seven new families cover concurrency, JVM diagnostics, performance, freshness, dependency resilience, release triage and message consistency. Each pairs a first decision with a changed mechanism after 72 hours. Keep measured fixture behavior separate from synthetic incident observations.
+
+Next evaluate the owner's mitigation reasoning and delayed transfer. Dedicated code review and workplace investigation editions remain open. Preserve the 25C and Theory Studio holds, Batch 30’s 68 partial comparisons including 18 unchecked examples, and the pending 19A acceptance decision.
+
+## Prior priority · Batch 32 · 15 December 2026
+
+[Backend investigation ledger](sprint-batch-32-backend-investigation.md) adds six families to AL-01–06. The existing desk now offers eight guided examples, eight timed cases and eight opt-in changed returns across 19 Engineering Lab pairs in total. The new work covers REST, Spring, SQL, Hibernate, networking and cross-layer failures. Timing and outages are synthetic. Preserve the held 25C, Theory Studio and 19A decisions.
+
+Review one unfamiliar diagnosis and a real delayed return. Remaining breadth includes dedicated concurrency, code review and workplace investigations. Existing production and performance coverage remains bounded. No automatic grading of explanations or inference of employer readiness.
+
+## Prior priority · Batch 31 · 15 December 2026
+
+The owner moved investigation practice ahead of 25C and all further Theory Studio expansion. [Batch 31](sprint-batch-31-investigation-lab-foundation.md) tracks AL-01–06 separately from the original 59. The Engineering Lab now has 13 pairs. The foundation adds two five-step walkthroughs, two 15-minute initial cases and two different 15-minute returns gated by scheduling and 72 hours after submission. The next check is an owner walkthrough, an unfamiliar investigation and a delayed explanation of which observations rule out an alternative.
+
+**Remaining investigation work.** API and network each have one guide and one initial assessment. Production and performance each have one changed case. None covers a whole domain. SQL, concurrency, code review and workplace have no new investigation edition. Reuse relevant existing exercises as teaching material and reserve unseen evidence for assessment. Check each new trace independently before extending coverage. No proprietary question bank or human reasoning grade is implied.
+
+**Held.** Keep 25C and the subject sequence below paused. Preserve [Batch 30](sprint-batch-30-premium-theory-java-database.md) with 68 partial comparisons including 18 examples without a directed check, and the open 19A acceptance gate.
+
+## Prior priority · Batch 30 · 15 December 2026
+
+The owner moved Java, OOP, DBMS and Hibernate ahead of **25C, now on hold**. This supersedes the earlier sequencing and 211-objective hold only for these four subjects. [Batch 30](sprint-batch-30-premium-theory-java-database.md) records the 80 individual outcomes. Keep 19A personal acceptance open and the eight new trace labs independently reviewable.
+
+Continue from the 68 partial comparisons within 19B.1–4 → 19C.1–2 and 19D.1–4 → 19E.1–3. Start with 19B.1, the seven value, call and failure objectives. Preserve the working comparisons, validate new mechanisms with the JDK and provide disjoint first and delayed transfer before closing an objective. No subject packet closes on the strength of an automated sweep. Other priorities and dependencies remain unchanged.
+
+## Earlier sequence after Batch 29 · 15 December 2026
 
 [25B results](sprint-batch-29-external-oa-machine-coding.md) cover two timed OA and two repository tasks with independent changes. INT-03 is functionally verified. INT-01/05 retain existing verified scopes. INT-04, EXT-01 and ENG-01 retain owner and breadth gaps. Keep the [25A](sprint-batch-28-advanced-interview-lab.md) English explanation and specificity gate before expanding decision branches. Confirm an actual local change and failure explanation for 25B. Preserve the [28B limits](sprint-batch-27-private-growth-interoperability.md), [standing rules](CAREEROS-DEVELOPMENT-RULES.md) and [59-row register](careeros-original-requirements-matrix.md).
 
-**Next authoritative packet · 25C · Integrated interview preparation.** INT-02/04, PLAN-02 and CAR-03. Reuse 25A/B editions and 27A/B private artifact references. Inventory the audited areas and their evidence limits. Link one real project to a technical and behavioral defense and return one confirmed gap to a single feasible practice block. Retain original sources and section deadlines. Test a mixed mock, repeat exposure, two-device debrief, lost response and restoration. The owner rehearses a full-stack loop and returns to the exact concept. Keep execution external and free text ungraded. See the original 25C row below.
+**On hold · 25C · Integrated interview preparation.** INT-02/04, PLAN-02 and CAR-03. Reuse 25A/B editions and 27A/B private artifact references. Inventory the audited areas and their evidence limits. Link one real project to a technical and behavioral defense and return one confirmed gap to a single feasible practice block. Retain original sources and section deadlines. Test a mixed mock, repeat exposure, two-device debrief, lost response and restoration. The owner rehearses a full-stack loop and returns to the exact concept. Keep execution external and free text ungraded. See the original 25C row below.
 
 **Dependency order and remaining IDs.** The following ledger identifies the remaining implementation and evidence work. Items on separate branches may proceed independently.
 
 | Original packets in order | Remaining work and requirement IDs |
 | --- | --- |
-| 25A/B owner checks → 25C | The external and decision round implementations are in place. Combine existing private project references, interview evidence and planning only for the integrated loop above. Preserve separate educational and owner evidence. |
-| 19A owner decision → 34 held subject packets | 19B.1–4 Java → 19C.1–2 OOP (TH-01). 19D.1–4 SQL → 19E.1–3 Hibernate (TH-02). 20A.1–3 OS and 20B.1–3 networks (TH-03). 20C.1–5 Spring after transaction and request paths (TH-04). 21A.1–3 LLD → 21B.1–4 HLD after OOP, databases and networking (TH-05/07). 21C.1–3 DevOps after request and storage flows (TH-06, ENG-03). Share author fixtures while keeping distinct objective checks for MED-01/02/03 and EDU-01. No visual rollout before acceptance. |
+| 25A/B owner checks → 25C (held) | The external and decision round implementations are in place. Combine existing private project references, interview evidence and planning only for the integrated loop above. Preserve separate educational and owner evidence. |
+| 34 subject packets · resume at 19B.1 | 19B.1–4 Java → 19C.1–2 OOP (TH-01). 19D.1–4 SQL → 19E.1–3 Hibernate (TH-02). 20A.1–3 OS and 20B.1–3 networks (TH-03). 20C.1–5 Spring after transaction and request paths (TH-04). 21A.1–3 LLD → 21B.1–4 HLD after OOP, databases and networking (TH-05/07). 21C.1–3 DevOps after request and storage flows (TH-06, ENG-03). Share author fixtures while keeping distinct objective checks for MED-01/02/03 and EDU-01. No visual rollout before acceptance. |
 | 22A → 22B.1–3 → 22C.1–2 → 23A.1–2 → 23B → 23C → 23D | Preserve 91 unverified addresses and 27 identity warnings (DSA-01/02). Bounded family paths exist. Review unseen cases and explanation quality (DSA-06/07/08). Measure five real returns and a delayed attempt (EXT-01/02, DSA-05). Obtain a decision on optional collections and monthly targets (HOME-04). |
 | 23E and independent 23F | **EXT-03 is the sole missing implementation**, optional user-invoked local MV3 selection with pairing and revocation. Require owner consent and a legitimate method first. External verdicts remain blocked (EXT-04). Review the five source candidates independently (CO-01/02/03). Licensing and source authority remain necessary. EXT-05 stays excluded. |
 | 24A → 24B → 24C | Technical paths exist. Check cross-subject coverage, real workload and interruption recovery (TUT-01/02/03, PLAN-01/02). Record physical-device results and broader read costs (HOME-01/03/05, OPS-04). Batch 15 mobile Tutor timeout still unexplained. |

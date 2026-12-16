@@ -30,6 +30,7 @@ class TheoryFlow {
     }
     static class Wallet {
         private int balance = 5;
+        int getBalance() { return balance; }
         boolean spend(int n) {
             if (n <= 0 || n > balance) return false;
             balance -= n;
@@ -69,7 +70,7 @@ class TheoryFlow {
         }
         check(new Child().observed == 0);
         Wallet unsafe = new Wallet();
-        unsafe.setBalance(unsafe.balance-8);
+        unsafe.setBalance(unsafe.getBalance()-8);
         check(unsafe.balance == -3);
         Wallet safe = new Wallet();
         check(!safe.spend(8) && !safe.spend(-2) && !safe.spend(0) && safe.balance == 5);

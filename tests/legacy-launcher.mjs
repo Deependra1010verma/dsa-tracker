@@ -47,11 +47,14 @@ try {
       assert.equal((await (await request("/topics?set=set4")).json()).topics[0].slug,"historic");
       assert.equal((await (await request("/problems?set=set4&topic="+topic)).json()).problems[0]._id,String(problem));
       // A versioned case must remain private in development and durable across restarts.
-      const endpoint="/theory/java.alias@1";
+      const records=new Map();
+      for(const edition of ["java.alias@1","flow.nulls@1","flow.context@1"]){
+      const endpoint="/theory/"+edition;
       const readCase=async()=> (await request(endpoint+"/transfer/initial")).json();
       if (!attempt) {
-        for (const suffix of ["","?raw"]) {
-          const blocked=await fetch(base.slice(0,-4)+"/src/api/theory/javaFeedback.ts"+suffix);
+        for (const suffix of ["","?raw","?url"]) {
+          const source=edition.startsWith("flow.")?"flowFeedback":"javaFeedback";
+          const blocked=await fetch(base.slice(0,-4)+"/src/api/theory/"+source+".ts"+suffix);
           assert.equal(blocked.status,403);
         }
         assert.deepEqual(Object.keys(await readCase()).sort(),["prompt","revision"]);
@@ -62,18 +65,20 @@ try {
         assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);
         assert.equal((await request(endpoint+"/transfer/delayed")).status,404);
       }
-      const persisted=await db.collection("theoryprogress").findOne({_id:"java.alias@1"});
+      const persisted=await db.collection("theoryprogress").findOne({_id:edition});
       const current=await readCase();
       assert.deepEqual(current.saved,persisted.pilot.initial);
       assert.equal(current.revision,persisted.revision);
+      records.set(edition,persisted.pilot);
       assert.ok(current.review);
+      }
       const mixed="/dsa-evidence/mixed";
       if(!attempt){
         for(const suffix of ["","?raw"]){
           assert.equal((await fetch(base.slice(0,-4)+"/src/api/dsaChallenge/mixedFeedback.ts"+suffix)).status,403);
         }
         for(const suffix of ["","?raw","?url"]){
-          for(const path of ["src/api/dsaChallenge/rotationFeedback.ts","src/api/dsaChallenge/deck.ts","src/api/engineering/production.ts","src/api/engineering/cases.ts"]){
+          for(const path of ["src/api/dsaChallenge/rotationFeedback.ts","src/api/dsaChallenge/deck.ts","src/api/engineering/judgment.ts","src/api/engineering/production.ts","src/api/career/assessment.ts","src/api/engineering/work.ts","src/api/engineering/operations.ts","src/api/engineering/backend.ts","src/api/engineering/investigations.ts","src/api/engineering/cases.ts"]){
             assert.equal((await fetch(base.slice(0,-4)+"/"+path+suffix)).status,403);
           }
         }
@@ -96,7 +101,9 @@ try {
       assert.ok(snapshot.features.includes("dsa-mixed-v1"));
       assert.equal(snapshot.records.theory.find(r=>r.mixed).mixed.entries[0].output,deck.saved.output);
       assert.ok(snapshot.features.includes("java-transfer-v1"));
-      assert.deepEqual(snapshot.records.theory.find(r=>r.pilot).pilot,persisted.pilot);
+      assert.ok(snapshot.features.includes("theory-flow-v1"));
+      for(const [edition,attempts] of records)
+        assert.deepEqual(snapshot.records.theory.find(r=>r._id===edition).pilot,attempts);
       const stats=(await (await request("/stats?set=set4")).json()).stats;
       assert.equal(stats.totalProblems,1);assert.equal(stats.solvedProblems,0);assert.equal(stats.unsolvedProblems,0);
       if (!attempt) {
@@ -148,7 +155,7 @@ try {
           const attemptedSave=page.waitForRequest(request=>request.method()==="PATCH" && request.url().endsWith(String(problem)));
           await note.fill("Draft written during the API restart");
           await page.getByText("Save failed",{exact:true}).waitFor();
-          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "15");
+          assert.equal((await attemptedSave).headers()["x-careeros-workspace-version"], "23");
           assert.equal((await db.collection("problems").findOne({_id:problem})).longNote,undefined);
           await writeFile(entryPoint,source+"\n// Watcher recovery fixture\n");
           await waitForApi(200);

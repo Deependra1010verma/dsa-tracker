@@ -102,6 +102,23 @@ try {
     p.setDefaultTimeout(7500);
     p.on("pageerror", (e) => errors.push(e.message));
   }
+  if (process.argv.includes("--systems-only")) {
+    for (const [page,subject,id] of [[first,"os","processes"],[second,"net","layers"]]) {
+      await open(page,"/#theory/"+subject);
+      await button(page,"Trace lab").click();
+      assert.equal(page.url(),base+"/#theory/"+subject+"/"+subject+":"+id+"/trace");
+      await page.reload();
+      await page.locator(".trace-scene").waitFor();
+      await button(page,"Try unseen case").click();
+      await page.locator(".pilot-lab textarea").waitFor();
+      await page.reload();
+      assert.equal(await page.locator(".pilot-lab textarea").inputValue(),"");
+      await button(page,"Visual overview").click();
+      assert.equal(page.url(),base+"/#theory/"+subject+"/"+subject+":"+id);
+    }
+    await checkSystemsPaths({first,second,base,button});
+    assert.deepEqual(errors,[]);
+  } else {
   const requests = [];
   first.on("request", (r) => requests.push(r.url()));
   await open(first, "/");
@@ -289,6 +306,7 @@ try {
   console.log(
     "Authenticated theory workflows passed on desktop light and mobile dark, including stale merge, interrupted save, expiry and isolated draft recovery.",
   );
+  }
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));

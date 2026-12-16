@@ -1,3 +1,4 @@
+import {applyMock} from "./assessment.js";
 import {applyDefense} from "./defense.js";
 import {nodes} from "../knowledge/catalog.js";
 import {isCenter,labelsFor,issue} from "./center.js";
@@ -340,6 +341,7 @@ export function apply(s: State, e: Event) {
       "Confirm the second storage edition before continuing.");
     return;
   }
+  if(action==="mock") return applyMock(s,e);
   if(action==="defense") return applyDefense(s,e);
   if(action==="studio") return applyStudio(s,e);
   if (action === "item" || action==="center") {

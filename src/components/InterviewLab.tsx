@@ -1,3 +1,4 @@
+import {timeLabel,useRemaining} from "./assessmentTime";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   capstoneRef, dsaInterviewRef, interviewCurricula, interviewAnswerLimit, modes, timeOptions, type FinishInterview, type InterviewMode, type InterviewContent,
@@ -11,10 +12,6 @@ import { SyntaxCodeBlock } from "./SyntaxCodeBlock";
 type Pending = { kind: "answer"; input: SaveAnswer } | { kind: "complete"; input: FinishInterview };
 type Draft = { answers: Record<string, { value: string; basedOn: string | null }>; pending?: Pending };
 const route = "/api/interviews";
-const timeLabel = (milliseconds: number) => {
-  const seconds = Math.ceil(milliseconds / 1000);
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-};
 const evidenceLabels = {
   correct: "Correct", incorrect: "Incorrect", unanswered: "Unanswered", "self-assessed": "Self-assessed", ungraded: "Ungraded response",
 };
@@ -133,23 +130,13 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
   const [conflict, setConflict] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [persisted, setPersisted] = useState(true);
-  const [remaining, setRemaining] = useState(() => interview.deadline ? Date.parse(interview.deadline) - Date.parse(interview.serverNow) : 0);
+  const remaining = useRemaining(Date.parse(interview.serverNow),interview.deadline?Date.parse(interview.deadline):undefined,!!interview.results);
   const [checkpoints,setCheckpoints]=useState(false);
   const [confirmed, setConfirmed] = useState("");
   useEffect(() => {
     if (navigate.current) title.current?.focus();
     navigate.current = false;
   }, [index]);
-  useEffect(() => {
-    const serverNow = Date.parse(interview.serverNow);
-    const duration = interview.deadline ? Date.parse(interview.deadline) - serverNow : 0;
-    const started = performance.now();
-    const tick = () => setRemaining(Math.max(0, duration - (performance.now() - started)));
-    tick();
-    if (!interview.deadline || interview.results) return;
-    const interval = window.setInterval(tick, 250);
-    return () => window.clearInterval(interval);
-  }, [interview.serverNow, interview.deadline, interview.results]);
   if (interview.results) {
     const answers = new Map(interview.answers.map(({ questionId, answer }) => [questionId, answer]));
     const unsaved = Object.entries(draft.answers).flatMap(([id, { value }]) =>

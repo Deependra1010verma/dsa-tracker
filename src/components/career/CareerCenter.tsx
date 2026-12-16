@@ -566,7 +566,7 @@ function Insight({ v, id }: { v: View; id: string }) {
           </a>
         )}
         <a href={"#knowledge/" + c.id}>Inspect skill evidence</a>
-        {c.lab && <a href={"#engineering/" + c.lab}>{labNames[c.lab]} lab</a>}
+        {c.lab && <a href={"#engineering/" + c.lab}>{c.lab in labNames ? labNames[c.lab as keyof typeof labNames] : "Investigation"} lab</a>}
         <a
           href={
             c.subject === "dsa"

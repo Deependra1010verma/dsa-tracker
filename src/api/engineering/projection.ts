@@ -1,5 +1,5 @@
 import { cases, assessedSkill } from "./cases.js";
-import { labRefs, labs } from "./contract.js";
+import { investigation, labRefs, allLabs as labs } from "./contract.js";
 import { indexEvidence } from "../knowledge/evidence.js";
 import { interpret } from "../knowledge/reason.js";
 import type { Evidence } from "../tutor/engine.js";
@@ -66,6 +66,7 @@ export function practicalCards(
     const key = "engineering/" + id + "/" + stage;
     const short = budgetFor(key) < estimated;
     const entry = w?.[stage];
+    if (investigation(id) && short && !entry) continue;
     const action = short
       ? entry?.inspected
         ? "Trace one failure in "

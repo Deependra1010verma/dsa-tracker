@@ -1,3 +1,6 @@
+import {validSessionLinks} from "./career/assessment.js";
+
+import {labOf,investigation} from "./engineering/contract.js";
 import {isStudioRef} from "./theory/javaPilot.js";
 import {expanded as expandedCareer,growthFeature} from "./career/capacity.js";
 import {Career} from "./career/model.js";
@@ -216,6 +219,7 @@ function validateRows(rows: Rows, store: Store, allowLegacy = false) {
         const journal = row as Journal;
         let state;
         try { state = replay(journal); } catch { reject("Invalid career history or edition."); }
+        if(state!.mocks && (!Array.isArray(rows.theory)|| !validSessionLinks(state!,rows.theory.filter(validProgress)))) reject("Missing or inconsistent session evidence.");
         for (const block of state!.blocks.filter(b => b.startedAt)) {
           const session = rows.tutor?.find(r => r._id === block.id);
           const claim = journal.events.find(e => e.command.action === "start-block" && e.command.data.key === block.id);
@@ -438,6 +442,7 @@ const theoryFeature = "theory-progress-v1";
 const externalFeature="external-report-v1";
 const expandedFeature="dsa-rotation-v1";
 const expanded=(rows:Rows)=>rows.theory.some(r=>r.mixed&&(r.mixed.order.length===69||r.mixed.entries.some((e:import('./dsaChallenge/mixed.js').Entry)=>e.after||e.hintAt)));
+const mockFeature="company-mock-v1";
 const codingFeature="external-rehearsal-v1";
 const defenseFeature="interview-decisions-v1";
 const centerFeature="career-center-v1";
@@ -445,13 +450,14 @@ const paperFeature="project-documents-v1";
 const studioFeature="project-studio-v1";
 const labFeature="engineering-lab-v1";
 const mixedFeature="dsa-mixed-v1";
+const investigationFeature="investigation-v1";
 const flowFeature="theory-flow-v1";
 const pilotFeature = "java-transfer-v1";
 const visualFeature = "theory-visual-recall-v1";
 const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
-const supportedFeatures = [flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const supportedFeatures = [mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
     if (action === "center") return true;
@@ -466,6 +472,7 @@ function featuresFor(rows: Rows) {
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
     ...(problems.some(({ challengeSessions }) => challengeSessions?.length) ? [challengeFeature] : []),
+    ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="mock"))?[mockFeature]:[]),
     ...(rows.career?.some(row=>expandedCareer(row as Journal))?[growthFeature]:[]),
     ...(rows.career?.some(row=>(row as Journal).events.some(({command:c})=>c.action==="defense" && c.data.external===true))?[codingFeature]:[]),
     ...(rows.career?.some(row=>(row as Journal).events.some(e=>e.command.action==="defense"))?[defenseFeature]:[]),
@@ -479,6 +486,7 @@ function featuresFor(rows: Rows) {
     ...(expanded(rows)?[expandedFeature]:[]),
     ...(rows.theory.some(row => row.lab) ? [labFeature] : []),
     ...(rows.theory.some(row => row.mixed) ? [mixedFeature] : []),
+    ...(rows.theory.some(row=>investigation(labOf(row._id)??""))?[investigationFeature]:[]),
     ...(rows.theory.some(row=>isStudioRef(row._id))?[flowFeature]:[]),
     ...(rows.theory.some(row => row.pilot) ? [pilotFeature] : []),
     ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
@@ -608,6 +616,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if(features.includes(externalFeature)!==!!file.features?.includes(externalFeature))reject("External practice reports require the matching v5 feature marker.");
   if(features.includes(expandedFeature)!==!!file.features?.includes(expandedFeature))reject("Expanded exercises require the matching v5 feature marker.");
   if(features.includes(growthFeature)!==!!file.features?.includes(growthFeature))reject("Expanded career storage requires its matching v5 marker.");
+  if(features.includes(mockFeature)!==!!file.features?.includes(mockFeature))reject("Assessment sessions require their matching v5 marker.");
   if(features.includes(codingFeature)!==!!file.features?.includes(codingFeature))reject("External rehearsals require their matching v5 marker.");
   if(features.includes(defenseFeature)!==!!file.features?.includes(defenseFeature))reject("Interview decisions require their matching v5 marker.");
   if(features.includes(centerFeature)!==!!file.features?.includes(centerFeature))reject("Career Center requires its matching v5 marker.");
@@ -615,6 +624,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if(features.includes(studioFeature)!==!!file.features?.includes(studioFeature))reject("Project history requires its version 5 feature marker.");
   if(features.includes(labFeature)!==!!file.features?.includes(labFeature))reject("Engineering work requires the matching v5 feature marker.");
   if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
+  if(features.includes(investigationFeature)!==!!file.features?.includes(investigationFeature))reject("Investigations require their v5 marker.");
   if(features.includes(flowFeature)!==!!file.features?.includes(flowFeature))reject("Trace labs require the matching v5 feature marker.");
   if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");
   if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");

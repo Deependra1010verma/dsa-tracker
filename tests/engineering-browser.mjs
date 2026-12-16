@@ -159,6 +159,23 @@ const submit = async () => {
 };
 const detail = async (id) => (await api("knowledge?id=" + id)).detail;
 try {
+  if(process.argv.includes("--mock")||process.argv.includes("--mock-return")){
+    await launch("engineering");
+    assert.equal(mongoose.connection.name,name);
+    const fixture=await import("./fixtures/mock.mjs");
+    const verifyMock=process.argv.includes("--mock-return")?fixture.verifyMockReturn:fixture.verifyMock;
+    await verifyMock({p,btn,label,shot,api,wait,submit,go,validProgress,coll:mongoose.connection.collection("theoryprogress")});
+    assert.deepEqual(errors,[]);
+    console.log(width,"mock passed",browser.browser().version());
+  }else if(process.argv.includes("--handoff")||process.argv.includes("--investigate")||process.argv.includes("--backend")||process.argv.includes("--operations")||process.argv.includes("--work")){
+    const fixture=await import("./fixtures/investigations.mjs");
+    const verifyInvestigations=process.argv.includes("--handoff")?fixture.verifyHandoff:process.argv.includes("--work")?fixture.verifyWork:process.argv.includes("--operations")?fixture.verifyOperations:process.argv.includes("--backend")?fixture.verifyBackend:fixture.verifyInvestigations;
+    await launch("engineering");
+    assert.equal(mongoose.connection.name,name);
+    await verifyInvestigations({p,btn,label,shot,api,go,wait,submit,detail,validProgress,width,coll:mongoose.connection.collection("theoryprogress")});
+    assert.deepEqual(errors,[]);
+    console.log(width,"investigations passed",browser.browser().version());
+  }else{
   await launch("engineering");
   assert.equal(mongoose.connection.name, name);
   if (width === 390) await btn("Open menu").click();
@@ -651,6 +668,7 @@ try {
     "G restart, local draft, expired login, retry, full v5 Mongo restore, no page errors",
     browser.browser().version(),
   );
+  }
 } catch (e) {
   console.error(
     p && !p.isClosed()

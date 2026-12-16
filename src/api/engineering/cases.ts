@@ -1,6 +1,15 @@
+import {judgment} from "./judgment.js";
+
+import { workCases } from "./work.js";
+import { operations } from "./operations.js";
+import { backend } from "./backend.js";
+import { investigations } from "./investigations.js";
+import type { AssessmentBoard } from "./dossier.js";
 // Server only. Never project a whole case into a list, a card or a pre-submission view.
 import type { Lab } from "./contract.js";
 type Incident = {
+  board?: AssessmentBoard;
+  repair?: [string, string];
   title: string;
   brief: string;
   code: string;
@@ -28,6 +37,11 @@ export type Brief = {
 import { production } from "./production.js";
 export const cases: Record<Lab, Brief> = {
   ...production,
+  ...investigations,
+  ...backend,
+  ...operations,
+  ...judgment,
+  ...workCases,
   client: {
     path: "Frontend engineering",
     skill: "spring:idempotency",
@@ -555,6 +569,72 @@ export function compare(id: Lab, second: boolean) {
     values: [string, string, string][],
   ) => ({ name, labels, values });
   switch (id) {
+    case "escalate": case "align": return judgment[id][second?"return":"initial"].model;
+    case "tracework":
+    case "patchwork":
+    case "reviewwork":
+    case "testwork":
+    case "evolve":
+    case "integrate":
+    case "ticket":
+      return workCases[id][second ? "return" : "initial"].model;
+    case "progress":
+    case "runtime":
+    case "tail":
+    case "freshness":
+    case "cascade":
+    case "canary":
+    case "delivery":
+      return operations[id][second ? "return" : "initial"].model;
+    case "boundary":
+    case "wiring":
+    case "grain":
+    case "fetching":
+    case "transport":
+    case "checkout":
+      return backend[id][second ? "return" : "initial"].model;
+    case "decode":
+      return second
+        ? rows(
+            "Tag shape",
+            ["Components with split limit −1", "Current outcome"],
+            [
+              ["ENG", "1", "Index error"],
+              ["SCI:", "2", "Empty code rejected"],
+              ["ART:7:9", "3", "Silently uses 7"],
+              ["ART:9", "2", "Uses 9"],
+            ],
+          )
+        : rows(
+            "Submitted token",
+            ["Conversion", "Insert calls"],
+            [
+              ["14d", "Conversion fails", "0"],
+              ["0", "0 · range fails", "0"],
+              ["14", "14 · accepted", "1"],
+              ["2147483648", "Outside int range", "0"],
+            ],
+          );
+    case "signal":
+      return second
+        ? rows(
+            "Queue delay",
+            ["Arrival from dispatch", "Client before 100 ms"],
+            [3, 84, 95].map((n) => [
+              n + " ms",
+              15 + n + " ms",
+              n + 15 < 100 ? "Success" : "Timeout",
+            ]),
+          )
+        : rows(
+            "Worker fate",
+            ["Gateway observes", "Durable receipts"],
+            [
+              ["No delivery", "Timeout", "0"],
+              ["Commit and lose reply", "Timeout", "1"],
+              ["Commit and timely reply", "Success", "1"],
+            ],
+          );
     case "dock":
       return second
         ? rows(
@@ -806,6 +886,28 @@ export function compare(id: Lab, second: boolean) {
   }
 }
 export function assessedSkill(id: Lab, stage: "initial" | "return") {
+  if(stage==="return"&&id==="escalate")return "hld:observability";
+  if(stage==="return"&&id==="align")return "devops:release";
+  if (stage === "return" && id === "tracework") return "java:streams";
+  if (stage === "return" && id === "patchwork") return "java:iteration";
+  if (stage === "return" && id === "reviewwork") return "db:pagination";
+  if (stage === "return" && id === "testwork") return "db:constraints";
+  if (stage === "return" && id === "evolve") return "spring:validation";
+  if (stage === "return" && id === "integrate") return "devops:ci";
+  if (stage === "return" && id === "ticket") return "spring:idempotency";
+  if (stage === "return" && id === "progress") return "java:executors";
+  if (stage === "return" && id === "runtime") return "os:observability";
+  if (stage === "return" && id === "tail") return "hld:overload";
+  if (stage === "return" && id === "freshness") return "db:replication";
+  if (stage === "return" && id === "cascade") return "hld:reliability";
+  if (stage === "return" && id === "canary") return "devops:probes";
+  if (stage === "return" && id === "delivery") return "hld:streaming";
+  if (stage === "return" && id === "boundary") return "spring:validation";
+  if (stage === "return" && id === "wiring") return "spring:transactions";
+  if (stage === "return" && id === "grain") return "db:query-plan";
+  if (stage === "return" && id === "fetching") return "hibernate:states";
+  if (stage === "return" && id === "transport") return "net:tcp";
+  if (stage === "return" && id === "checkout") return "spring:errors";
   if (stage === "return" && id === "merge") return "devops:ci";
   if (stage === "return" && id === "replay") return "hld:queues";
   if (stage === "return" && id === "client") return "net:timeouts";

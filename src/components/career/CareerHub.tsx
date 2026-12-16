@@ -1,3 +1,5 @@
+import {Assessments, SessionClock} from "./Assessments";
+
 import {CareerStorage} from "./CareerStorage";
 import { useEffect, useRef, useState } from "react";
 import { draftSlot, localKey, readLocal, writeLocal } from "../../utils/drafts";
@@ -85,7 +87,7 @@ export default function CareerHub({
           ["mission", "Mission control"],
           ["projects", "Project Studio"],
           ["planner", "Study planner"],
-          ["interviews", "Interview Lab"],
+          ["interviews", "Interview Lab"],["assessments","Assessment sessions"],
         ].map(([k, n]) => (
           <a
             key={k}
@@ -134,10 +136,10 @@ export default function CareerHub({
         <button onClick={() => void load()}>Load workspace</button>
       ) : (
         <fieldset className="career-body" disabled={busy || !!pending}>
-          {section==="projects"?<ProjectStudio v={v} save={save} practice={id=>{select(id);location.hash="career/interviews";}}/>:section === "planner" ? (
+          {section==="assessments"?<Assessments v={v} save={save}/>:section==="projects"?<ProjectStudio v={v} save={save} practice={id=>{select(id);location.hash="career/interviews";}}/>:section === "planner" ? (
             <Planner v={v} save={save} refresh={load} />
           ) : section === "interviews" ? (
-            <Rounds v={v} save={save} project={project} native={native} />
+            <><SessionClock key={v.serverNow} current={v.mocks.at(-1)} now={v.serverNow}/><Rounds v={v} save={save} project={project} native={native} /></>
           ) : (
             <Mission
               openActivity={openActivity}

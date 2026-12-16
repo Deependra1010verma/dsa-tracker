@@ -203,3 +203,130 @@ test("half-open gate serializes trial admission before any result", () => {
   assert.deepEqual(trial(true), production.surge.return.expected);
   assert.deepEqual(trial(false), [1, 15]);
 });
+
+import { operations } from "../src/api/engineering/operations";
+import { walks } from "../src/components/investigationWalks";
+
+test("operational guides and JVM evidence distinguish progress, payload and CPU", () => {
+  const { progress, runtime } = operations;
+  const owners = new Map([
+    ["T1", "T2"],
+    ["T2", "T1"],
+    ["T3", "T1"],
+  ]);
+  const cycle = [...owners.keys()].filter(
+    (id) => owners.get(owners.get(id)!) === id,
+  );
+  assert.deepEqual(cycle, ["T1", "T2"]);
+  assert.equal(progress.initial.expected[1], cycle.length);
+  assert.equal(
+    progress.return.expected[1],
+    progress.return.board.events.filter((e) => e[3] === "submit").length,
+  );
+  assert.equal(runtime.initial.expected[1], 48 * 1024);
+  const cpu = runtime.return.board.events
+    .filter((e) => e[3] === "sample")
+    .map((e) => e[4].match(/\d+/g)!.map(Number));
+  const deltas = cpu[1].map((n, i) => n - cpu[0][i]);
+  assert.deepEqual(deltas, [820, 10, 40]);
+  assert.equal(runtime.return.expected[1], Math.max(...deltas));
+  assert.equal(walks.length, 15);
+  for (const w of walks.slice(8)) {
+    assert.equal(w.steps.length, 3);
+    assert.ok(w.board.provenance);
+    for (const [, s] of w.steps)
+      for (const m of s.matchAll(/\bE(\d+)\b/g))
+        assert.ok(w.board.events[Number(m[1]) - 1]);
+  }
+});
+
+test("tail distribution and concurrency ceiling have different denominators", () => {
+  const { tail } = operations;
+  const observations = tail.initial.board.events
+    .filter((e) => e[2] === "F1")
+    .flatMap((e) => {
+      const [, count, duration] = e[4].match(/(\d+) requests? at (\d+) ms/)!;
+      return Array<number>(Number(count)).fill(Number(duration));
+    });
+  assert.equal(observations.length, 100);
+  const rank = (p: number) =>
+    observations.slice().sort((a, b) => a - b)[
+      Math.ceil(observations.length * p) - 1
+    ];
+  assert.deepEqual(
+    [rank(0.5), rank(0.95), rank(1)],
+    [20, tail.initial.expected[1], 900],
+  );
+  observations[observations.indexOf(360)] = 40;
+  assert.equal(rank(0.95), 40);
+  const capacity = (ms: number) => (4 * 1000) / ms;
+  assert.equal(capacity(200), tail.return.expected[1]);
+  assert.equal(27 - capacity(200), 7);
+  assert.equal(capacity(100), 40);
+});
+
+test("a generation guard and applied token prevent distinct stale reads", () => {
+  const { freshness } = operations;
+  function lateFill(guard: boolean) {
+    let generation = 1;
+    const snapshot = generation,
+      loaded = 7;
+    generation++;
+    return guard && generation !== snapshot ? 8 : loaded;
+  }
+  assert.equal(lateFill(false), freshness.initial.expected[1]);
+  assert.equal(lateFill(true), 8);
+  const events = freshness.return.board.events;
+  const applied = events.find((e) => e[4].startsWith("Applied position"))![0];
+  assert.equal(applied - events[0][0], freshness.return.expected[1]);
+  assert.ok(events[3][0] < applied && events[5][0] > applied);
+});
+
+test("retry amplification, half-open permit, canary budget and routing", () => {
+  const { cascade, canary } = operations;
+  const sends = (client: number) =>
+    Array.from({ length: 2 }, () =>
+      Array.from({ length: 3 }, () => Array(client).fill(1)),
+    ).flat(2).length;
+  assert.equal(sends(3), cascade.initial.expected[1]);
+  assert.equal(sends(1), 6);
+  function gate(success: boolean) {
+    let next = 50;
+    return [0, 50, 51, 70].filter((t) => {
+      if (t < next) return false;
+      next = t === 50 ? (success ? 60 : 110) : Infinity;
+      return true;
+    });
+  }
+  assert.deepEqual(gate(true), [50, 70]);
+  assert.equal(gate(false).length, cascade.return.expected[1]);
+  const budgets = [50, 120];
+  assert.deepEqual(
+    budgets.map((ms) => 80 < ms),
+    [false, true],
+  );
+  assert.equal(budgets[1] - budgets[0], canary.initial.expected[1]);
+  const paths = ["/readyz", "/readyz", "/ready"];
+  assert.equal(
+    paths.filter((p) => p === "/ready").length,
+    canary.return.expected[1],
+  );
+});
+
+test("only the contiguous prefix is safe even when a later effect committed", () => {
+  const { delivery } = operations;
+  const completed = new Set([20, 22]);
+  const resume = () => {
+    let pos = 20;
+    while (completed.has(pos)) pos++;
+    return pos;
+  };
+  assert.equal(resume(), delivery.return.expected[1]);
+  completed.add(21);
+  assert.equal(resume(), 23);
+  assert.equal(delivery.initial.expected[1], 0);
+  assert.deepEqual(
+    delivery.initial.model.values.map((v) => v[2]),
+    ["0", "1"],
+  );
+});

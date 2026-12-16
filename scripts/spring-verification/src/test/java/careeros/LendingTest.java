@@ -42,6 +42,25 @@ class LendingTest {
         sql.update("insert into stock values (42,3),(43,0)");
         audit.clear();
     }
+    @Test void receiptAndEffectMustCommitTogether() {
+        sql.execute("create table applied(event_id int primary key)");
+        sql.execute("create table receipt_credits(event_id int primary key)");
+        for(boolean atomic : new boolean[]{false,true}) {
+            int id=atomic?12:11;
+            Runnable mark=()->sql.update("insert into applied values (?)",id);
+            if(!atomic) tx.executeWithoutResult(s->mark.run());
+            tx.executeWithoutResult(s->{
+                if(atomic) mark.run();
+                sql.update("insert into receipt_credits values (?)",id);
+                s.setRollbackOnly();
+            });
+            for(int n=0;n<2;n++) tx.executeWithoutResult(s->{
+                if(sql.update("insert into applied values (?) on conflict do nothing",id)==1)
+                    sql.update("insert into receipt_credits values (?)",id);
+            });
+            assertEquals(atomic?1:0,sql.queryForObject("select count(*) from receipt_credits where event_id=?",Integer.class,id));
+        }
+    }
     @Test void mixedReaderMigration() {
         sql.execute("create table terms(id int primary key, days int not null)");
         sql.update("insert into terms values (1,2)");

@@ -232,12 +232,13 @@ export function indexEvidence(
             id,
             result.assisted
               ? "Assisted"
-              : !result.matched
+              : result.overtime ? "Practice" : !result.matched
                 ? "Mismatch"
                 : stage === "return"
                   ? "Delayed match"
                   : "Independent match",
             (stage === "return" ? "Changed case" : "Engineering case") +
+            (result.overtime?" · over time · practice":"") +
               " · " +
               (result.matched
                 ? "both predictions matched"

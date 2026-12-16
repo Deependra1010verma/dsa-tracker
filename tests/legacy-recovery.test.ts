@@ -1,3 +1,5 @@
+import {studioRoutes,type StudioRef} from "../src/api/theory/javaPilot";
+import {transition} from "../src/api/engineering/service";
 import {advance} from "../src/api/dsaChallenge/deck";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -51,10 +53,28 @@ test("mixed-generation records restore exactly at three transfer boundaries and 
     rows.theory.push(round);
     const t=new Date(0).toISOString();
     rows.problems[0].attempts=[{id:randomUUID(),startedAt:t,finishedAt:t,hints:0,lesson:"",outcome:"Unsuccessful",report:{source:"learner",scope:"external",verdict:"Wrong answer",timing:"unrecorded"}}];
-    for(const edition of ["java.snapshot@1","flow.flush@1"] as const) rows.theory.push(applyProgress(edition, null, {
+    for(const lab of ["align","boundary","canary","cascade","checkout","decode","delivery","escalate","evolve","fetching","freshness","grain","integrate","patchwork","progress","reviewwork","runtime","tail","testwork","ticket","tracework","transport","wiring"] as const){
+    let investigation:ReturnType<typeof transition>=null;
+    for(const [action,value] of [
+      ["open",undefined],["inspect",{hypothesis:"Early lead",first:"",second:"",help:"",confidence:"",diagnosis:"",evidence:"",test:"",correction:"",tradeoff:""}],["hint",undefined],
+      ["submit",{first:"2",second:"0",help:"On my own",confidence:"Medium",hypothesis:"Synthetic",diagnosis:"Invalid",evidence:"E02",test:"Control",correction:"Validate",tradeoff:"Error"}],
+      ["schedule",undefined]
+    ] as const){
+      investigation=transition(lab,investigation,{revision:investigation?.revision??null,operation:randomUUID(),stage:"initial",action,value},new Date(5));
+      assert.ok(investigation);
+    }
+    rows.theory.push(investigation!);
+    }
+    // Match mongoRows ascending _id export order, including the mixed deck above.
+    for(const edition of [...(Object.keys(studioRoutes) as StudioRef[]).sort(),"java.snapshot@1"] as const) rows.theory.push(applyProgress(edition, null, {
       expected:null,operation:randomUUID(),
       change:{transfer:{stage:"initial",first:{prediction:1,mechanism:0,assisted:false,before:0,explanation:"Synthetic backup check"}}}
     },new Date(0))!);
+    const session=randomUUID();
+    rows.career=[{_id:"career@1",events:[
+     {op:"start",edition:1,role:"Engineer",company:"Fixture",sections:[{key:"escalate",stage:"initial",minutes:15}]},
+     {op:"launch",id:session,index:0},{op:"close",id:session}
+    ].map((data,expected)=>({at:new Date([1,2,6][expected]).toISOString(),command:{id:expected?randomUUID():session,expected,action:"mock",data}}))}];
     rows.notes=Array.from({length:160}, (_,i)=>({_id:new mongoose.Types.ObjectId(), title:"Padding "+i,content:""}));
     const filler=size-Buffer.byteLength(JSON.stringify(makeBackup(rows,"mongo")));
     rows.notes.forEach((n,i)=>{n.content="a".repeat(Math.floor(filler/160)+(i<filler%160?1:0));});

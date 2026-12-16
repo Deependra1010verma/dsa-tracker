@@ -1,5 +1,9 @@
-import {CasePreview} from "../CasePreview";
-import {useLessonMode} from "../useLessonMode";
+import { studioFor } from "../../api/theory/javaPilot";
+import { TraceLab } from "../studio/TraceLab";
+import { Transfer } from "../java/pilot/Transfer";
+import "../java/pilot/pilot.css";
+import { CasePreview } from "../CasePreview";
+import { useLessonMode } from "../useLessonMode";
 import { conceptRoute } from "../curriculumRoutes";
 import { useConceptVisit } from "../conceptVisits";
 import { useEffect, useRef } from "react";
@@ -10,7 +14,14 @@ import { SystemsExperiment, SystemsFilm } from "./Labs";
 import { subnet, tcpAck } from "./models";
 import "./systems.css";
 
-type Mode = "overview" | "watch" | "explore" | "quick" | "interview";
+type Mode =
+  | "trace"
+  | "transfer"
+  | "overview"
+  | "watch"
+  | "explore"
+  | "quick"
+  | "interview";
 type Subject = "os" | "net";
 const titles = { os: "Operating Systems", net: "Computer Networks" };
 const related: Record<string, readonly (readonly [string, string])[]> = {
@@ -60,7 +71,12 @@ export default function SystemsPath({
   const concept = rows[index];
   useConceptVisit(concept.id, concept.title);
   const { lab } = concept;
-  const [mode, setMode] = useLessonMode<Mode>(lab ? "watch" : "overview");
+  const studio = studioFor(concept.id);
+  const [mode, setMode] = useLessonMode<Mode>(
+    lab ? "watch" : "overview",
+    !!studio,
+    "#theory/" + subject + "/" + concept.id,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -71,6 +87,12 @@ export default function SystemsPath({
       ? ([
           ["watch", "Watch & Learn"],
           ["explore", "Explore & Experiment"],
+        ] as const)
+      : []),
+    ...(studio
+      ? ([
+          ["trace", "Trace lab"],
+          ["transfer", "Try unseen case"],
         ] as const)
       : []),
     ["quick", "Quick Revision"],
@@ -117,7 +139,9 @@ export default function SystemsPath({
       <h1 ref={heading} tabIndex={-1}>
         {concept.title}
       </h1>
-      {(mode==="interview"||mode==="quick"||mode==="watch"||mode==="explore")?null:<CasePreview key={concept.id} id={concept.id}/>}
+      {mode !== "overview" ? null : (
+        <CasePreview key={concept.id} id={concept.id} />
+      )}
       <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([key, name]) => (
           <button
@@ -129,6 +153,20 @@ export default function SystemsPath({
           </button>
         ))}
       </nav>
+      {studio && mode === "trace" && (
+        <TraceLab
+          key={studio}
+          edition={studio}
+          open={() => setMode("transfer")}
+        />
+      )}
+      {studio && mode === "transfer" && (
+        <Transfer
+          key={studio}
+          edition={studio}
+          explore={() => setMode("trace")}
+        />
+      )}
       {mode === "overview" && (
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.diagram} />

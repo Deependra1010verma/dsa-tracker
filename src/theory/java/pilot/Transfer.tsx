@@ -70,10 +70,12 @@ function CaseForm({
         explanation: "",
       },
   );
+  const [requestSlot] = useState(() => draftSlot(url + "/request"));
   const [file, load] = useState<CaseFile>();
   const [busy, lock] = useState(false);
   const [error, fail] = useState("");
   const [volatile, warn] = useState(false);
+  const [reviewFirst, showFirst] = useState(false);
   const [retry, refresh] = useState(0);
   useEffect(() => {
     let live = true;
@@ -100,18 +102,30 @@ function CaseForm({
     if (!file || busy) return;
     lock(true);
     fail("");
+    const change = { transfer };
+    const pending = readLocal<{
+      operation: string;
+      expected: string | null;
+      change: Change;
+    }>(requestSlot);
+    const request =
+      pending &&
+      pending.expected === file.revision &&
+      JSON.stringify(pending.change) === JSON.stringify(change)
+        ? pending
+        : { operation: crypto.randomUUID(), expected: file.revision, change };
+    if (!writeLocal(requestSlot, request)) warn(true);
     try {
       await api(base, {
         method: "PUT",
-        body: JSON.stringify({
-          operation: crypto.randomUUID(),
-          expected: file.revision,
-          change: { transfer },
-        }),
+        body: JSON.stringify(request),
       });
       const next = await api<CaseFile>(url);
       load(next);
-      if (next.saved) writeLocal(slot);
+      if (next.revision === request.operation) {
+        writeLocal(requestSlot);
+        if (transfer?.first) writeLocal(slot);
+      }
     } catch {
       try {
         const next = await api<CaseFile>(url);
@@ -140,6 +154,25 @@ function CaseForm({
   );
   if (!file) return message || <p role="status">Opening case…</p>;
   const { prompt, due } = file;
+  if (
+    edition.startsWith("flow.") &&
+    due &&
+    Date.now() >= Date.parse(due) &&
+    !reviewFirst
+  )
+    return (
+      <section className="pilot-lab" aria-label="Transfer case">
+        <h2>Ready for retrieval</h2>
+        <p>
+          Try the changed situation before rereading your earlier reasoning.
+          Report any help you use.
+        </p>
+        <button className="primary-btn" onClick={switchCase}>
+          Open seven-day follow-up
+        </button>
+        <button onClick={() => showFirst(true)}>Review first response</button>
+      </section>
+    );
   return (
     <section className="pilot-lab" aria-label="Transfer case">
       <h2>

@@ -1,9 +1,13 @@
+import {LabSessionClock} from "./career/Assessments";
+
+import { GuidedWalk, EvidenceBoard, InvestigationClock } from "./Investigation";
 import { useEffect, useState, useRef } from "react";
 import { api, ApiError } from "../utils/storageUtils";
 import { readLocal, writeLocal, draftSlot } from "../utils/drafts";
 import {
   fields,
   journalFields,
+  workIds,
   empty,
   validAnswer,
   validJournal,
@@ -60,12 +64,14 @@ export default function EngineeringLab({ refresh }: { refresh: number }) {
   return (
     <section className="elab" aria-label="Software engineering lab">
       <nav aria-label="Engineering navigation">
-        <a href="#engineering">All investigations</a>
+        <a href="#engineering">All investigations</a><a href="#career/assessments">Assessment sessions</a>
+        <a href="#engineering?path=investigation">Company assessment lab</a>
         <a href="#engineering?path=production">Production engineering</a>
         <a href="#knowledge">Knowledge map</a>
         <a href="#tutor">Study tutor</a>
         <a href="#revision">Revision</a>
       </nav>
+      {id && <LabSessionClock key={hash}/>}
       {id ? (
         <Reader
           key={hash + refresh}
@@ -75,6 +81,7 @@ export default function EngineeringLab({ refresh }: { refresh: number }) {
       ) : (
         <Library
           key={hash + refresh}
+          assessment={new URLSearchParams(q).get("path") === "investigation"}
           production={new URLSearchParams(q).get("path") === "production"}
           filter={new URLSearchParams(q).get("resume") ?? ""}
         />
@@ -84,15 +91,20 @@ export default function EngineeringLab({ refresh }: { refresh: number }) {
 }
 function Library({
   filter,
+  assessment,
   production,
 }: {
   filter: string;
   production: boolean;
+  assessment: boolean;
 }) {
   const [rows, set] = useState<Summary[]>(),
     [error, fail] = useState(""),
     [retry, reload] = useState(0);
-  const [path, setPath] = useState(production ? "production" : ""),
+  const [workMode, chooseWork] = useState(false);
+  const [path, setPath] = useState(
+      assessment ? "investigation" : production ? "production" : "",
+    ),
     [level, setLevel] = useState(""),
     [minutes, setTime] = useState(""),
     [progress, setProgress] = useState(filter),
@@ -126,7 +138,12 @@ function Library({
   const visible = rows
     .filter(
       (l) =>
-        (!path || l.path === path || (path === "production" && l.production)) &&
+        (!path ||
+          (path === "investigation" &&
+            l.investigation &&
+            (!workMode || workIds.some((k) => k === l.id))) ||
+          l.path === path ||
+          (path === "production" && l.production)) &&
         (!level || l.level === level) &&
         (!minutes || l.minutes <= Number(minutes)) &&
         (!progress ||
@@ -140,25 +157,47 @@ function Library({
     .sort((a, b) => score(a) - score(b));
   return (
     <>
-      <header className="el-lead">
-        <small>Service change · Lending API</small>
-        <h2>
-          {path === "production"
-            ? "Production engineering"
-            : "The lending desk"}
-        </h2>
-        <p>
-          {path === "production"
-            ? "Follow the release from container readiness to mixed versions, event delivery and overload."
-            : "Investigate a request, review a change or trace a slow report."}{" "}
-          Predict the result before comparing your reasoning. Take the repair
-          into your own editor.
-        </p>
-        <p>
-          {rows.filter((l) => path !== "production" || l.production).length}{" "}
-          fictional incidents · Simulated evidence · Five-minute first steps
-        </p>
-      </header>
+      {path === "investigation" ? (
+        <>
+          <GuidedWalk
+            key={String(workMode)}
+            work={workMode}
+            choose={chooseWork}
+          />
+          <h2 id="inv-list" tabIndex={-1}>
+            Timed investigations
+          </h2>
+          <p>
+            Pick a track. The clock starts only on Begin investigation. You can
+            submit late for practice. The changed case stays private until you
+            schedule it and three days pass.
+          </p>
+        </>
+      ) : (
+        <header className="el-lead">
+          <small>Service change · Lending API</small>
+          <h2>
+            {path === "production"
+              ? "Production engineering"
+              : "The lending desk"}
+          </h2>
+          <p>
+            {path === "production"
+              ? "Follow the release from container readiness to mixed versions, event delivery and overload."
+              : "Investigate a request, review a change or trace a slow report."}{" "}
+            Predict the result before comparing your reasoning. Take the repair
+            into your own editor.{" "}
+            <a href="#engineering?path=investigation">
+              Learn how to investigate a failure
+            </a>
+          </p>
+          <p>
+            {rows.filter((l) => path !== "production" || l.production).length}{" "}
+            fictional incidents · Simulated evidence · Check each time estimate
+            before starting
+          </p>
+        </header>
+      )}
       <div className="el-filters">
         <label>
           Find a skill
@@ -173,6 +212,7 @@ function Library({
           Learning path
           <select value={path} onChange={(e) => setPath(e.target.value)}>
             <option value="">All paths</option>
+            <option value="investigation">Company assessment lab</option>
             <option value="production">Production engineering</option>
             {rows.map((l) => (
               <option key={l.id}>{l.path}</option>
@@ -467,6 +507,8 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
   const e = v.entry,
     t = v.task,
     r = v.review;
+  const judgment = v.id==="align"||v.id==="escalate";
+  const work = workIds.some((id) => id === v.id);
   const disabled = busy || !!pending || !!stale;
   function remember(d?: Draft) {
     cache(d);
@@ -526,6 +568,10 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
             ? "Work record saved"
             : "Progress saved",
       );
+      if (cmd.action === "inspect" && next.task?.board)
+        requestAnimationFrame(() =>
+          document.getElementById("inv-board")?.focus(),
+        );
       if (["open", "submit"].includes(cmd.action))
         requestAnimationFrame(() => focus.current?.focus());
     } catch (err) {
@@ -568,14 +614,31 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
           {t?.title ?? (step === "return" ? "A different failure" : v.title)}
         </h2>
         <p>{t?.brief ?? v.goal}</p>
+        {v.investigation && (
+          <p>
+            Original synthetic assessment · 15 minutes including interruptions.
+            Late responses stay available as practice.{" "}
+            <a href="#engineering?path=investigation">Guided examples</a>
+          </p>
+        )}
         <div className="el-row">Foundations {v.requires.map(concept)}</div>
         {!e && (
           <p>
-            Start with a five-minute diagnosis. Save a draft at any time. A hint
-            marks this attempt assisted.
+            {v.investigation
+              ? "Decide when you are ready to start."
+              : "Start with a five-minute diagnosis."}{" "}
+            Save a draft at any time. A hint marks this attempt assisted.
           </p>
         )}
       </header>
+      {v.clock && e && (
+        <InvestigationClock
+          clock={v.clock}
+          opened={e.opened}
+          submitted={e.submitted}
+          navigable={!!t?.board}
+        />
+      )}
       {(notice || busy) && <p role="status">{busy ? "Saving…" : notice}</p>}
       {warning && (
         <p role="alert">
@@ -656,34 +719,94 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
       )}
       {e && t && (
         <>
-          <div className="el-grid el-evidence">
-            <article>
-              <small>
-                01 · {v.id === "merge" ? "Change set" : "Implementation"}
-              </small>
-              <pre>{t.code}</pre>
-            </article>
-            <article>
-              <small>02 · Simulated evidence</small>
-              {t.trace ? (
-                <pre>{t.trace}</pre>
-              ) : (
-                <>
-                  <p>
-                    Identify the boundary you suspect. Predict what the trace
-                    should show before opening it.
-                  </p>
-                  <button disabled={disabled} onClick={() => save("inspect")}>
-                    Inspect evidence
-                  </button>
-                </>
-              )}
-            </article>
-          </div>
+          {t.board ? (
+            <EvidenceBoard
+              board={t.board}
+              context={t.code}
+              cite={
+                r || disabled
+                  ? undefined
+                  : (s) => {
+                      const evidence = [a.evidence, s]
+                        .filter(Boolean)
+                        .join("\n");
+                      if (evidence.length > 1400) {
+                        say(
+                          "Evidence field full. Shorten your notes before citing.",
+                        );
+                        return;
+                      }
+                      if (a.evidence.split("\n").includes(s)) {
+                        say("This citation is already in your draft.");
+                        return;
+                      }
+                      edit({ ...a, evidence }, j);
+                      say(
+                        "Citation added to supporting evidence on this device. Save draft to sync.",
+                      );
+                    }
+              }
+            />
+          ) : (
+            <div className="el-grid el-evidence">
+              <article>
+                <small>
+                  01 · {v.id === "merge" ? "Change set" : "Implementation"}
+                </small>
+                <pre>{t.code}</pre>
+              </article>
+              <article>
+                <small>02 · Simulated evidence</small>
+                {t.trace ? (
+                  <pre>{t.trace}</pre>
+                ) : (
+                  <>
+                    <p>
+                      Identify the boundary you suspect. Predict what the trace
+                      should show before opening it.
+                    </p>
+                    {!v.investigation && (
+                      <button
+                        disabled={disabled}
+                        onClick={() => save("inspect")}
+                      >
+                        Inspect evidence
+                      </button>
+                    )}
+                  </>
+                )}
+              </article>
+            </div>
+          )}
+          {e.lead && <p className="el-note">Before inspection · {e.lead}</p>}
           {!r ? (
-            <fieldset disabled={disabled} className="el-form">
+            <fieldset
+              id="inv-notes"
+              tabIndex={-1}
+              disabled={disabled}
+              className="el-form"
+            >
               <legend>Investigation notes</legend>
-              {answerField("hypothesis", "What could explain the symptom?")}
+              {judgment&&<p>Only the finding and calculation are checked. Write your first team update in the correction field. Name an owner and checkpoint, explain what can wait and invite dissent. Ask a person to review your tone and trade-offs.</p>}
+              {v.investigation && !t.board && (
+                <p>
+                  {judgment?"Identify who is affected, who can decide and which evidence would change your priority.":"Start with the symptom and affected request. Name two competing causes. Predict what would rule one out."} Inspect evidence to preserve this initial idea separately. Use only synthetic details.
+                </p>
+              )}
+              {answerField(
+                "hypothesis",
+                judgment?"Which priority seems urgent? What are you assuming?":work
+                  ? "What is specified, what is ambiguous, and which file would you inspect first?"
+                  : "What could explain the symptom?",
+              )}
+              {v.investigation && !t.board && (
+                <button
+                  className="el-primary"
+                  onClick={() => save("inspect", a)}
+                >
+                  Inspect evidence
+                </button>
+              )}
               {t.probe && (
                 <>
                   <div className="el-row">
@@ -698,28 +821,52 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                   </div>
                   {t.hint && <p className="el-note">{t.hint}</p>}
                   <div className="el-grid">
-                    {(["first", "second"] as const).map((k, i) => (
-                      <label key={k}>
-                        {t.probe![i]}
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="Whole number"
-                          maxLength={5}
-                          value={a[k]}
-                          onChange={(ev) => {
-                            if (/^\d*$/.test(ev.target.value))
-                              edit({ ...a, [k]: ev.target.value }, j);
-                          }}
-                        />
-                      </label>
-                    ))}
+                    {(["first", "second"] as const).map((k, i) =>
+                      k === "first" && t.board ? (
+                        <div
+                          key={k}
+                          role="group"
+                          aria-label={t.probe![i]}
+                          className="inv-claim"
+                        >
+                          <strong>{t.probe![i]}</strong>
+                          {t.board.claims.map((claim, n) => (
+                            <button
+                              key={claim}
+                              aria-pressed={a.first === String(n + 1)}
+                              onClick={() =>
+                                edit({ ...a, first: String(n + 1) }, j)
+                              }
+                            >
+                              {n + 1} · {claim}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <label key={k}>
+                          {t.probe![i]}
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="Whole number"
+                            maxLength={5}
+                            value={a[k]}
+                            onChange={(ev) => {
+                              if (/^\d*$/.test(ev.target.value))
+                                edit({ ...a, [k]: ev.target.value }, j);
+                            }}
+                          />
+                        </label>
+                      ),
+                    )}
                   </div>
                   {answerField(
                     "diagnosis",
-                    v.id === "access"
-                      ? "Which behavior blocks approval? Separate style concerns."
-                      : "Which assumption failed, and where?",
+                    v.investigation
+                      ? "Separate confirmed failure, supported inference and what remains unknown."
+                      : v.id === "access"
+                        ? "Which behavior blocks approval? Separate style concerns."
+                        : "Which assumption failed, and where?",
                   )}
                   {answerField(
                     "evidence",
@@ -727,15 +874,21 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                   )}
                   {answerField(
                     "correction",
-                    "What would you change? Which invariant should hold?",
+                    judgment?"Write the team update. Include the next owner, time and escalation trigger.":v.investigation
+                      ? work
+                        ? "Give a minimal implementation plan. Name the boundary to change, what stays compatible and what requires clarification."
+                        : "Name the safest immediate mitigation, its risk and a durable correction. Which invariant must hold?"
+                      : "What would you change? Which invariant should hold?",
                   )}
                   {answerField(
                     "tradeoff",
-                    "Defend the choice against another viable repair.",
+                    judgment?"Give another defensible decision. What would change your priority?":v.investigation
+                      ? "Which rival diagnosis survives? What evidence eliminates another? Give the next discriminating check."
+                      : "Defend the choice against another viable repair.",
                   )}
                   {answerField(
                     "test",
-                    "Give inputs, boundary, expected state and a failure that a mock could miss.",
+                    judgment?"How will you confirm ownership, completion and remaining risk?":"Give inputs, boundary, expected state and a failure that a mock could miss.",
                   )}
                   <div className="el-grid">
                     {(["confidence", "help"] as const).map((k) => (
@@ -796,6 +949,14 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                     <br />
                     Your prediction {i ? a.second : a.first} · Reference{" "}
                     {r.expected[i]}
+                    {i === 0 && t.board && (
+                      <>
+                        <br />
+                        Your claim · {t.board.claims[Number(a.first) - 1]}
+                        <br />
+                        Supported · {t.board.claims[r.expected[0] - 1]}
+                      </>
+                    )}
                   </p>
                 ))}
                 <details>
@@ -808,6 +969,36 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                     </p>
                   ))}
                 </details>
+                {t.board && (
+                  <>
+                    <h4>Diagnostic debrief</h4>
+                    <p>
+                      {r.overtime
+                        ? "Over time · practice. "
+                        : r.assisted
+                          ? "Assisted attempt. "
+                          : "Within target. "}
+                      Only the claim and numeric result were checked. A match
+                      cannot establish the quality of your investigation.
+                    </p>
+                    {r.repair?.map(({ category, step }) => (
+                      <p key={step}>
+                        <strong>Review lens · {category}</strong> · {step}
+                      </p>
+                    ))}
+                    <a
+                      href={
+                        "#theory/" +
+                        v.skill.split(":")[0] +
+                        "/" +
+                        v.skill +
+                        "/quick"
+                      }
+                    >
+                      Review the concept in Theory Studio
+                    </a>
+                  </>
+                )}
                 <h4>Mechanism</h4>
                 <p>{r.explanation}</p>
                 {r.timeline && <Timeline timeline={r.timeline} />}
@@ -849,6 +1040,13 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                 {(e.practice?.length ?? 0) < practiceLimit && (
                   <fieldset className="el-form" disabled={disabled}>
                     <legend>Guided retry</legend>
+                    {t.board && (
+                      <ol>
+                        {t.board.claims.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ol>
+                    )}
                     {(["first", "second"] as const).map((k, i) => (
                       <label key={k}>
                         Retry · {t.probe![i]}
@@ -880,7 +1078,10 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                       </select>
                     </label>
                     <button
-                      disabled={!validPractice(retryAnswer)}
+                      disabled={
+                        !validPractice(retryAnswer) ||
+                        (!!t.board && !/^[123]$/.test(retryAnswer.first))
+                      }
                       onClick={() => save("practice", retryAnswer)}
                     >
                       Save guided retry
@@ -916,10 +1117,27 @@ function Desk({ initial, reload }: { initial: View; reload: () => void }) {
                 <article>
                   <h3>Implement outside CareerOS</h3>
                   <p>{v.external.assignment}</p>
+                  {work && (
+                    <div className="el-note">
+                      <p>
+                        For a project milestone, record the requirement, a
+                        redacted diff and before/after test results in{" "}
+                        <a href="#career/projects">Project Studio artifacts</a>.
+                        For a separate timed repository change, open{" "}
+                        <a href="#career/interviews">
+                          Machine-coding rehearsal
+                        </a>{" "}
+                        and choose a repository brief under Round setup →
+                        External coding rehearsal. Private notes stay here.
+                      </p>
+                    </div>
+                  )}
                   <details>
                     <summary>Starter and verification instructions</summary>
                     <p>
-                      {v.production ? (
+                      {v.investigation ? (
+                        "Use only a local scratch project and synthetic data."
+                      ) : v.production ? (
                         "Use a local editor with synthetic inputs and no live endpoints. Java 21, Git or an empty disposable PostgreSQL 17 instance can support the exercise. Docker and a broker are optional."
                       ) : v.id === "client" ? (
                         "Use a local HTML file and browser developer tools. Copy scripts/lending-client.html to a scratch directory. Open the copy directly and use only fictional inputs."

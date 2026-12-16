@@ -10,7 +10,7 @@ export function Compare({ id }: { id: string }) {
   const n = Number(second);
   return (
     <section className="trace-trial comparison" aria-label="Compare two cases">
-      <h3>What changes?</h3>
+      <h2>What changes?</h2>
       <p>{pair[0]}</p>
       <fieldset>
         <legend>Pick a case and predict the result aloud.</legend>
