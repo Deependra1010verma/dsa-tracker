@@ -5,6 +5,7 @@ import { readConceptVisits } from "../theory/conceptVisits";
 import { conceptRoute } from "../theory/curriculumRoutes";
 import { CoverArt } from "../theory/film/CoverArt";
 import { readLocal, writeLocal, localKey } from "../utils/drafts";
+import { LegacyRecovery } from "./LegacyRecovery";
 import "./learning-home.css";
 
 type Daily = {
@@ -61,11 +62,17 @@ export default function LearningHome({
   backup,
   settings,
   onSessionState,
+  draftScope,
+  onDeviceRecoveryChange,
+  onProgressRecovered,
 }: {
   practice: React.ReactNode;
   open: (c: Card) => void;
   backup: () => void;
   settings: boolean;
+  draftScope: string;
+  onDeviceRecoveryChange: (available: boolean) => void;
+  onProgressRecovered: () => void;
   onSessionState: (active: boolean) => void;
 }) {
   const [data, set] = useState<Daily>(),
@@ -87,7 +94,10 @@ export default function LearningHome({
       });
     return () => controller.abort();
   }, [retry, settings, onSessionState]);
-  if (settings) return <Setup backup={backup} />;
+  if (settings) return <>
+    <Setup backup={backup} />
+    <LegacyRecovery key={draftScope} scope={draftScope} onChanged={onDeviceRecoveryChange} onRecovered={onProgressRecovered} />
+  </>;
   const c = data?.next,
     visits = readConceptVisits();
   return (

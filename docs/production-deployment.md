@@ -2,6 +2,8 @@
 
 Use the [Batch 46 production gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) and [rollback runbook](sprint-batch-43-final-release-audit.md#safe-production-release-and-rollback) before acting. The earlier phase instructions below are historical. No hosting authorization is implied.
 
+Use the [Batch 48F rollout and rollback procedure](sprint-batch-48f-final-optimization-release-closure.md#owner-review-and-release-procedure) for the optimization candidate, including index preparation and the guarded API compatibility floor.
+
 ## Automatic Production deployment
 
 The existing GitHub integration can deploy the upgraded app when the release reaches the project's Production Branch. Production can reuse the current `MONGODB_URI`, username and password. There is no additional required Production secret or database migration. In the Vercel project, verify that the existing variables are scoped to Production and **Enable access to System Environment Variables** is selected. Check the Node.js version meets the repository minimum. The application accepts both existing login naming schemes. An instance that previously allowed access without a complete login pair needs one before release. Users sign in again once because the upgrade uses cookies. [Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel system variables](https://vercel.com/docs/environment-variables/system-environment-variables)

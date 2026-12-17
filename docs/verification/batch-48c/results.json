@@ -1,0 +1,108 @@
+{
+  "format": "careeros-48c-v1",
+  "source": {
+    "head": "d237c7cf417e841f310493c98677eef3cdf2416e",
+    "before": "cd765982903c7a393923ffb638135c06c7b47e773ebedb2ee0a8598d59d4ad61",
+    "after": "20901bf906d79fc21979709c4110cd300435bce455404caeaedce7ac61142681",
+    "protocol": 30
+  },
+  "baselineNames": 797,
+  "missing": [],
+  "added": [
+    "Today calendar scopes schedule fields to the selected set and excludes notes and unrelated problems",
+    "shared reads survive one consumer leaving and isolate query parameters",
+    "expiry, failed reads and eviction require a new successful response",
+    "logout or mutation invalidation discards a delayed response even when transport ignores abort",
+    "the final departing reader aborts the underlying transport"
+  ],
+  "tap": {
+    "tests": 802,
+    "pass": 802,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "finalExitCodes": {
+    "lint": 0,
+    "typecheck": 0,
+    "build": 0,
+    "content:check": 0,
+    "theory:build": 0,
+    "scan": 0,
+    "workspace-loading-browser": 0,
+    "recovery-browser": 0,
+    "workflows": 0,
+    "context-navigation-browser": 0,
+    "tutor-browser": 0,
+    "planner-recovery-browser": 0,
+    "legacy-launcher": 0,
+    "product-browser": 0,
+    "tests": 0
+  },
+  "content": {
+    "permanentRows": 59,
+    "theory": 239,
+    "dsa": 938
+  },
+  "integrity": {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "automaticProgressWrites": 0,
+    "historicalClockCases": [
+      "ahead ten minutes",
+      "behind ten minutes",
+      "equal",
+      "malformed",
+      "missing"
+    ],
+    "savedStatusAfterHydration": "solved",
+    "retiredWireStatus": 428,
+    "explicitConflict": 409,
+    "exactRetryAfterConflict": 409,
+    "explicitRecoveryStatus": "revisit",
+    "absentOccurrence": 404,
+    "partialFailureRetained": true,
+    "simultaneousTabsSerialized": true,
+    "lostResponseConvergedWithoutVersionChange": true,
+    "lateComparisonDiscarded": true,
+    "rawCopyByteIdentical": true,
+    "archiveDownloadVerified": true,
+    "axeMobileRecoveryViolations": 0,
+    "wrongScopeHidden": true,
+    "signOutRecoveryRetained": true,
+    "deniedStorage": {
+      "authStatusRequests": 1,
+      "signedInSettings": true,
+      "errorBoundary": false
+    }
+  },
+  "scan": [
+    "dist/web no protected transfer, explanation or remediation strings from 478 private cases",
+    "dist/web 69 mixed prompts, options, worked explanations, costs and remediation withheld",
+    "dist/web 70 engineering cases and reviews withheld",
+    "dist/web 100 files checked; 239 public teaching explanations; 0 of 247 protected rubric values or long sentences.",
+    "dist/theory-lab no protected transfer, explanation or remediation strings from 478 private cases",
+    "dist/theory-lab 69 mixed prompts, options, worked explanations, costs and remediation withheld",
+    "dist/theory-lab 70 engineering cases and reviews withheld",
+    "dist/theory-lab 15 files checked; 0 public teaching explanations; 0 of 247 protected rubric values or long sentences.",
+    "Browser build rejected the private-module positive control before emission.",
+    "Both local frontend configurations exclude private source, server output, fixtures and operator documents."
+  ],
+  "initialFailures": [
+    "Interrupted baseline slow-phone samples recorded in before.json. Later search fill failed outside the timing window.",
+    "First candidate slow phone missing DSA rows, two tablet navigation and two historical Set 4 failures before using committed topic state",
+    "Java Practice timeout on first workflow. Rerun and final pass.",
+    "Added polling test initially required an explicit browser context. Corrected and passed."
+  ],
+  "controlledReads": [
+    "Direct Theory without unrelated reads",
+    "31 second visible and hidden ticks",
+    "Visibility and focus resume once",
+    "Fresh list and Finder reuse",
+    "Delayed auth and brief list",
+    "Interrupted detail and reconnect",
+    "Navigation away before detail arrives",
+    "Persisted explicit change"
+  ]
+}

@@ -158,7 +158,7 @@ try {
     const predict = button("Save prediction");
     await predict.waitFor();
     assert.ok(p.url().endsWith("#dsa/mixed"));
-    assert.equal(await p.locator("select,aside,input[type=radio]").count(), 0);
+    assert.equal(await lab.locator("select,aside,input[type=radio]").count(), 0);
     assert.doesNotMatch(
       await lab.innerText(),
       /Minimum spanning trees|Subsequences|Prefix sums|Kruskal|Prim’s|tails array/i,
@@ -216,13 +216,12 @@ try {
       await lab.getByRole("radio").nth(n).check();
       await button("Check approach").click();
       await button("Continue round").waitFor();
-      assert.match(
-        await lab.locator("h2").innerText(),
-        i === 0 ? /Revisit the approach/ : /Approach accepted/,
-      );
+      await lab.getByRole("heading", {
+        name: i === 0 ? /Revisit the approach/ : /Approach accepted/,
+      }).waitFor();
       if (i === 0) {
         await check(".mixed-practice");
-        await lab.getByRole("link", { name: "Study Tutor" }).click();
+        await p.getByRole("button", { name: "Open Study Tutor" }).click();
         await p.getByLabel("Find an activity").selectOption("practice");
         await p
           .locator(".tutor-next h2")
@@ -231,10 +230,7 @@ try {
         await button("Open activity only").click();
         await p.waitForURL("**/#dsa/mixed?review=0");
         await button("Continue round").waitFor();
-        assert.match(
-          await lab.locator("h2").innerText(),
-          /Revisit the approach/,
-        );
+        await lab.getByRole("heading", { name: /Revisit the approach/ }).waitFor();
       }
       await button("Continue round").click();
     }
@@ -245,7 +241,7 @@ try {
     await button("Review case 1").click();
     await lab.getByText(/Saved first response/).click();
     await lab.getByText(/Private first reasoning/).waitFor();
-    await lab.getByRole("link", { name: "Study Tutor" }).click();
+    await p.getByRole("button", { name: "Open Study Tutor" }).click();
     await p.waitForURL("**/#tutor");
     console.log(
       width,
@@ -268,7 +264,7 @@ try {
       "total",
     ]);
     assert.equal(
-      await p.locator("aside,select,input[type=radio],.pattern-guide").count(),
+      await lab.locator("aside,select,input[type=radio],.pattern-guide").count(),
       0,
     );
     assert.equal((await p.request.get(mixedURL + "?review=9")).status(), 404);
@@ -370,9 +366,10 @@ try {
       .route(/^https:\/\/(www\.)?(leetcode.com|geeksforgeeks.org)\//, (r) =>
         r.fulfill({ status: 200, body: "Local external exercise fixture" }),
       );
-    const popup = p.waitForEvent("popup");
-    await button("Practice").click();
-    const external = await popup;
+    const [external] = await Promise.all([
+      p.waitForEvent("popup"),
+      p.locator(".problem-workspace").getByRole("button", { name: "Practice", exact: true }).click(),
+    ]);
     await external.waitForLoadState();
     assert.match(external.url(), /\/problems\//);
     await external.close();
@@ -406,8 +403,16 @@ try {
     await p
       .getByLabel("Problem status", { exact: true })
       .selectOption("revisit");
-    const savedProblem = (await (await status).json()).problem;
+    const progressResponse = await status;
+    assert.equal(progressResponse.status(), 200, "status after a saved quick log must use the confirmed revision");
+    const savedProblem = (await progressResponse.json()).problem;
+    assert.equal(savedProblem.status, "revisit");
     assert.ok(savedProblem.nextRevisionAt);
+    const detail = await p.request.get(progressResponse.url());
+    const persisted = (await detail.json()).problem;
+    assert.equal(persisted.__v, savedProblem.__v);
+    assert.equal(persisted.status, "revisit");
+    assert.ok(persisted.attempts.some(attempt => attempt.id === receipt.id));
     await p.reload();
     await button("Quick log").waitFor();
     await p.getByText(/Attempt history \(/).click();

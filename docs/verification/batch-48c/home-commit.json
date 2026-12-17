@@ -1,0 +1,691 @@
+{
+  "before": {
+    "times": [
+      {
+        "sample": 0,
+        "profile": "slow-phone",
+        "commit": 1781.199999999255,
+        "secondFrame": 1810
+      },
+      {
+        "sample": 1,
+        "profile": "slow-phone",
+        "commit": 1770.2999999970198,
+        "secondFrame": 1792.199999999255
+      },
+      {
+        "sample": 2,
+        "profile": "slow-phone",
+        "commit": 1799.199999999255,
+        "secondFrame": 1810.699999999255
+      },
+      {
+        "sample": 3,
+        "profile": "slow-phone",
+        "commit": 1770.4000000022352,
+        "secondFrame": 1793.300000000745
+      },
+      {
+        "sample": 4,
+        "profile": "slow-phone",
+        "commit": 1765,
+        "secondFrame": 1793.6000000014901
+      }
+    ],
+    "stats": {
+      "commit": {
+        "median": 1770.4,
+        "p95": 1799.2,
+        "min": 1765,
+        "n": 5
+      },
+      "secondFrame": {
+        "median": 1793.6,
+        "p95": 1810.7,
+        "min": 1792.2,
+        "n": 5
+      }
+    },
+    "commands": [
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/general-notes",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:generalnotes"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:activities",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:studypreferences",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/topics",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:problems",
+            "find:topics",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/activity",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "distinct:topics",
+            "find:activities"
+          ]
+        },
+        {
+          "path": "/api/problems",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/general-notes",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:generalnotes"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:studypreferences",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "aggregate:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/topics",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:problems",
+            "find:topics",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/activity",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "distinct:topics",
+            "find:activities"
+          ]
+        },
+        {
+          "path": "/api/problems",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/general-notes",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:generalnotes"
+          ]
+        },
+        {
+          "path": "/api/topics",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:topics",
+            "find:topics",
+            "aggregate:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:activities",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/problems",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/activity",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "distinct:topics",
+            "find:activities"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/general-notes",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:generalnotes"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:activities",
+            "find:careerjournals",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/topics",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:problems",
+            "find:topics",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/activity",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "distinct:topics",
+            "find:activities"
+          ]
+        },
+        {
+          "path": "/api/problems",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "aggregate:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/general-notes",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:generalnotes"
+          ]
+        },
+        {
+          "path": "/api/topics",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:topics",
+            "aggregate:problems",
+            "find:topics"
+          ]
+        },
+        {
+          "path": "/api/activity",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "distinct:topics",
+            "find:activities"
+          ]
+        },
+        {
+          "path": "/api/problems",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ]
+    ],
+    "dataCommandCounts": [
+      29,
+      29,
+      29,
+      29,
+      29
+    ]
+  },
+  "after": {
+    "times": [
+      {
+        "sample": 0,
+        "profile": "slow-phone",
+        "commit": 1768.1000000014901,
+        "secondFrame": 1794
+      },
+      {
+        "sample": 1,
+        "profile": "slow-phone",
+        "commit": 1784,
+        "secondFrame": 1809.699999999255
+      },
+      {
+        "sample": 2,
+        "profile": "slow-phone",
+        "commit": 1792.800000000745,
+        "secondFrame": 1809.9000000022352
+      },
+      {
+        "sample": 3,
+        "profile": "slow-phone",
+        "commit": 1801.4000000022352,
+        "secondFrame": 1812.4000000022352
+      },
+      {
+        "sample": 4,
+        "profile": "slow-phone",
+        "commit": 1776.2000000029802,
+        "secondFrame": 1794.300000000745
+      }
+    ],
+    "stats": {
+      "commit": {
+        "median": 1784,
+        "p95": 1801.4,
+        "min": 1768.1,
+        "n": 5
+      },
+      "secondFrame": {
+        "median": 1809.7,
+        "p95": 1812.4,
+        "min": 1794,
+        "n": 5
+      }
+    },
+    "commands": [
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/study-calendar",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:activities",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:studypreferences",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/study-calendar",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "aggregate:activities",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/study-calendar",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "aggregate:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/study-calendar",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "aggregate:activities",
+            "find:tutorsessions",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:problems",
+            "find:activities",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ],
+      [
+        {
+          "path": "/api/auth/status",
+          "operations": []
+        },
+        {
+          "path": "/api/auth/login",
+          "operations": [
+            "insert:workspaceloginsessions"
+          ]
+        },
+        {
+          "path": "/api/study-preferences",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences"
+          ]
+        },
+        {
+          "path": "/api/study-calendar",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:problems"
+          ]
+        },
+        {
+          "path": "/api/career/home",
+          "operations": [
+            "find:workspaceloginsessions",
+            "find:studypreferences",
+            "find:careerjournals",
+            "find:theoryprogress",
+            "find:careerjournals",
+            "find:problems",
+            "find:learningevidences",
+            "find:interviewassessments",
+            "find:activities",
+            "aggregate:activities",
+            "find:tutorsessions",
+            "getMore:-",
+            "find:topics"
+          ]
+        }
+      ]
+    ],
+    "dataCommandCounts": [
+      17,
+      17,
+      17,
+      17,
+      17
+    ]
+  }
+}

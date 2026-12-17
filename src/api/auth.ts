@@ -4,6 +4,7 @@ import type { Express, Request, Response } from "express";
 
 import { json } from "express";
 import { connectDb } from "./db.js";
+import { recoveryScopeHeader } from "./legacyProgress.js";
 import { config } from "./config.js";
 
 const { hosted, username, password, configured, temporary, demo } = config;
@@ -219,7 +220,15 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
     res.clearCookie(cookieName, cookieOptions).json({ success: true });
   });
   app.use("/api", async (req, res, next) => {
-    if (req.path === "/health" || await authenticated(req)) return next();
+    if (req.path === "/health") return next();
+    if (await authenticated(req)) {
+      const requestedScope = req.get(recoveryScopeHeader);
+      if (requestedScope !== undefined && (demo || !equal(requestedScope, draftScope))) {
+        res.status(403).json({ message: "Sign in to the workspace that owns this device recovery." });
+        return;
+      }
+      return next();
+    }
     res
       .status(configured || demo ? 401 : 503)
       .json({

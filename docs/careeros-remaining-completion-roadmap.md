@@ -4,6 +4,22 @@ Original sequence recorded 13 December 2026. The opening packet was **19A**. It 
 
 This sequence preserves the owner's priorities while giving practical engineering, frontend, projects and careers their own acceptance gates. The batch numbers are delivery groups. Each named packet below is a separate, bounded agent brief. If the evidence demands another iteration, keep the unaccepted IDs open. None of the proposed acceptance targets is a measured user result.
 
+## Batch 48F · Final optimization verification
+
+The [Batch 48F closure](sprint-batch-48f-final-optimization-release-closure.md) records final local verification and the rollout gates. Batch 48E was skipped. Keep further optimization frozen unless a measured release problem warrants a focused change.
+
+## Batch 48D · Backend and DSA loading
+
+The [Batch 48D report](sprint-batch-48d-backend-database-optimization.md) records compact DSA loading, bounded interactive activity, evidence projection, Career journal reuse and the two measured activity indexes. Hosted and owner release gates stay open.
+
+## Batch 48C · Workspace loading
+
+The [Batch 48C report](sprint-batch-48c-intelligent-data-loading.md) records consumer-owned reads, the calendar projection and protocol 30. Keep hosted and owner release gates open. Query and payload work remains deferred pending the next authorized scope.
+
+## Batch 48B · Scoped recovery and progress integrity
+
+The [Batch 48B report](sprint-batch-48b-data-integrity-hardening.md) supersedes the affected recovery behavior and advances the local compatibility contract to protocol 29. Review the original device archive and conditional recovery in a private disposable browser before allowing owner data. Keep Batch 46 release gates and Batch 47 hosted Tutor verification. The Batch 48A read-performance work remains deferred.
+
 ## Batch 47 · Local review
 
 The [contextual workspaces and Tutor report](sprint-batch-47-contextual-workspaces.md) documents the owner-requested follow-up to Batch 46. Review the navigation in the disposable demo and then use the existing private startup when ready. The [Batch 46 acceptance and production gates](sprint-batch-46-release-closure.md#production-gates-and-rollback) still govern release, with previews also checking Tutor default, explicit settings and retry through the actual host rewrite.

@@ -1,0 +1,303 @@
+{
+  "historyTrial": {
+    "count": 36000,
+    "sized": 950272,
+    "allTopics": {
+      "automatic": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_order"
+        ],
+        "documents": 5001,
+        "keys": 5001,
+        "returned": 5001,
+        "ms": 2
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_order"
+        ],
+        "documents": 5001,
+        "keys": 5001,
+        "returned": 5001,
+        "ms": 1
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 36000,
+        "keys": 36000,
+        "returned": 5001,
+        "ms": 17
+      }
+    },
+    "oneTopic": {
+      "automatic": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 603,
+        "keys": 603,
+        "returned": 101,
+        "ms": 1
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_order"
+        ],
+        "documents": 5964,
+        "keys": 5964,
+        "returned": 101,
+        "ms": 2
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 603,
+        "keys": 603,
+        "returned": 101,
+        "ms": 0
+      }
+    },
+    "recent": {
+      "automatic": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_order"
+        ],
+        "documents": 361,
+        "keys": 361,
+        "returned": 361,
+        "ms": 0
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_order"
+        ],
+        "documents": 361,
+        "keys": 361,
+        "returned": 361,
+        "ms": 0
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 36000,
+        "keys": 36000,
+        "returned": 361,
+        "ms": 12
+      }
+    }
+  },
+  "latestActivityTrial": {
+    "count": 36000,
+    "latestByProblem": {
+      "automatic": {
+        "stages": [
+          "PROJECTION_COVERED",
+          "DISTINCT_SCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_latest"
+        ],
+        "documents": 0,
+        "keys": 542,
+        "returned": 542,
+        "ms": 2
+      },
+      "hinted": {
+        "stages": [
+          "PROJECTION_COVERED",
+          "DISTINCT_SCAN"
+        ],
+        "indexes": [
+          "batch48d_trial_latest"
+        ],
+        "documents": 0,
+        "keys": 542,
+        "returned": 542,
+        "ms": 0
+      },
+      "bytes": 466944
+    },
+    "sized": 1626112,
+    "allTopics": {
+      "automatic": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "documents": 5001,
+        "keys": 5001,
+        "returned": 5001,
+        "ms": 2
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "documents": 5001,
+        "keys": 5001,
+        "returned": 5001,
+        "ms": 1
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 36000,
+        "keys": 36000,
+        "returned": 5001,
+        "ms": 16
+      }
+    },
+    "oneTopic": {
+      "automatic": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 603,
+        "keys": 603,
+        "returned": 101,
+        "ms": 0
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "documents": 5964,
+        "keys": 5964,
+        "returned": 101,
+        "ms": 1
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 603,
+        "keys": 603,
+        "returned": 101,
+        "ms": 0
+      }
+    },
+    "recent": {
+      "automatic": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "documents": 361,
+        "keys": 361,
+        "returned": 361,
+        "ms": 0
+      },
+      "trial": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "documents": 361,
+        "keys": 361,
+        "returned": 361,
+        "ms": 0
+      },
+      "prior": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "documents": 36000,
+        "keys": 36000,
+        "returned": 361,
+        "ms": 13
+      }
+    }
+  }
+}

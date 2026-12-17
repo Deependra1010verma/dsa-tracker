@@ -1,0 +1,247 @@
+{
+  "mongo": "8.2.6",
+  "fixtures": [
+    {
+      "size": 12000,
+      "historyBefore": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "nReturned": 5000,
+        "totalDocsExamined": 12000,
+        "totalKeysExamined": 12000,
+        "executionTimeMillis": 15
+      },
+      "historyAfter": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "nReturned": 5000,
+        "totalDocsExamined": 5000,
+        "totalKeysExamined": 5000,
+        "executionTimeMillis": 2
+      },
+      "latestBefore": {
+        "stages": [
+          "GROUP",
+          "COLLSCAN"
+        ],
+        "indexes": [],
+        "nReturned": 542,
+        "totalDocsExamined": 12000,
+        "totalKeysExamined": 0,
+        "executionTimeMillis": 2
+      },
+      "latestAfter": {
+        "stages": [
+          "PROJECTION_COVERED",
+          "DISTINCT_SCAN"
+        ],
+        "indexes": [
+          "problem_1_occurredAt_-1"
+        ],
+        "nReturned": 542,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 542,
+        "executionTimeMillis": 0
+      },
+      "indexSizes": {
+        "_id_": 4096,
+        "problem_1": 4096,
+        "topic_1": 4096,
+        "kind_1": 4096,
+        "occurredAt_1": 4096,
+        "problem_1_kind_1_occurredAt_1": 4096,
+        "topic_1_occurredAt_-1": 4096,
+        "occurredAt_-1__id_-1": 176128,
+        "problem_1_occurredAt_-1": 233472
+      },
+      "parity": true
+    },
+    {
+      "size": 36000,
+      "historyBefore": {
+        "stages": [
+          "SORT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "topic_1"
+        ],
+        "nReturned": 5000,
+        "totalDocsExamined": 36000,
+        "totalKeysExamined": 36000,
+        "executionTimeMillis": 35
+      },
+      "historyAfter": {
+        "stages": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indexes": [
+          "occurredAt_-1__id_-1"
+        ],
+        "nReturned": 5000,
+        "totalDocsExamined": 5000,
+        "totalKeysExamined": 5000,
+        "executionTimeMillis": 2
+      },
+      "latestBefore": {
+        "stages": [
+          "GROUP",
+          "COLLSCAN"
+        ],
+        "indexes": [],
+        "nReturned": 542,
+        "totalDocsExamined": 36000,
+        "totalKeysExamined": 0,
+        "executionTimeMillis": 6
+      },
+      "latestAfter": {
+        "stages": [
+          "PROJECTION_COVERED",
+          "DISTINCT_SCAN"
+        ],
+        "indexes": [
+          "problem_1_occurredAt_-1"
+        ],
+        "nReturned": 542,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 542,
+        "executionTimeMillis": 1
+      },
+      "indexSizes": {
+        "_id_": 4096,
+        "problem_1": 4096,
+        "topic_1": 4096,
+        "kind_1": 4096,
+        "occurredAt_1": 4096,
+        "problem_1_kind_1_occurredAt_1": 4096,
+        "topic_1_occurredAt_-1": 4096,
+        "occurredAt_-1__id_-1": 176128,
+        "problem_1_occurredAt_-1": 233472
+      },
+      "parity": true
+    }
+  ],
+  "writeSamples": [
+    {
+      "prior": 5.9662080000000515,
+      "candidate": 6.8297909999998865
+    },
+    {
+      "candidate": 8.049125000000004,
+      "prior": 6.911832999999888
+    },
+    {
+      "prior": 8.234416999999894,
+      "candidate": 9.704542000000174
+    },
+    {
+      "candidate": 7.006541999999854,
+      "prior": 5.843834000000015
+    },
+    {
+      "prior": 7.90866700000015,
+      "candidate": 5.88995900000009
+    },
+    {
+      "candidate": 7.067832999999837,
+      "prior": 6.985542000000123
+    },
+    {
+      "prior": 7.04037500000004,
+      "candidate": 5.8645839999999225
+    },
+    {
+      "candidate": 7.035999999999831,
+      "prior": 5.04295900000011
+    },
+    {
+      "prior": 6.968583999999964,
+      "candidate": 6.896791000000121
+    },
+    {
+      "candidate": 7.022874999999885,
+      "prior": 7.070832999999993
+    }
+  ],
+  "indexBuildMs": 245.00525000000005,
+  "indexes": [
+    {
+      "name": "_id_",
+      "key": {
+        "_id": 1
+      }
+    },
+    {
+      "name": "problem_1",
+      "key": {
+        "problem": 1
+      }
+    },
+    {
+      "name": "topic_1",
+      "key": {
+        "topic": 1
+      }
+    },
+    {
+      "name": "kind_1",
+      "key": {
+        "kind": 1
+      }
+    },
+    {
+      "name": "occurredAt_1",
+      "key": {
+        "occurredAt": 1
+      }
+    },
+    {
+      "name": "problem_1_kind_1_occurredAt_1",
+      "key": {
+        "problem": 1,
+        "kind": 1,
+        "occurredAt": 1
+      }
+    },
+    {
+      "name": "topic_1_occurredAt_-1",
+      "key": {
+        "topic": 1,
+        "occurredAt": -1
+      }
+    },
+    {
+      "name": "occurredAt_-1__id_-1",
+      "key": {
+        "occurredAt": -1,
+        "_id": -1
+      }
+    },
+    {
+      "name": "problem_1_occurredAt_-1",
+      "key": {
+        "problem": 1,
+        "occurredAt": -1
+      }
+    }
+  ],
+  "finalCounts": [
+    38000,
+    38000
+  ]
+}

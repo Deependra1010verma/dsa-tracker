@@ -1,9 +1,8 @@
+import { WorkspaceReads } from "./workspaceReads";
 import type {
   ActivityRecord,
-  LocalProgressMap,
   PersistedViewState,
   Problem,
-  SavedProblemProgress,
   Status,
 } from "../appTypes";
 import { clearRevisionSchedule, initializeRevisionSchedule, toValidDate } from "../revision";
@@ -20,9 +19,13 @@ export const LOCAL_ACTIVITY_STORAGE_PREFIX = "dsa-tracker-activity-history";
 
 export function clearAuthToken() {
   if (typeof window === "undefined") return;
-  window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  window.localStorage.removeItem(AUTH_TOKEN_KEY);
-  window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  try {
+    window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch { /* Cookie authentication works without browser storage. */ }
+  try {
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch { /* Old credential cleanup is best effort. */ }
 }
 
 export function readPersistedViewState(): PersistedViewState {
@@ -51,93 +54,6 @@ export function persistViewState(view: PersistedViewState) {
     sessionStorage.setItem(key,value);
     localStorage.setItem(key,value);
   } catch { /* The open view still works when browser storage is unavailable. */ }
-}
-
-export function readLocalProgress(): LocalProgressMap {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(LOCAL_PROGRESS_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as LocalProgressMap) : {};
-  } catch {
-    return {};
-  }
-}
-
-export function saveLocalProgressItem(key: string, updates: Partial<SavedProblemProgress>) {
-  if (typeof window === "undefined" || !key) return;
-  try {
-    const current = readLocalProgress();
-    const existing = current[key] ?? { updatedAt: Date.now() };
-    current[key] = {
-      ...existing,
-      ...updates,
-      updatedAt: Date.now(),
-    };
-    window.localStorage.setItem(LOCAL_PROGRESS_STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // ignore storage error
-  }
-}
-
-export function saveLocalProgressForProblem(problem: Problem, updates: Partial<SavedProblemProgress>) {
-  if (typeof window === "undefined") return;
-  try {
-    const current = readLocalProgress();
-    const updatedAt = Date.now();
-    for (const key of new Set([problem.title, problem._id])) {
-      if (!key) continue;
-      const existing = current[key] ?? { updatedAt };
-      current[key] = {
-        ...existing,
-        ...updates,
-        updatedAt,
-      };
-    }
-    window.localStorage.setItem(LOCAL_PROGRESS_STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // ignore storage error
-  }
-}
-
-export function getSavedProgressForProblem(problem: Problem, progress = readLocalProgress()) {
-  return progress[problem._id] ?? null;
-}
-
-export function applySavedProgress(problem: Problem, saved: SavedProblemProgress | null): Problem {
-  if (!saved) {
-    return problem;
-  }
-
-  return {
-    ...problem,
-    status: saved.status ?? problem.status,
-    isPinned: typeof saved.isPinned === "boolean" ? saved.isPinned : problem.isPinned,
-    solvedAt: saved.solvedAt ?? problem.solvedAt,
-    revisitAt: saved.revisitAt ?? problem.revisitAt,
-    lastRevisionAt: saved.lastRevisionAt ?? problem.lastRevisionAt,
-    nextRevisionAt:
-      Object.prototype.hasOwnProperty.call(saved, "nextRevisionAt") ? saved.nextRevisionAt ?? undefined : problem.nextRevisionAt,
-    revisionCompletedAt:
-      Object.prototype.hasOwnProperty.call(saved, "revisionCompletedAt")
-        ? saved.revisionCompletedAt ?? undefined
-        : problem.revisionCompletedAt,
-    revisionCount: typeof saved.revisionCount === "number" ? saved.revisionCount : problem.revisionCount,
-    revisionStage: typeof saved.revisionStage === "number" ? saved.revisionStage : problem.revisionStage,
-  };
-}
-
-export function getProblemProgressSnapshot(problem: Problem): Partial<SavedProblemProgress> {
-  return {
-    status: problem.status,
-    isPinned: problem.isPinned,
-    solvedAt: problem.solvedAt,
-    revisitAt: problem.revisitAt,
-    lastRevisionAt: problem.lastRevisionAt,
-    nextRevisionAt: problem.nextRevisionAt ?? null,
-    revisionCompletedAt: problem.revisionCompletedAt ?? null,
-    revisionCount: problem.revisionCount,
-    revisionStage: problem.revisionStage,
-  };
 }
 
 export function toIsoStringOrUndefined(value: unknown) {
@@ -178,17 +94,6 @@ export function withStatusSchedule(problem: Problem, nextStatus: Status, nowDate
   }
 
   return normalizeProblemRevisionDates(nextProblem);
-}
-
-export function removeLocalProgressItem(key: string) {
-  if (typeof window === "undefined" || !key) return;
-  try {
-    const current = readLocalProgress();
-    delete current[key];
-    window.localStorage.setItem(LOCAL_PROGRESS_STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // ignore storage error
-  }
 }
 
 export function deduplicateProblems(list: Problem[]): Problem[] {
@@ -253,25 +158,6 @@ export function isRevisionActionable(problem: Problem, now: Date) {
   return true;
 }
 
-export function readLocalActivities(problemSet: string): ActivityRecord[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(activityStorageKey(problemSet));
-    return raw ? (JSON.parse(raw) as ActivityRecord[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function writeLocalActivities(problemSet: string, activities: ActivityRecord[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(activityStorageKey(problemSet), JSON.stringify(activities.slice(0, 5000)));
-  } catch {
-    // ignore storage error
-  }
-}
-
 /**
  * Remove local-* placeholder activity records that are older than `maxAgeMs`
  * (default: 24 hours). These are optimistic records that were never confirmed
@@ -295,7 +181,24 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+let reads = new WorkspaceReads();
+export function endReadSession() {
+  reads.clear();
+  reads = new WorkspaceReads();
+}
+
+export function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const ttl = path === "/api/discovery" ? 60_000 :
+    path === "/api/learning" || path === "/api/interviews/recommendation" ? 10_000 : 0;
+  if (ttl && !init?.method && !init?.headers) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return reads.read(path + "|" + zone, ttl, signal => request<T>(path, { signal }), init?.signal ?? undefined);
+  }
+  return request<T>(path, init);
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const session = reads;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30_000); // 30s timeout
 
@@ -329,6 +232,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       signal,
     });
 
+    if (session !== reads) throw new DOMException("Signed-in workspace changed", "AbortError");
     if (response.status === 401 && path !== "/api/auth/login") {
       clearAuthToken();
       if (typeof window !== "undefined") {
@@ -343,7 +247,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       throw new ApiError(error.message || "Request failed", response.status);
     }
 
-    return response.json();
+    if (init?.method && init.method !== "GET") {
+      const restored = path === "/api/backup/apply" || path.startsWith("/api/archives/");
+      const progress = restored || /^\/api\/(problems|activity)(\/|$)/.test(path);
+      if (progress || /^\/api\/(learning|interviews|tutor|career)(\/|$)/.test(path)) reads.clear();
+      if (progress) window.dispatchEvent(new Event("dsa-progress-changed"));
+    }
+    const value = await response.json();
+    if (session !== reads) throw new DOMException("Signed-in workspace changed", "AbortError");
+    return value;
   } finally {
     clearTimeout(timeoutId);
   }

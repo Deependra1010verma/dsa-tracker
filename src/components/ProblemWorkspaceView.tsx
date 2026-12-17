@@ -70,7 +70,7 @@ export type ProblemWorkspaceViewProps = {
   onOpenProblemLink: (problem: Problem) => void;
   onCompleteRevision: (problem: Problem, submission?: ReviewOutcomeSubmission) => Promise<boolean>;
   evidenceAttemptId?: string;
-  onStudyEvidence: (problemId: string, evidence: StudyEvidence) => void;
+  onAttemptRecorded: (problemId: string, evidence?: StudyEvidence) => Promise<void>;
   onOpenEditDrawer: (problem: Problem) => void;
   onConfidenceChange: (problem: Problem, confidence: RecallConfidence | null) => Promise<void>;
   comparison:Problem|null; draftFields:string[];onChooseVersion:(keepDraft:boolean)=>void;
@@ -98,7 +98,7 @@ export function ProblemWorkspaceView({
   onOpenProblemLink,
   onCompleteRevision,
   evidenceAttemptId,
-  onStudyEvidence,
+  onAttemptRecorded,
   onOpenEditDrawer,
   onConfidenceChange,
   comparison,draftFields,onChooseVersion,onResolve,onStatus,onBookmark, onSaveProblem,
@@ -222,7 +222,7 @@ export function ProblemWorkspaceView({
       {["conflict","error"].includes(workspaceSaveState)&&<button className="secondary-btn" onClick={onResolve}>Compare latest server version</button>}
       {comparison&&<section className="practice-strip" aria-label="Compare problem edits"><h4>Compare problem edits</h4>{draftFields.map(k=><details key={k} open><summary>{k}</summary><strong>Server</strong><pre>{String(comparison[k as keyof Problem]??"")}</pre><strong>Your draft</strong><pre>{String(form[k as keyof ProblemFormState]??"")}</pre></details>)}<div className="notebook-tools"><button onClick={()=>onChooseVersion(true)}>Keep my draft for saving</button><button onClick={()=>onChooseVersion(false)}>Use server version</button></div></section>}
       {notesOpen ? <ProblemNotebook problem={activeProblem} form={form} setForm={setForm} onSave={onSaveProblem}/> : <>
-      <AttemptPanel key={activeProblem._id} problem={activeProblem} evidenceAttemptId={evidenceAttemptId} onStudyEvidence={onStudyEvidence}/>
+      <AttemptPanel key={activeProblem._id} problem={activeProblem} evidenceAttemptId={evidenceAttemptId} onAttemptRecorded={onAttemptRecorded}/>
       <section className="recall-confidence" aria-label="Recall assessment">
         <label>Status<select aria-label="Problem status" value={activeProblem.status} onChange={e=>onStatus(e.target.value as Problem["status"])}>{activeProblem.status==="shaky" && <option disabled value="shaky">Shaky · historical</option>}{["unsolved","solved","revisit","skipped"].map(s=><option key={s}>{s}</option>)}</select></label>
         <label>

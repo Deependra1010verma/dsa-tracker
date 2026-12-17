@@ -292,13 +292,18 @@ function scheduleHistory(journal: Journal) {
 }
 export function careerRoutes(
   mem: () => boolean,
-  evidence: () => Promise<Evidence>,
+  evidence: (state: Promise<State>) => Promise<Evidence>,
 ) {
   const router = Router();
   const load = async (): Promise<Journal> =>
     (mem()
       ? memoryCareer.get(id)
       : await Career.findById(id).lean<Journal>()) ?? { _id: id, events: [] };
+  const studyInputs = () => {
+    const journal = load();
+    const state = journal.then(replay);
+    return Promise.all([journal, state, evidence(state), sessions()]);
+  };
   const sessions = async (): Promise<Session[]> =>
     mem()
       ? [...memoryTutor.values()]
@@ -308,18 +313,13 @@ export function careerRoutes(
     next();
   });
   router.get("/home", async (_req, res) => {
-    const [journal, input, history] = await Promise.all([
-      load(),
-      evidence(),
-      sessions(),
-    ]);
-    const s = replay(journal),
-      now = new Date(),
-      day = localDate(now, s.availability.zone);
+    const [, s, input, history] = await studyInputs();
+    const now = new Date(), day = localDate(now, s.availability.zone);
     const active = history.find((r) => r.active);
-    const last = history
-      .slice()
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    const last = history.reduce<Session | undefined>(
+      (latest, row) => !latest || row.updatedAt.localeCompare(latest.updatedAt) > 0 ? row : latest,
+      undefined,
+    );
     const settings = active?.settings ?? last?.settings ?? {
       ...defaults, minutes:input.preferences?.sessionSize==="short"?10:20,
     };
@@ -333,6 +333,7 @@ export function careerRoutes(
       active,
     );
     const item = active?.items.find((i) => i.state === "pending");
+    const phaseByBlock = new Map(history.map(row => [row._id, row.phase]));
     const next = active ? cards.find((c) => c.key === item?.key) : fillPlan(cards,settings.minutes,settings.context==="mixed")[0];
     const dates = s.items
       .filter((i) => !i.archived && (i.kind!=="application"||upcoming(i.values)))
@@ -389,7 +390,7 @@ export function careerRoutes(
         .map((b) => ({
           start: b.start,
           titles: b.titles,
-          phase: history.find((r) => r._id === b.id)?.phase ?? "planned",
+          phase: phaseByBlock.get(b.id) ?? "planned",
         })),
       zone: s.availability.zone,
       due: cards.filter((c) => c.category === "due").length,
@@ -422,9 +423,8 @@ export function careerRoutes(
     res.json({serverNow:Date.now(),end:current?.closed?undefined:current?.end});
   });
   router.get("/", async (_req, res) => {
-    const [j, e, records] = await Promise.all([load(), evidence(), sessions()]);
-    const s = replay(j),
-      now = new Date();
+    const [j, s, e, records] = await studyInputs();
+    const now = new Date();
     // An open round on another device can gain exposure after this round began.
     const reviewed = new Set(s.rounds.filter(r=>!r.defense).flatMap(r =>
       [...r.hints, ...r.reveals, ...Object.keys(r.answers), ...(r.finished ? r.ids : [])]));
@@ -545,10 +545,10 @@ export function careerRoutes(
       res.sendStatus(400);
       return;
     }
-    const [j, e, h] = await Promise.all([load(), evidence(), sessions()]);
+    const [j, s, e, h] = await studyInputs();
     res.json({
       ...propose(
-        replay(j),
+        s,
         e,
         new Date(),
         Number(days),
@@ -645,14 +645,14 @@ export function careerRoutes(
         }
       }
       const s = replay(next);
-      if(cmd.action==="mock" && cmd.data.op!=="close") checkMockSources(s,(await evidence()).theory,event);
+      if(cmd.action==="mock" && cmd.data.op!=="close") checkMockSources(s,(await evidence(Promise.resolve(s))).theory,event);
       if (cmd.action === "round") {
         event.selected = [...s.rounds.at(-1)!.ids];
         checkCapacity(next);
       }
       if (cmd.action === "link") {
         const r = s.rounds.find((r) => r.id === cmd.data.round)!;
-        const i = (await evidence()).interviews.find(
+        const i = (await evidence(Promise.resolve(s))).interviews.find(
           (i) => i._id === cmd.data.session,
         );
         check(
@@ -663,7 +663,7 @@ export function careerRoutes(
         );
       }
       if (cmd.action === "plan") {
-        const e = await evidence();
+        const e = await evidence(Promise.resolve(s));
         const added = cmd.data.blocks as Block[];
         check(!(await sessions()).some(r => added.some(b => b.id === r._id)), "A study session already uses this block ID.");
         const keys = new Set(

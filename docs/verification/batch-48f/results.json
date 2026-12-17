@@ -1,0 +1,332 @@
+{
+  "regressions": {
+    "tests": 805,
+    "pass": 805,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "previousNamesMatched": 805,
+  "checks": {
+    "npm-test": [
+      0
+    ],
+    "legacy-48a-baseline": [
+      0
+    ],
+    "artifact-scan": [
+      0
+    ],
+    "pre-api": [
+      0
+    ],
+    "candidate-api": [
+      0
+    ],
+    "legacy-48a": [
+      1
+    ],
+    "recovery-48b": [
+      0
+    ],
+    "context-navigation-browser": [
+      0
+    ],
+    "workspace-loading-browser": [
+      0
+    ],
+    "long-session": [
+      0
+    ],
+    "problems-browser": [
+      0
+    ],
+    "planner-recovery-browser": [
+      0
+    ],
+    "index-rehearsal": [
+      0
+    ],
+    "workflows": [
+      0
+    ],
+    "parity-48c": [
+      0
+    ],
+    "verify-java": [
+      0
+    ],
+    "tutor-browser": [
+      0
+    ],
+    "verify-dsa": [
+      0
+    ],
+    "product-browser": [
+      0
+    ],
+    "dsa-evidence-browser": [
+      0
+    ],
+    "dsa-mixed-browser": [
+      1
+    ],
+    "engineering-browser": [
+      1
+    ],
+    "interview-browser": [
+      0
+    ],
+    "theory-film-browser": [
+      0
+    ],
+    "long-session-real": [
+      0
+    ],
+    "long-session-profile": [
+      0
+    ],
+    "theory-narration-browser": [
+      0
+    ],
+    "legacy-launcher": [
+      0
+    ],
+    "career-browser": [
+      0
+    ],
+    "studio-browser": [
+      0
+    ],
+    "defense-browser": [
+      0
+    ],
+    "hybrid-curriculum-browser": [
+      0
+    ],
+    "transitions": [
+      0
+    ],
+    "dsa-mixed-rerun": [
+      1
+    ],
+    "engineering-rerun": [
+      0
+    ],
+    "heap-checkpoints": [
+      0
+    ],
+    "standalone-theory": [
+      0
+    ],
+    "pre-journeys": [
+      0
+    ],
+    "48c-rows": [
+      0
+    ],
+    "dsa-mixed-final": [
+      1
+    ],
+    "theory-workspace": [
+      1
+    ],
+    "catalog-watch": [
+      0
+    ],
+    "candidate-rows": [
+      0
+    ],
+    "long-session-fix-experiment": [
+      0
+    ],
+    "final-build-static": [
+      0
+    ],
+    "long-session-final": [
+      0
+    ],
+    "pre-home-native": [
+      0
+    ],
+    "final-home-native": [
+      0
+    ],
+    "final-tests": [
+      0
+    ],
+    "final-artifacts": [
+      0
+    ],
+    "final-recovery": [
+      0
+    ],
+    "final-workspace-loading-browser": [
+      0
+    ],
+    "final-problems-browser": [
+      0
+    ],
+    "final-context-navigation-browser": [
+      0
+    ],
+    "final-dsa-mixed-browser": [
+      1
+    ],
+    "candidate-journeys": [
+      0
+    ],
+    "mixed-complete": [
+      1
+    ],
+    "final-transitions": [
+      0
+    ],
+    "candidate-controls": [
+      0
+    ],
+    "final-journeys": [
+      0
+    ],
+    "pre-rows": [
+      0
+    ],
+    "mixed-conflict-repro": [
+      1
+    ],
+    "final-theory-workspace-browser": [
+      0
+    ],
+    "final-workflows": [
+      0
+    ],
+    "final-tutor-browser": [
+      0
+    ],
+    "release-build-static": [
+      0
+    ],
+    "release-mixed": [
+      0
+    ],
+    "release-evidence": [
+      0
+    ],
+    "final-controls": [
+      0
+    ],
+    "long-session-release": [
+      0
+    ],
+    "release-transitions": [
+      0
+    ],
+    "final-rows": [
+      0
+    ],
+    "release-tests": [
+      0
+    ],
+    "release-scan": [
+      0
+    ],
+    "release-workspace-loading-browser": [
+      0
+    ],
+    "fresh-install-offline": [
+      1
+    ],
+    "fresh-install": [
+      0
+    ],
+    "release-problems-browser": [
+      0
+    ],
+    "release-recovery": [
+      0
+    ],
+    "clean-builds": [
+      0
+    ],
+    "clean-build-byte-parity": [
+      0
+    ],
+    "release-home-native": [
+      0
+    ],
+    "release-journeys": [
+      0
+    ],
+    "release-controls": [
+      0
+    ],
+    "release-rows": [
+      0
+    ]
+  },
+  "audit": {
+    "exit": 0,
+    "registryResponseReceived": true,
+    "counts": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 90,
+        "dev": 147,
+        "optional": 71,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 236
+      }
+    },
+    "advisories": [],
+    "lockSha256": "1e45c9858aaf38b7d61194cbd68a30a2d22a25c277be81b3bd31ac3294a20045"
+  },
+  "source": {
+    "head": "d237c7cf417e841f310493c98677eef3cdf2416e",
+    "initialPathCount": 1157,
+    "verifiedNonDocs": 584,
+    "changedNonDocs": [
+      "src/Workspace.tsx",
+      "src/components/AttemptPanel.tsx",
+      "src/components/ProblemWorkspaceView.tsx",
+      "tests/dsa-mixed-browser.mjs"
+    ],
+    "aggregateSha256": "013bd67c0643ff517bc7b61cfe10bf33945775b752e7545adf8ec65b20b595e0"
+  },
+  "content": {
+    "objectives": 239,
+    "occurrences": 938,
+    "requirements": 59,
+    "requirementIdsMatchInOrder": true
+  },
+  "ciStatic": {
+    "workflowSteps": 12,
+    "browserEntrypoints": 14,
+    "replicaZeroSkipGate": true,
+    "remoteCiRun": false
+  },
+  "failures": {
+    "pre-journeys": [],
+    "final-journeys": [],
+    "48c-rows": [],
+    "pre-rows": [],
+    "final-rows": [],
+    "final-controls": [],
+    "pre-api": [],
+    "final-api": [],
+    "pre-home-native": [],
+    "final-home-native": []
+  },
+  "longSessionCycle20To45Bytes": 414768,
+  "apiSourceBuildIdentical": true,
+  "executionBoundary": "Single-node loopback replica, synthetic data and desktop Chrome emulation. Hosted and physical device gates were not exercised.",
+  "disposableReplicaCleanShutdown": true
+}

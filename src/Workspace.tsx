@@ -1,3 +1,5 @@
+import { unpackProblemList, type CompactProblemList } from "./api/problemList";
+import { streakFromDays, unpackActivityPage, type ActivityPage, type CompactActivityPage } from "./api/activityView";
 import PersonalPractice from "./components/PersonalPractice";
 import LearningHome from "./components/LearningHome";
 import { companyAssociations } from "./utils/problemCompanies";
@@ -7,6 +9,8 @@ import { useStudyPreferences } from "./hooks/useStudyPreferences";
 import { rankDueReviews } from "./utils/studyRecommendations";
 import type { StudyEvidence } from "./api/studyEvidence";
 import {draftSlot,readLocal,writeLocal,localKey} from "./utils/drafts";
+import { recoveryScopeHeader } from "./api/legacyProgress";
+import { hasUnclaimedDeviceRecovery, scopedRecoveryExport } from "./utils/legacyRecovery";
 import { BackupDialog } from "./components/BackupDialog";
 import { interviewFocus } from "./utils/interviewFocus";
 import { readDraft, rebaseDraft, draftBase, rememberChanges, acknowledgeDraft } from "./utils/workspaceDraft";
@@ -20,7 +24,7 @@ import { capstoneRef, coreCapstoneRef, dsaInterviewRef, interviewCurricula, type
 import { coreLessonCatalog, coreLessonEntries, type CoreLessonReference } from "./api/learning/coreCatalog";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "./api/learning/identity";
 import { GeneralNoteModal } from "./components/GeneralNoteModal";
-import { SRS_PRESETS, type SrsPresetKey } from "./revision";
+import { deriveRevisionState, type RevisionScheduleShape, SRS_PRESETS, type SrsPresetKey } from "./revision";
 
 import type {
   Difficulty,
@@ -56,15 +60,9 @@ import {
 import {
   ApiError, persistViewState,
   readPersistedViewState,
-  readLocalProgress,
-  getSavedProgressForProblem,
-  applySavedProgress,
-  getProblemProgressSnapshot,
-  removeLocalProgressItem,
   deduplicateProblems,
   mergeActivityRecords,
   isRevisionActionable,
-  readLocalActivities,
   api,
 } from "./utils/storageUtils";
 
@@ -101,6 +99,8 @@ const javaViews = {
   ...coreViews,
 } as const;
 const javaReferences = Object.keys(javaViews) as LearningReference[];
+
+type CalendarData = { schedules: (RevisionScheduleShape & Pick<Problem, "_id" | "status" | "solvedAt">)[]; revised: string[] };
 
 const Finder=lazy(()=>import("./components/WorkspaceFinder"));
 const CareerHub=lazy(()=>import("./components/career/CareerHub"));
@@ -184,15 +184,18 @@ const emptyForm: ProblemFormState = {
 const emptyFilters: LibraryFilters = {company:"",pattern:"",due:false,notes:false,bookmarked:false,revisit:false};
 
 function isOlderProblem(incoming: Problem, current: Problem) {
-  return Date.parse(incoming.updatedAt) < Date.parse(current.updatedAt) ||
-    (incoming.__v !== undefined && current.__v !== undefined && incoming.__v < current.__v);
+  if (incoming.__v !== undefined && current.__v !== undefined && incoming.__v !== current.__v) {
+    return incoming.__v < current.__v;
+  }
+  return Date.parse(incoming.updatedAt) < Date.parse(current.updatedAt);
 }
 
-export default function Workspace({ onLogout, temporary, demo }: { onLogout: () => void; temporary: boolean; demo: boolean }) {
+export default function Workspace({ onLogout, temporary, demo, draftScope }: { onLogout: () => void; temporary: boolean; demo: boolean; draftScope: string }) {
   const studyPreferences = useStudyPreferences();
   const [javaSection, setJavaSection] = useState<JavaSection>("Learn");
   const persistedViewState = useMemo(() => readPersistedViewState(), []);
   const [backupOpen,setBackupOpen]=useState(false);
+  const [deviceRecovery, setDeviceRecovery] = useState(() => hasUnclaimedDeviceRecovery(draftScope));
   const [exportingData, setExportingData] = useState(false);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [confirmedProblems, setProblems] = useState<Problem[]>([]);
@@ -224,7 +227,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [returnToSession,setReturnToSession]=useState(()=>readLocal<boolean>(localKey("session-return"))??false);
   useEffect(()=>{const keys=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setFinding(v=>!v);}};window.addEventListener("keydown",keys);return()=>window.removeEventListener("keydown",keys);},[]);
   const [selectedTopic, setSelectedTopic] = useState(() => topicFromHash(location.hash) ?? persistedViewState.selectedTopic ?? "home");
-  const [, setNavigationHash] = useState(location.hash);
+  const [navigationHash, setNavigationHash] = useState(location.hash);
   const [collapsed, setCollapsed] = useState(() => readLocal(localKey("sidebar-collapsed")) === true);
   const [pins, setPins] = useState(() => {
     const saved = readLocal<unknown>(localKey("navigation-pins"));
@@ -279,18 +282,38 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [noteLearningItem, setNoteLearningItem] = useState<string>();
   const [editingGeneralNote, setEditingGeneralNote] = useState<GeneralNote | null>(null);
 
+  const { workspace, page } = workspaceLocation(selectedTopic, navigationHash, javaActive);
+  const [drawerSection, setDrawerSection] = useState("");
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  // Read the committed selection. location.hash can already describe a future render.
+  const routeWorkspace = workspaceLocation(selectedTopic, "", javaActive).workspace;
+  const needsList = routeWorkspace === "dsa" || selectedTopic === "revision" ||
+    (selectedTopic === "home" && practiceOpen) || drawerSection === "dsa";
+  const needsCalendar = !needsList && (routeWorkspace === "today" || drawerSection === "today");
+  const needsNotes = javaActive || selectedTopic === "general_notes";
+  const noteRead = useRef<AbortController | undefined>(undefined);
+  const cancelNotes = useCallback(() => noteRead.current?.abort(), []);
   const loadGeneralNotes = useCallback(async () => {
-    const { notes } = await api<{ notes: GeneralNote[] }>("/api/general-notes");
-    setGeneralNotes(notes);
-  }, []);
+    cancelNotes();
+    const controller = noteRead.current = new AbortController();
+    try {
+      const { notes } = await api<{ notes: GeneralNote[] }>("/api/general-notes", { signal: controller.signal });
+      if (!controller.signal.aborted) setGeneralNotes(notes);
+    } catch (error) {
+      if (!controller.signal.aborted) throw error;
+    }
+  }, [cancelNotes]);
   useEffect(() => {
+    if (!needsNotes) return;
     void loadGeneralNotes().catch(err => setError(err instanceof Error ? err.message : "Could not load notes."));
-  }, [loadGeneralNotes]);
+    return cancelNotes;
+  }, [needsNotes, loadGeneralNotes, cancelNotes]);
 
   const handleDeleteGeneralNote = async (noteId: string) => {
     if (!window.confirm("Archive this study note? A workspace backup includes archived notes.")) return;
     try {
       await api(`/api/general-notes/${noteId}`, { method: "DELETE" });
+      cancelNotes();
       setGeneralNotes((prev) => prev.filter((n) => n._id !== noteId));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete note");
@@ -305,6 +328,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         body: JSON.stringify({ isPinned: nextPinned }),
       });
       if (res.note) {
+        cancelNotes();
         setGeneralNotes((prev) => prev.map((n) => (n._id === res.note._id ? res.note : n)));
         return;
       }
@@ -351,9 +375,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const [revisionSearch, setRevisionSearch] = useState("");
   const [revisionDifficulty, setRevisionDifficulty] = useState<Difficulty | "all">("all");
   const [srsPresetKey, setSrsPresetKey] = useState<SrsPresetKey>(() => {
-    if (typeof window === "undefined") return "standard";
-    const saved = localStorage.getItem(localKey("dsa_srs_preset")) ?? (!demo ? localStorage.getItem("dsa_srs_preset") : null);
-    if (saved && saved in SRS_PRESETS) return saved as SrsPresetKey;
+    try {
+      const saved = localStorage.getItem(localKey("dsa_srs_preset")) ?? (!demo ? localStorage.getItem("dsa_srs_preset") : null);
+      if (saved && Object.hasOwn(SRS_PRESETS, saved)) return saved as SrsPresetKey;
+    } catch { /* Use the default schedule when browser storage is unavailable. */ }
     return "standard";
   });
   const [dueLaneExpanded, setDueLaneExpanded] = useState(false);
@@ -368,8 +393,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     try {
       await api("/api/problems/reschedule-all", { method: "POST", body: JSON.stringify({ srsIntervals: SRS_PRESETS[newKey].intervals }) });
       setSrsPresetKey(newKey);
-      localStorage.setItem(localKey("dsa_srs_preset"), newKey);
       await loadData({ silent: true });
+      try {
+        localStorage.setItem(localKey("dsa_srs_preset"), newKey);
+      } catch {
+        setError("The schedule was updated. This browser could not retain your preset preference.");
+      }
     } catch (err) { setError(err instanceof Error ? err.message : "Could not update the review schedule."); }
     finally { setRescheduling(false); }
   };
@@ -493,125 +522,176 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   }, [activeSrsPreset.intervals, nowDate, problems]);
 
   const refreshId = useRef(0);
-  const handleSilentRefresh = useCallback(async (id: number) => {
-      const [topicsRes, problemsRes, activitiesRes] = await Promise.all([
-        api<{ topics: Topic[]; hasLegacySet?: boolean }>(`/api/topics?set=${selectedProblemSet}`),
-        api<{ problems: Problem[] }>(`/api/problems?brief=1&set=${selectedProblemSet}`),
-        api<{ activities: ActivityRecord[]; historicalActivities?: HistoricalActivity[] }>(`/api/activity?limit=5000&set=${selectedProblemSet}`),
-      ]);
-
-      if (id !== refreshId.current) return;
-      const localProgress = demo ? {} : readLocalProgress();
-      const patchedProblems = problemsRes.problems.map((problem) => {
-        const saved = getSavedProgressForProblem(problem, localProgress);
-        if (!saved) return problem;
-
-        const serverUpdatedAt = problem.updatedAt ? new Date(problem.updatedAt).getTime() : 0;
-        const localUpdatedAt = saved.updatedAt ?? 0;
-
-        // If server version is newer or equal, remove stale local progress override.
-        // Safe to remove immediately — server is the ground truth here.
-        if (serverUpdatedAt >= localUpdatedAt) {
-          
-          removeLocalProgressItem(problem._id);
-          return problem;
-        }
-
-        const patchedProblem = applySavedProgress(problem, saved);
-        const modified =
-          patchedProblem.status !== problem.status ||
-          patchedProblem.isPinned !== problem.isPinned ||
-          patchedProblem.solvedAt !== problem.solvedAt ||
-          patchedProblem.revisitAt !== problem.revisitAt ||
-          patchedProblem.lastRevisionAt !== problem.lastRevisionAt ||
-          patchedProblem.nextRevisionAt !== problem.nextRevisionAt ||
-          patchedProblem.revisionCompletedAt !== problem.revisionCompletedAt ||
-          patchedProblem.revisionCount !== problem.revisionCount ||
-          patchedProblem.revisionStage !== problem.revisionStage;
-
-        if (modified) {
-          // Only remove local override AFTER the server confirms — if the network
-          // is down, keep the local override so progress isn't silently lost.
-          void api(`/api/problems/${problem._id}`, {
-            method: "PATCH",
-            body: JSON.stringify(getProblemProgressSnapshot(patchedProblem)),
-          }).then(() => {
-            
-            removeLocalProgressItem(problem._id);
-          }).catch(() => {
-            setError("Earlier progress is saved on this device. Refresh to retry syncing.");
-          });
-          return patchedProblem;
-        }
-
-        return problem;
-      });
-
-      const confirmedActivities = mergeActivityRecords(activitiesRes.activities);
-      setHasLegacySet(Boolean(topicsRes.hasLegacySet));
-      setHistoricalActivities(activitiesRes.historicalActivities ?? []);
-      setTopics(topicsRes.topics);
-      setProblems((current) => {
-        const byId = new Map(current.map((problem) => [problem._id, problem]));
-        return deduplicateProblems(patchedProblems.map((incoming) => {
-          const previous = byId.get(incoming._id);
-          return previous && isOlderProblem(incoming, previous) ? previous : incoming;
-        }));
-      });
-      setActivities(confirmedActivities);
-      setNow(Date.now());
-  }, [demo, selectedProblemSet]);
-
-  const loadData = useCallback(async (options?: { silent?: boolean }) => {
+  const listRead = useRef<AbortController | null>(null);
+  const freshSet = useRef({ set: "", until: 0 });
+  const needsActivityHistory = selectedTopic === "revision" && revisitSubTab !== "queue";
+  const activityKey = selectedProblemSet + (needsActivityHistory ? ":history" : ":study");
+  const freshActivity = useRef({ key: "", until: 0 });
+  const [activitySource, setActivitySource] = useState({
+    key: "", earlierRun: undefined as ActivityPage["earlierRun"], hasMore: false,
+  });
+  const activityReady = activitySource.key === activityKey;
+  const currentStreak = useMemo(() => {
+    if (!activityReady) return 0;
+    if (!activitySource.earlierRun) return activityInsights.currentStreak;
+    const days = new Set(activities.map(event => toDateKey(new Date(event.occurredAt))));
+    return streakFromDays(days, nowDate, undefined, activitySource.earlierRun);
+  }, [activities, activityInsights.currentStreak, activityReady, activitySource.earlierRun, nowDate]);
+  const [calendar, setCalendar] = useState<CalendarData>();
+  const [readError, setReadError] = useState("");
+  const [retryRead, setRetryRead] = useState(0);
+  const refreshFailCountRef = useRef(0);
+  const loadData = useCallback(async (options?: { silent?: boolean; staleOnly?: boolean }) => {
+    if (options?.silent && listRead.current) return;
+    listRead.current?.abort();
+    const controller = listRead.current = new AbortController();
+    const { signal } = controller;
     const id = ++refreshId.current;
+    const current = () => !signal.aborted && id === refreshId.current && currentSetRef.current === selectedProblemSet;
+    const readList = !options?.staleOnly || freshSet.current.set !== selectedProblemSet || Date.now() >= freshSet.current.until;
+    const readActivity = !options?.staleOnly || freshActivity.current.key !== activityKey || Date.now() >= freshActivity.current.until;
+    async function loadList() {
+      if (freshSet.current.set !== selectedProblemSet) setLoading(true);
+      const topicsRead = api<{ topics: Topic[]; hasLegacySet?: boolean }>(`/api/topics?set=${selectedProblemSet}`, { signal })
+        .then(({ topics, hasLegacySet }) => {
+          if (!current()) return;
+          setTopics(topics);
+          setHasLegacySet(Boolean(hasLegacySet));
+        });
+      const list = api<CompactProblemList<Problem, Topic> | { problems: Problem[] }>(
+        `/api/problems?brief=1&set=${selectedProblemSet}&view=list`, { signal },
+      ).then(response => {
+        if (!current()) return;
+        const problems = unpackProblemList(response);
+        setProblems(previous => {
+          const byId = new Map(previous.map(problem => [problem._id, problem]));
+          return deduplicateProblems(problems.map(incoming => {
+            const prior = byId.get(incoming._id);
+            return prior && isOlderProblem(incoming, prior) ? prior : incoming;
+          }));
+        });
+        setLoading(false);
+      });
+      await Promise.all([topicsRead, list]);
+      if (current()) freshSet.current = { set: selectedProblemSet, until: Date.now() + 30_000 };
+    }
+    async function loadActivity() {
+      const response = await api<ActivityPage | CompactActivityPage>(
+        `/api/activity?limit=5000&set=${selectedProblemSet}&view=${needsActivityHistory ? "history" : "study"}`, { signal },
+      );
+      if (!current()) return;
+      const page = unpackActivityPage(response);
+      freshActivity.current = { key: activityKey, until: Date.now() + 30_000 };
+      setActivities(mergeActivityRecords(page.activities));
+      setHistoricalActivities(page.historicalActivities ?? []);
+      setActivitySource({ key: activityKey, earlierRun: page.earlierRun, hasMore: Boolean(page.nextCursor) });
+    }
     try {
-      if (!options?.silent) {
-        setLoading(true);
-      }
-      setError("");
-      await handleSilentRefresh(id);
-      // Reset backoff counter on success
+      const reads = await Promise.allSettled([readList && loadList(), readActivity && loadActivity()]);
+      if (!current()) return;
+      const failure = reads.find(read => read.status === "rejected");
+      if (failure) throw failure.reason;
+      setNow(Date.now());
+      setReadError("");
       refreshFailCountRef.current = 0;
     } catch (err) {
-      if (id !== refreshId.current) return;
-      refreshFailCountRef.current += 1;
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      if (!current()) return;
+      controller.abort();
+      refreshFailCountRef.current++;
+      setReadError(err instanceof Error ? err.message : "Could not refresh problems.");
     } finally {
+      if (listRead.current === controller) listRead.current = null;
       if (id === refreshId.current) setLoading(false);
     }
-  }, [handleSilentRefresh]);
+  }, [activityKey, needsActivityHistory, selectedProblemSet]);
 
-  // Exponential backoff for automatic silent refresh
-  const refreshFailCountRef = useRef(0);
   useEffect(() => {
-    const BASE_MS = 30_000; // 30s
-    const MAX_MS = 5 * 60_000; // 5 min cap
-    let timeoutId: ReturnType<typeof setTimeout>;
-
-    let cancelled = false;
-    function scheduleNext() {
-      if (cancelled) return;
-      const failures = refreshFailCountRef.current;
-      const delay = Math.min(BASE_MS * Math.pow(2, failures), MAX_MS);
-      timeoutId = setTimeout(async () => {
-        if (!document.hidden) await loadData({ silent: true });
-        scheduleNext();
-      }, delay);
+    function invalidate() {
+      freshSet.current.until = 0;
+      freshActivity.current.until = 0;
+      if (listRead.current) {
+        refreshId.current++;
+        listRead.current.abort();
+        listRead.current = null;
+        if (needsList) void loadData();
+      }
+      if (needsCalendar) setRetryRead(value => value + 1);
     }
+    window.addEventListener("dsa-progress-changed", invalidate);
+    return () => window.removeEventListener("dsa-progress-changed", invalidate);
+  }, [needsList, needsCalendar, loadData]);
 
-    scheduleNext();
-    return () => { cancelled = true; clearTimeout(timeoutId); };
-  }, [loadData]);
+  useEffect(() => {
+    setReadError("");
+    if (!needsList && !needsCalendar) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let calendarRead: AbortController | undefined;
+    let calendarUntil = 0;
+    const until = () => needsCalendar ? calendarUntil :
+      freshSet.current.set === selectedProblemSet && freshActivity.current.key === activityKey
+        ? Math.min(freshSet.current.until, freshActivity.current.until) : 0;
+    async function refresh(force = false) {
+      if (stopped || document.hidden || calendarRead) return;
+      if (listRead.current) {
+        clearTimeout(timer);
+        timer = setTimeout(() => void refresh(), 30_000);
+        return;
+      }
+      clearTimeout(timer);
+      if (force || Date.now() >= until()) {
+        if (needsList) await loadData({ silent: true, staleOnly: !force });
+        else {
+          const controller = calendarRead = new AbortController();
+          try {
+            const data = await api<CalendarData>(
+              `/api/study-calendar?set=${selectedProblemSet}`, { signal: controller.signal });
+            if (stopped) return;
+            setCalendar(data);
+            setNow(Date.now());
+            setReadError("");
+            calendarUntil = Date.now() + 30_000;
+          } catch {
+            if (!stopped) setReadError("Could not refresh revision and monthly totals.");
+          } finally { calendarRead = undefined; }
+        }
+      }
+      if (!stopped) {
+        const remaining = until() - Date.now();
+        timer = setTimeout(() => void refresh(), remaining > 0 ? remaining :
+          Math.min(30_000 * 2 ** refreshFailCountRef.current, 300_000));
+      }
+    }
+    const resume = () => { if (!document.hidden) void refresh(); };
+    const reconnect = () => void refresh(true);
+    void refresh();
+    window.addEventListener("online", reconnect);
+    window.addEventListener("focus", resume);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      calendarRead?.abort();
+      refreshId.current++;
+      listRead.current?.abort();
+      listRead.current = null;
+      window.removeEventListener("online", reconnect);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [activityKey, loadData, needsList, needsCalendar, selectedProblemSet, retryRead]);
 
   const handleExportData = useCallback(async () => {
     setExportingData(true);
     try {
+      const device = scopedRecoveryExport(draftScope, selectedProblemSet);
+      const options = device.deviceRecoveryArchive ? { headers: { [recoveryScopeHeader]: draftScope } } : undefined;
       async function exportActivities() {
         const all: ActivityRecord[] = [];
         const historical: HistoricalActivity[] = [];
         let cursor = "";
         while (true) {
-          const page = await api<{ activities: ActivityRecord[]; historicalActivities?: HistoricalActivity[]; nextCursor?: string | null }>(`/api/activity?set=${selectedProblemSet}&limit=1000&cursor=${encodeURIComponent(cursor)}`);
+          const page = await api<{ activities: ActivityRecord[]; historicalActivities?: HistoricalActivity[]; nextCursor?: string | null }>(`/api/activity?set=${selectedProblemSet}&limit=1000&cursor=${encodeURIComponent(cursor)}`, options);
           all.push(...page.activities);
           historical.push(...page.historicalActivities ?? []);
           if (!page.nextCursor) return { activities: all, historicalActivities: historical };
@@ -619,16 +699,13 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         }
       }
       const [problemsRes, history, notesRes] = await Promise.all([
-        api<{ problems: Problem[] }>(`/api/problems?set=${selectedProblemSet}&limit=9999`),
+        api<{ problems: Problem[] }>(`/api/problems?set=${selectedProblemSet}&limit=9999`, options),
         exportActivities(),
-        api<{ notes: GeneralNote[] }>("/api/general-notes"),
+        api<{ notes: GeneralNote[] }>("/api/general-notes", options),
       ]);
       const exportPayload = {
         exportedAt: new Date().toISOString(),
-        ...(demo ? {} : {
-          deviceProgressRecovery: readLocalProgress(),
-          deviceActivityRecovery: readLocalActivities(selectedProblemSet),
-        }),
+        ...device,
         problemSet: selectedProblemSet,
         problems: problemsRes.problems ?? [],
         ...history,
@@ -646,7 +723,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     } finally {
       setExportingData(false);
     }
-  }, [demo, selectedProblemSet, setError]);
+  }, [draftScope, selectedProblemSet, setError]);
 
   const upsertProblem = useCallback((updatedProblem: Problem) => {
     setProblems((current) =>
@@ -656,24 +733,30 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             return problem;
           }
 
-          if (isOlderProblem(updatedProblem, problem)) return problem;
-          const saved = getSavedProgressForProblem(updatedProblem);
-          if (!saved) {
-            return updatedProblem;
-          }
-
-          const serverUpdatedAt = updatedProblem.updatedAt ? new Date(updatedProblem.updatedAt).getTime() : 0;
-          return serverUpdatedAt >= saved.updatedAt ? updatedProblem : applySavedProgress(updatedProblem, saved);
+          return isOlderProblem(updatedProblem, problem) ? problem : updatedProblem;
         })
       )
     );
   }, []);
 
-  const updateStudyEvidence = useCallback((problemId: string, studyEvidence: StudyEvidence) => {
-    setProblems((current) => current.map((problem) =>
-      problem._id === problemId ? { ...problem, studyEvidence } : problem));
+  async function syncRecordedAttempt(problemId: string, studyEvidence?: StudyEvidence) {
+    const version = viewVersion.current;
+    const set = currentSetRef.current;
+    if (studyEvidence) {
+      setProblems(current => current.map(problem =>
+        problem._id === problemId ? { ...problem, studyEvidence } : problem));
+    }
     setNow(Date.now());
-  }, []);
+    try {
+      // Appending an attempt advances the problem revision. Read the confirmed
+      // detail before the next status change, while preserving the form draft.
+      const { problem } = await api<{ problem: Problem }>(`/api/problems/${problemId}`);
+      if (set !== currentSetRef.current || version !== viewVersion.current) return;
+      upsertProblem(problem);
+      setActiveProblem(current =>
+        current?._id === problemId && !isOlderProblem(problem, current) ? problem : current);
+    } catch { /* The attempt is saved. A later status edit still uses its server precondition. */ }
+  }
 
   const appendProblem = useCallback((updatedProblem: Problem) => {
     setProblems((current) => deduplicateProblems([updatedProblem, ...current.filter((problem) => problem._id !== updatedProblem._id)]));
@@ -712,10 +795,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     else setError("This problem needs a valid web link.");
   }, []);
 
-  const hydrateProblemDetails = useCallback(async (problem: Pick<Problem, "_id">) => {
+  const hydrateProblemDetails = useCallback(async (problem: Pick<Problem, "_id">, signal?: AbortSignal) => {
     // Reopen from the server so attempt history and edits from other tabs are current.
 
-    const response = await api<{ problem: Problem }>(`/api/problems/${problem._id}`);
+    const response = await api<{ problem: Problem }>(`/api/problems/${problem._id}`, { signal });
+    signal?.throwIfAborted();
     upsertProblem(response.problem);
     return response.problem;
   }, [upsertProblem]);
@@ -761,8 +845,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     const controller=new AbortController();
     const clean=()=>!controller.signal.aborted && version===viewVersion.current &&
       !savesInFlight.current.has(id) && !Object.keys(readDraft(id)).length;
+    let refreshing = false;
     async function refreshDetail() {
-      if (document.hidden || !clean()) return;
+      if (refreshing || document.hidden || !clean()) return;
+      refreshing = true;
       try {
         const {problem}=await api<{problem:Problem}>("/api/problems/"+id,{signal:controller.signal});
         if (clean() && (problem.__v??0)>=(activeProblem?.__v??0) &&
@@ -770,12 +856,25 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           upsertProblem(problem);setActiveProblem(problem);syncFormFromProblem(problem);
         }
       } catch { /* Keep the confirmed view and any draft. Reopening retries the read. */ }
+      finally { refreshing = false; }
     }
     window.addEventListener("focus",refreshDetail);
     document.addEventListener("visibilitychange",refreshDetail);
     return ()=>{controller.abort();window.removeEventListener("focus",refreshDetail);document.removeEventListener("visibilitychange",refreshDetail);};
   },[activeProblem,drawerOpen,syncFormFromProblem,upsertProblem]);
 
+  const detailRequest = useRef<AbortController | null>(null);
+  const retryDetail = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    detailRequest.current?.abort();
+    restoredViewRef.current = false;
+    viewVersion.current++;
+  }, []);
+  useEffect(() => {
+    const retry = () => retryDetail.current?.();
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
   const [planRestore, setPlanRestore] = useState(0);
   const [collectionIds, setCollectionIds] = useState<string[]>();
   const listPosition=useRef(0);
@@ -787,14 +886,17 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       history.replaceState(null, "", location.pathname + location.search);
       setNavigationHash("");
     }
+    detailRequest.current?.abort();
+    const controller = detailRequest.current = new AbortController();
+    retryDetail.current = null;
     const version = ++viewVersion.current;
     setComparison(null);setDetailLoading(true); setError(""); setPreviewNoteProblem(null); setDrawerOpen(false); setActiveProblem(null);
     try {
-      const detail = await hydrateProblemDetails(problem);
+      const detail = await hydrateProblemDetails(problem, controller.signal);
       if (version !== viewVersion.current) return;
       const set=detail.topic?.problemSet;
       if(set && set!==currentSetRef.current){
-        currentSetRef.current=set; refreshId.current++; setProblems([]);setTopics([]);setActivities([]);setHistoricalActivities([]);setSelectedProblemSet(set);setSearch("");setSelectedTopic("all");
+        freshSet.current.set = ""; setCalendar(undefined); currentSetRef.current=set; refreshId.current++; setProblems([]);setTopics([]);setActivities([]);setHistoricalActivities([]);freshActivity.current.key = "";setActivitySource({ key: "", earlierRun: undefined, hasMore: false });setSelectedProblemSet(set);setSearch("");setSelectedTopic("all");
       }
       setEvidenceAttemptId(attempt); setActiveProblem(detail); syncFormFromProblem(detail);
       if (edit) {
@@ -806,7 +908,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       }
       window.scrollTo({ top: 0 });
     } catch (err) {
-      if (version === viewVersion.current) setError(err instanceof Error ? err.message : "Could not open problem.");
+      if (version === viewVersion.current) {
+        retryDetail.current = () => void openDetails(problem, edit, attempt, notes, collection);
+        setError(err instanceof Error ? err.message : "Could not open problem.");
+      }
     } finally {
       if (version === viewVersion.current) setDetailLoading(false);
     }
@@ -830,7 +935,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     }
   }, [hydrateProblemDetails, openStudyView]);
 
-  const openProblemById = useCallback(async (problemId: string) => {
+  // Invoked by a current-render control. Memoizing this handler retains
+  // previous Workspace render scopes and their derived problem maps.
+  async function openProblemById(problemId: string) {
     let matchedProblem = problems.find(
       (problem) => problem._id === problemId || problem.title.toLowerCase() === problemId.toLowerCase()
     );
@@ -848,12 +955,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     if (matchedProblem && matchedProblem.platformUrl) {
       openProblemLink(matchedProblem);
     }
-  }, [openProblemLink, problems, setError, upsertProblem]);
+  }
 
-  useEffect(() => {
-    void loadData();
-    return () => { refreshId.current++; };
-  }, [loadData]);
   useEffect(() => {
     let timer: number | undefined;
 
@@ -893,7 +996,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       drawerMode,
     };
 
-    if (!detailLoading && (activeProblem || !persistedViewState.activeProblemId || restoredViewRef.current)) persistViewState(nextState);
+    if (!detailLoading && !retryDetail.current && (activeProblem || !persistedViewState.activeProblemId || restoredViewRef.current)) persistViewState(nextState);
   }, [detailLoading,filters,notesOpen,focusFilter,sortByFilter,expandedTopics,activeProblem?._id, difficultyFilter, drawerMode, drawerOpen, ratingFilter, search, selectedTopic, selectedProblemSet, statusFilter]);
 
   const filteredProblems = useMemo(() => {
@@ -1203,6 +1306,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   }, []);
 
   const focusTopicList = useCallback((topicId: string, nextStatus: Status | "all" | "revisit", fromHash = false) => {
+    detailRequest.current?.abort();
+    if (retryDetail.current) setError("");
+    retryDetail.current = null;
+    if (topicId !== "home") setPracticeOpen(false);
     viewVersion.current++;
     setDetailLoading(false);
     setActiveProblem(null);
@@ -1256,7 +1363,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     });
   }
 
-  const openAddDrawer = useCallback((topicId?: string) => {
+  function openAddDrawer(topicId?: string) {
     viewVersion.current++; setDetailLoading(false); setError("");
     setActiveProblem(null);
     setDrawerMode("edit");
@@ -1268,7 +1375,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       roadmapSection: selectedTopicData?.name ?? "",
     });
     setDrawerOpen(true);
-  }, [selectedTopic, selectedTopicData?.name, topics]);
+  }
 
   const startRevisionPractice = useCallback((problem: Problem) => {
     // Open the study workspace so the user can see their notes and recall prompts
@@ -1427,36 +1534,13 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   ]);
 
   useEffect(() => {
-    if (restoredViewRef.current || problems.length === 0) {
-      return;
-    }
-
+    if (restoredViewRef.current) return;
     restoredViewRef.current = true;
-    const activeProblemId = persistedViewState.activeProblemId;
-    if (!activeProblemId || topicFromHash(location.hash)) {
-      return;
+    const id = persistedViewState.activeProblemId;
+    if (id && !topicFromHash(location.hash)) {
+      void openDetails({ _id: id }, !!persistedViewState.drawerOpen, undefined, !!persistedViewState.notesOpen);
     }
-
-    const matchedProblem = problems.find((problem) => problem._id === activeProblemId);
-    if (!matchedProblem) {
-      return;
-    }
-
-    if (persistedViewState.drawerOpen) {
-      openEditDrawer(matchedProblem);
-      return;
-    }
-    void openDetails(matchedProblem,false,undefined,!!persistedViewState.notesOpen);
-  }, [
-    hydrateProblemDetails,
-    openEditDrawer,
-    openStudyView,
-    persistedViewState.activeProblemId,
-    persistedViewState.drawerMode,
-    persistedViewState.drawerOpen,
-    problems,
-    syncFormFromProblem,
-  ]);
+  }, [openDetails, persistedViewState]);
 
   const pendingMutations = useRef(new Set<string>());
   const commitProgress = useCallback(async (problem: Problem, path: string, method: string, body: object) => {
@@ -1466,12 +1550,20 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
     try {
       const { problem: saved } = await api<{ problem: Problem }>(path, { method, body: JSON.stringify(body) });
       if (setAtStart !== currentSetRef.current) return;
-      removeLocalProgressItem(saved._id);
       upsertProblem(saved);
-      setActiveProblem(current => current?._id === saved._id ? saved : current);
+      setActiveProblem(current => current?._id === saved._id && !isOlderProblem(saved, current) ? saved : current);
       setNow(Date.now());
       return saved;
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409 && "expectedVersion" in body && setAtStart === currentSetRef.current) {
+        try {
+          const { problem: latest } = await api<{ problem: Problem }>(`/api/problems/${problem._id}`);
+          if (setAtStart === currentSetRef.current) {
+            upsertProblem(latest);
+            setActiveProblem(current => current?._id === latest._id && !isOlderProblem(latest, current) ? latest : current);
+          }
+        } catch { /* Keep the original conflict visible if the refresh also fails. */ }
+      }
       setError(err instanceof Error ? err.message : "Could not save progress.");
     } finally {
       pendingMutations.current.delete(problem._id);
@@ -1482,7 +1574,10 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   }, [commitProgress]);
 
   const updateStatus = useCallback(async (problem: Problem, status: Status) => {
-    const saved = await commitProgress(problem, `/api/problems/${problem._id}`, "PATCH", { status, srsIntervals: activeSrsPreset.intervals });
+    const saved = await commitProgress(problem, `/api/problems/${problem._id}`, "PATCH", {
+      status, srsIntervals: activeSrsPreset.intervals,
+      expectedVersion: problem.__v ?? 0, expectedUpdatedAt: problem.updatedAt,
+    });
     if (!saved || problem.status === status) return;
     if (status === "solved" || status === "revisit") {
       appendActivityRecord(status, saved, saved.topic, new Date(saved.updatedAt));
@@ -1534,7 +1629,6 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
   const deleteProblem = useCallback(async (problemId: string) => {
     try {
       await api(`/api/problems/${problemId}`, { method: "DELETE" });
-      removeLocalProgressItem(problemId);
 
       // Only remove from UI after confirmed server deletion.
       // Removing before the await would permanently lose the problem on network failure.
@@ -1633,7 +1727,19 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
       ? Math.round((visibleStats.solvedProblems / visibleStats.totalProblems) * 100)
       : 0;
 
-  const { workspace, page } = workspaceLocation(selectedTopic, location.hash, javaActive);
+
+  const calendarDue = useMemo(() => {
+    if (!calendar || !needsCalendar) return 0;
+    const revised = new Set(calendar.revised);
+    const today = toDateKey(nowDate);
+    return calendar.schedules.filter(row => {
+      if (revised.has(row._id)) return false;
+      const state = deriveRevisionState(row, nowDate, activeSrsPreset.intervals);
+      const reviewed = (row.revisionCount ?? 0) > 0 && row.lastRevisionAt &&
+        toDateKey(new Date(String(row.lastRevisionAt))) === today;
+      return state.isScheduled && !state.isComplete && state.isDue && !reviewed;
+    }).length;
+  }, [calendar, needsCalendar, nowDate, activeSrsPreset]);
   const pinned = pins.includes(page);
   const overviewOpen = location.hash === "#dsa";
   const bookmarkPage = location.hash === "#dsa/bookmarks";
@@ -1688,7 +1794,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         selectedTopic={selectedTopic}
         selectedProblemSet={selectedProblemSet}
         topics={topics}
-        dueRevisionCount={dueRevisionProblems.length}
+        dueRevisionCount={needsCalendar ? calendarDue : dueRevisionProblems.length}
+        onBrowse={setDrawerSection}
         topicStatsMap={topicStatsMap}
         onOpen={() => setMobileSidebarOpen(true)}
         onClose={() => setMobileSidebarOpen(false)}
@@ -1698,7 +1805,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         }}
         onNavigate={navigate}
         onProblemSetChange={(set) => {
-          currentSetRef.current = set; refreshId.current++; setProblems([]); setTopics([]); setActivities([]); setHistoricalActivities([]); setLoading(true); setSelectedProblemSet(set); setSearch("");
+          freshSet.current.set = ""; setCalendar(undefined); currentSetRef.current = set; refreshId.current++; setProblems([]); setTopics([]); setActivities([]); setHistoricalActivities([]); freshActivity.current.key = ""; setActivitySource({ key: "", earlierRun: undefined, hasMore: false }); setLoading(true); setSelectedProblemSet(set); setSearch("");
           navigate("#dsa/problems");
         }}
         onFocusTopic={topic => focusTopicList(topic, "all")}
@@ -1708,8 +1815,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{
           setPlanRestore(n=>n+1);
           setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);setTheoryRefresh((value) => value + 1);
-          void studyPreferences.refresh();void loadData({silent:true});void loadGeneralNotes().catch(e=>setError(e.message));
+          void studyPreferences.refresh(); if (needsList) void loadData(); if (needsNotes) void loadGeneralNotes().catch(e=>setError(e.message));
         }}/>}
+        {deviceRecovery && selectedTopic !== "settings" && <p className="banner" role="status">
+          Older device data is available. <a href="#settings">Review saved progress</a>
+        </p>}
         <AppHero workspace={workspace} onSettings={() => navigate("#settings")} onTutor={() => navigate("#tutor")}
           onPin={!page || (!pinned && pins.length >= 4) ? undefined : () => {
             const next = pinned ? pins.filter(href => href !== page) : [...pins, page];
@@ -1726,7 +1836,12 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             else if (theoryActive) setTheoryRefresh((value) => value + 1);
             else if (interviewActive) setInterviewRefresh((value) => value + 1);
             else if (javaActive) { setLearningRefresh((value) => value + 1); void loadGeneralNotes().catch(e => setError(e.message)); }
-            else { setLearningRefresh((value) => value + 1); void loadData(); }
+            else {
+              setLearningRefresh(value => value + 1);
+              if (needsList) void loadData();
+              if (needsNotes) void loadGeneralNotes().catch(e => setError(e.message));
+              if (needsCalendar) setRetryRead(value => value + 1);
+            }
           }}
           onExport={() => void handleExportData()}
           onLogout={onLogout}
@@ -1734,13 +1849,19 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
 
         {detailLoading && <p className="loading-state" role="status">Opening problem…</p>}
         {temporary && <p className="demo-notice">{demo ? "Demo workspace with sample progress" : "Temporary practice workspace"} · Changes last until the server restarts.</p>}
-        {error && <div role="alert" className="banner error">{error} <button onClick={() => { void loadData(); void loadGeneralNotes().catch(err => setError(err.message)); }}>Retry</button></div>}
+        {readError && <div role="alert" className="banner error">{readError} <button onClick={() => setRetryRead(value => value + 1)}>Retry</button></div>}
+        {error && <div role="alert" className="banner error">{error} <button onClick={() => {
+          if (retryDetail.current) return retryDetail.current();
+          setError("");
+          if (needsList) void loadData();
+          if (needsNotes) void loadGeneralNotes().catch(err => setError(err.message));
+        }}>Retry</button></div>}
 
         {returnToSession&&selectedTopic!=="tutor"&&<div className="session-return"><a href="#tutor">← Return to study session</a></div>}
         {finding&&<Suspense fallback={<p role="status">Opening search…</p>}><Finder navigate={navigate} close={()=>setFinding(false)} openProblem={id=>openTutorCard({destination:{kind:"problem",id}})}/></Suspense>}
         {selectedTopic==="mixed_practice"?<Suspense fallback={<p role="status">Opening practice…</p>}><MixedPractice onOpen={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense>
         :focusedEvidence ? evidencePanel(selectedTopic==="dsa_patterns" ? "patterns" : "mistakes")
-        :selectedTopic==="engineering"?<Suspense fallback={<p role="status">Opening engineering lab…</p>}><EngineeringLab refresh={learningRefresh}/></Suspense>:selectedTopic==="knowledge"?<Suspense fallback={<p role="status">Opening knowledge map…</p>}><KnowledgeMap open={openTutorCard} refresh={learningRefresh}/></Suspense>:["home","settings"].includes(selectedTopic)?<Suspense fallback={<p role="status">Loading your workspace…</p>}><LearningHome practice={<PersonalPractice key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>{focusTopicList("all","all");void openDetails(p,false,undefined,false,ids);}}/>} onSessionState={setReturnToSession} open={openTutorCard} settings={selectedTopic==="settings"} backup={()=>setBackupOpen(true)}/></Suspense>:selectedTopic.startsWith("career_")?<Suspense fallback={<p role="status">Opening career workspace…</p>}><CareerHub openActivity={openTutorCard} section={selectedTopic.slice(7)} native={(k,id)=>{if(id)writeLocal(localKey(k==="collections"?"interview-active":"interview-active:"+(k==="core"?coreCapstoneRef:dsaInterviewRef)),id);focusTopicList(k==="dsa"?"dsa_interview":k==="core"?coreInterviewTopic:interviewTopic,"all");}}/></Suspense>:selectedTopic==="tutor" ? <Suspense fallback={<p role="status">Opening study tutor…</p>}><StudyTutor preferences={studyPreferences} refreshVersion={learningRefresh} onSessionState={setReturnToSession} onOpen={openTutorCard}/></Suspense> : selectedTopic==="tutor_challenge" ? <Suspense fallback={<p role="status">Opening challenge…</p>}><TutorChallenge preferred={location.hash.split("/")[2]} onEvidenceChange={()=>{}} onOpenProblem={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense> : theoryActive ? <Suspense fallback={<p role="status">Opening Theory Studio…</p>}>
+        :selectedTopic==="engineering"?<Suspense fallback={<p role="status">Opening engineering lab…</p>}><EngineeringLab refresh={learningRefresh}/></Suspense>:selectedTopic==="knowledge"?<Suspense fallback={<p role="status">Opening knowledge map…</p>}><KnowledgeMap open={openTutorCard} refresh={learningRefresh}/></Suspense>:["home","settings"].includes(selectedTopic)?<Suspense fallback={<p role="status">Loading your workspace…</p>}><LearningHome practice={<PersonalPractice onExpand={setPracticeOpen} ready={practiceOpen && freshSet.current.set === selectedProblemSet} calendar={calendar?.schedules} key={selectedProblemSet+":"+planRestore} set={selectedProblemSet} problems={problems} now={nowDate} open={(p,ids)=>{focusTopicList("all","all");void openDetails(p,false,undefined,false,ids);}}/>} onSessionState={setReturnToSession} open={openTutorCard} settings={selectedTopic==="settings"} draftScope={draftScope} onDeviceRecoveryChange={setDeviceRecovery} onProgressRecovered={() => setNow(Date.now())} backup={()=>setBackupOpen(true)}/></Suspense>:selectedTopic.startsWith("career_")?<Suspense fallback={<p role="status">Opening career workspace…</p>}><CareerHub openActivity={openTutorCard} section={selectedTopic.slice(7)} native={(k,id)=>{if(id)writeLocal(localKey(k==="collections"?"interview-active":"interview-active:"+(k==="core"?coreCapstoneRef:dsaInterviewRef)),id);focusTopicList(k==="dsa"?"dsa_interview":k==="core"?coreInterviewTopic:interviewTopic,"all");}}/></Suspense>:selectedTopic==="tutor" ? <Suspense fallback={<p role="status">Opening study tutor…</p>}><StudyTutor preferences={studyPreferences} refreshVersion={learningRefresh} onSessionState={setReturnToSession} onOpen={openTutorCard}/></Suspense> : selectedTopic==="tutor_challenge" ? <Suspense fallback={<p role="status">Opening challenge…</p>}><TutorChallenge preferred={location.hash.split("/")[2]} onEvidenceChange={()=>{}} onOpenProblem={id=>{focusTopicList("all","all");void openDetails({_id:id},false);}}/></Suspense> : theoryActive ? <Suspense fallback={<p role="status">Opening Theory Studio…</p>}>
           <TheoryStudio refresh={theoryRefresh}
             onPathStudy={(ref, section) => { setJavaSection(section); focusTopicList(javaViews[ref].topic, "all"); }}
             onPathInterview={(ref) => focusTopicList(coreLessonEntries.some(lesson => lesson.ref === ref) ? coreInterviewTopic : interviewTopic, "all")}
@@ -1780,8 +1901,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           />
         ) : (
           <>
-            {overviewOpen && !loading && !error && !activeProblem && evidencePanel()}
-            {selectedTopic !== "revision" && !activeProblem && <DashboardStats
+            {overviewOpen && !loading && !readError && !error && !activeProblem && evidencePanel()}
+            {!loading && !readError && selectedTopic !== "revision" && !activeProblem && <DashboardStats
               selectedTopic={selectedTopic}
               visibleStats={visibleStats}
               visibleProgress={visibleProgress}
@@ -1807,8 +1928,8 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
                 onClick={() => setRevisitSubTab("heatmap")}
               >
                 <span>Activity</span>
-                {activityInsights.currentStreak > 0 ? (
-                  <span className="revisit-streak-badge">🔥 {activityInsights.currentStreak}d</span>
+                {currentStreak > 0 ? (
+                  <span className="revisit-streak-badge">🔥 {currentStreak}d</span>
                 ) : null}
               </button>
               <button
@@ -1820,9 +1941,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
               </button>
             </div>
             {/* Inline streak badge on Queue tab too */}
-            {revisitSubTab === "queue" && activityInsights.currentStreak > 0 ? (
+            {revisitSubTab === "queue" && currentStreak > 0 ? (
               <div className="revision-streak-inline">
-                🔥 {activityInsights.currentStreak} day streak
+                🔥 {currentStreak} day streak
               </div>
             ) : null}
 
@@ -1876,7 +1997,11 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           </div>
         ) : null}
 
-        {!activeProblem && selectedTopic === "revision" && revisitSubTab === "heatmap" ? (
+        {!activeProblem && selectedTopic === "revision" && !activityReady && !readError &&
+          <p className="loading-state" role="status">Loading activity…</p>}
+        {!activeProblem && selectedTopic === "revision" && needsActivityHistory && activityReady && activitySource.hasMore &&
+          <p>Showing the latest 5,000 events. Export data to retrieve the complete history.</p>}
+        {!activeProblem && selectedTopic === "revision" && activityReady && revisitSubTab === "heatmap" ? (
           <>
           {historicalActivities.length > 0 && (
             <details className="panel">
@@ -1905,7 +2030,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           </>
         ) : null}
 
-        {!activeProblem && selectedTopic === "revision" && revisitSubTab === "all" ? (
+        {!activeProblem && selectedTopic === "revision" && activityReady && revisitSubTab === "all" ? (
           <AnalyticsDashboard
             problems={problems}
             activities={activities}
@@ -1914,7 +2039,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
           />
         ) : null}
 
-        {!activeProblem && selectedTopic === "revision" && revisitSubTab === "queue" ? (
+        {!activeProblem && selectedTopic === "revision" && activityReady && revisitSubTab === "queue" ? (
           <RevisionDashboard
             presetName={activeSrsPreset.name}
             presetDesc={activeSrsPreset.desc}
@@ -1927,7 +2052,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             nextRevisionCandidate={nextRevisionCandidate}
             completingRevisionIds={completingRevisionIds}
             snoozingRevisionIds={snoozingRevisionIds}
-            currentStreak={activityInsights.currentStreak}
+            currentStreak={currentStreak}
             dueLaneExpanded={dueLaneExpanded}
             comingUpLaneExpanded={comingUpLaneExpanded}
             revisedTodayLaneExpanded={revisedTodayLaneExpanded}
@@ -1987,7 +2112,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
             onOpenProblemLink={openProblemLink}
             onCompleteRevision={completeRevision}
             evidenceAttemptId={evidenceAttemptId}
-            onStudyEvidence={updateStudyEvidence}
+            onAttemptRecorded={syncRecordedAttempt}
             onConfidenceChange={updateConfidence}
             onOpenEditDrawer={openEditDrawer}
             onSaveProblem={() => void saveProblem()}
@@ -2035,9 +2160,9 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         ) : null}
           </>
         )}
-        {!loading && !error && selectedTopic === "all" && !activeProblem && <StudyPlan preferences={studyPreferences} streak={activityInsights.currentStreak} problems={problems} activities={activities} now={nowDate}
+        {activityReady && !loading && !readError && !error && selectedTopic === "all" && !activeProblem && <StudyPlan preferences={studyPreferences} streak={currentStreak} problems={problems} activities={activities} now={nowDate}
           due={dueRevisionProblems} timeZone={studyTimeZone} onStudy={openStudyView} onRevision={() => focusTopicList("revision", "revisit")} />}
-        {!overviewOpen && !loading && !error && selectedTopic === "all" && !activeProblem && evidencePanel()}
+        {!overviewOpen && !loading && !readError && !error && selectedTopic === "all" && !activeProblem && evidencePanel()}
         {!loading && selectedTopic === "all" && !activeProblem && interviewSuggestion && (
           <section className="java-due" aria-label="Collections interview follow-up">
             <div><strong>{interviewSuggestion.label}</strong><p>{interviewSuggestion.reason}</p></div>
@@ -2094,7 +2219,7 @@ export default function Workspace({ onLogout, temporary, demo }: { onLogout: () 
         note={editingGeneralNote}
         learningItem={noteLearningItem}
         onClose={() => setGeneralNoteModalOpen(false)}
-        onSaved={note => setGeneralNotes(prev => [note, ...prev.filter(n => n._id !== note._id)])}
+        onSaved={note => { cancelNotes(); setGeneralNotes(prev => [note, ...prev.filter(n => n._id !== note._id)]); }}
       />}
     </div>
   );

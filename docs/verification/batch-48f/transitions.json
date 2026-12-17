@@ -1,0 +1,57 @@
+{
+  "compatibility": {
+    "cachedPreGuardBrowser": {
+      "attempted": 428,
+      "persisted": "solved",
+      "versionPreserved": true
+    },
+    "otherWorkspaceCookie": 401,
+    "guardedOlderApi": {
+      "briefFallback": true,
+      "detailOpen": true
+    }
+  },
+  "restoreSamples": [
+    {
+      "attempt": 1,
+      "elapsedMs": 1526
+    },
+    {
+      "attempt": 2,
+      "elapsedMs": 1488
+    },
+    {
+      "attempt": 3,
+      "elapsedMs": 1503
+    },
+    {
+      "attempt": 4,
+      "elapsedMs": 1495
+    },
+    {
+      "attempt": 5,
+      "elapsedMs": 1519
+    },
+    {
+      "attempt": 6,
+      "elapsedMs": 1500
+    },
+    {
+      "attempt": 7,
+      "elapsedMs": 1489
+    },
+    {
+      "attempt": 8,
+      "elapsedMs": 1514
+    },
+    {
+      "attempt": 9,
+      "elapsedMs": 1512
+    },
+    {
+      "attempt": 10,
+      "elapsedMs": 1561
+    }
+  ],
+  "failedRequests": []
+}

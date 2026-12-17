@@ -223,7 +223,9 @@ try {
       const briefPath = "**/api/problems?brief=1&set=*";
       // Reproduce the older API process paired with the live-updated frontend.
       await page.route(briefPath, async (route) => {
-        const response = await route.fetch();
+        const url = new URL(route.request().url());
+        url.searchParams.delete("view");
+        const response = await route.fetch({ url: url.href });
         const body = await response.json();
         for (const problem of body.problems) delete problem.__v;
         await route.fulfill({ response, json: body });
@@ -354,7 +356,10 @@ try {
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),"int answer = 42;");
       const exercise=await page.evaluate(async id=>(await (await fetch("/api/problems/"+id)).json()).problem.platformUrl,fixtureId);
       await context.route(exercise,r=>r.fulfill({status:200,contentType:"text/plain",body:"Local interview link fixture"}));
-      const popup=page.waitForEvent("popup");await button(page,"Practice").click();const external=await popup;
+      const [external] = await Promise.all([
+        page.waitForEvent("popup"),
+        button(page.locator(".problem-workspace"), "Practice").click(),
+      ]);
       await external.waitForLoadState();assert.equal(external.url(),exercise);await external.close();
 
       await saved(page);

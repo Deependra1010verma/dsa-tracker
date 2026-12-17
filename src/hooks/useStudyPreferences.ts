@@ -65,9 +65,11 @@ export function useStudyPreferences() {
     setLegacy({ values: {}, needsApproval: false });
   }, [marker]);
 
+  const reading = useRef<number | undefined>(undefined);
   const refresh = useCallback(async () => {
-    if (writing.current) return;
+    if (writing.current || reading.current === sequence.current) return;
     const run = ++sequence.current;
+    reading.current = run;
     try {
       const { preferences } = await api<Response>(route);
       if (!mounted.current || run !== sequence.current) return;
@@ -77,6 +79,8 @@ export function useStudyPreferences() {
     } catch {
       if (mounted.current && run === sequence.current)
         setReadError("Could not load synced study settings. Retry when you reconnect.");
+    } finally {
+      if (reading.current === run) reading.current = undefined;
     }
   }, [marker]);
 
@@ -86,12 +90,14 @@ export function useStudyPreferences() {
     const refreshVisible = () => { if (!document.hidden) void refresh(); };
     const interval = window.setInterval(refreshVisible, 30_000);
     window.addEventListener("focus", refreshVisible);
+    window.addEventListener("online", refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       mounted.current = false;
       sequence.current++;
       window.clearInterval(interval);
       window.removeEventListener("focus", refreshVisible);
+      window.removeEventListener("online", refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, [refresh]);

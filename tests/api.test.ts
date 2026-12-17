@@ -1897,3 +1897,254 @@ test("marked v5 device plans retain occurrence identity, reject downgrade and st
   assert.equal((await (await preview(backup)).json()).report.added,0);
   assert.equal((await (await request("/backup")).json()).devicePreferences,undefined);
 });
+
+async function legacyRecoveryFixture() {
+  const { draftScope } = await (await request("/auth/status")).json();
+  assert.match(draftScope, /^[a-f0-9]{64}$/);
+  const create = await request("/problems", "POST", {
+    title: "Device recovery " + randomUUID(), topicId, platformName: "LeetCode",
+    platformUrl: "https://leetcode.com/problems/sqrtx/", longNote: "Keep the confirmed note.",
+  });
+  assert.equal(create.status, 201);
+  const { problem } = await create.json();
+  const problemPath = "/problems/" + problem._id;
+  const path = problemPath + "/legacy-progress";
+  const headers = { "x-careeros-draft-scope": draftScope };
+  return {
+    problem, path, problemPath, headers,
+    compare: async () => {
+      const response = await request(path, "GET", undefined, true, headers);
+      assert.equal(response.status, 200);
+      return response.json();
+    },
+    apply: (body: unknown) => request(path, "POST", body, true, headers),
+    full: async () => (await (await request(problemPath)).json()).problem,
+  };
+}
+
+test("retired hydration writes cannot bypass the revision check", async () => {
+  const fixture = await legacyRecoveryFixture();
+  const initial = await fixture.compare();
+  assert.equal((await request(fixture.problemPath, "PATCH", { status: "solved" })).status, 200);
+  const confirmed = await fixture.full();
+  const oldPayload = { status: "revisit", isPinned: false, nextRevisionAt: null, revisionCompletedAt: null };
+  for (const version of [undefined, null, -1, "1", 1.5]) {
+    assert.equal((await request(fixture.problemPath, "PATCH", { ...oldPayload, expectedVersion: version })).status, 428);
+  }
+  assert.equal((await request(fixture.problemPath, "PATCH", { ...oldPayload, expectedVersion: initial.base.version })).status, 409);
+  assert.equal((await request(fixture.problemPath, "PATCH", { ...oldPayload, expectedVersion: confirmed.__v,
+    expectedUpdatedAt: "invalid" })).status, 409);
+  assert.deepEqual(await fixture.full(), confirmed);
+  for (const status of ["revisit", "solved"]) {
+    const current = await fixture.compare();
+    const response = await request(fixture.problemPath, "PATCH", {
+      status, expectedVersion: current.base.version, expectedUpdatedAt: current.base.updatedAt,
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await fixture.full()).status, status);
+  }
+});
+
+test("device recovery compares exact occurrences and validates scope, revision and supported fields", async () => {
+  const fixture = await legacyRecoveryFixture();
+  assert.equal((await request(fixture.path, "GET", undefined, false, fixture.headers)).status, 401);
+  assert.equal((await request(fixture.path)).status, 403);
+  for (const method of ["GET", "POST"]) {
+    assert.equal((await request(fixture.path, method, undefined, true, { "x-careeros-draft-scope": "different" })).status, 403);
+  }
+  for (const route of ["/problems", "/activity", "/general-notes"]) {
+    assert.equal((await request(route, "GET", undefined, true, { "x-careeros-draft-scope": "different" })).status, 403);
+  }
+  const initial = await fixture.compare();
+  assert.equal(initial.progress.status, "unsolved");
+  assert.equal(initial.progress.nextRevisionAt, null);
+  assert.equal("longNote" in initial, false);
+  for (const body of [
+    { changes: { status: "revisit" } },
+    { base: { version: 0 }, changes: { status: "revisit" } },
+    { base: { version: "0", updatedAt: null }, changes: { status: "revisit" } },
+    { base: { version: 0, updatedAt: "bad" }, changes: { status: "revisit" } },
+    { base: initial.base, changes: { status: "shaky" } },
+    { base: initial.base, changes: { status: "revisit", longNote: "bad" } },
+    { base: initial.base, changes: { nextRevisionAt: "bad" } },
+    { base: initial.base, changes: { revisionCount: -1 } },
+    { base: initial.base, changes: { updatedAt: "2020-01-01T00:00:00.000Z" } },
+  ]) assert.equal((await fixture.apply(body)).status, 400, JSON.stringify(body));
+  const missing = "/problems/" + "9".repeat(24) + "/legacy-progress";
+  assert.equal((await request(missing, "GET", undefined, true, fixture.headers)).status, 404);
+  assert.equal((await request(missing, "POST", { base: initial.base, changes: { status: "solved" } }, true, fixture.headers)).status, 404);
+  assert.deepEqual(await fixture.compare(), initial);
+});
+
+test("competing device recovery commands have one durable winner and exact retry converges", async () => {
+  const fixture = await legacyRecoveryFixture();
+  const original = await fixture.compare();
+  const commands = ["solved", "revisit"].map(status => ({ base: original.base, changes: { status } }));
+  const responses = await Promise.all(commands.map(command => fixture.apply(command)));
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 409]);
+  const winner = responses.findIndex(response => response.status === 200);
+  const { outcome, current } = await responses[winner].json();
+  assert.equal(outcome, "applied");
+  assert.equal(current.base.version, original.base.version + 1);
+  assert.equal(current.progress.status, commands[winner].changes.status);
+  assert.ok(current.progress.nextRevisionAt);
+  const replay = await fixture.apply(commands[winner]);
+  assert.equal(replay.status, 200);
+  assert.deepEqual(await replay.json(), { outcome: "matches", current });
+  assert.equal((await fixture.apply(commands[1 - winner])).status, 409);
+  assert.deepEqual(await fixture.compare(), current);
+  assert.equal((await fixture.full()).longNote, "Keep the confirmed note.");
+  const activity = await (await request("/activity?set=set2&limit=5000")).json();
+  const transitions = activity.activities.filter((event: { problem: { _id: string } }) => event.problem?._id === fixture.problem._id);
+  assert.deepEqual(transitions.map((event: { kind: string }) => event.kind), [commands[winner].changes.status]);
+  const stale = { base: current.base, changes: { isPinned: true } };
+  assert.equal((await request(fixture.problemPath, "PATCH", { status: "skipped" })).status, 200);
+  assert.equal((await fixture.apply(stale)).status, 409);
+  assert.equal((await fixture.compare()).progress.isPinned, false);
+});
+
+test("device recovery imports sparse progress once and preserves unrelated record data", async () => {
+  const fixture = await legacyRecoveryFixture();
+  if (port) {
+    const { Problem } = await import("../src/api/models");
+    const { Types } = await import("mongoose");
+    await Problem.collection.updateOne({ _id: new Types.ObjectId(fixture.problem._id) },
+      { $unset: { __v: 1, updatedAt: 1, revisionStage: 1 } });
+  }
+  const before = await fixture.compare();
+  if (port) assert.deepEqual(before.base, { version: 0, updatedAt: null });
+  const command = { base: before.base, changes: {
+    isPinned: true, revisionCount: 3, lastRevisionAt: "2025-01-02T01:02:03.010Z",
+  } };
+  const applied = await fixture.apply(command);
+  assert.equal(applied.status, 200);
+  assert.equal((await applied.json()).outcome, "applied");
+  const after = await fixture.compare();
+  assert.deepEqual(after.progress, { ...before.progress, ...command.changes });
+  const precise = await fixture.apply({ base: after.base, changes: { lastRevisionAt: "2025-01-02T01:02:03.020Z" } });
+  assert.equal(precise.status, 200);
+  assert.equal((await fixture.compare()).progress.lastRevisionAt, "2025-01-02T01:02:03.020Z");
+  assert.equal((await fixture.full()).longNote, "Keep the confirmed note.");
+});
+
+test("Today calendar scopes schedule fields to the selected set and excludes notes and unrelated problems", async () => {
+  const { problemPath, problem } = await legacyRecoveryFixture();
+  const calendar = async (set: string) => {
+    const response = await request("/study-calendar?set=" + set);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    return (await response.json()).schedules.find((row: { _id: string }) => row._id === problem._id);
+  };
+  assert.equal((await request("/study-calendar", "GET", undefined, false)).status, 401);
+  assert.equal(await calendar("set2"), undefined);
+  const saved = await request(problemPath, "PATCH", { status: "solved" });
+  const { problem: confirmed } = await saved.json();
+  const row = await calendar("set2");
+  assert.equal(row.status, "solved");
+  assert.equal(row.solvedAt, confirmed.solvedAt);
+  assert.equal(row.nextRevisionAt, confirmed.nextRevisionAt);
+  for (const key of ["title", "longNote", "attempts", "topic", "platformUrl"]) assert.equal(key in row, false);
+  assert.equal(await calendar("set1"), undefined);
+});
+
+test("compact DSA lists preserve every occurrence and the legacy brief contract", async () => {
+  const { unpackProblemList } = await import("../src/api/problemList");
+  const sets = ["set1", "set2", "set3"];
+  for (const set of sets) {
+    const path = "/problems?brief=1&set=" + set;
+    const legacy = await (await request(path)).json();
+    const compact = await request(path + "&view=list");
+    assert.equal(compact.status, 200);
+    assert.equal(compact.headers.get("cache-control"), "private, no-store");
+    assert.match(compact.headers.get("vary") ?? "", /Accept-Encoding/i);
+    assert.equal(compact.headers.get("content-encoding"), "gzip");
+    const body = await compact.json();
+    const expanded = unpackProblemList(body);
+    assert.deepEqual(expanded, legacy.problems);
+    assert.equal(new Set(body.rows.map((row: { _id: string }) => row._id)).size, legacy.problems.length);
+    assert.ok(body.topics.length < body.rows.length);
+    const identity = await request(path + "&view=list", "GET", undefined, true, { "accept-encoding": "identity" });
+    assert.equal(identity.headers.get("content-encoding"), null);
+    assert.deepEqual(await identity.json(), body);
+  }
+  assert.equal((await request("/problems?view=list")).status, 400);
+  assert.equal((await request("/problems?brief=1&view=unknown")).status, 400);
+  assert.equal((await request("/problems?brief=1&view=list", "GET", undefined, false)).status, 401);
+});
+
+test("compact activity windows and cursor pages preserve evidence with 12,000 events", { skip: !port }, async () => {
+  const { default: mongoose } = await import("mongoose");
+  const { unpackActivityPage, streakFromDays } = await import("../src/api/activityView");
+  const { Activity, Problem, Topic } = await import("../src/api/models");
+  const db = mongoose.connection.db!;
+  assert.match(db.databaseName, /^qa_[a-f0-9]{32}$/);
+  await Activity.init();
+  const indexes = (await Activity.collection.indexes()).map(index => index.key);
+  assert.ok(indexes.some(key => key.occurredAt === -1 && key._id === -1));
+  assert.ok(indexes.some(key => key.problem === 1 && key.occurredAt === -1));
+  const set = "batch48d-activity";
+  const topic = new mongoose.Types.ObjectId();
+  const problem = new mongoose.Types.ObjectId();
+  const archivedProblem = new mongoose.Types.ObjectId();
+  const day = 86_400_000;
+  const now = new Date();
+  const today = Date.parse(now.toISOString().slice(0, 10) + "T00:00:00.000Z");
+  const header = { "x-study-time-zone": "UTC" };
+  const route = (query = "") => request("/activity?set=" + set + query, "GET", undefined, true, header);
+  const decode = async (query: string) => unpackActivityPage(await (await route(query)).json());
+  const empty = await decode("&view=study");
+  assert.deepEqual(empty.activities, []);
+  assert.equal(empty.nextCursor, null);
+  assert.equal((await route("&view=history&limit=5001")).status, 400);
+  assert.equal((await route("&view=history&limit=bad")).status, 400);
+  assert.equal((await route("&view=study&cursor=invalid")).status, 400);
+  assert.equal((await route("&view=history&cursor=2020-01-01T00:00:00.000Zx" + problem)).status, 400);
+  assert.equal((await request("/activity?view=study&set=" + set, "GET", undefined, false)).status, 401);
+  await Topic.collection.insertOne({ _id: topic, slug: set, name: "Synthetic history", problemSet: set });
+  await Problem.collection.insertOne({ _id: problem, topic, title: "Synthetic activity parent", difficulty: "Easy", platformName: "Fixture", problemSet: set });
+  try {
+    // 20 consecutive days, including today. All other rows share the same
+    // instant so a cursor must order by ID across repeated dates.
+    const rows = Array.from({ length: 12_000 }, (_, i) => ({
+      _id: new mongoose.Types.ObjectId(), topic, problem: i === 20 ? archivedProblem : problem,
+      kind: i === 0 ? "revision" : "solved",
+      occurredAt: new Date(i < 20 ? today - i * day : today - 60 * day),
+    }));
+    await Activity.collection.insertMany(rows);
+    const study = await decode("&view=study");
+    assert.ok(study.activities.length >= 15 && study.activities.length <= 16);
+    assert.ok(study.activities.every(row => Date.parse(row.occurredAt) >= +now - day * 15));
+    const days = new Set(study.activities.map(row => row.occurredAt.slice(0, 10)));
+    assert.equal(streakFromDays(days, now, "UTC", study.earlierRun), 20);
+    const collected: string[] = [];
+    let cursor = "";
+    do {
+      const page = await decode("&view=history&limit=1000&cursor=" + encodeURIComponent(cursor));
+      // The two streams retain their own order. The unavailable row is
+      // compared below against the complete traversal including the archive.
+      collected.push(...page.activities.map(row => row._id), ...page.historicalActivities!.map(row => row._id));
+      cursor = page.nextCursor ?? "";
+    } while (cursor);
+    assert.deepEqual(new Set(collected), new Set(rows.map(row => String(row._id))));
+    assert.equal(collected.length, 12_000);
+    const first = await decode("&view=history&limit=5000");
+    const legacy = await (await route("&limit=5000")).json();
+    assert.deepEqual(first.activities.map(row => row._id), legacy.activities.map((row: { _id: string }) => row._id));
+    assert.deepEqual(first.historicalActivities, legacy.historicalActivities);
+    assert.equal(first.nextCursor, legacy.nextCursor);
+  } finally {
+    await Activity.collection.deleteMany({ topic });
+    await Problem.collection.deleteOne({ _id: problem });
+    await Topic.collection.deleteOne({ _id: topic });
+  }
+});
+
+test("activity streaks span civil-day changes and ignore unrelated older days", async () => {
+  const { streakFromDays } = await import("../src/api/activityView");
+  const clock = new Date("2026-03-09T07:30:00.000Z");
+  const active = new Set(["2026-03-07", "2026-03-08", "2026-03-09", "2026-02-01"]);
+  assert.equal(streakFromDays(active, clock, "America/Los_Angeles"), 3);
+  active.delete("2026-03-09");
+  assert.equal(streakFromDays(active, clock, "America/Los_Angeles"), 2);
+  active.delete("2026-03-08");
+  assert.equal(streakFromDays(active, clock, "America/Los_Angeles"), 0);
+});

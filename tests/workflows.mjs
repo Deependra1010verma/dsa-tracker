@@ -44,7 +44,7 @@ try {
   const loadingGate = new Promise((resolve) => {
     releaseInitialLoad = resolve;
   });
-  await p.route("**/api/problems?brief=1&set=set1", async (route) => {
+  await p.route("**/api/problems?brief=1&set=set1&view=list", async (route) => {
     await loadingGate;
     await route.continue();
   });

@@ -155,7 +155,7 @@ const activitySchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    occurredAt: { type: Date, required: true, index: true },
+    occurredAt: { type: Date, required: true },
   },
   { timestamps: true }
 );
@@ -163,6 +163,10 @@ const activitySchema = new mongoose.Schema(
 activitySchema.index({ problem: 1, kind: 1, occurredAt: 1 });
 // Compound index for activity list query: filter by topic, sort by date desc.
 activitySchema.index({ topic: 1, occurredAt: -1 });
+// Newest-first history and cursor tie-breaking can use one ordered scan.
+activitySchema.index({ occurredAt: -1, _id: -1 });
+// The latest-activity lookup can take the first date for each problem.
+activitySchema.index({ problem: 1, occurredAt: -1 });
 
 const generalNoteSchema = new mongoose.Schema(
   {

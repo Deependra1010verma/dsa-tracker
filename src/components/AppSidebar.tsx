@@ -36,6 +36,7 @@ type Props = {
   topics: Topic[];
   dueRevisionCount: number;
   topicStatsMap: Map<string, { solved: number; total: number }>;
+  onBrowse: (section: string) => void;
   onOpen: () => void;
   onClose: () => void;
   onCollapse: () => void;
@@ -45,11 +46,12 @@ type Props = {
 };
 
 export function AppSidebar({
-  workspace, page, isOpen, collapsed, pins, hasLegacySet, selectedTopic,
+  workspace, page, isOpen, collapsed, pins, hasLegacySet, selectedTopic, onBrowse,
   selectedProblemSet, topics, dueRevisionCount, topicStatsMap, onOpen, onClose,
   onCollapse, onNavigate, onProblemSetChange, onFocusTopic,
 }: Props) {
   const [drawerWorkspace, browse] = useState(workspace);
+  useEffect(() => { onBrowse(isOpen ? drawerWorkspace : ""); }, [isOpen, drawerWorkspace, onBrowse]);
   const dialog = useDialog<HTMLDivElement>(isOpen, onClose);
   useEffect(() => {
     const mode = matchMedia("(min-width: 1181px)");

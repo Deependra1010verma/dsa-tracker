@@ -1,0 +1,34 @@
+[
+  {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "automaticProgressWrites": 0,
+    "historicalClockCases": [
+      "ahead ten minutes",
+      "behind ten minutes",
+      "equal",
+      "malformed",
+      "missing"
+    ],
+    "savedStatusAfterHydration": "solved",
+    "retiredWireStatus": 428,
+    "explicitConflict": 409,
+    "exactRetryAfterConflict": 409,
+    "explicitRecoveryStatus": "revisit",
+    "absentOccurrence": 404,
+    "partialFailureRetained": true,
+    "simultaneousTabsSerialized": true,
+    "lostResponseConvergedWithoutVersionChange": true,
+    "lateComparisonDiscarded": true,
+    "rawCopyByteIdentical": true,
+    "archiveDownloadVerified": true,
+    "axeMobileRecoveryViolations": 0,
+    "wrongScopeHidden": true,
+    "signOutRecoveryRetained": true,
+    "deniedStorage": {
+      "authStatusRequests": 1,
+      "signedInSettings": true,
+      "errorBoundary": false
+    }
+  }
+]

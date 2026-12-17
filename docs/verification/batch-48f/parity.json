@@ -1,0 +1,59 @@
+{
+  "events": 12001,
+  "results": [
+    {
+      "path": "career/home",
+      "equal": true,
+      "rawBefore": 718,
+      "rawAfter": 718
+    },
+    {
+      "path": "career",
+      "equal": true,
+      "rawBefore": 43390,
+      "rawAfter": 43390
+    },
+    {
+      "path": "career/plan?days=1&context=mixed&minutes=20",
+      "equal": true,
+      "rawBefore": 59,
+      "rawAfter": 59
+    },
+    {
+      "path": "tutor",
+      "equal": true,
+      "rawBefore": 8030,
+      "rawAfter": 8030
+    },
+    {
+      "path": "knowledge?subject=db",
+      "equal": true,
+      "rawBefore": 2482,
+      "rawAfter": 2482
+    },
+    {
+      "path": "dsa-evidence/summary",
+      "equal": true,
+      "rawBefore": 10729,
+      "rawAfter": 10729
+    },
+    {
+      "path": "dsa-evidence/pattern?name=Binary%20search",
+      "equal": true,
+      "rawBefore": 52454,
+      "rawAfter": 52454
+    },
+    {
+      "path": "study-calendar?set=set1",
+      "equal": true,
+      "rawBefore": 282,
+      "rawAfter": 282
+    },
+    {
+      "path": "problems?brief=1&set=set1",
+      "equal": true,
+      "rawBefore": 406258,
+      "rawAfter": 355255
+    }
+  ]
+}

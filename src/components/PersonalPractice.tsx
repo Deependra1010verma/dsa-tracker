@@ -17,12 +17,18 @@ export default function PersonalPractice({
   now,
   open,
   expanded,
+  onExpand,
+  ready = true,
+  calendar,
 }: {
   set: string;
   problems: Problem[];
   now: Date;
   open: (problem: Problem, ids?: string[]) => void;
   expanded?: boolean;
+  onExpand?: (open: boolean) => void;
+  ready?: boolean;
+  calendar?: Pick<Problem, "_id" | "status" | "solvedAt">[];
 }) {
   const key = localKey("personal-practice:" + set);
   function read() {
@@ -60,7 +66,7 @@ export default function PersonalPractice({
     plan.collections.find((c) => c.name === selected) ?? plan.collections[0];
   const target = plan.targets[month];
   const firstUnsolved = problems.find((p) => p.status === "unsolved");
-  const solved = monthlySolved(problems, month);
+  const solved = ready ? monthlySolved(problems, month) : calendar ? monthlySolved(calendar, month) : "…";
   const index = new Map(problems.map((p) => [p._id, p]));
   const members = group?.ids.map((id) => index.get(id)) ?? [];
   const next =
@@ -121,7 +127,7 @@ export default function PersonalPractice({
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return (
-    <details className="personal-practice" open={expanded}>
+    <details className="personal-practice" open={expanded} onToggle={event => onExpand?.(event.currentTarget.open)}>
       <summary>
         Monthly targets and collections · {set}
         {target ? ` · ${solved}/${target} in ${month}` : ""}
@@ -130,7 +136,7 @@ export default function PersonalPractice({
         Private to this browser and problem set. Export separately before
         clearing site data. You can also include them when downloading a v5 workspace backup.
       </p>
-      <fieldset disabled={busy}>
+      {!ready ? <p role="status">Loading practice problems…</p> : <><fieldset disabled={busy}>
         <legend>Monthly solves</legend>
         <p>
           {solved} currently solved problems dated in {month} by your device
@@ -385,7 +391,7 @@ export default function PersonalPractice({
           </button>
           <button onClick={() => review(undefined)}>Cancel import</button>
         </p>
-      )}
+      )}</>}
     </details>
   );
 }

@@ -1,0 +1,6296 @@
+{
+  "format": "careeros-batch48b-performance-v1",
+  "method": "Unmodified Batch 48A harness, loopback production builds, nearest-rank p95, fresh browser contexts per sample",
+  "environment": {
+    "platform": "darwin/arm64",
+    "node": "v22.24.0",
+    "chrome": "159.0.8154.107",
+    "vite": "7.3.8",
+    "mongo": "8.2.6"
+  },
+  "before": {
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "profiles": [
+      {
+        "id": "desktop",
+        "width": 1366,
+        "height": 900,
+        "samples": 7
+      }
+    ],
+    "failedJourneys": [],
+    "coldProcess": [
+      {
+        "mode": "mongo",
+        "firstSeed": true,
+        "spawnToListenMs": 154.7,
+        "healthMs": 595.8,
+        "importMs": 124,
+        "readyToListenMs": 125.9
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 155.9,
+        "healthMs": 37.4,
+        "importMs": 123.5,
+        "readyToListenMs": 125.4
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 153.6,
+        "healthMs": 37.6,
+        "importMs": 122.2,
+        "readyToListenMs": 124.1
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 153.8,
+        "healthMs": 36.7,
+        "importMs": 123.4,
+        "readyToListenMs": 125.3
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 153.2,
+        "healthMs": 36.3,
+        "importMs": 122.5,
+        "readyToListenMs": 124.4
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 154.9,
+        "healthMs": 37.7,
+        "importMs": 124.2,
+        "readyToListenMs": 126.1
+      }
+    ],
+    "samples": [
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "cold-sign-in-page",
+        "ms": 63.5,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "sign-in-to-today",
+        "ms": 93.6,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "signed-in-refresh",
+        "ms": 112.3,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "today-to-dsa",
+        "ms": 79.2,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "problem-detail",
+        "ms": 48.8,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "problem-restored-refresh",
+        "ms": 91.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "theory-first",
+        "ms": 799.1,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "java-objective-first",
+        "ms": 811.8,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "film-first",
+        "ms": 790.3,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-first",
+        "ms": 841.1,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-preference",
+        "ms": 41.8,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-refresh",
+        "ms": 111.5,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "assessment-first",
+        "ms": 807.7,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "investigation-first",
+        "ms": 803.2,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "dsa-interview-first",
+        "ms": 806.7,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "career-mission-first",
+        "ms": 789.9,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "notes-first",
+        "ms": 37.2,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "analytics",
+        "ms": 35.9,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "command-search-first",
+        "ms": 814.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-theory",
+        "ms": 803.6,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-today",
+        "ms": 35.4,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-tutor",
+        "ms": 108.8,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "cold-sign-in-page",
+        "ms": 59.1,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "sign-in-to-today",
+        "ms": 101.3,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "signed-in-refresh",
+        "ms": 110.3,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "today-to-dsa",
+        "ms": 91.2,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "problem-detail",
+        "ms": 60.6,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "problem-restored-refresh",
+        "ms": 113.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "theory-first",
+        "ms": 798.2,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "java-objective-first",
+        "ms": 39.3,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "film-first",
+        "ms": 800.2,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-first",
+        "ms": 825.3,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-preference",
+        "ms": 35.7,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-refresh",
+        "ms": 108.7,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "assessment-first",
+        "ms": 805.4,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "investigation-first",
+        "ms": 800.9,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "dsa-interview-first",
+        "ms": 807.4,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "career-mission-first",
+        "ms": 788.3,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "notes-first",
+        "ms": 10,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "analytics",
+        "ms": 39.9,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "command-search-first",
+        "ms": 805,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-theory",
+        "ms": 798.8,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-today",
+        "ms": 41.9,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-tutor",
+        "ms": 123,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "cold-sign-in-page",
+        "ms": 58,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "sign-in-to-today",
+        "ms": 89.1,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "signed-in-refresh",
+        "ms": 107.7,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "today-to-dsa",
+        "ms": 91.3,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "problem-detail",
+        "ms": 61.8,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "problem-restored-refresh",
+        "ms": 106,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "theory-first",
+        "ms": 798.2,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "java-objective-first",
+        "ms": 795.1,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "film-first",
+        "ms": 792.1,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-first",
+        "ms": 834,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-preference",
+        "ms": 33.4,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-refresh",
+        "ms": 107.8,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "assessment-first",
+        "ms": 806.6,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "investigation-first",
+        "ms": 798.4,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "dsa-interview-first",
+        "ms": 807,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "career-mission-first",
+        "ms": 793.5,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "notes-first",
+        "ms": 34.7,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "analytics",
+        "ms": 35.8,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "command-search-first",
+        "ms": 808.6,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-theory",
+        "ms": 799.4,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-today",
+        "ms": 33,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-tutor",
+        "ms": 121.9,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "cold-sign-in-page",
+        "ms": 53.2,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "sign-in-to-today",
+        "ms": 102.3,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "signed-in-refresh",
+        "ms": 101.8,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "today-to-dsa",
+        "ms": 96.8,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "problem-detail",
+        "ms": 48.3,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "problem-restored-refresh",
+        "ms": 110.6,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "theory-first",
+        "ms": 798.4,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "java-objective-first",
+        "ms": 800.6,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "film-first",
+        "ms": 796.6,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-first",
+        "ms": 834.5,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-preference",
+        "ms": 32.2,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-refresh",
+        "ms": 109.9,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "assessment-first",
+        "ms": 800.1,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "investigation-first",
+        "ms": 793.9,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "dsa-interview-first",
+        "ms": 806,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "career-mission-first",
+        "ms": 793.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "notes-first",
+        "ms": 33.6,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "analytics",
+        "ms": 36.6,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "command-search-first",
+        "ms": 805.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-theory",
+        "ms": 800.6,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-today",
+        "ms": 84.5,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-tutor",
+        "ms": 122.8,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "cold-sign-in-page",
+        "ms": 61.2,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "sign-in-to-today",
+        "ms": 88.5,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "signed-in-refresh",
+        "ms": 108,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "today-to-dsa",
+        "ms": 93.8,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "problem-detail",
+        "ms": 47.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "problem-restored-refresh",
+        "ms": 108.6,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "theory-first",
+        "ms": 802.1,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "java-objective-first",
+        "ms": 795.7,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "film-first",
+        "ms": 799.8,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-first",
+        "ms": 824,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-preference",
+        "ms": 33.6,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-refresh",
+        "ms": 107.6,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "assessment-first",
+        "ms": 803.2,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "investigation-first",
+        "ms": 797.4,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "dsa-interview-first",
+        "ms": 319.7,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "career-mission-first",
+        "ms": 794.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "notes-first",
+        "ms": 35.2,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "analytics",
+        "ms": 30.4,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "command-search-first",
+        "ms": 807.1,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-theory",
+        "ms": 805.2,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-today",
+        "ms": 31.8,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-tutor",
+        "ms": 111.1,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "cold-sign-in-page",
+        "ms": 53.7,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "sign-in-to-today",
+        "ms": 103.7,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "signed-in-refresh",
+        "ms": 109.3,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "today-to-dsa",
+        "ms": 73.7,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "problem-detail",
+        "ms": 49.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "problem-restored-refresh",
+        "ms": 110.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "theory-first",
+        "ms": 797.7,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "java-objective-first",
+        "ms": 37.4,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "film-first",
+        "ms": 793.2,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-first",
+        "ms": 821.5,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-preference",
+        "ms": 34.2,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-refresh",
+        "ms": 111.7,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "assessment-first",
+        "ms": 804.8,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "investigation-first",
+        "ms": 796.6,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "dsa-interview-first",
+        "ms": 806.9,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "career-mission-first",
+        "ms": 794.4,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "notes-first",
+        "ms": 34.1,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "analytics",
+        "ms": 47.4,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "command-search-first",
+        "ms": 806.5,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-theory",
+        "ms": 787.7,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-today",
+        "ms": 30.9,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-tutor",
+        "ms": 109.3,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "cold-sign-in-page",
+        "ms": 48.4,
+        "requests": 6,
+        "transfer": 350276,
+        "apiTransfer": 374,
+        "jsTransfer": 213115,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "sign-in-to-today",
+        "ms": 115,
+        "requests": 9,
+        "transfer": 662222,
+        "apiTransfer": 427735,
+        "jsTransfer": 226648,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "signed-in-refresh",
+        "ms": 108.8,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "today-to-dsa",
+        "ms": 95.2,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "problem-detail",
+        "ms": 61.9,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "problem-restored-refresh",
+        "ms": 106.4,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "theory-first",
+        "ms": 791.8,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "java-objective-first",
+        "ms": 792,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "film-first",
+        "ms": 794.3,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-first",
+        "ms": 828.3,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-preference",
+        "ms": 34.6,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-refresh",
+        "ms": 106.7,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "assessment-first",
+        "ms": 802.2,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "investigation-first",
+        "ms": 796.9,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "dsa-interview-first",
+        "ms": 809.7,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "career-mission-first",
+        "ms": 797.4,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "notes-first",
+        "ms": 34.6,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "analytics",
+        "ms": 43.4,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "command-search-first",
+        "ms": 807.1,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-theory",
+        "ms": 799.4,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-today",
+        "ms": 83.1,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-tutor",
+        "ms": 124.9,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      }
+    ]
+  },
+  "after": {
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "profiles": [
+      {
+        "id": "desktop",
+        "width": 1366,
+        "height": 900,
+        "samples": 7
+      },
+      {
+        "id": "slow-phone",
+        "width": 390,
+        "height": 844,
+        "samples": 5,
+        "slow": true
+      }
+    ],
+    "failedJourneys": [],
+    "coldProcess": [
+      {
+        "mode": "mongo",
+        "firstSeed": true,
+        "spawnToListenMs": 175.5,
+        "healthMs": 611.5,
+        "importMs": 144.5,
+        "readyToListenMs": 146.5
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 157.4,
+        "healthMs": 39.5,
+        "importMs": 124.6,
+        "readyToListenMs": 126.6
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 157.3,
+        "healthMs": 37.8,
+        "importMs": 125.1,
+        "readyToListenMs": 127
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 156.7,
+        "healthMs": 38.5,
+        "importMs": 125.8,
+        "readyToListenMs": 127.8
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 158.6,
+        "healthMs": 38.3,
+        "importMs": 127.9,
+        "readyToListenMs": 129.9
+      },
+      {
+        "mode": "mongo",
+        "firstSeed": false,
+        "spawnToListenMs": 158.2,
+        "healthMs": 38,
+        "importMs": 125.5,
+        "readyToListenMs": 127.5
+      }
+    ],
+    "samples": [
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "cold-sign-in-page",
+        "ms": 62.5,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "sign-in-to-today",
+        "ms": 90.5,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "signed-in-refresh",
+        "ms": 105.9,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "today-to-dsa",
+        "ms": 76.9,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "problem-detail",
+        "ms": 45.3,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "problem-restored-refresh",
+        "ms": 102,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "theory-first",
+        "ms": 798.5,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "java-objective-first",
+        "ms": 799.7,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "film-first",
+        "ms": 793.7,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-first",
+        "ms": 835.4,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-preference",
+        "ms": 39.4,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "tutor-refresh",
+        "ms": 110.5,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "assessment-first",
+        "ms": 795.9,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "investigation-first",
+        "ms": 794.5,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "dsa-interview-first",
+        "ms": 316,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "career-mission-first",
+        "ms": 794.8,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "notes-first",
+        "ms": 38,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "analytics",
+        "ms": 29.2,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "command-search-first",
+        "ms": 809.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-theory",
+        "ms": 801.3,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-today",
+        "ms": 84.6,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "journey": "return-to-tutor",
+        "ms": 124.2,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "cold-sign-in-page",
+        "ms": 59.6,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "sign-in-to-today",
+        "ms": 104.4,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "signed-in-refresh",
+        "ms": 111.6,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "today-to-dsa",
+        "ms": 107.6,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "problem-detail",
+        "ms": 60.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "problem-restored-refresh",
+        "ms": 108.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "theory-first",
+        "ms": 797.6,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "java-objective-first",
+        "ms": 39.3,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "film-first",
+        "ms": 796.2,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-first",
+        "ms": 834,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-preference",
+        "ms": 34.6,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "tutor-refresh",
+        "ms": 107.9,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "assessment-first",
+        "ms": 802.5,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "investigation-first",
+        "ms": 796.2,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "dsa-interview-first",
+        "ms": 318.5,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "career-mission-first",
+        "ms": 787.1,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "notes-first",
+        "ms": 34.7,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "analytics",
+        "ms": 40.8,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "command-search-first",
+        "ms": 809.1,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-theory",
+        "ms": 794.9,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-today",
+        "ms": 32.8,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "journey": "return-to-tutor",
+        "ms": 125.1,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "cold-sign-in-page",
+        "ms": 54.2,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "sign-in-to-today",
+        "ms": 103.3,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "signed-in-refresh",
+        "ms": 105.7,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "today-to-dsa",
+        "ms": 94.2,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "problem-detail",
+        "ms": 64.1,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "problem-restored-refresh",
+        "ms": 112.4,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "theory-first",
+        "ms": 798.2,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "java-objective-first",
+        "ms": 795.9,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "film-first",
+        "ms": 794.2,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-first",
+        "ms": 836.5,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-preference",
+        "ms": 31.7,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "tutor-refresh",
+        "ms": 114.6,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "assessment-first",
+        "ms": 802.9,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "investigation-first",
+        "ms": 797.6,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "dsa-interview-first",
+        "ms": 805.4,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "career-mission-first",
+        "ms": 793,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "notes-first",
+        "ms": 33.1,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "analytics",
+        "ms": 46.8,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "command-search-first",
+        "ms": 811,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-theory",
+        "ms": 798.6,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-today",
+        "ms": 84.4,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 2,
+        "journey": "return-to-tutor",
+        "ms": 119.2,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "cold-sign-in-page",
+        "ms": 54.7,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "sign-in-to-today",
+        "ms": 116.2,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "signed-in-refresh",
+        "ms": 110,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "today-to-dsa",
+        "ms": 92.9,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "problem-detail",
+        "ms": 52.2,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "problem-restored-refresh",
+        "ms": 108.5,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "theory-first",
+        "ms": 800.2,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "java-objective-first",
+        "ms": 797.4,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "film-first",
+        "ms": 793.5,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-first",
+        "ms": 825.3,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-preference",
+        "ms": 34.3,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "tutor-refresh",
+        "ms": 110.1,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "assessment-first",
+        "ms": 806.6,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "investigation-first",
+        "ms": 796.3,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "dsa-interview-first",
+        "ms": 807.1,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "career-mission-first",
+        "ms": 797,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "notes-first",
+        "ms": 34.7,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "analytics",
+        "ms": 36.5,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "command-search-first",
+        "ms": 804.9,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-theory",
+        "ms": 800,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-today",
+        "ms": 43.9,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 3,
+        "journey": "return-to-tutor",
+        "ms": 125.6,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "cold-sign-in-page",
+        "ms": 53.7,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "sign-in-to-today",
+        "ms": 100.6,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "signed-in-refresh",
+        "ms": 104.6,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "today-to-dsa",
+        "ms": 97.3,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "problem-detail",
+        "ms": 61.9,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "problem-restored-refresh",
+        "ms": 107.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "theory-first",
+        "ms": 797.6,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "java-objective-first",
+        "ms": 796.8,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "film-first",
+        "ms": 799.8,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-first",
+        "ms": 825.7,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-preference",
+        "ms": 35.6,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "tutor-refresh",
+        "ms": 106.8,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "assessment-first",
+        "ms": 806.3,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "investigation-first",
+        "ms": 800.5,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "dsa-interview-first",
+        "ms": 808.6,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "career-mission-first",
+        "ms": 796.3,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "notes-first",
+        "ms": 35.1,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "analytics",
+        "ms": 46.7,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "command-search-first",
+        "ms": 808.6,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-theory",
+        "ms": 798.7,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-today",
+        "ms": 32.2,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 4,
+        "journey": "return-to-tutor",
+        "ms": 110.3,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "cold-sign-in-page",
+        "ms": 50.5,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "sign-in-to-today",
+        "ms": 101.9,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "signed-in-refresh",
+        "ms": 103.4,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "today-to-dsa",
+        "ms": 99.7,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "problem-detail",
+        "ms": 52.3,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "problem-restored-refresh",
+        "ms": 105.8,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "theory-first",
+        "ms": 801.4,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "java-objective-first",
+        "ms": 800.3,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "film-first",
+        "ms": 790.8,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-first",
+        "ms": 824.3,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-preference",
+        "ms": 34.2,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "tutor-refresh",
+        "ms": 107.2,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "assessment-first",
+        "ms": 802.1,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "investigation-first",
+        "ms": 797.7,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "dsa-interview-first",
+        "ms": 319.6,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "career-mission-first",
+        "ms": 791.2,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "notes-first",
+        "ms": 35.9,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "analytics",
+        "ms": 32.7,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "command-search-first",
+        "ms": 810.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-theory",
+        "ms": 797.9,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-today",
+        "ms": 83.3,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 5,
+        "journey": "return-to-tutor",
+        "ms": 101.4,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "cold-sign-in-page",
+        "ms": 53,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "sign-in-to-today",
+        "ms": 98.1,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "signed-in-refresh",
+        "ms": 107.2,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "today-to-dsa",
+        "ms": 94.5,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "problem-detail",
+        "ms": 64.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "problem-restored-refresh",
+        "ms": 109.4,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "theory-first",
+        "ms": 796.2,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "java-objective-first",
+        "ms": 798.4,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "film-first",
+        "ms": 791,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-first",
+        "ms": 833.6,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-preference",
+        "ms": 27.6,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "tutor-refresh",
+        "ms": 95.8,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "assessment-first",
+        "ms": 799.8,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "investigation-first",
+        "ms": 799.1,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "dsa-interview-first",
+        "ms": 807.2,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "career-mission-first",
+        "ms": 792.3,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "notes-first",
+        "ms": 34.6,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "analytics",
+        "ms": 37.8,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "command-search-first",
+        "ms": 805.8,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-theory",
+        "ms": 797.8,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-today",
+        "ms": 32.4,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "desktop",
+        "sample": 6,
+        "journey": "return-to-tutor",
+        "ms": 121.7,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "cold-sign-in-page",
+        "ms": 2475.5,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "sign-in-to-today",
+        "ms": 1821.8,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "signed-in-refresh",
+        "ms": 984.3,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "today-to-dsa",
+        "ms": 157.5,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "problem-detail",
+        "ms": 279.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "problem-restored-refresh",
+        "ms": 3474.2,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "theory-first",
+        "ms": 790,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "java-objective-first",
+        "ms": 4302.6,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "film-first",
+        "ms": 790,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "tutor-first",
+        "ms": 830.5,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "tutor-preference",
+        "ms": 167,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "tutor-refresh",
+        "ms": 1469.6,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "assessment-first",
+        "ms": 799.5,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "investigation-first",
+        "ms": 820.5,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "dsa-interview-first",
+        "ms": 807.9,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "career-mission-first",
+        "ms": 1286.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "notes-first",
+        "ms": 47.9,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "analytics",
+        "ms": 44.1,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "command-search-first",
+        "ms": 1581.3,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "return-to-theory",
+        "ms": 793.5,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "return-to-today",
+        "ms": 195.6,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 0,
+        "journey": "return-to-tutor",
+        "ms": 305.6,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "cold-sign-in-page",
+        "ms": 2475.8,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "sign-in-to-today",
+        "ms": 1811.9,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "signed-in-refresh",
+        "ms": 986.8,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "today-to-dsa",
+        "ms": 154.1,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "problem-detail",
+        "ms": 260.4,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "problem-restored-refresh",
+        "ms": 3484.2,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "theory-first",
+        "ms": 792.5,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "java-objective-first",
+        "ms": 4306.2,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "film-first",
+        "ms": 789.5,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "tutor-first",
+        "ms": 817.4,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "tutor-preference",
+        "ms": 167.5,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "tutor-refresh",
+        "ms": 1470.3,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "assessment-first",
+        "ms": 799.1,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "investigation-first",
+        "ms": 816,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "dsa-interview-first",
+        "ms": 810.4,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "career-mission-first",
+        "ms": 1288.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "notes-first",
+        "ms": 47.9,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "analytics",
+        "ms": 47.2,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "command-search-first",
+        "ms": 1580.8,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "return-to-theory",
+        "ms": 794.8,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "return-to-today",
+        "ms": 194.8,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 1,
+        "journey": "return-to-tutor",
+        "ms": 305.9,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "cold-sign-in-page",
+        "ms": 2471.8,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "sign-in-to-today",
+        "ms": 1807.1,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "signed-in-refresh",
+        "ms": 974.5,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "today-to-dsa",
+        "ms": 160.6,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "problem-detail",
+        "ms": 264.7,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "problem-restored-refresh",
+        "ms": 3481.7,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "theory-first",
+        "ms": 790.8,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "java-objective-first",
+        "ms": 4305.3,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "film-first",
+        "ms": 790.9,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "tutor-first",
+        "ms": 817.2,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "tutor-preference",
+        "ms": 165.9,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "tutor-refresh",
+        "ms": 1470.2,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "assessment-first",
+        "ms": 802.5,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "investigation-first",
+        "ms": 823.4,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "dsa-interview-first",
+        "ms": 808.8,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "career-mission-first",
+        "ms": 1288.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "notes-first",
+        "ms": 51.3,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "analytics",
+        "ms": 43.2,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "command-search-first",
+        "ms": 1575.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "return-to-theory",
+        "ms": 790.7,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "return-to-today",
+        "ms": 195.8,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 2,
+        "journey": "return-to-tutor",
+        "ms": 306.6,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "cold-sign-in-page",
+        "ms": 2473.4,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "sign-in-to-today",
+        "ms": 1811.2,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "signed-in-refresh",
+        "ms": 978.5,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "today-to-dsa",
+        "ms": 158.9,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "problem-detail",
+        "ms": 274,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "problem-restored-refresh",
+        "ms": 3485.9,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "theory-first",
+        "ms": 789.8,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "java-objective-first",
+        "ms": 4309.2,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "film-first",
+        "ms": 791.9,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "tutor-first",
+        "ms": 827.9,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "tutor-preference",
+        "ms": 172.2,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "tutor-refresh",
+        "ms": 1469.3,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "assessment-first",
+        "ms": 797.1,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "investigation-first",
+        "ms": 817.6,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "dsa-interview-first",
+        "ms": 809.8,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "career-mission-first",
+        "ms": 1290.7,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "notes-first",
+        "ms": 51.6,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "analytics",
+        "ms": 46.6,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "command-search-first",
+        "ms": 1575.4,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "return-to-theory",
+        "ms": 792.2,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "return-to-today",
+        "ms": 197.7,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 3,
+        "journey": "return-to-tutor",
+        "ms": 319.7,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "cold-sign-in-page",
+        "ms": 2473,
+        "requests": 6,
+        "transfer": 348984,
+        "apiTransfer": 374,
+        "jsTransfer": 211823,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "sign-in-to-today",
+        "ms": 1812.2,
+        "requests": 9,
+        "transfer": 669946,
+        "apiTransfer": 427735,
+        "jsTransfer": 234327,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "signed-in-refresh",
+        "ms": 976.6,
+        "requests": 14,
+        "transfer": 429892,
+        "apiTransfer": 427792,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "today-to-dsa",
+        "ms": 161.4,
+        "requests": 3,
+        "transfer": 935,
+        "apiTransfer": 635,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "problem-detail",
+        "ms": 277.3,
+        "requests": 2,
+        "transfer": 2347,
+        "apiTransfer": 2047,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "problem-restored-refresh",
+        "ms": 3481.9,
+        "requests": 16,
+        "transfer": 431566,
+        "apiTransfer": 429466,
+        "jsTransfer": 600,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "theory-first",
+        "ms": 791,
+        "requests": 6,
+        "transfer": 63441,
+        "apiTransfer": 505,
+        "jsTransfer": 55855,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "java-objective-first",
+        "ms": 4307.2,
+        "requests": 16,
+        "transfer": 757207,
+        "apiTransfer": 505,
+        "jsTransfer": 746430,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "film-first",
+        "ms": 789.5,
+        "requests": 4,
+        "transfer": 12988,
+        "apiTransfer": 505,
+        "jsTransfer": 12183,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "tutor-first",
+        "ms": 821.2,
+        "requests": 5,
+        "transfer": 34351,
+        "apiTransfer": 8831,
+        "jsTransfer": 21743,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "tutor-preference",
+        "ms": 174.7,
+        "requests": 1,
+        "transfer": 12312,
+        "apiTransfer": 12312,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "tutor-refresh",
+        "ms": 1469.3,
+        "requests": 18,
+        "transfer": 438915,
+        "apiTransfer": 435615,
+        "jsTransfer": 1500,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "assessment-first",
+        "ms": 799,
+        "requests": 6,
+        "transfer": 73873,
+        "apiTransfer": 43825,
+        "jsTransfer": 25056,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "investigation-first",
+        "ms": 816.8,
+        "requests": 5,
+        "transfer": 82527,
+        "apiTransfer": 11957,
+        "jsTransfer": 62347,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "dsa-interview-first",
+        "ms": 806.2,
+        "requests": 3,
+        "transfer": 19072,
+        "apiTransfer": 314,
+        "jsTransfer": 18458,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "career-mission-first",
+        "ms": 1288.2,
+        "requests": 10,
+        "transfer": 180268,
+        "apiTransfer": 43825,
+        "jsTransfer": 132374,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "notes-first",
+        "ms": 51.7,
+        "requests": 1,
+        "transfer": 300,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "analytics",
+        "ms": 49.2,
+        "requests": 0,
+        "transfer": 0,
+        "apiTransfer": 0,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "command-search-first",
+        "ms": 1576.3,
+        "requests": 3,
+        "transfer": 193026,
+        "apiTransfer": 159888,
+        "jsTransfer": 33138,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "return-to-theory",
+        "ms": 793.4,
+        "requests": 17,
+        "transfer": 5305,
+        "apiTransfer": 505,
+        "jsTransfer": 3300,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "return-to-today",
+        "ms": 196.7,
+        "requests": 2,
+        "transfer": 1308,
+        "apiTransfer": 1008,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      },
+      {
+        "profile": "slow-phone",
+        "sample": 4,
+        "journey": "return-to-tutor",
+        "ms": 332.3,
+        "requests": 2,
+        "transfer": 9131,
+        "apiTransfer": 8831,
+        "jsTransfer": 0,
+        "longTasks": 0,
+        "blockingMs": 0
+      }
+    ]
+  },
+  "buildChunks": {
+    "before": {
+      "index": {
+        "kilobytes": 212.82,
+        "gzipKilobytes": 68.14
+      },
+      "Workspace": {
+        "kilobytes": 226.35,
+        "gzipKilobytes": 69.48
+      }
+    },
+    "after": {
+      "index": {
+        "kilobytes": 211.52,
+        "gzipKilobytes": 67.84
+      },
+      "Workspace": {
+        "kilobytes": 234.03,
+        "gzipKilobytes": 71.77
+      }
+    }
+  },
+  "desktopSummary": {
+    "before": {
+      "cold-sign-in-page": {
+        "ms": {
+          "n": 7,
+          "median": 58,
+          "p95": 63.5
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 350276,
+          "p95": 350276
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 374,
+          "p95": 374
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 213115,
+          "p95": 213115
+        }
+      },
+      "sign-in-to-today": {
+        "ms": {
+          "n": 7,
+          "median": 101.3,
+          "p95": 115
+        },
+        "requests": {
+          "n": 7,
+          "median": 9,
+          "p95": 9
+        },
+        "transfer": {
+          "n": 7,
+          "median": 662222,
+          "p95": 662222
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 427735,
+          "p95": 427735
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 226648,
+          "p95": 226648
+        }
+      },
+      "signed-in-refresh": {
+        "ms": {
+          "n": 7,
+          "median": 108.8,
+          "p95": 112.3
+        },
+        "requests": {
+          "n": 7,
+          "median": 14,
+          "p95": 14
+        },
+        "transfer": {
+          "n": 7,
+          "median": 429892,
+          "p95": 429892
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 427792,
+          "p95": 427792
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "today-to-dsa": {
+        "ms": {
+          "n": 7,
+          "median": 91.3,
+          "p95": 96.8
+        },
+        "requests": {
+          "n": 7,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 7,
+          "median": 935,
+          "p95": 935
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 635,
+          "p95": 635
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-detail": {
+        "ms": {
+          "n": 7,
+          "median": 49.4,
+          "p95": 61.9
+        },
+        "requests": {
+          "n": 7,
+          "median": 2,
+          "p95": 2
+        },
+        "transfer": {
+          "n": 7,
+          "median": 2347,
+          "p95": 2347
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 2047,
+          "p95": 2047
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-restored-refresh": {
+        "ms": {
+          "n": 7,
+          "median": 108.6,
+          "p95": 113.8
+        },
+        "requests": {
+          "n": 7,
+          "median": 16,
+          "p95": 16
+        },
+        "transfer": {
+          "n": 7,
+          "median": 431566,
+          "p95": 431566
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 429466,
+          "p95": 429466
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "tutor-first": {
+        "ms": {
+          "n": 7,
+          "median": 828.3,
+          "p95": 841.1
+        },
+        "requests": {
+          "n": 7,
+          "median": 5,
+          "p95": 5
+        },
+        "transfer": {
+          "n": 7,
+          "median": 34351,
+          "p95": 34351
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 8831,
+          "p95": 8831
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 21743,
+          "p95": 21743
+        }
+      },
+      "theory-first": {
+        "ms": {
+          "n": 7,
+          "median": 798.2,
+          "p95": 802.1
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 63441,
+          "p95": 63441
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 505,
+          "p95": 505
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 55855,
+          "p95": 55855
+        }
+      },
+      "assessment-first": {
+        "ms": {
+          "n": 7,
+          "median": 804.8,
+          "p95": 807.7
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 73873,
+          "p95": 73873
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 43825,
+          "p95": 43825
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 25056,
+          "p95": 25056
+        }
+      },
+      "command-search-first": {
+        "ms": {
+          "n": 7,
+          "median": 807.1,
+          "p95": 814.4
+        },
+        "requests": {
+          "n": 7,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 7,
+          "median": 193026,
+          "p95": 193026
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 159888,
+          "p95": 159888
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 33138,
+          "p95": 33138
+        }
+      }
+    },
+    "after": {
+      "cold-sign-in-page": {
+        "ms": {
+          "n": 7,
+          "median": 54.2,
+          "p95": 62.5
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 348984,
+          "p95": 348984
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 374,
+          "p95": 374
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 211823,
+          "p95": 211823
+        }
+      },
+      "sign-in-to-today": {
+        "ms": {
+          "n": 7,
+          "median": 101.9,
+          "p95": 116.2
+        },
+        "requests": {
+          "n": 7,
+          "median": 9,
+          "p95": 9
+        },
+        "transfer": {
+          "n": 7,
+          "median": 669946,
+          "p95": 669946
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 427735,
+          "p95": 427735
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 234327,
+          "p95": 234327
+        }
+      },
+      "signed-in-refresh": {
+        "ms": {
+          "n": 7,
+          "median": 105.9,
+          "p95": 111.6
+        },
+        "requests": {
+          "n": 7,
+          "median": 14,
+          "p95": 14
+        },
+        "transfer": {
+          "n": 7,
+          "median": 429892,
+          "p95": 429892
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 427792,
+          "p95": 427792
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "today-to-dsa": {
+        "ms": {
+          "n": 7,
+          "median": 94.5,
+          "p95": 107.6
+        },
+        "requests": {
+          "n": 7,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 7,
+          "median": 935,
+          "p95": 935
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 635,
+          "p95": 635
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-detail": {
+        "ms": {
+          "n": 7,
+          "median": 60.4,
+          "p95": 64.4
+        },
+        "requests": {
+          "n": 7,
+          "median": 2,
+          "p95": 2
+        },
+        "transfer": {
+          "n": 7,
+          "median": 2347,
+          "p95": 2347
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 2047,
+          "p95": 2047
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-restored-refresh": {
+        "ms": {
+          "n": 7,
+          "median": 108.5,
+          "p95": 112.4
+        },
+        "requests": {
+          "n": 7,
+          "median": 16,
+          "p95": 16
+        },
+        "transfer": {
+          "n": 7,
+          "median": 431566,
+          "p95": 431566
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 429466,
+          "p95": 429466
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "tutor-first": {
+        "ms": {
+          "n": 7,
+          "median": 833.6,
+          "p95": 836.5
+        },
+        "requests": {
+          "n": 7,
+          "median": 5,
+          "p95": 5
+        },
+        "transfer": {
+          "n": 7,
+          "median": 34351,
+          "p95": 34351
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 8831,
+          "p95": 8831
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 21743,
+          "p95": 21743
+        }
+      },
+      "theory-first": {
+        "ms": {
+          "n": 7,
+          "median": 798.2,
+          "p95": 801.4
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 63441,
+          "p95": 63441
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 505,
+          "p95": 505
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 55855,
+          "p95": 55855
+        }
+      },
+      "assessment-first": {
+        "ms": {
+          "n": 7,
+          "median": 802.5,
+          "p95": 806.6
+        },
+        "requests": {
+          "n": 7,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 7,
+          "median": 73873,
+          "p95": 73873
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 43825,
+          "p95": 43825
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 25056,
+          "p95": 25056
+        }
+      },
+      "command-search-first": {
+        "ms": {
+          "n": 7,
+          "median": 809.1,
+          "p95": 811
+        },
+        "requests": {
+          "n": 7,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 7,
+          "median": 193026,
+          "p95": 193026
+        },
+        "apiTransfer": {
+          "n": 7,
+          "median": 159888,
+          "p95": 159888
+        },
+        "jsTransfer": {
+          "n": 7,
+          "median": 33138,
+          "p95": 33138
+        }
+      }
+    }
+  },
+  "slowPhoneSummary": {
+    "baselineBatch48ARepeat": {
+      "cold-sign-in-page": {
+        "ms": {
+          "n": 5,
+          "median": 2478.3,
+          "p95": 2487.6
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 350276,
+          "p95": 350276
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 374,
+          "p95": 374
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 213115,
+          "p95": 213115
+        }
+      },
+      "sign-in-to-today": {
+        "ms": {
+          "n": 5,
+          "median": 1810.5,
+          "p95": 1813.4
+        },
+        "requests": {
+          "n": 5,
+          "median": 9,
+          "p95": 9
+        },
+        "transfer": {
+          "n": 5,
+          "median": 662222,
+          "p95": 662222
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 427735,
+          "p95": 427735
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 226648,
+          "p95": 226648
+        }
+      },
+      "signed-in-refresh": {
+        "ms": {
+          "n": 5,
+          "median": 982.6,
+          "p95": 984.8
+        },
+        "requests": {
+          "n": 5,
+          "median": 14,
+          "p95": 14
+        },
+        "transfer": {
+          "n": 5,
+          "median": 429892,
+          "p95": 429892
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 427792,
+          "p95": 427792
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "today-to-dsa": {
+        "ms": {
+          "n": 5,
+          "median": 167.7,
+          "p95": 173.2
+        },
+        "requests": {
+          "n": 5,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 5,
+          "median": 935,
+          "p95": 935
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 635,
+          "p95": 635
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-detail": {
+        "ms": {
+          "n": 5,
+          "median": 275.3,
+          "p95": 291
+        },
+        "requests": {
+          "n": 5,
+          "median": 2,
+          "p95": 2
+        },
+        "transfer": {
+          "n": 5,
+          "median": 2347,
+          "p95": 2347
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 2047,
+          "p95": 2047
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-restored-refresh": {
+        "ms": {
+          "n": 5,
+          "median": 3477.9,
+          "p95": 3484.8
+        },
+        "requests": {
+          "n": 5,
+          "median": 16,
+          "p95": 16
+        },
+        "transfer": {
+          "n": 5,
+          "median": 431566,
+          "p95": 431566
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 429466,
+          "p95": 429466
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "tutor-first": {
+        "ms": {
+          "n": 5,
+          "median": 820.9,
+          "p95": 834.4
+        },
+        "requests": {
+          "n": 5,
+          "median": 5,
+          "p95": 5
+        },
+        "transfer": {
+          "n": 5,
+          "median": 34351,
+          "p95": 34351
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 8831,
+          "p95": 8831
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 21743,
+          "p95": 21743
+        }
+      },
+      "theory-first": {
+        "ms": {
+          "n": 5,
+          "median": 791.7,
+          "p95": 793.6
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 63441,
+          "p95": 63441
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 505,
+          "p95": 505
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 55855,
+          "p95": 55855
+        }
+      },
+      "assessment-first": {
+        "ms": {
+          "n": 5,
+          "median": 801,
+          "p95": 802.2
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 73873,
+          "p95": 73873
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 43825,
+          "p95": 43825
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 25056,
+          "p95": 25056
+        }
+      },
+      "command-search-first": {
+        "ms": {
+          "n": 5,
+          "median": 1580.3,
+          "p95": 1581.2
+        },
+        "requests": {
+          "n": 5,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 5,
+          "median": 193026,
+          "p95": 193026
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 159888,
+          "p95": 159888
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 33138,
+          "p95": 33138
+        }
+      }
+    },
+    "candidate": {
+      "cold-sign-in-page": {
+        "ms": {
+          "n": 5,
+          "median": 2473.4,
+          "p95": 2475.8
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 348984,
+          "p95": 348984
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 374,
+          "p95": 374
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 211823,
+          "p95": 211823
+        }
+      },
+      "sign-in-to-today": {
+        "ms": {
+          "n": 5,
+          "median": 1811.9,
+          "p95": 1821.8
+        },
+        "requests": {
+          "n": 5,
+          "median": 9,
+          "p95": 9
+        },
+        "transfer": {
+          "n": 5,
+          "median": 669946,
+          "p95": 669946
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 427735,
+          "p95": 427735
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 234327,
+          "p95": 234327
+        }
+      },
+      "signed-in-refresh": {
+        "ms": {
+          "n": 5,
+          "median": 978.5,
+          "p95": 986.8
+        },
+        "requests": {
+          "n": 5,
+          "median": 14,
+          "p95": 14
+        },
+        "transfer": {
+          "n": 5,
+          "median": 429892,
+          "p95": 429892
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 427792,
+          "p95": 427792
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "today-to-dsa": {
+        "ms": {
+          "n": 5,
+          "median": 158.9,
+          "p95": 161.4
+        },
+        "requests": {
+          "n": 5,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 5,
+          "median": 935,
+          "p95": 935
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 635,
+          "p95": 635
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-detail": {
+        "ms": {
+          "n": 5,
+          "median": 274,
+          "p95": 279.4
+        },
+        "requests": {
+          "n": 5,
+          "median": 2,
+          "p95": 2
+        },
+        "transfer": {
+          "n": 5,
+          "median": 2347,
+          "p95": 2347
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 2047,
+          "p95": 2047
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "problem-restored-refresh": {
+        "ms": {
+          "n": 5,
+          "median": 3481.9,
+          "p95": 3485.9
+        },
+        "requests": {
+          "n": 5,
+          "median": 16,
+          "p95": 16
+        },
+        "transfer": {
+          "n": 5,
+          "median": 431566,
+          "p95": 431566
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 429466,
+          "p95": 429466
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 600,
+          "p95": 600
+        }
+      },
+      "tutor-first": {
+        "ms": {
+          "n": 5,
+          "median": 821.2,
+          "p95": 830.5
+        },
+        "requests": {
+          "n": 5,
+          "median": 5,
+          "p95": 5
+        },
+        "transfer": {
+          "n": 5,
+          "median": 34351,
+          "p95": 34351
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 8831,
+          "p95": 8831
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 21743,
+          "p95": 21743
+        }
+      },
+      "theory-first": {
+        "ms": {
+          "n": 5,
+          "median": 790.8,
+          "p95": 792.5
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 63441,
+          "p95": 63441
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 505,
+          "p95": 505
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 55855,
+          "p95": 55855
+        }
+      },
+      "assessment-first": {
+        "ms": {
+          "n": 5,
+          "median": 799.1,
+          "p95": 802.5
+        },
+        "requests": {
+          "n": 5,
+          "median": 6,
+          "p95": 6
+        },
+        "transfer": {
+          "n": 5,
+          "median": 73873,
+          "p95": 73873
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 43825,
+          "p95": 43825
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 25056,
+          "p95": 25056
+        }
+      },
+      "command-search-first": {
+        "ms": {
+          "n": 5,
+          "median": 1576.3,
+          "p95": 1581.3
+        },
+        "requests": {
+          "n": 5,
+          "median": 3,
+          "p95": 3
+        },
+        "transfer": {
+          "n": 5,
+          "median": 193026,
+          "p95": 193026
+        },
+        "apiTransfer": {
+          "n": 5,
+          "median": 159888,
+          "p95": 159888
+        },
+        "jsTransfer": {
+          "n": 5,
+          "median": 33138,
+          "p95": 33138
+        }
+      }
+    }
+  },
+  "historicalSlowPhoneFailure": {
+    "profile": "slow-phone",
+    "sample": 2,
+    "journey": "problem-restored-refresh",
+    "result": "Timeout after 18000 ms with Failed to fetch / Retry visible; failed request identity unavailable in this run"
+  }
+}

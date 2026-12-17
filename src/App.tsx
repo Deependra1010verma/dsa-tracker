@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { AuthView } from "./components/AuthView";
-import { api, ApiError, clearAuthToken } from "./utils/storageUtils";
+import { api, ApiError, clearAuthToken, endReadSession } from "./utils/storageUtils";
 
 import { setDraftScope } from "./utils/drafts";
 
@@ -34,6 +34,7 @@ export default function App() {
           );
       });
     const expired = () => {
+      endReadSession();
       setSession((prev) => prev && { ...prev, authenticated: false });
       setError("Your session expired. Sign in again to continue.");
     };
@@ -63,9 +64,10 @@ export default function App() {
         method: "POST",
         body: session.demo ? undefined : JSON.stringify(form),
       });
+      endReadSession();
       setDraftScope(login.draftScope,session.demo);
       setForm({ username: "", password: "" });
-      setSession({ ...session, authenticated: true });
+      setSession({ ...session, authenticated: true, draftScope: login.draftScope });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
     } finally {
@@ -76,6 +78,7 @@ export default function App() {
     try {
       await api("/api/auth/logout", { method: "POST" });
       setError("");
+      endReadSession();
       setSession((prev) => prev && { ...prev, authenticated: false });
     } catch {
       setError("Sign-out failed. Try signing out again.");
@@ -98,7 +101,7 @@ export default function App() {
             {error}
           </div>
         )}
-        <Workspace onLogout={logout} temporary={session.temporary} demo={session.demo} />
+        <Workspace onLogout={logout} temporary={session.temporary} demo={session.demo} draftScope={session.demo ? "" : session.draftScope ?? ""} />
       </Suspense>
     );
   return (

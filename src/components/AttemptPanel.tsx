@@ -17,10 +17,10 @@ const evidenceFields = [
 ] as const;
 const duration = (ms: number) => Math.floor(ms / 60000) + "m " + Math.floor((ms % 60000) / 1000) + "s";
 
-export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
+export function AttemptPanel({ problem, onAttemptRecorded, evidenceAttemptId }: {
   problem: Problem;
   evidenceAttemptId?: string;
-  onStudyEvidence: (problemId: string, evidence: StudyEvidence) => void;
+  onAttemptRecorded: (problemId: string, evidence?: StudyEvidence) => Promise<void>;
 }) {
   const key = draftSlot("attempt:" + problem._id);
   const pilot = !!problem.evidencePilot;
@@ -83,7 +83,7 @@ export function AttemptPanel({ problem, onStudyEvidence, evidenceAttemptId }: {
       const result = await api<{ attempt: Attempt; studyEvidence?: StudyEvidence }>("/api/problems/" + problem._id + "/attempts", {
         method: "POST", body: JSON.stringify(attempt.report ? { version: 1, attempt } : attempt),
       });
-      if (result.studyEvidence) onStudyEvidence(problem._id, result.studyEvidence);
+      await onAttemptRecorded(problem._id, result.studyEvidence);
       updateAttempt(result.attempt);
       edit();
       setConfirmed(true);

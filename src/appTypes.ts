@@ -223,18 +223,3 @@ export type PersistedViewState = {
 };
 
 export type WorkspaceSaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "offline" | "conflict";
-
-export type SavedProblemProgress = {
-  status?: Status;
-  isPinned?: boolean;
-  solvedAt?: string | null;
-  revisitAt?: string | null;
-  lastRevisionAt?: string | null;
-  nextRevisionAt?: string | null;
-  revisionCompletedAt?: string | null;
-  revisionCount?: number;
-  revisionStage?: number;
-  updatedAt: number;
-};
-
-export type LocalProgressMap = Record<string, SavedProblemProgress>;

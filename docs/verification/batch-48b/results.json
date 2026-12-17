@@ -1,0 +1,120 @@
+{
+  "format": "careeros-batch48b-results-v1",
+  "checkpoint": "d237c7cf417e841f310493c98677eef3cdf2416e",
+  "protocol": 29,
+  "permanentRequirementIdsRetained": 59,
+  "nonDocumentSourcePaths": 578,
+  "sourceDigest": "cd765982903c7a393923ffb638135c06c7b47e773ebedb2ee0a8598d59d4ad61",
+  "fixture": "Unique databases on a verified single-member 127.0.0.1 replica, plus existing isolated memory fixtures",
+  "before": {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "newerConfirmedStatus": "solved",
+    "historicalDeviceStatus": "revisit",
+    "hadPrecondition": false,
+    "deviceWriteStatus": 200,
+    "finalStoredStatus": "revisit",
+    "visibleTheoryOneSimulatedTick": [
+      "/api/study-preferences",
+      "/api/topics",
+      "/api/problems",
+      "/api/activity"
+    ],
+    "deniedLocalStorage": {
+      "errorBoundary": true,
+      "authStatusRequests": 0
+    }
+  },
+  "after": {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "automaticProgressWrites": 0,
+    "historicalClockCases": [
+      "ahead ten minutes",
+      "behind ten minutes",
+      "equal",
+      "malformed",
+      "missing"
+    ],
+    "savedStatusAfterHydration": "solved",
+    "retiredWireStatus": 428,
+    "explicitConflict": 409,
+    "exactRetryAfterConflict": 409,
+    "explicitRecoveryStatus": "revisit",
+    "absentOccurrence": 404,
+    "partialFailureRetained": true,
+    "simultaneousTabsSerialized": true,
+    "lostResponseConvergedWithoutVersionChange": true,
+    "lateComparisonDiscarded": true,
+    "rawCopyByteIdentical": true,
+    "archiveDownloadVerified": true,
+    "axeMobileRecoveryViolations": 0,
+    "wrongScopeHidden": true,
+    "signOutRecoveryRetained": true,
+    "deniedStorage": {
+      "authStatusRequests": 1,
+      "signedInSettings": true,
+      "errorBoundary": false
+    }
+  },
+  "regressions": {
+    "baseline": {
+      "tests": 793,
+      "pass": 793,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "candidate": {
+      "tests": 797,
+      "pass": 797,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "missingBaselineNames": [],
+    "newNames": [
+      "retired hydration writes cannot bypass the revision check",
+      "device recovery compares exact occurrences and validates scope, revision and supported fields",
+      "competing device recovery commands have one durable winner and exact retry converges",
+      "device recovery imports sparse progress once and preserves unrelated record data"
+    ]
+  },
+  "browserExitCodes": {
+    "workflows": 0,
+    "context-navigation-browser": 0,
+    "tutor-browser": 0,
+    "planner-recovery-browser": 0,
+    "legacy-launcher": 0
+  },
+  "browserInitialNavigationFailure": {
+    "profile": "mobile",
+    "journey": "#career/projects",
+    "selector": ".ps",
+    "timeoutMs": 12000,
+    "finalRerunExitCode": 0
+  },
+  "content": {
+    "objectiveRoutes": 239,
+    "dsaOccurrences": 938,
+    "mixedPacks": 23,
+    "dsaChallengePacks": 10
+  },
+  "gates": {
+    "lint": 0,
+    "typecheck": 0,
+    "apiCompile": 0,
+    "webBuild": 0,
+    "theoryBuild": 0,
+    "contentCheck": 0,
+    "protectedArtifactScan": 0,
+    "positiveControlPrivateImportRejected": true
+  },
+  "remaining": [
+    "Batch 48A intermittent slow-network restoration failure has no confirmed root cause",
+    "Owner acceptance and physical devices pending",
+    "Hosted preview, CI, security and recovery checks pending authorization"
+  ]
+}

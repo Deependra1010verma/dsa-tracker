@@ -1,0 +1,350 @@
+{
+  "chrome": "159.0.8154.107",
+  "clock": "real",
+  "cycles": [
+    {
+      "cycle": 1,
+      "ms": 3349,
+      "apiRequests": 12
+    },
+    {
+      "cycle": 2,
+      "ms": 1017,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 3,
+      "ms": 246,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 4,
+      "ms": 268,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 5,
+      "ms": 323,
+      "apiRequests": 8
+    },
+    {
+      "cycle": 6,
+      "ms": 256,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 7,
+      "ms": 198,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 8,
+      "ms": 239,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 9,
+      "ms": 256,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 10,
+      "ms": 1751,
+      "apiRequests": 19
+    },
+    {
+      "cycle": 11,
+      "ms": 219,
+      "apiRequests": 9
+    },
+    {
+      "cycle": 12,
+      "ms": 249,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 13,
+      "ms": 223,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 14,
+      "ms": 267,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 15,
+      "ms": 31438,
+      "apiRequests": 11
+    },
+    {
+      "cycle": 16,
+      "ms": 243,
+      "apiRequests": 12
+    },
+    {
+      "cycle": 17,
+      "ms": 201,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 18,
+      "ms": 242,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 19,
+      "ms": 228,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 20,
+      "ms": 344,
+      "apiRequests": 8
+    },
+    {
+      "cycle": 21,
+      "ms": 233,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 22,
+      "ms": 197,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 23,
+      "ms": 225,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 24,
+      "ms": 264,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 25,
+      "ms": 316,
+      "apiRequests": 8
+    },
+    {
+      "cycle": 26,
+      "ms": 245,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 27,
+      "ms": 260,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 28,
+      "ms": 243,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 29,
+      "ms": 250,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 30,
+      "ms": 1824,
+      "apiRequests": 19
+    },
+    {
+      "cycle": 31,
+      "ms": 244,
+      "apiRequests": 9
+    },
+    {
+      "cycle": 32,
+      "ms": 227,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 33,
+      "ms": 222,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 34,
+      "ms": 251,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 35,
+      "ms": 336,
+      "apiRequests": 8
+    },
+    {
+      "cycle": 36,
+      "ms": 267,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 37,
+      "ms": 222,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 38,
+      "ms": 234,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 39,
+      "ms": 249,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 40,
+      "ms": 347,
+      "apiRequests": 8
+    },
+    {
+      "cycle": 41,
+      "ms": 214,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 42,
+      "ms": 256,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 43,
+      "ms": 209,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 44,
+      "ms": 243,
+      "apiRequests": 7
+    },
+    {
+      "cycle": 45,
+      "ms": 371,
+      "apiRequests": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "cycle": 0,
+      "heapBytes": 3323040,
+      "nodes": 363,
+      "listeners": 206,
+      "scriptMs": 27,
+      "layoutMs": 17,
+      "taskMs": 98,
+      "pendingApi": 0,
+      "apiRequests": 5
+    },
+    {
+      "cycle": 5,
+      "heapBytes": 8445116,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 285,
+      "layoutMs": 79,
+      "taskMs": 830,
+      "pendingApi": 0,
+      "apiRequests": 46
+    },
+    {
+      "cycle": 10,
+      "heapBytes": 11478644,
+      "nodes": 394,
+      "listeners": 233,
+      "scriptMs": 491,
+      "layoutMs": 129,
+      "taskMs": 1474,
+      "pendingApi": 0,
+      "apiRequests": 93
+    },
+    {
+      "cycle": 15,
+      "heapBytes": 12925732,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 669,
+      "layoutMs": 177,
+      "taskMs": 2051,
+      "pendingApi": 0,
+      "apiRequests": 134
+    },
+    {
+      "cycle": 20,
+      "heapBytes": 14540624,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 876,
+      "layoutMs": 227,
+      "taskMs": 2669,
+      "pendingApi": 0,
+      "apiRequests": 175
+    },
+    {
+      "cycle": 25,
+      "heapBytes": 15696448,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 1080,
+      "layoutMs": 272,
+      "taskMs": 3279,
+      "pendingApi": 0,
+      "apiRequests": 211
+    },
+    {
+      "cycle": 30,
+      "heapBytes": 17968384,
+      "nodes": 394,
+      "listeners": 233,
+      "scriptMs": 1314,
+      "layoutMs": 323,
+      "taskMs": 4004,
+      "pendingApi": 0,
+      "apiRequests": 258
+    },
+    {
+      "cycle": 35,
+      "heapBytes": 19135708,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 1508,
+      "layoutMs": 368,
+      "taskMs": 4608,
+      "pendingApi": 0,
+      "apiRequests": 296
+    },
+    {
+      "cycle": 40,
+      "heapBytes": 20238572,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 1714,
+      "layoutMs": 414,
+      "taskMs": 5229,
+      "pendingApi": 0,
+      "apiRequests": 332
+    },
+    {
+      "cycle": 45,
+      "heapBytes": 21851684,
+      "nodes": 596,
+      "listeners": 255,
+      "scriptMs": 1905,
+      "layoutMs": 459,
+      "taskMs": 5821,
+      "pendingApi": 0,
+      "apiRequests": 368
+    }
+  ],
+  "faultProbes": {
+    "offlineNoteRecovered10": true,
+    "hiddenRequests15": [],
+    "offlineNoteRecovered30": true
+  },
+  "pageErrors": [],
+  "finalPendingApi": 0
+}

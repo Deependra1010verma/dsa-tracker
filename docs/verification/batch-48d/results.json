@@ -1,0 +1,169 @@
+{
+  "workflows": [
+    0
+  ],
+  "problems-browser": [
+    1
+  ],
+  "workspace-loading-browser": [
+    0,
+    0
+  ],
+  "context-navigation-browser": [
+    0
+  ],
+  "tutor-browser": [
+    0
+  ],
+  "planner-recovery-browser": [
+    0
+  ],
+  "product-browser": [
+    0
+  ],
+  "dsa-evidence-browser": [
+    0
+  ],
+  "legacy-launcher": [
+    0
+  ],
+  "defense-browser": [
+    0
+  ],
+  "recovery-browser": [
+    0
+  ],
+  "parity": [
+    0
+  ],
+  "problems-browser-rerun": [
+    0
+  ],
+  "tests": [
+    0,
+    0
+  ],
+  "indexed-api": [
+    0
+  ],
+  "workspace-loading-browser-rows": [
+    0
+  ],
+  "parity-indexed": [
+    0
+  ],
+  "parity-final": [
+    0
+  ],
+  "final-api": [
+    0
+  ],
+  "parity-ordered-evidence": [
+    0
+  ],
+  "release-api": [
+    0
+  ],
+  "parity-release": [
+    0
+  ],
+  "ordered-tests": [
+    0
+  ],
+  "release-tests": [
+    0
+  ],
+  "release-workspace-loading-browser": [
+    0
+  ],
+  "release-workflows": [
+    0
+  ],
+  "release-tutor-browser": [
+    0
+  ],
+  "session-isolation": [
+    0
+  ],
+  "lint": 0,
+  "typecheck": 0,
+  "build": 0,
+  "theory:build": 0,
+  "content:check": 0,
+  "private-artifact-positive-control": 0,
+  "regressions": {
+    "tests": 805,
+    "pass": 805,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "baselineNames": 802,
+  "missingBaselineNames": [],
+  "newNames": [
+    "compact DSA lists preserve every occurrence and the legacy brief contract",
+    "compact activity windows and cursor pages preserve evidence with 12,000 events",
+    "activity streaks span civil-day changes and ignore unrelated older days"
+  ],
+  "recovery": {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "automaticProgressWrites": 0,
+    "historicalClockCases": [
+      "ahead ten minutes",
+      "behind ten minutes",
+      "equal",
+      "malformed",
+      "missing"
+    ],
+    "savedStatusAfterHydration": "solved",
+    "retiredWireStatus": 428,
+    "explicitConflict": 409,
+    "exactRetryAfterConflict": 409,
+    "explicitRecoveryStatus": "revisit",
+    "absentOccurrence": 404,
+    "partialFailureRetained": true,
+    "simultaneousTabsSerialized": true,
+    "lostResponseConvergedWithoutVersionChange": true,
+    "lateComparisonDiscarded": true,
+    "rawCopyByteIdentical": true,
+    "archiveDownloadVerified": true,
+    "axeMobileRecoveryViolations": 0,
+    "wrongScopeHidden": true,
+    "signOutRecoveryRetained": true,
+    "deniedStorage": {
+      "authStatusRequests": 1,
+      "signedInSettings": true,
+      "errorBoundary": false
+    }
+  },
+  "preservation": {
+    "premiumObjectives": 239,
+    "dsaOccurrences": 938,
+    "matrixIds": 59,
+    "matrixSameIDsAndOrder": true
+  },
+  "browserHarnessFailures": {
+    "workflows-first-fixture-command": "The test preloader interfered with the fixture boot. The ordinary entry point and updated list gate passed.",
+    "problems-first-fixture-command": "The inherited preloader cleared the child\u2019s synthetic credentials.",
+    "problems-second-attempt": "Unscoped Practice button collided with the workspace rail. Scoped test passed all three widths and offline restart.",
+    "new-measurement-script": "The first generated script had a newline escaping error. The next draft changed topic before verifying the refreshed problem route. The corrected control probe matches the retained detail path."
+  },
+  "queryTrialRerun": "The first latest-activity trial tried to recreate the existing history index under a different name. The corrected trial reused the verified existing index.",
+  "measuredBrowserFailures": {
+    "baseline": [],
+    "candidate": [],
+    "rows-before": [],
+    "rows-after": [],
+    "controls-before": [],
+    "controls-after": [],
+    "api-before": [],
+    "api-after": []
+  },
+  "git": {
+    "branch": "master",
+    "head": "d237c7cf417e841f310493c98677eef3cdf2416e",
+    "staged": []
+  },
+  "disposableReplicaCleanShutdown": true
+}

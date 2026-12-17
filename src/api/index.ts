@@ -1,3 +1,6 @@
+import { latestDayRun, packActivityPage, streakFromDays, studyActivityWindowMs, type ActivityPage } from "./activityView.js";
+import { privateJson } from "./privateJson.js";
+import { packProblemList } from "./problemList.js";
 import {engineeringRoutes} from "./engineering/routes.js";
 import {mapView} from "./knowledge/map.js";
 import {mixedRoutes} from "./dsaChallenge/mixedRoutes.js";
@@ -5,7 +8,7 @@ import {patternNames} from "./dsaChallenge/insights.js";
 import {bank as careerQuestions,replay as replayCareer} from "./career/domain.js";
 import {careerRoutes} from "./career/routes.js";
 import {Career,memoryCareer} from "./career/model.js";
-import type {Journal} from "./career/contract.js";
+import type { Journal, State as CareerState } from "./career/contract.js";
 import { preferenceValues, sameStudyPreferences, studyPreferencesId, validPreferenceVersion, validStudyPreferences,
   type StoredStudyPreferences } from "./studyPreferences.js";
 import { sameAttempt, sameMistakeEdit, validNewAttempt, validMistakeInput, type Attempt, type MistakeEdit } from "./attempt.js";
@@ -32,6 +35,8 @@ import { config } from "./config.js";
 import { pathToFileURL } from "node:url";
 import express, { type RequestHandler } from "express";
 import path from "path";
+import { hasLegacySnapshotFields, parseRecoveryCommand, progressFields, recoveryView, sameRecoveryBase,
+  recoveryScopeHeader, validProgressVersion } from "./legacyProgress.js";
 import { registerAuth } from "./auth.js";
 import { workspaceApiVersion, workspaceVersionHeader, workspaceVersionMismatch } from "./workspaceProtocol.js";
 import { studyDayKey, studyDaySearchWindow, validStudyTimeZone } from "./studyCalendar.js";
@@ -749,7 +754,7 @@ function appendMemoryActivity(problem: MemoryProblem, kind: ActivityKind, occurr
 
 function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
   const hasNotes = hasUserProblemNotes(problem);
-  const response: Record<string, unknown> = {
+  const response = {
     _id: problem._id,
     problemKey: problem.problemKey,
     title: problem.title,
@@ -766,7 +771,7 @@ function toMemoryProblemResponse(problem: MemoryProblem, brief = false) {
     attempts: brief ? undefined : problem.attempts,
     reviewOutcomes: brief ? undefined : problem.reviewOutcomes,
     studyEvidence: brief ? summarizeStudyEvidence(problem, new Date()) : undefined,
-    __v: brief ? undefined : problem.__v ?? 0,
+    __v: problem.__v ?? 0,
     shortNote: problem.shortNote,
     longNote: brief ? undefined : problem.longNote,
     codeSnippet: brief ? undefined : problem.codeSnippet,
@@ -833,8 +838,10 @@ function hasUserProblemNotes(problem: NoteSource) {
   });
 }
 
-function toMemoryActivityResponse(activity: MemoryActivity) {
-  const problem = memoryProblems.find((entry) => entry._id === activity.problemId);
+function toMemoryActivityResponse(
+  activity: MemoryActivity,
+  problem = memoryProblems.find((entry) => entry._id === activity.problemId),
+) {
   if (!problem) {
     return null;
   }
@@ -917,7 +924,7 @@ function sortMemoryProblems(left: MemoryProblem, right: MemoryProblem) {
   const priorityDelta = right.priority - left.priority;
   if (priorityDelta !== 0) return priorityDelta;
 
-  return right.updatedAt.getTime() - left.updatedAt.getTime();
+  return right.updatedAt.getTime() - left.updatedAt.getTime() || left._id.localeCompare(right._id);
 }
 
 async function ensureSeedTopics() {
@@ -1075,6 +1082,31 @@ async function replayActivity(problemId?: unknown) {
   }
 }
 
+// The Today badge and collapsed monthly target need dates, never problem text.
+app.get("/api/study-calendar", asyncHandler(async (req, res) => {
+  const set = normalizeSearch(req.query.set) || "set1";
+  const now = new Date();
+  const zone = res.locals.studyTimeZone;
+  const today = studyDayKey(now, zone);
+  const fields = "_id status solvedAt revisitAt lastRevisionAt nextRevisionAt revisionCompletedAt revisionStage revisionCount updatedAt";
+  const active = ["solved", "revisit", "shaky"];
+  if (storageMode === "memory") {
+    const rows = memoryProblems.filter(p => p.topic.problemSet === set && active.includes(p.status));
+    const schedules = rows.map(row => Object.fromEntries(fields.split(" ").map(key => [key, Reflect.get(row, key)])));
+    const revised = memoryActivities.filter(a => a.kind === "revision" && studyDayKey(a.occurredAt, zone) === today)
+      .map(a => a.problemId);
+    const ids = new Set(rows.map(row => row._id));
+    res.json({ schedules, revised: revised.filter(id => ids.has(id)) });
+    return;
+  }
+  const schedules = await Problem.find({ ...curriculumFilter(set), status: { $in: active } }).select(fields).lean();
+  const events = schedules.length ? await Activity.find({
+    problem: { $in: schedules.map(row => row._id) }, kind: "revision", occurredAt: studyDaySearchWindow(now),
+  }).select("problem occurredAt").lean() : [];
+  const revised = events.filter(event => studyDayKey(event.occurredAt, zone) === today).map(event => event.problem);
+  res.json({ schedules, revised });
+}));
+
 app.get(
   "/api/topics",
   asyncHandler(async (req, res) => {
@@ -1134,6 +1166,12 @@ app.get(
     const difficulty = normalizeSearch(req.query.difficulty);
     const status = statusFromValue(req.query.status);
     const brief = normalizeSearch(req.query.brief) === "1";
+    const compact = req.query.view === "list";
+    if (req.query.view !== undefined && (!compact || !brief)) {
+      res.status(400).json({ message: "Invalid problem list view." }); return;
+    }
+    const send = (problems: { topic: { _id: unknown } | null }[]) =>
+      compact ? privateJson(req, res, packProblemList(problems)) : res.json({ problems });
 
     if (storageMode === "memory") {
       const seen = new Set<string>();
@@ -1151,7 +1189,7 @@ app.get(
         .sort(sortMemoryProblems)
         .map((problem) => toMemoryProblemResponse(problem, brief));
 
-      res.json({ problems });
+      await send(problems);
       return;
     }
 
@@ -1188,7 +1226,7 @@ app.get(
 
     const query = Problem.find(filter)
       .populate("topic", brief ? "name slug order accent" : "name slug order targetCount description accent")
-      .sort({ roadmapSectionOrder: 1, roadmapOrder: 1, isPinned: -1, priority: -1, updatedAt: -1 });
+      .sort({ roadmapSectionOrder: 1, roadmapOrder: 1, isPinned: -1, priority: -1, updatedAt: -1, _id: 1 });
 
 
     if (brief) {
@@ -1210,6 +1248,7 @@ app.get(
       return true;
     });
 
+    const now = new Date();
     const responseProblems = problems.map((problem: any) => {
       const response = {
         ...problem,
@@ -1220,7 +1259,7 @@ app.get(
       };
 
       if (brief) {
-        response.studyEvidence = summarizeStudyEvidence(problem, new Date());
+        response.studyEvidence = summarizeStudyEvidence(problem, now);
         delete response.reviewOutcomes;
         delete response.attempts;
         delete response.prerequisites;
@@ -1241,7 +1280,7 @@ app.get(
       return response;
     });
 
-    res.json({ problems: responseProblems });
+    await send(responseProblems);
   })
 );
 
@@ -1280,60 +1319,93 @@ app.get(
   asyncHandler(async (req, res) => {
     const topic = normalizeSearch(req.query.topic);
     const problemSet = normalizeSearch(req.query.set);
-    const limit = Math.min(Math.max(Math.trunc(Number(req.query.limit)) || 1000, 1), 5000);
+    const view = req.query.view;
+    const study = view === "study";
+    const rawLimit = req.query.limit;
+    if (view !== undefined && (view !== "history" && !study ||
+      rawLimit !== undefined && (typeof rawLimit !== "string" || !/^[1-9]\d{0,3}$/.test(rawLimit) || +rawLimit > 5000) ||
+      study && (req.query.cursor !== undefined || !problemSet || topic))) {
+      res.status(400).json({ message: "Invalid activity view or page size." }); return;
+    }
+    const limit = Math.min(Math.max(Math.trunc(Number(rawLimit)) || 1000, 1), 5000);
     const cursor = normalizeSearch(req.query.cursor);
     const cursorDate = cursor ? new Date(cursor.slice(0, 24)) : null;
     const cursorId = cursor.slice(25);
-    if (cursorDate && (!Number.isFinite(cursorDate.getTime()) || !cursorId || (storageMode === "mongo" && !mongoose.isObjectIdOrHexString(cursorId)))) {
+    if (cursorDate && (!Number.isFinite(cursorDate.getTime()) || cursor[24] !== "|" || cursorDate.toISOString() !== cursor.slice(0, 24) ||
+      !cursorId || (storageMode === "mongo" && !mongoose.isObjectIdOrHexString(cursorId)))) {
       res.status(400).json({ message: "Invalid activity cursor." }); return;
     }
 
-    if (storageMode === "memory") {
-      const problemIdsForSet = problemSet
-        ? new Set(memoryProblems.filter((problem) => problem.topic.problemSet === problemSet).map((problem) => problem._id))
-        : null;
-      const activities = memoryActivities
-        .filter((activity) => !topic || activity.topicId === topic)
-        .filter((activity) => !problemIdsForSet || problemIdsForSet.has(activity.problemId))
-        .filter(row => !cursorDate || row.occurredAt < cursorDate || (+row.occurredAt === +cursorDate && row._id < cursorId))
-        .sort((a, b) => +b.occurredAt - +a.occurredAt || (a._id < b._id ? 1 : -1))
-        .slice(0, limit);
+    const now = new Date(), since = new Date(+now - studyActivityWindowMs);
+    const zone = res.locals.studyTimeZone;
+    const send = (page: ActivityPage) =>
+      view ? privateJson(req, res, packActivityPage(page)) : res.json(page);
+    const paging = (last: { occurredAt: Date; _id: unknown } | undefined, size: number) =>
+      !study && (view ? size > limit : size >= limit) && last ? last.occurredAt.toISOString() + "|" + last._id : null;
+    const format = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+    const dayKeys = (rows: { occurredAt: Date | string }[]) =>
+      new Set(rows.map(row => format.format(new Date(row.occurredAt))));
 
-      const last = activities.at(-1);
-      const nextCursor = activities.length === limit && last ? last.occurredAt.toISOString() + "|" + last._id : null;
-      res.json({ activities: activities.map(toMemoryActivityResponse).filter(Boolean), nextCursor });
+    if (storageMode === "memory") {
+      const byId = new Map(memoryProblems.map(problem => [problem._id, problem]));
+      const problemIdsForSet = problemSet
+        ? new Set(memoryProblems.filter(problem => problem.topic.problemSet === problemSet).map(problem => problem._id))
+        : null;
+      const scoped = memoryActivities.filter(activity => (!topic || activity.topicId === topic) &&
+        (!problemIdsForSet || problemIdsForSet.has(activity.problemId)));
+      const ordered = scoped
+        .filter(row => study ? row.occurredAt >= since :
+          !cursorDate || row.occurredAt < cursorDate || (+row.occurredAt === +cursorDate && row._id < cursorId))
+        .sort((a, b) => +b.occurredAt - +a.occurredAt || (a._id < b._id ? 1 : -1));
+      const page = study ? ordered : ordered.slice(0, limit);
+      await send({
+        activities: page.map(activity => toMemoryActivityResponse(activity, byId.get(activity.problemId))).filter(Boolean) as unknown as ActivityPage["activities"],
+        nextCursor: paging(page.at(-1), ordered.length),
+        earlierRun: study && streakFromDays(dayKeys(page), now, zone) >= 14
+          ? latestDayRun(dayKeys(scoped.filter(row => row.occurredAt < since && byId.has(row.problemId)))) : undefined,
+      });
       return;
     }
 
     await replayActivity();
-    const filter: Record<string, unknown> = {};
-    if (topic) {
-      filter.topic = topic;
-    }
+    const scope: Record<string, unknown> = {};
+    if (topic) scope.topic = topic;
     if (problemSet) {
-      const topicIds = (await Topic.find(curriculumFilter(problemSet)).distinct("_id")).map(String);
-      filter.topic = { $in: topic ? topicIds.filter(id => id === topic) : topicIds };
+      const topicIds = await Topic.find(curriculumFilter(problemSet)).distinct("_id");
+      scope.topic = { $in: topic ? topicIds.filter(id => String(id) === topic) : topicIds };
     }
-
+    const filter = { ...scope };
+    if (study) filter.occurredAt = { $gte: since };
     if (cursorDate) filter.$or = [{ occurredAt: { $lt: cursorDate } }, { occurredAt: cursorDate, _id: { $lt: cursorId } }];
-    const activities = await Activity.find(filter)
-      .sort({ occurredAt: -1, _id: -1 })
-      .limit(limit)
+    const query = Activity.find(filter);
+    if (view) query.select("problem topic kind occurredAt");
+    const records = await query.sort({ occurredAt: -1, _id: -1 })
+      .limit(study ? 0 : limit + 1)
       .populate({ path: "problem", select: "_id title difficulty platformName", transform: (doc, id) => doc ?? { _id: id, unresolved: true } })
       .populate("topic", "_id name")
       .lean();
 
-    const last = activities.at(-1);
-    const nextCursor = activities.length === limit && last
-      ? last.occurredAt.toISOString() + "|" + last._id : null;
-    const visible = activities.filter(activity => activity.topic && activity.problem);
-    res.json({
-      activities: visible.filter(activity => !activity.problem.unresolved),
-      historicalActivities: visible.filter(activity => activity.problem.unresolved).map(activity => ({
-        _id: activity._id, problemId: activity.problem._id, topic: activity.topic,
-        kind: activity.kind, occurredAt: activity.occurredAt,
+    const visible = (study ? records : records.slice(0, limit)).filter(row => row.topic && row.problem);
+    const activities = visible.filter(row => !row.problem.unresolved);
+    let earlierRun: ActivityPage["earlierRun"];
+    // A current streak can cross the window. Return the contiguous earlier
+    // date range so the wire size stays bounded as historical volume grows.
+    if (study && streakFromDays(dayKeys(activities), now, zone) >= 14) {
+      const activeProblems = await Problem.distinct("_id");
+      const dates = await Activity.aggregate<{ _id: string }>([
+        { $match: { ...scope, problem: { $in: activeProblems }, occurredAt: { $lt: since } } },
+        { $group: { _id: { $dateToString: { date: "$occurredAt", format: "%Y-%m-%d", timezone: zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone } } } },
+      ]);
+      earlierRun = latestDayRun(new Set(dates.map(row => row._id)));
+    }
+    await send({
+      activities: activities as ActivityPage["activities"],
+      historicalActivities: study ? [] : visible.filter(row => row.problem.unresolved).map(row => ({
+        _id: row._id, problemId: row.problem._id, topic: row.topic,
+        kind: row.kind, occurredAt: row.occurredAt,
       })),
-      nextCursor,
+      nextCursor: paging(records.at(limit - 1), records.length),
+      earlierRun,
     });
   })
 );
@@ -1743,9 +1815,11 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
   res.status(409).json({ message: "Mistake labels changed. Reopen this attempt before retrying." });
 }));
 
+// Keep complete evidence, with a bounded first batch sized for the catalog.
+const evidenceBatchSize = 1000;
 async function loadDsaEvidence(){
-  return storageMode === "memory" ? memoryProblems : await Problem.find({})
-    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes +challengeSessions")
+  return storageMode === "memory" ? memoryProblems : await Problem.find({}).batchSize(evidenceBatchSize)
+    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes challengeSessions.id challengeSessions.attemptId challengeSessions.content challengeSessions.seed challengeSessions.startedAt challengeSessions.practiceOnly challengeSessions.events.at challengeSessions.events.action challengeSessions.events.choice challengeSessions.events.output challengeSessions.events.preAnswerConfidence")
     .populate("topic", "slug name problemSet").lean<InsightSource[]>();
 }
 // Deliberately project only discovery fields. Interview reference material stays in its assessor.
@@ -1756,8 +1830,8 @@ app.get("/api/discovery",asyncHandler(async(_req,res)=>{
   patterns:patternNames,prompts:[...careerQuestions.values()].map(q=>({title:q.prompt,route:q.route.endsWith("/"+q.id)?q.route+"/interview":"#career/interviews/practice/"+q.id,id:q.id}))
  });
 }));
-app.get("/api/dsa-evidence/summary", asyncHandler(async (_req, res) => {
-  res.set("Cache-Control","private, no-store").json(evidenceSnapshot(await loadDsaEvidence(), new Date(),res.locals.studyTimeZone));
+app.get("/api/dsa-evidence/summary", asyncHandler(async (req, res) => {
+  await privateJson(req, res, evidenceSnapshot(await loadDsaEvidence(), new Date(), res.locals.studyTimeZone));
 }));
 
 app.get("/api/dsa-evidence/pattern", asyncHandler(async (req,res) => {
@@ -1766,7 +1840,7 @@ app.get("/api/dsa-evidence/pattern", asyncHandler(async (req,res) => {
   const rows=storageMode==="memory"?memoryProblems:await Problem.find({}).select("title topic platformUrl").populate("topic","name problemSet").lean<InsightSource[]>();
   const members=patternMembers(rows,family);
   if(!members){res.status(404).json({message:"Unknown catalog family."});return;}
-  res.set("Cache-Control","private, no-store").json({members});
+  await privateJson(req, res, { members });
 }));
 
 app.get("/api/dsa-evidence/lookup", asyncHandler(async (req, res) => {
@@ -1913,7 +1987,7 @@ function confirmedStudyPatch(problem: Record<string,unknown>, body: Record<strin
 }
 function staleProblem(problem: any, body: Record<string, any>) {
   if (body.expectedVersion !== undefined && body.expectedVersion !== (problem.__v??0)) return true;
-  if (body.expectedUpdatedAt && new Date(problem.updatedAt).toISOString() !== body.expectedUpdatedAt) return true;
+  if (body.expectedUpdatedAt && toValidDate(problem.updatedAt)?.toISOString() !== body.expectedUpdatedAt) return true;
   return Object.entries(body.expectedFields ?? {}).some(([field, base]) => {
     if (!studyPatchFields.has(field)) return true;
     const current = currentStudyField(problem,field);
@@ -1927,9 +2001,90 @@ function isVersionedBookmarkPatch(body: Record<string, unknown>) {
     Object.keys(body).every(key => ["isPinned", "expectedVersion", "expectedUpdatedAt"].includes(key));
 }
 
+async function recoveryProblem(id: string) {
+  if (storageMode === "memory") return memoryProblems.find(row => row._id === id);
+  if (!mongoose.isObjectIdOrHexString(id)) return;
+  return Problem.findById(id).select(["title", "topic", "__v", "updatedAt", ...progressFields].join(" ")).lean();
+}
+
+const requireRecoveryScope: RequestHandler = (req, res, next) => {
+  if (!req.get(recoveryScopeHeader)) {
+    res.status(403).json({ message: "Sign in to the workspace that owns this device recovery." });
+    return;
+  }
+  next();
+};
+
+app.get("/api/problems/:id/legacy-progress", requireRecoveryScope, asyncHandler(async (req, res) => {
+  const row = await recoveryProblem(String(req.params.id));
+  if (!row) { res.status(404).json({ message: "This saved occurrence no longer exists." }); return; }
+  res.json(recoveryView(row));
+}));
+
+app.post("/api/problems/:id/legacy-progress", requireRecoveryScope, asyncHandler(async (req, res) => {
+  const command = parseRecoveryCommand(req.body);
+  if (!command) { res.status(400).json({ message: "A valid server revision and saved progress are required." }); return; }
+  const row = await recoveryProblem(String(req.params.id));
+  if (!row) { res.status(404).json({ message: "This saved occurrence no longer exists." }); return; }
+
+  const live = recoveryView(row);
+  const conflict = () => res.status(409).json({ message: "Server progress changed. Compare it again before applying saved progress." });
+  if (command.base.version > live.base.version) { conflict(); return; }
+  if (Object.entries(command.changes).every(([key, value]) => Reflect.get(live.progress, key) === value)) {
+    if (storageMode === "mongo") await replayActivity(row._id);
+    res.json({ outcome: "matches", current: live });
+    return;
+  }
+  if (!sameRecoveryBase(command.base, live.base)) { conflict(); return; }
+
+  const now = new Date();
+  const next = { ...row, status: command.changes.status ?? row.status,
+    isPinned: command.changes.isPinned ?? row.isPinned };
+  const transition = next.status !== row.status;
+  if (transition) syncRevisionScheduleForStatus(next, row.status, now);
+  applyRevisionProgressPatch(next, command.changes);
+  const kind = transition && (next.status === "solved" || next.status === "revisit") ? next.status : undefined;
+  if (kind === "solved" && !Object.hasOwn(command.changes, "solvedAt")) next.solvedAt = now;
+  if (kind === "revisit" && !Object.hasOwn(command.changes, "revisitAt")) next.revisitAt = now;
+  const occurredAt = (kind === "solved" ? next.solvedAt : next.revisitAt) ?? now;
+  const zone = res.locals.studyTimeZone;
+
+  if (storageMode === "memory") {
+    Object.assign(row, next, { __v: live.base.version + 1, updatedAt: now });
+    if (kind) appendMemoryActivity(row, kind, occurredAt, zone);
+    res.json({ outcome: "applied", current: recoveryView(row) });
+    return;
+  }
+
+  const set: Record<string, unknown> = { __v: live.base.version + 1 };
+  const unset: Record<string, 1> = {};
+  const nextProgress = recoveryView(next).progress;
+  for (const field of progressFields) {
+    if (live.progress[field] === nextProgress[field]) continue;
+    if (next[field] === undefined) unset[field] = 1;
+    else set[field] = next[field];
+  }
+  const update = { $set: set, $unset: unset,
+    ...(kind && { $push: { pendingActivity: { topic: row.topic, kind, occurredAt,
+      timeZone: zone || Intl.DateTimeFormat().resolvedOptions().timeZone } } }) };
+  // Recheck the stored revision inside the mutation, including sparse historical rows.
+  const saved = await Problem.findOneAndUpdate(
+    { _id: row._id, __v: row.__v ?? null, updatedAt: row.updatedAt ?? null }, update,
+    { returnDocument: "after", runValidators: true, writeConcern: { w: "majority" } },
+  ).lean();
+  if (!saved) { conflict(); return; }
+  if (kind) await replayActivity(row._id);
+  res.json({ outcome: "applied", current: recoveryView(saved) });
+}));
+
 app.patch(
   "/api/problems/:id",
   asyncHandler(async (req, res) => {
+    const next = req.body ?? {};
+    if (hasLegacySnapshotFields(next) && !validProgressVersion(next.expectedVersion)) {
+      res.status(428).json({ message: "Saved progress requires a server revision. Reload and review the device copy in Settings." });
+      return;
+    }
     if (storageMode === "memory") {
       const problemIndex = memoryProblems.findIndex((entry) => entry._id === req.params.id);
       if (problemIndex === -1) {
@@ -1938,7 +2093,6 @@ app.patch(
       }
 
       const problem = memoryProblems[problemIndex];
-      const next = req.body ?? {};
       if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
       if (confirmedStudyPatch(problem,next)) {res.json({problem:toMemoryProblemResponse(problem)});return;}
       const previousStatus = problem.status;
@@ -2008,7 +2162,6 @@ app.patch(
       return;
     }
 
-    const next = req.body ?? {};
       if (staleProblem(problem, next)) { res.status(409).json({ message: "Edit conflict. Your draft is retained. Compare the latest server copy before saving." }); return; }
     if (isVersionedBookmarkPatch(next)) {
       // Preserve sparse historical fields and keep note history and activity out of a star toggle.
@@ -2028,6 +2181,9 @@ app.patch(
     if (confirmedStudyPatch(problem.toObject(),next)) {res.json({problem:await problem.populate("topic")});return;}
     const previousStatus = problem.status;
     const now = new Date();
+    if (next.expectedVersion !== undefined || problem.__v === undefined) {
+      problem.$where = { __v: problem.__v ?? null, updatedAt: problem.updatedAt ?? null };
+    }
 
     // Validate topicId if provided — an invalid ObjectId would cause populate("topic")
     // to return null, silently corrupting the topic reference and crashing the client.
@@ -2668,20 +2824,30 @@ async function workspaceEvidence(){
  return {problems,java,theory,interviews,preferences};
 }
 
-async function tutorEvidence() {
+async function loadCareerState() {
+  const journal = storageMode === "memory" ? memoryCareer.get("career@1") : await Career.findById("career@1").lean<Journal>();
+  return journal ? replayCareer(journal) : undefined;
+}
+
+async function tutorEvidence(loadedCareer?: Promise<CareerState>) {
   const since=new Date(Date.now()-8*86400000);
-  const [input, journal, recent, events] = await Promise.all([workspaceEvidence(),
-    storageMode==="memory"?memoryCareer.get("career@1"):Career.findById("career@1").lean<Journal>(),
+  const [input, career, recent, events] = await Promise.all([workspaceEvidence(),
+    loadedCareer ?? loadCareerState(),
     storageMode==="memory"?memoryActivities.filter(a=>a.occurredAt>=since).map(a=>({problem:a.problemId,kind:a.kind,occurredAt:a.occurredAt})):
-    Activity.find({occurredAt:{$gte:since}}).select("problem kind occurredAt").lean<{problem:unknown;kind:string;occurredAt:Date}[]>(),
+    Activity.find({ occurredAt: { $gte: since } })
+      .select("-_id problem kind occurredAt").batchSize(evidenceBatchSize)
+      .lean<{ problem: unknown; kind: string; occurredAt: Date }[]>(),
     storageMode === "memory"
     ? memoryActivities.map(event => ({ _id: event.problemId, at: event.occurredAt }))
-    : Activity.aggregate<{_id: unknown; at: Date}>([{ $group: { _id: "$problem", at: { $max: "$occurredAt" } } }])]);
+    : Activity.aggregate<{ _id: unknown; at: Date }>([
+      { $sort: { problem: 1, occurredAt: -1 } },
+      { $group: { _id: "$problem", at: { $first: "$occurredAt" } } },
+    ]).option({ batchSize: evidenceBatchSize })]);
   const historicalActivity = events.map(event => ({ id: String(event._id), at: new Date(event.at).toISOString() }))
     .sort((a,b) => a.at.localeCompare(b.at));
   const known=new Set(input.problems.map(p=>String(p._id)));
   const weekActivity=recent.filter(a=>a.kind!=="revisit"&&known.has(String(a.problem))).map(a=>({id:String(a.problem),kind:a.kind,at:new Date(a.occurredAt).toISOString()}));
-  return {...input, historicalActivity,weekActivity,career:journal?replayCareer(journal):undefined};
+  return { ...input, historicalActivity, weekActivity, career };
 }
 app.use("/api/career",careerRoutes(()=>storageMode==="memory",tutorEvidence));
 app.get("/api/knowledge",asyncHandler(async(req,res)=>{

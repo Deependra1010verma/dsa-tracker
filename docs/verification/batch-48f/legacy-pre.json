@@ -1,0 +1,25 @@
+[
+  {
+    "anonymousReads": 7,
+    "anonymousCacheControl": "no-store",
+    "newerConfirmedStatus": "solved",
+    "historicalDeviceStatus": "revisit",
+    "hadPrecondition": false,
+    "deviceWriteStatus": 200,
+    "finalStoredStatus": "revisit"
+  },
+  {
+    "visibleTheoryOneSimulatedTick": [
+      "/api/study-preferences",
+      "/api/topics",
+      "/api/problems",
+      "/api/activity"
+    ]
+  },
+  {
+    "deniedLocalStorage": {
+      "errorBoundary": true,
+      "authStatusRequests": 0
+    }
+  }
+]

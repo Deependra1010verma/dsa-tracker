@@ -17,6 +17,22 @@ Use **NOT IMPLEMENTED**, **PARTIALLY IMPLEMENTED**, **IMPLEMENTED BUT UNVERIFIED
 
 For each row the first column records the source, learner benefit and expected experience. The next column names the implementation or nearest existing component, actual behavior and verification evidence. The final column gives the technical/UX limit, dependency and acceptance test. Paths without a prefix are relative to src/. “Chrome” and “suite” mean Batch 18 fresh results unless a sprint is named explicitly. An absent implementation has no technical or UX result to certify.
 
+## Batch 48F · Final optimization verification
+
+The [Batch 48F closure](sprint-batch-48f-final-optimization-release-closure.md) adds independent local performance, long-session retention, compatibility and recovery evidence for HOME-01, DSA-01 and OPS-04. The 59 original IDs and their acceptance scope are preserved.
+
+## Batch 48D · Backend and DSA loading
+
+The [Batch 48D report](sprint-batch-48d-backend-database-optimization.md) adds local DSA, activity history, and Home and Career read evidence for HOME-01, DSA-01 and OPS-04. The 59 original requirements retain their status and owner or hosted acceptance gates.
+
+## Batch 48C · Workspace loading
+
+The [Batch 48C measurements](sprint-batch-48c-intelligent-data-loading.md) add local startup, navigation, recovery and responsiveness evidence for HOME-01 and OPS-04. All 59 IDs retain their existing scope and acceptance gates.
+
+## Batch 48B · Device progress integrity
+
+The [Batch 48B report](sprint-batch-48b-data-integrity-hardening.md) adds disposable browser and replica evidence for the local progress, draft, recovery and account-scope safeguards. Retain all 59 requirement IDs and the prior human and external acceptance gates. Release review still requires the paired client and API candidate and authorized hosted verification.
+
 ## Batch 47 · Contextual workspaces and Tutor compatibility
 
 The [Batch 47 report](sprint-batch-47-contextual-workspaces.md) maps Today, DSA, Theory, Practice and Career to the existing modules and records the Vercel Tutor rewrite fix. The 59-row closure totals remain 24 complete, zero known locally actionable gaps within the closure scope, 28 human checks, six external dependencies and one exclusion. This batch adds local workflow evidence for HOME-01, HOME-02, HOME-05, TUT-01 and OPS-04. Human acceptance and hosted release gates retain their prior status.

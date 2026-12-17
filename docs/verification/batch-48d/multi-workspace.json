@@ -1,0 +1,186 @@
+{
+  "baseline": {
+    "desktop": {
+      "apiBytes": {
+        "n": 7,
+        "median": 1159514,
+        "p95": 1159514,
+        "min": 1159514,
+        "max": 1159514
+      },
+      "apiRequests": {
+        "n": 7,
+        "median": 51,
+        "p95": 51,
+        "min": 51,
+        "max": 51
+      },
+      "transfer": {
+        "n": 7,
+        "median": 3512188,
+        "p95": 3512188,
+        "min": 3512188,
+        "max": 3512188
+      },
+      "wallWindowsMs": {
+        "n": 7,
+        "median": 7888.2,
+        "p95": 8491.5,
+        "min": 7542.0,
+        "max": 8491.5
+      }
+    },
+    "tablet": {
+      "apiBytes": {
+        "n": 5,
+        "median": 1159514,
+        "p95": 1159514,
+        "min": 1159514,
+        "max": 1159514
+      },
+      "apiRequests": {
+        "n": 5,
+        "median": 51,
+        "p95": 51,
+        "min": 51,
+        "max": 51
+      },
+      "transfer": {
+        "n": 5,
+        "median": 3512188,
+        "p95": 3512188,
+        "min": 3512188,
+        "max": 3512188
+      },
+      "wallWindowsMs": {
+        "n": 5,
+        "median": 8214.5,
+        "p95": 8360.8,
+        "min": 7539.7,
+        "max": 8360.8
+      }
+    },
+    "slow-phone": {
+      "apiBytes": {
+        "n": 5,
+        "median": 1159514,
+        "p95": 1159514,
+        "min": 1159514,
+        "max": 1159514
+      },
+      "apiRequests": {
+        "n": 5,
+        "median": 51,
+        "p95": 51,
+        "min": 51,
+        "max": 51
+      },
+      "transfer": {
+        "n": 5,
+        "median": 3512188,
+        "p95": 3512188,
+        "min": 3512188,
+        "max": 3512188
+      },
+      "wallWindowsMs": {
+        "n": 5,
+        "median": 26638.0,
+        "p95": 27073.8,
+        "min": 26494.1,
+        "max": 27073.8
+      }
+    }
+  },
+  "candidate": {
+    "desktop": {
+      "apiBytes": {
+        "n": 7,
+        "median": 467742,
+        "p95": 467742,
+        "min": 467742,
+        "max": 467742
+      },
+      "apiRequests": {
+        "n": 7,
+        "median": 53,
+        "p95": 53,
+        "min": 53,
+        "max": 53
+      },
+      "transfer": {
+        "n": 7,
+        "median": 2825987,
+        "p95": 2825987,
+        "min": 2825987,
+        "max": 2825987
+      },
+      "wallWindowsMs": {
+        "n": 7,
+        "median": 8165.8,
+        "p95": 8371.5,
+        "min": 7962.8,
+        "max": 8371.5
+      }
+    },
+    "tablet": {
+      "apiBytes": {
+        "n": 5,
+        "median": 467742,
+        "p95": 467742,
+        "min": 467742,
+        "max": 467742
+      },
+      "apiRequests": {
+        "n": 5,
+        "median": 53,
+        "p95": 53,
+        "min": 53,
+        "max": 53
+      },
+      "transfer": {
+        "n": 5,
+        "median": 2825987,
+        "p95": 2825987,
+        "min": 2825987,
+        "max": 2825987
+      },
+      "wallWindowsMs": {
+        "n": 5,
+        "median": 8019.8,
+        "p95": 8041.7,
+        "min": 7246.3,
+        "max": 8041.7
+      }
+    },
+    "slow-phone": {
+      "apiBytes": {
+        "n": 5,
+        "median": 467742,
+        "p95": 467742,
+        "min": 467742,
+        "max": 467742
+      },
+      "apiRequests": {
+        "n": 5,
+        "median": 53,
+        "p95": 53,
+        "min": 53,
+        "max": 53
+      },
+      "transfer": {
+        "n": 5,
+        "median": 2825987,
+        "p95": 3174591,
+        "min": 2825987,
+        "max": 3174591
+      },
+      "wallWindowsMs": {
+        "n": 5,
+        "median": 27036.8,
+        "p95": 29360.3,
+        "min": 26747.8,
+        "max": 29360.3
+      }
+    }
+  }
+}
