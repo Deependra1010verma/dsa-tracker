@@ -9,7 +9,7 @@ import { springConcepts } from "../src/theory/spring/content.js";
 import { springTrack } from "../src/theory/spring/manifest.js";
 import { systemsConcepts } from "../src/theory/systems/content.js";
 import { systemsTracks } from "../src/theory/systems/manifest.js";
-import { databaseConcepts } from "../src/theory/database/content.js";
+import { databaseConcepts, databaseLabs, isolationTopic } from "../src/theory/database/content.js";
 import { databaseTracks } from "../src/theory/database/manifest.js";
 import { javaConcepts } from "../src/theory/java/pathContent.js";
 import { javaTracks } from "../src/theory/java/manifest.js";
@@ -42,7 +42,7 @@ import {
   networkRef,
 } from "../src/api/theory/contract.js";
 
-const existing = {
+const existing: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(coreLessonCatalog).map(([name, lesson]) => [
       name,
@@ -85,7 +85,6 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
   const systemsPath = new Map(systemsConcepts.map((entry) => [entry.id, entry]));
   if (systemsPath.size !== systemsConcepts.length || systemsPath.size !== 40) throw new Error("Invalid systems visual inventory");
   const databasePath = new Map(databaseConcepts.map((entry) => [entry.id, entry]));
-  const databaseLabs = new Set(["db:isolation", "db:joins", "hibernate:states", "hibernate:n-plus-one"]);
   if (databasePath.size !== databaseConcepts.length || databasePath.size !== 40) throw new Error("Invalid database visual inventory");
   const visualPath = new Map(javaConcepts.map((concept) => [concept.id, concept]));
   const groups = tracks.map(([area, title, target, source]) => {
@@ -164,7 +163,7 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
           throw new Error("Unknown reviewed source for " + id);
         const lesson = devops ?? design ?? spring ?? systems ?? database ?? visual;
         if (!lesson) throw new Error("Missing accessible visual lesson " + id);
-        const interactive = Boolean(devops?.lab ?? design?.lab ?? spring?.lab ?? systems?.lab ?? visual?.focus) || databaseLabs.has(id) || !!pilotFor(id);
+        const interactive = Boolean(devops?.lab ?? design?.lab ?? spring?.lab ?? systems?.lab ?? visual?.focus) || !!databaseLabs[id] || id === isolationTopic || !!pilotFor(id);
         return {
           id, name, title: database?.name ?? ("title" in lesson ? lesson.title : name),
           prompt: "prompt" in lesson ? lesson.prompt : lesson.interview, referenceText: "principle" in lesson ? lesson.principle : "lesson" in lesson ? lesson.lesson : lesson.explanation,
@@ -182,7 +181,7 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
     if(!studioFor(lesson.id)) throw new Error("Missing protected edition for " + lesson.id);
     return {
       id:lesson.id, name:lesson.title, title:lesson.title, prompt:lesson.interview, referenceText:lesson.why,
-      objective:lesson.objective, interview:"practical", prereqs:lesson.prerequisites, interactive:true,
+      objective:lesson.objective, interview:"practical", prereqs:lesson.prerequisites, interactive:false,
       diagram:lesson.diagram, route:conceptRoute(lesson.id), reference:null,
     };
   })});

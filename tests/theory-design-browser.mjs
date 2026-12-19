@@ -150,6 +150,7 @@ export async function checkDesignPaths({ first, second, base, button }) {
   assert.equal(await hldFirst.inputValue(),"1");
   await button(second,"All episodes").click();
   await button(second,"Continue High-Level Design").click();
-  assert.ok(second.url().endsWith("/hld:hld-interview"));
+  await second.waitForURL(base + "/#theory/hld/hld:hld-interview/explore");
+  await second.getByLabel("Resolve scenario").waitFor();
   console.log("Design paths passed all 45 concepts, six lab workflows, protected LLD/HLD transfers, reload and desktop/mobile accessibility.");
 }

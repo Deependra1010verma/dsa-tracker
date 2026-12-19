@@ -1,9 +1,6 @@
 export const curriculumPort = 4191;
 
-export function conceptRoute(id: string) {
-  const area = id.split(":")[0];
-  return "#theory/" + (area === "oop" ? "java" : area) + "/" + id;
-}
+export { conceptRoute } from "../api/learning/journey";
 
 export const learningPaths = [
   { name: "Frontend Engineering", description: "Deliver a loan form and diagnose its behavior from input to API confirmation.",

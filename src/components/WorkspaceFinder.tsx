@@ -1,3 +1,4 @@
+import { courseTopic } from "../theory/continuation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../utils/storageUtils";
 import data from "../theory/curriculum-index.json";
@@ -92,13 +93,13 @@ export default function WorkspaceFinder({
         label: s.title,
         kind: "Subject",
         terms: s.area,
-        url: conceptRoute(s.concepts[0].id),
+        url: "#learn/subject/" + s.area,
       },
       ...s.concepts.map((c) => ({
         label: c.title,
         kind: "Concept",
-        terms: c.id + " " + c.name + " " + s.title,
-        url: conceptRoute(c.id),
+        terms: c.id + " " + c.name + " " + s.title + (c.id === "java:equality" ? " hash keys" : ""),
+        url: courseTopic(c.id) + "/overview",
       })),
     ]),
     ...(index?.patterns ?? []).map((p) => ({
@@ -176,7 +177,11 @@ export default function WorkspaceFinder({
           query(e.target.value);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && filtered[0]) open(filtered[0]);
+          if (e.key === "Enter" && filtered[0] && !e.nativeEvent.isComposing) {
+            // Closing the dialog restores focus. Don't also activate the caller.
+            e.preventDefault();
+            open(filtered[0]);
+          }
         }}
       />
       {family && (

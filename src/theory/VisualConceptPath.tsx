@@ -1,3 +1,5 @@
+import { TopicGuide } from "./TopicGuide";
+import { referenceClick, inCourse } from "./continuation";
 import { studioFor } from "../api/theory/javaPilot";
 import { TraceLab } from "./studio/TraceLab";
 import { Transfer } from "./java/pilot/Transfer";
@@ -34,7 +36,7 @@ export default function VisualConceptPath<Lab extends string>({
   const previous = concepts[index - 1];
   const next = concepts[index + 1];
   const studio = studioFor(item.id);
-  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, "#theory/" + item.id.split(":")[0] + "/" + item.id);
+  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, item.id, item.title);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [item.id]);
   const modes: readonly (readonly [Mode,string])[] = [
@@ -44,7 +46,8 @@ export default function VisualConceptPath<Lab extends string>({
     ["quick","Quick Revision"],["interview","Interview Mode"],
   ];
   return <section className={"java-study-path " + className} aria-label={title + " visual path"}>
-    <nav className="java-study-nav" aria-label="Study navigation">
+    {!inCourse() && <>
+      <nav className="java-study-nav" aria-label="Study navigation">
       <button className="secondary-btn" onClick={back}>All episodes</button>
       <label>Concept
         <select aria-label="Concept" value={item.id} onChange={(event) => choose(event.target.value)}>
@@ -56,11 +59,13 @@ export default function VisualConceptPath<Lab extends string>({
       <span>{index + 1} of {concepts.length} · {title}</span>
     </nav>
     <h1 ref={heading} tabIndex={-1}>{item.title}</h1>
+      <TopicGuide id={item.id} />
+      </>}
       {mode!=="overview"?null:<CasePreview key={item.id} id={item.id}/>}
-    <nav className="film-modes" aria-label="Concept modes">
+    {!inCourse() && <nav className="film-modes" aria-label="Concept modes">
       {modes.map(([value, label]) => <button key={value} aria-current={mode === value ? "page" : undefined}
         onClick={() => setMode(value)}>{label}</button>)}
-    </nav>
+    </nav>}
     {studio && mode === "trace" && <TraceLab key={studio} edition={studio} open={() => setMode("transfer")} />}
       {studio && mode === "transfer" && <Transfer key={studio} edition={studio} explore={() => setMode("trace")} />}
       {mode === "overview" && <article className="java-study-overview">
@@ -89,16 +94,16 @@ export default function VisualConceptPath<Lab extends string>({
         {!assessment && studio && <button onClick={() => setMode("transfer")}>Open independent check</button>}
       </nav>
     </article>}
-    <details className="java-study-references">
+    <details className="java-study-references" onClick={referenceClick}>
       <summary>Prerequisites and sources</summary>
       {item.prerequisites.length > 0 && <ul>{item.prerequisites.map((prerequisite) =>
         <li key={prerequisite}>{reference(prerequisite)}</li>)}</ul>}
       <ul>{item.sources.map(([label, url]) => <li key={url}><a href={url}>{label}</a></li>)}</ul>
     </details>
-    {related(item.id) ?? related(item.prerequisites.at(-1) ?? next?.id ?? previous?.id)}
-    <nav className="java-study-nav java-study-next" aria-label="Concept sequence">
+    <div onClick={referenceClick}>{related(item.id) ?? related(item.prerequisites.at(-1) ?? next?.id ?? previous?.id)}</div>
+    {!inCourse() && <nav className="java-study-nav java-study-next" aria-label="Concept sequence">
       {previous && <button className="secondary-btn" onClick={() => choose(previous.id)}>Previous concept</button>}
       {next && <button className="primary-btn" onClick={() => choose(next.id)}>Next concept</button>}
-    </nav>
+    </nav>}
   </section>;
 }

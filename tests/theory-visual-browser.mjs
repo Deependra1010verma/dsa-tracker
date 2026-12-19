@@ -99,7 +99,11 @@ export async function checkVisualRecall({
   await mobile.setOffline(true);
   await button(second, "Submit first response").tap();
   await button(second, "Retry saved operation").waitFor();
-  await mobile.setOffline(false);
+  // Expire the session after reconnect reads, so the retry itself encounters the 401.
+  await Promise.all([
+    second.waitForResponse(r => r.url().endsWith("/api/study-preferences") && r.ok()),
+    mobile.setOffline(false),
+  ]);
   await mobile.clearCookies();
   await button(second, "Retry saved operation").tap();
   await login(second);

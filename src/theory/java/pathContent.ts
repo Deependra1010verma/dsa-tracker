@@ -193,7 +193,6 @@ oop:records|Records and defensive copies|Shallow can be enough|LiveOrder>Caller 
 java:strings|String identity and equality|Equal text can have two identities|literal>Pool reference;new String>Distinct reference|Use equals for content. Literals and string-valued constant expressions are interned, while new String constructs a distinct object. Operations such as replace return a result and leave the input unchanged.|The existence of a pool does not make == a text comparison.|Why might == pass in a literal-only test yet fail when the value came from a request?|strings|string,jls15
 java:string-building|Building strings|Accumulate, then publish|Repeated append>StringBuilder;toString()>Published text|Use readable concatenation for a short expression. For repeated incremental appends, a local builder makes mutation explicit and produces an immutable String on toString.|Compiler strategies for concatenation vary. Avoid universal timing claims based on syntax alone.|Choose a strategy for a single log message versus building a report in a loop.|strings|builder,jls15
 oop:object-contracts|Object equality contracts|Logical identity survives copying|Key A equals B>Same hash code;Same hash code>Compare equality|An order ID key can define logical equality through its identifier. Equal objects must have equal hash codes, and equality must be reflexive, symmetric, transitive and consistent under unchanged state.|A hash collision does not prove equality. Changing key fields used for equality can invalidate lookups.|Pick an identity for a shipment whose mutable delivery status can change.|equality|object,map
-java:equality|HashMap lookup and collisions|One bucket can hold several keys|hashCode()>Bucket;Bucket candidates>equals check|OpenJDK 21 spreads the hash and masks an index for the current power-of-two capacity. Matching hash and key equality distinguish candidates; some heavily collided bins can become trees. The Map contract does not promise bucket shape or traversal order.|A mutable equality or hash field can make the same object unreachable by lookup even while the entry remains stored.|Follow a fresh equal key through hashing and comparison, then explain what can go wrong after a stored key changes.|equality|object,map,bucket|hash
 `,
   ],
   [
@@ -201,6 +200,7 @@ java:equality|HashMap lookup and collisions|One bucket can hold several keys|has
     `
 java:generics|Generics and wildcards|Producer and consumer roles|extends Number>Read Number;super Integer>Write Integer|List<Integer> is not a subtype of List<Number>. An extends Number input can produce Numbers. A super Integer destination accepts Integers, while reads are only safely Object without more type information.|Raw types discard checks and may defer failure to a cast. The bound is a compile-time contract.|Why should a copy helper accept extends T at its source and super T at its destination?|generics|jls4,collections
 java:collections|Collection selection and ArrayList|Choose by contract and workload|List>Position + order;Set>Membership|List, Set and Queue are Collection interfaces. Map is separate: it maps keys to values. ArrayList uses a resizable array, allowing constant-time indexed access and amortized constant-time append; insertion in the middle can shift a suffix.|ArrayList capacity is not size. Use a Set for uniqueness and a Map for key-to-value lookup when the contract calls for them.|Which structure would you use for ordered events, unique IDs and keyed lookup?|collections|collections,array
+java:equality|HashMap lookup and collisions|One bucket can hold several keys|hashCode()>Bucket;Bucket candidates>equals check|OpenJDK 21 spreads the hash and masks an index for the current power-of-two capacity. Matching hash and key equality distinguish candidates; some heavily collided bins can become trees. The Map contract does not promise bucket shape or traversal order.|A mutable equality or hash field can make the same object unreachable by lookup even while the entry remains stored.|Follow a fresh equal key through hashing and comparison, then explain what can go wrong after a stored key changes.|equality|object,map,bucket|hash
 java:comparators|Comparator contracts|Compare primary key, then tie-break|Deadline>Integer.compare;Tied deadline>Compare order ID|Build order with comparingInt and thenComparing. A suitable tie-break preserves distinct tickets in a TreeSet even when their deadlines match.|Subtraction can overflow. TreeSet treats compare == 0 as equivalent for membership even if equals differs.|How can a deadline-only comparator silently lose an otherwise distinct task?|comparators|comparator,collections
 java:views|Views and copies|Same elements, different structure|subList>Backing list;List.copyOf>Snapshot structure|A subList shares its backing list. List.copyOf creates an unmodifiable snapshot of the element references and rejects null elements. A Collections.unmodifiableList wrapper still sees backing changes.|An unmodifiable structure does not make mutable elements immutable.|Which combination prevents outside structural changes from modifying a receipt snapshot?|views|list,collections
 java:iteration|Iteration and mutation|Mutate through the current iterator|Iterator.next()>Iterator.remove();External mutation>Contract risk|Use Iterator.remove after next where supported, or an appropriate removeIf operation. The API of a particular collection determines what structural changes are valid during iteration.|Fail-fast detection is best effort. Never use ConcurrentModificationException as a concurrency guarantee.|How would you remove expired jobs in one traversal while respecting the iterator contract?|iteration|iterator,array
@@ -240,7 +240,7 @@ oop:model-interview|Review a shipment delivery model|Assign ownership before cho
   ],
 ] as const;
 
-export const javaPath = groups.map(([title, rows]) => ({
+const groupsByTheme = groups.map(([title, rows]) => ({
   title,
   concepts: rows
     .trim()
@@ -294,6 +294,14 @@ export const javaPath = groups.map(([title, rows]) => ({
       };
     }),
 }));
+
+// The shared player keeps both subjects, with one continuous sequence per subject.
+export const javaPath = ["java", "oop"].flatMap(area =>
+  groupsByTheme.map(group => ({
+    title: area === "oop" ? "OOP · " + group.title : group.title,
+    concepts: group.concepts.filter(item => item.id.startsWith(area + ":")),
+  })).filter(group => group.concepts.length),
+);
 
 export const javaPrerequisites = new Map(
   javaTracks.flatMap(([area, , , rows]) =>

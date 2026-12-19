@@ -1,3 +1,4 @@
+import { courseLesson, inCourse, withDetour, lessonPosition, lessonRoute, remember } from "../theory/continuation";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "../api/learning/identity";
 import { lessons, standardLessonByRef } from "../api/learning/lessons";
@@ -51,6 +52,21 @@ function WorkedTrace({ example }: { example: typeof lessons[LearningReference]["
   </figure>;
 }
 
+function currentActivity(ref: LearningReference, section: Section) {
+  const position = lessonPosition(location.hash);
+  if (position?.ref === ref && position.section === section) return position;
+}
+
+function useLessonPosition(ref: LearningReference, section: Section, activity?: string) {
+  useEffect(() => {
+    if (inCourse() || location.hash.endsWith("/reference") || section === "Notes") return;
+    const hash = lessonRoute(ref, section, activity);
+    remember(hash, lessons[ref].content.title + " · " + section);
+    if (section === "Learn" && activity === "0" && ["#learn/java","#learn/collections"].includes(location.hash)) return;
+    history.replaceState(history.state, "", hash);
+  }, [ref, section, activity]);
+}
+
 function Learn({ lessonRef, onPractice, onVisual }: { lessonRef: LearningReference; onPractice: () => void; onVisual?: () => void }) {
   const { content, workedCases } = lessons[lessonRef];
   const standard = standardLessonByRef.get(lessonRef);
@@ -66,12 +82,19 @@ function Learn({ lessonRef, onPractice, onVisual }: { lessonRef: LearningReferen
   const custom = lessonRef === javaCustomCollectorsRef;
   const internals = lessonRef === javaInternalsRef;
   const concurrent = lessonRef === javaConcurrentCollectionsRef;
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(() => {
+    const index = Number(currentActivity(lessonRef, "Learn")?.activity);
+    return content.stages[index] ? index : 0;
+  });
+  useLessonPosition(lessonRef, "Learn", String(stage));
   const concept = content.stages[stage];
   const heading = useRef<HTMLHeadingElement>(null);
   const stageChanged = useRef(false);
   useEffect(() => { if (stageChanged.current) heading.current?.focus(); }, [stage]);
-  function openStage(next: number) { stageChanged.current = true; setStage(next); }
+  function openStage(next: number) {
+    if (inCourse()) location.hash = withDetour(courseLesson(lessonRoute(lessonRef, "Learn", String(next))));
+    else { stageChanged.current = true; setStage(next); }
+  }
   return <div className="java-lesson-grid">
     <aside className="java-lesson-rail" aria-label="Lesson sequence">
       <h2>Lesson sequence</h2>
@@ -223,6 +246,7 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
     setBusy(true);
     try {
       const record = await learning.submit("attempt", input);
+      window.dispatchEvent(new Event("learning-progress"));
       setConfirmed(record.attempts.find((item) => item.operationId === input.operationId));
       writeLocal(slot);
       setDraft({ answer: "" });
@@ -275,17 +299,23 @@ function Practice({ lessonRef, learning, short }: {
 }) {
   const { content, exercise, exerciseIds, seededExercise } = lessons[lessonRef];
   const idBase = useId();
-  const [id, setId] = useState(exerciseIds[0]);
-  const [seed, setSeed] = useState(0);
+  const position = currentActivity(lessonRef, "Practice");
+  const [id, setId] = useState(() => exerciseIds.find(key => key === position?.activity) ?? exerciseIds[0]);
+  const [seed, setSeed] = useState(() => position?.activity === seededExercise ? position.seed : 0);
+  function chooseExercise(key: string, variant: number) {
+    if (inCourse()) location.hash = withDetour(courseLesson(lessonRoute(lessonRef, "Practice", key + "/" + variant)));
+    else { setId(key); setSeed(variant); }
+  }
+  useLessonPosition(lessonRef, "Practice", id + "/" + (id === seededExercise ? seed : 0));
   return <div className="java-lesson-grid">
     <aside className="java-lesson-rail" aria-label="Practice navigation">
       <h2>Practice</h2>
       <p>{short ? "Short session: try one question and read its feedback." : "Work through the questions, then try the interview follow-ups."}</p>
       <label htmlFor={idBase + "-exercise"}>Exercise</label><select id={idBase + "-exercise"} value={id} onChange={(event) => {
         const next = exerciseIds.find((entry) => entry === event.target.value);
-        if (next) setId(next);
-      }}>{exerciseIds.map((entry) => <option key={entry} value={entry}>{exercise(entry, 0)!.title}</option>)}</select>
-      {id === seededExercise && <><label htmlFor={idBase + "-seed"}>Exercise seed</label><select id={idBase + "-seed"} value={seed} onChange={(event) => setSeed(Number(event.target.value))}>
+        if (next) chooseExercise(next, next === seededExercise ? seed : 0);
+      }}>{exerciseIds.map((entry) => <option key={entry} value={entry}>{inCourse() ? exercise(entry, 0)!.title.split(" · ").at(-1) : exercise(entry, 0)!.title}</option>)}</select>
+      {id === seededExercise && <><label htmlFor={idBase + "-seed"}>Exercise seed</label><select id={idBase + "-seed"} value={seed} onChange={(event) => chooseExercise(id, Number(event.target.value))}>
         {[0, 1, 2].map((item) => <option key={item} value={item}>Variant {item + 1} · Seed {item}</option>)}
       </select></>}
       {learning.record?.attempts.length ? <details className="java-details">
@@ -294,7 +324,7 @@ function Practice({ lessonRef, learning, short }: {
           <details><summary>{exercise(attempt.exerciseId, attempt.seed)!.title} · {evidenceLabel[attempt.evidence]}</summary>
             <p>{displayTime(attempt.at)} · v{content.version} · Seed {attempt.seed}</p>
             <pre className="java-output">{attempt.answer}</pre>
-            <button className="secondary-btn" type="button" onClick={() => { setId(attempt.exerciseId); setSeed(attempt.seed); }}>Open same variant</button>
+            <button className="secondary-btn" type="button" onClick={() => chooseExercise(attempt.exerciseId, attempt.seed)}>Open same variant</button>
           </details>
         </li>)}</ul>
       </details> : null}
@@ -330,7 +360,7 @@ function Review({ lessonRef, learning, now, timeZone, onPractice }: {
     } : undefined);
     if (busy || !input) return;
     setLocal(writeLocal(slot, input)); setPending(input); setBusy(true); setError("");
-    try { await learning.submit("review", input); writeLocal(slot); setPending(undefined); setOutcome(""); }
+    try { await learning.submit("review", input); window.dispatchEvent(new Event("learning-progress")); writeLocal(slot); setPending(undefined); setOutcome(""); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this review."); }
     finally { setBusy(false); }
   }
@@ -404,13 +434,27 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, ref
     ...(standard.relatedRefs ?? []).map((ref) => ({ ref, label: "Open " + lessons[ref].content.title })),
   ] : collectionsCompanions;
   const hasVisual = lessonRef === coreLessonCatalog.values.ref || lessonRef === coreLessonCatalog.records.ref;
+  useEffect(() => {
+    if (inCourse()) return;
+    if ((section === "Visual" || section === "Review") && !location.hash.endsWith("/reference")) {
+      const hash = lessonRoute(lessonRef, section);
+      remember(hash, content.title + " · " + section);
+      history.replaceState(history.state, "", hash);
+    }
+    if (section === "Notes" && !location.hash.endsWith("/reference")) history.replaceState(history.state, "", lessonRoute(lessonRef, section));
+  }, [section, lessonRef, content.title]);
   const available: Section[] = hasVisual ? ["Learn", "Visual", "Practice", "Notes", "Review"] : sections;
   const activePanel = useRef<HTMLDivElement>(null);
   const focusOnChange = useRef(false);
-  function open(next: Section) { if (next !== section) { focusOnChange.current = true; setSection(next); } }
+  function open(next: Section) {
+    if (inCourse()) {
+      location.hash = withDetour(courseLesson(lessonRoute(lessonRef, next, next === "Practice" ? "compare-identity/0" : undefined)));
+      return;
+    }
+    if (next !== section) { focusOnChange.current = true; setSection(next); } }
   useEffect(() => { if (focusOnChange.current) activePanel.current?.focus(); }, [section]);
   return <section className="java-learning" aria-label={content.title + (lessonRef === javaCollectionsRef ? " learning path" : " learning lab")}>
-    <header className="java-learning-head">
+    {!inCourse() && <header className="java-learning-head">
       <div><p className="java-kicker">Java 21 · {standard ? "Core Java" : lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
         <p>{description}</p>
         <div className="java-companion-links">{companions.filter(({ ref }) => ref !== lessonRef).map(({ ref, label }) =>
@@ -419,8 +463,9 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, ref
       </div>
       <nav className="java-nav" aria-label="Java lesson sections">{available.map((item) =>
         <button type="button" key={item} aria-current={item === section ? "page" : undefined} onClick={() => open(item)}>{item}</button>)}</nav>
-    </header>
+    </header>}
     {learning.error && <div className="banner error" role="alert">{learning.error} <button onClick={() => void learning.reload()}>Retry loading evidence</button></div>}
+    {!inCourse() && lessonRef === javaEqualityRef && <p><a href="#theory/java/java:equality">HashMap study steps</a> · <a href="#theory/java/java:equality/transfer">Independent check</a></p>}
     <div ref={activePanel} tabIndex={-1} role="region" aria-label={section + " " + content.title} className="java-active-section">
       {section === "Learn" && <Learn lessonRef={lessonRef} onPractice={() => open("Practice")} onVisual={hasVisual ? () => open("Visual") : undefined} />}
       {section === "Visual" && hasVisual && <Suspense fallback={<p role="status">Opening the visual lesson…</p>}>

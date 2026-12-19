@@ -123,6 +123,7 @@ try {
       ["DSA", /^Revision/, "#dsa/revision", ".revisit-tab-btn"],
       ["DSA", "Bookmarks", "#dsa/bookmarks", ".library-table"],
       ["DSA", "Collections & targets", "#dsa/collections", ".personal-practice[open]"],
+      ["Learn", "Learn", "#learn", ".course-library"],
       ["Theory", "Curriculum", "#theory/curriculum", ".curriculum-browser"],
       ["Theory", "Knowledge map", "#knowledge", ".kmap"],
       ["Theory", "Java Collections", "#learn/collections", "[aria-label='Java lesson sections']"],

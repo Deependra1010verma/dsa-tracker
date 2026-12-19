@@ -1,3 +1,5 @@
+import { TopicGuide } from "../TopicGuide";
+import { referenceClick, inCourse } from "../continuation";
 import { studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
 import { Transfer } from "../java/pilot/Transfer";
@@ -74,9 +76,7 @@ export default function SystemsPath({
   const studio = studioFor(concept.id);
   const [mode, setMode] = useLessonMode<Mode>(
     lab ? "watch" : "overview",
-    !!studio,
-    "#theory/" + subject + "/" + concept.id,
-  );
+    !!studio, concept.id, concept.title);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -103,6 +103,7 @@ export default function SystemsPath({
       className="java-study-path systems-path"
       aria-label={titles[subject] + " visual path"}
     >
+      {!inCourse() && <>
       <nav className="java-study-nav" aria-label="Study path navigation">
         <button className="secondary-btn" onClick={back}>
           All episodes
@@ -139,10 +140,12 @@ export default function SystemsPath({
       <h1 ref={heading} tabIndex={-1}>
         {concept.title}
       </h1>
+      <TopicGuide id={concept.id} />
+      </>}
       {mode !== "overview" ? null : (
         <CasePreview key={concept.id} id={concept.id} />
       )}
-      <nav className="film-modes" aria-label="Concept modes">
+      {!inCourse() && <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([key, name]) => (
           <button
             key={key}
@@ -152,7 +155,7 @@ export default function SystemsPath({
             {name}
           </button>
         ))}
-      </nav>
+      </nav>}
       {studio && mode === "trace" && (
         <TraceLab
           key={studio}
@@ -250,7 +253,7 @@ export default function SystemsPath({
           )}
         </article>
       )}
-      <details className="java-study-references">
+      <details className="java-study-references" onClick={referenceClick}>
         <summary>Prerequisites and sources</summary>
         {concept.prerequisites.length > 0 && (
           <ul>
@@ -272,7 +275,7 @@ export default function SystemsPath({
         </ul>
       </details>
       {related[concept.id] && (
-        <nav className="systems-related" aria-label="Related lessons">
+        <nav onClick={referenceClick} className="systems-related" aria-label="Related lessons">
           {related[concept.id].map(([label, url]) => (
             <a className="secondary-btn" key={url} href={url}>
               {label}
@@ -280,7 +283,7 @@ export default function SystemsPath({
           ))}
         </nav>
       )}
-      <nav
+      {!inCourse() && <nav
         className="java-study-nav java-study-next"
         aria-label="Concept sequence"
       >
@@ -300,7 +303,7 @@ export default function SystemsPath({
             Next concept
           </button>
         )}
-      </nav>
+      </nav>}
     </section>
   );
 }

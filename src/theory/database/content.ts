@@ -1,5 +1,13 @@
+import type { LabId } from "./Labs";
 import { databaseTracks } from "./manifest";
 import type { Diagram } from "../film/StoryDiagram";
+
+export const isolationTopic = "db:isolation";
+export const databaseLabs: Partial<Record<string, LabId>> = {
+  "db:joins": "joins",
+  "hibernate:states": "entity",
+  "hibernate:n-plus-one": "queries",
+};
 
 const pg = "https://www.postgresql.org/docs/17/";
 const jpa =

@@ -1,3 +1,4 @@
+import { continuation, continueConcept, inCourse } from "./continuation";
 import {isLab} from "../api/engineering/contract";
 import {mixedRef} from "../api/dsaChallenge/mixed";
 import { isPilotRef } from "../api/theory/javaPilot";
@@ -178,8 +179,16 @@ function episodeFromHash() {
   const [, slug] = location.hash.split("/");
   return collection.find((episode) => paths[episode.ref] === slug);
 }
+function studyRoute() {
+  const parts = location.hash.split("/");
+  if (inCourse()) {
+    const area = parts[2].split(":")[0];
+    parts[1] = area === "oop" ? "java" : area;
+  }
+  return parts;
+}
 function databaseFromHash() {
-  const [, segment, id] = location.hash.split("/");
+  const [, segment, id] = studyRoute();
   if (segment !== "db" && segment !== "hibernate") return null;
   return {
     subject: segment,
@@ -189,7 +198,7 @@ function databaseFromHash() {
 const systemsStarts = { os: "os:processes", net: "net:layers" };
 const systemsTitles = { os: "Operating Systems", net: "Computer Networks" };
 function systemsFromHash() {
-  const [, subject, id] = location.hash.split("/");
+  const [, subject, id] = studyRoute();
   if (subject !== "os" && subject !== "net") return null;
   return { subject, id: id || systemsStarts[subject] } as const;
 }
@@ -197,27 +206,27 @@ const designStarts = { lld: "lld:requirements", hld: "hld:requirements" };
 const designTitles = { lld: "Low-Level Design", hld: "High-Level Design" };
 type DesignSubject = keyof typeof designStarts;
 function designFromHash() {
-  const [, subject, id] = location.hash.split("/");
+  const [, subject, id] = studyRoute();
   if (subject !== "lld" && subject !== "hld") return null;
   return { subject, id: id || designStarts[subject] } as const;
 }
 function frontendFromHash() {
-  const [, area, id] = location.hash.split("/");
+  const [, area, id] = studyRoute();
   return area === "frontend" ? id || "frontend:forms" : null;
 }
 function devopsFromHash() {
-  const [, subject, id] = location.hash.split("/");
+  const [, subject, id] = studyRoute();
   return subject === "devops" ? id || "devops:git" : null;
 }
 function showCurriculumFromHash() {
   return location.hash === "#theory/curriculum";
 }
 function springFromHash() {
-  const [, subject, id] = location.hash.split("/");
+  const [, subject, id] = studyRoute();
   return subject === "spring" ? id || "spring:boot" : null;
 }
 function javaFromHash(): string | null {
-  const [, segment, id] = location.hash.split("/");
+  const [, segment, id] = studyRoute();
   return segment === "java" ? id || "java:types" : null;
 }
 function recallFromHash(): RecallEpisode {
@@ -270,6 +279,13 @@ export default function WorkspaceStudio({
     lld: readLocal<string>(localKey("lld-visual-concept")),
     hld: readLocal<string>(localKey("hld-visual-concept")),
   }));
+  const cursor = continuation()?.hash;
+  const resumeArea = (area: string, prior?: string) =>
+    cursor?.startsWith("#theory/" + area + "/") ? cursor.split("/")[2] : prior;
+  function resumeVisual(id: string | undefined, start: () => void) {
+    if (id) location.hash = continueConcept(id);
+    else start();
+  }
   function openDesignStudy(subject: DesignSubject, id: string) {
     writeLocal(localKey(subject + "-visual-concept"), id);
     setRecentDesign((previous) => ({ ...previous, [subject]: id }));
@@ -425,6 +441,7 @@ export default function WorkspaceStudio({
   }
   useEffect(() => {
     const controller = new AbortController();
+    if (inCourse()) return;
     void load(controller.signal)
       .then(({ records, suggestion }) => {
         if (!controller.signal.aborted) {
@@ -757,22 +774,24 @@ export default function WorkspaceStudio({
             .map((area) => (
               <section key={area} className="theory-java-links" aria-labelledby={"theory-" + area + "-link"}>
                 <h3 id={"theory-" + area + "-link"}>{designTitles[area]}{area === "lld" && " and Design Patterns"}</h3>
-                <button className="secondary-btn" onClick={() => openDesignStudy(area, recentDesign[area] ?? designStarts[area])}>
-                  {(recentDesign[area] ? "Continue " : "Open ") + designTitles[area]}
+                <button className="secondary-btn" onClick={() => resumeVisual(resumeArea(area, recentDesign[area]), () => openDesignStudy(area, designStarts[area]))}>
+                  {(resumeArea(area, recentDesign[area]) ? "Continue " : "Open ") + designTitles[area]}
                 </button>
               </section>
             ))}
           {(subject === "All subjects" || subject === "Frontend Engineering") && (
             <section className="theory-java-links" aria-labelledby="theory-frontend-link">
               <h3 id="theory-frontend-link">Frontend Engineering</h3>
-              <a className="secondary-btn" href="#theory/frontend/frontend:forms">Open Frontend Engineering</a>
+              <a className="secondary-btn" href={resumeArea("frontend") ? cursor : "#theory/frontend/frontend:forms"}>
+                {resumeArea("frontend") ? "Continue" : "Open"} Frontend Engineering
+              </a>
             </section>
           )}
           {(subject === "All subjects" || subject === "DevOps and Cloud") && (
             <section className="theory-java-links" aria-labelledby="theory-devops-link">
               <h3 id="theory-devops-link">DevOps and Cloud</h3>
-              <button className="secondary-btn" onClick={() => openDevopsStudy(recentDevops ?? "devops:git")}>
-                {recentDevops ? "Continue DevOps and Cloud" : "Open DevOps and Cloud"}
+              <button className="secondary-btn" onClick={() => resumeVisual(resumeArea("devops", recentDevops), () => openDevopsStudy("devops:git"))}>
+                {resumeArea("devops", recentDevops) ? "Continue DevOps and Cloud" : "Open DevOps and Cloud"}
               </button>
             </section>
           )}
@@ -786,9 +805,9 @@ export default function WorkspaceStudio({
               </h3>
               <button
                 className="secondary-btn"
-                onClick={() => openSpringStudy(recentSpring ?? "spring:boot")}
+                onClick={() => resumeVisual(resumeArea("spring", recentSpring), () => openSpringStudy("spring:boot"))}
               >
-                {recentSpring ? "Continue Spring Boot" : "Open Spring Boot"}
+                {resumeArea("spring", recentSpring) ? "Continue Spring Boot" : "Open Spring Boot"}
               </button>
             </section>
           )}
@@ -812,13 +831,10 @@ export default function WorkspaceStudio({
                     className="secondary-btn"
                     key={area}
                     onClick={() =>
-                      openSystemsStudy(
-                        area,
-                        recentSystems[area] ?? systemsStarts[area],
-                      )
+                      resumeVisual(resumeArea(area, recentSystems[area]), () => openSystemsStudy(area, systemsStarts[area]))
                     }
                   >
-                    {recentSystems[area] ? "Continue " : "Open "}
+                    {resumeArea(area, recentSystems[area]) ? "Continue " : "Open "}
                     {systemsTitles[area]}
                   </button>
                 ))}
@@ -836,23 +852,20 @@ export default function WorkspaceStudio({
                 <button
                   className="primary-btn"
                   onClick={() =>
-                    openDatabaseStudy("db", recentDb ?? "db:relational")
+                    resumeVisual(resumeArea("db", recentDb), () => openDatabaseStudy("db", "db:relational"))
                   }
                 >
-                  {recentDb ? "Continue DBMS and SQL" : "Open DBMS and SQL"}
+                  {resumeArea("db", recentDb) ? "Continue DBMS and SQL" : "Open DBMS and SQL"}
                 </button>
               )}
               {subject !== "Databases" && (
                 <button
                   className="secondary-btn"
                   onClick={() =>
-                    openDatabaseStudy(
-                      "hibernate",
-                      recentOrm ?? "hibernate:entities",
-                    )
+                    resumeVisual(resumeArea("hibernate", recentOrm), () => openDatabaseStudy("hibernate", "hibernate:entities"))
                   }
                 >
-                  {recentOrm
+                  {resumeArea("hibernate", recentOrm)
                     ? "Continue Hibernate and ORM"
                     : "Open Hibernate and ORM"}
                 </button>
@@ -867,9 +880,9 @@ export default function WorkspaceStudio({
               <h3 id="theory-java-links-title">Core Java and OOPs</h3>
               <button
                 className="primary-btn"
-                onClick={() => openJavaStudy(recentConcept ?? "java:types")}
+                onClick={() => resumeVisual(resumeArea("java", recentConcept), () => openJavaStudy("java:types"))}
               >
-                {recentConcept
+                {resumeArea("java", recentConcept)
                   ? "Continue Java visual path"
                   : "Open Java visual path"}
               </button>

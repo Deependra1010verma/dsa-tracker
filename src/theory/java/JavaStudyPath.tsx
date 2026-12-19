@@ -1,3 +1,5 @@
+import { TopicGuide } from "../TopicGuide";
+import { lessonRoute, referenceClick, inCourse } from "../continuation";
 import { Compare } from "../studio/Compare";
 import { studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
@@ -65,8 +67,7 @@ export default function JavaStudyPath({
   ];
   const [mode, setMode] = useLessonMode<Mode>(
     focus || pilot ? "watch" : "visual",
-    !!studio,
-  );
+    !!studio, concept.id, concept.title);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export default function JavaStudyPath({
       className="java-study-path"
       aria-label="Core Java and OOPs visual path"
     >
+      {!inCourse() && <>
       <div className="java-study-nav">
         <button className="secondary-btn" onClick={back}>
           All episodes
@@ -115,6 +117,8 @@ export default function JavaStudyPath({
       <h1 ref={heading} tabIndex={-1}>
         {focus?.title ?? concept.title}
       </h1>
+      <TopicGuide id={concept.id} />
+      </>}
       {mode === "trace" ||
       mode === "transfer" ||
       mode === "interview" ||
@@ -124,8 +128,8 @@ export default function JavaStudyPath({
         <CasePreview key={concept.id} id={concept.id} />
       )}
       {story && <p className="java-study-opening">{story.opening}</p>}
-      {focus && !pilot && <p className="java-study-opening">{focus.cue}</p>}
-      <nav aria-label="Concept modes" className="film-modes">
+      {focus && !pilot && (!inCourse() || mode === "watch") && <p className="java-study-opening">{focus.cue}</p>}
+      {!inCourse() && <nav aria-label="Concept modes" className="film-modes">
         {modes.map(([value, label]) => (
           <button
             key={value}
@@ -135,7 +139,7 @@ export default function JavaStudyPath({
             {label}
           </button>
         ))}
-      </nav>
+      </nav>}
 
       {mode === "watch" && pilot && story && (
         <WatchFilm
@@ -262,7 +266,7 @@ export default function JavaStudyPath({
             <p>{concept.principle}</p>
             <p>{concept.misconception}</p>
           </details>
-          <div className="java-study-actions">
+          {(!inCourse() || concept.id !== "java:equality") && <div className="java-study-actions">
             <button
               className="primary-btn"
               onClick={() => onInterview(concept.reference)}
@@ -275,7 +279,7 @@ export default function JavaStudyPath({
             >
               Open assessed practice
             </button>
-          </div>
+          </div>}
         </article>
       )}
 
@@ -289,17 +293,17 @@ export default function JavaStudyPath({
           )}
           <button
             className="secondary-btn"
-            onClick={() => choose(pilotRoutes[story.link][1])}
+            onClick={() => { location.hash = "#theory/java/" + pilotRoutes[story.link][1] + "/reference"; }}
           >
             {story.bridge} →
           </button>
         </div>
       )}
-      <details className="java-study-references">
+      <details className="java-study-references" onClick={referenceClick}>
         <summary>Written reference and sources</summary>
         <button
           className="secondary-btn"
-          onClick={() => onStudy(concept.reference, "Learn")}
+          onClick={() => { location.hash = inCourse() && concept.id === "java:equality" ? "#learn/topic/java:equality/Learn/0/reference" : lessonRoute(concept.reference, "Learn") + "/reference"; }}
         >
           Open written lesson
         </button>
@@ -310,7 +314,7 @@ export default function JavaStudyPath({
               <button
                 className="secondary-btn"
                 key={ref}
-                onClick={() => choose(ref)}
+                onClick={() => { location.hash = (inCourse() ? "#learn/topic/" + ref + "/overview" : "#theory/java/" + ref) + "/reference"; }}
               >
                 {javaConcepts.find(({ id }) => id === ref)?.title ?? ref}
               </button>
@@ -326,7 +330,7 @@ export default function JavaStudyPath({
         </ul>
       </details>
 
-      <nav
+      {!inCourse() && <nav
         className="java-study-nav java-study-next"
         aria-label="Concept sequence"
       >
@@ -340,7 +344,7 @@ export default function JavaStudyPath({
             Next concept
           </button>
         )}
-      </nav>
+      </nav>}
     </section>
   );
 }

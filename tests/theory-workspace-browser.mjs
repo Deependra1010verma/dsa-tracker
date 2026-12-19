@@ -122,7 +122,7 @@ try {
     }
     if (frontend) {
       await first.goto(base+"/#theory");
-      await first.getByRole("link",{name:"Open Frontend Engineering",exact:true}).click();
+      await first.getByRole("link",{name:"Continue Frontend Engineering",exact:true}).click();
       await first.getByRole("heading",{name:"Semantic HTML and forms",exact:true}).waitFor();
       await first.getByRole("link",{name:"Investigate the loan form",exact:true}).click();
       await first.getByRole("heading",{name:"The second Enter key",exact:true}).waitFor();

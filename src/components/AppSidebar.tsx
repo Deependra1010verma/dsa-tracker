@@ -80,7 +80,7 @@ export function AppSidebar({
       {workspaces.map(item => <button className="context-workspace" type="button"
         key={item.id} aria-current={workspace === item.id || undefined}
         onClick={() => {
-          if (workspace !== item.id) onNavigate(item.destinations[0].href);
+          if (workspace !== item.id || item.id === "theory") onNavigate(item.destinations[0].href);
           else if (collapsed) onCollapse();
           else onNavigate(item.destinations[0].href);
         }}>
@@ -103,11 +103,16 @@ export function AppSidebar({
       <nav className="context-drawer-workspaces" aria-label="Workspaces">
         {workspaces.map(item => <button key={item.id} type="button" className="context-workspace"
           aria-pressed={menu.id === item.id} aria-current={workspace === item.id || undefined}
-          onClick={() => browse(item.id)}><Icon name={item.id}/><span>{item.label}</span></button>)}
+          onClick={() => item.id === "theory" ? onNavigate("#learn") : browse(item.id)}><Icon name={item.id}/><span>{item.label}</span></button>)}
       </nav>
       <nav className="context-destinations" aria-label={menu.label + " destinations"}>
         <p className="context-section-label" aria-hidden="true">{menu.label}</p>
-        {menu.destinations.map(destination => (
+        {menu.id === "theory" && <button className="context-link" onClick={() => onNavigate("#learn")}>Learn</button>}
+        {menu.id === "theory" && <details className="context-tools"><summary>Study tools</summary>
+          {menu.destinations.slice(1).map(item => <button key={item.href} className="context-link"
+            aria-current={item.href === page ? "page" : undefined} onClick={() => onNavigate(item.href)}>{item.label}</button>)}
+        </details>}
+        {menu.id !== "theory" && menu.destinations.map(destination => (
           <button key={destination.href} className="context-link" type="button"
             aria-current={page === destination.href && !(chosenTopic && destination.href === "#dsa/problems") ? "page" : undefined}
             onClick={() => onNavigate(destination.href)}>

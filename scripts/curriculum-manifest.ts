@@ -1,3 +1,4 @@
+import { learningSequence } from "./learning-sequence.js";
 import { networkRef, ticketRef,jvmRef,indexRef,isolationRef,locksRef,springRef,lldRef,hldRef,devopsRef } from "../src/api/theory/contract.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { capstoneRef, coreCapstoneRef } from "../src/api/interview/contract.js";
@@ -72,7 +73,10 @@ const roadmap: Entry[] = [
   ["DSA", "Confidence calibration and timed problem-solving simulation", "Sprint 08", "Validated", "[Scope and verification](sprint-batch-08.md)"],
 ];
 const validated = new Set([...published, ...roadmap].filter((entry) => entry[3] === "Validated").map((entry) => entry[2]));
-const { markdown: theory, index, tutorCatalog, interviewCatalog } = theoryCurriculum(validated);
+const curriculum = theoryCurriculum(validated);
+const { markdown: theory, index, tutorCatalog, interviewCatalog } = curriculum;
+const sequenceFile = new URL("../src/api/learning/sequence.ts", import.meta.url);
+const sequence = learningSequence(curriculum);
 const interviewFile=new URL("../src/api/career/questions.ts",import.meta.url);
 const interviewData="// Generated from reviewed curriculum sources. Server interview view controls disclosure.\nexport default "+JSON.stringify(interviewCatalog,null,1)+";\n";
 const tutorFile=new URL("../src/api/tutor/catalog.ts",import.meta.url);
@@ -90,12 +94,14 @@ const markdown = [
 ].join("\n");
 
 if (process.argv.includes("--check")) {
+  if (readFileSync(sequenceFile,"utf8") !== sequence) throw Error("Learning sequence is stale");
   if(readFileSync(interviewFile,"utf8")!==interviewData)throw new Error("Interview catalog is stale");
   if(readFileSync(tutorFile,"utf8")!==tutorData) throw new Error("Tutor prerequisite catalog is stale.");
   if (readFileSync(file, "utf8") !== markdown) throw new Error("Curriculum manifest is stale. Run npm run content:manifest.");
   if (readFileSync(indexFile, "utf8") !== searchData) throw new Error("Theory search index is stale. Run npm run content:manifest.");
   console.log(`Content contracts and prerequisite graph checked for ${index.reduce((count, group) => count + group.concepts.length, 0)} objective routes. Curriculum manifest and search index are current.`);
 } else {
+  writeFileSync(sequenceFile, sequence);
   writeFileSync(interviewFile,interviewData);
   writeFileSync(tutorFile,tutorData);
   writeFileSync(file, markdown);

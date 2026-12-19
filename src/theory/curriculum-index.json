@@ -1357,145 +1357,145 @@
         "id": "frontend:forms",
         "name": "Semantic HTML and forms",
         "title": "Semantic HTML and forms",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:responsive",
         "name": "Responsive Grid and intrinsic sizing",
         "title": "Responsive Grid and intrinsic sizing",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:focus",
         "name": "Accessible focus and status",
         "title": "Accessible focus and status",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:closures",
         "name": "JavaScript closures and references",
         "title": "JavaScript closures and references",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:event-loop",
         "name": "Event loop and asynchronous ordering",
         "title": "Event loop and asynchronous ordering",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:promises",
         "name": "Promises and cancellation",
         "title": "Promises and cancellation",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:narrowing",
         "name": "TypeScript narrowing and runtime validation",
         "title": "TypeScript narrowing and runtime validation",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:unions",
         "name": "TypeScript state unions and generics",
         "title": "TypeScript state unions and generics",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:rendering",
         "name": "Rendering and layout dependencies",
         "title": "Rendering and layout dependencies",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:http-cache",
         "name": "Browser requests and HTTP caching",
         "title": "Browser requests and HTTP caching",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:storage",
         "name": "Browser storage and ownership",
         "title": "Browser storage and ownership",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:state",
         "name": "React state snapshots and batching",
         "title": "React state snapshots and batching",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:effects",
         "name": "React effects and cleanup",
         "title": "React effects and cleanup",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:keys",
         "name": "React reconciliation and keys",
         "title": "React reconciliation and keys",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:architecture",
         "name": "React state ownership and URL state",
         "title": "React state ownership and URL state",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:races",
         "name": "React request races and cancellation",
         "title": "React request races and cancellation",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:next-rendering",
         "name": "Next.js rendering and hydration",
         "title": "Next.js rendering and hydration",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:next-cache",
         "name": "Next.js caching and revalidation",
         "title": "Next.js caching and revalidation",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:next-routing",
         "name": "Next.js routing and loading boundaries",
         "title": "Next.js routing and loading boundaries",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:performance",
         "name": "Frontend performance and interaction latency",
         "title": "Frontend performance and interaction latency",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:security",
         "name": "Frontend security boundaries",
         "title": "Frontend security boundaries",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:testing",
         "name": "Testing frontend behavior",
         "title": "Testing frontend behavior",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:api-recovery",
         "name": "API integration and draft recovery",
         "title": "API integration and draft recovery",
-        "interactive": true
+        "interactive": false
       },
       {
         "id": "frontend:debugging",
         "name": "Frontend debugging and evidence",
         "title": "Frontend debugging and evidence",
-        "interactive": true
+        "interactive": false
       }
     ]
   }

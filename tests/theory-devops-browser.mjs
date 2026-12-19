@@ -10,7 +10,7 @@ const episodes = ["jvm","indexes","last-ticket","journey","isolation"];
 const recall = ["jvm","indexes","isolation","locks","spring","lld","hld","devops"];
 const available = new Set([
   "#theory", "#theory/curriculum", "#theory/java", "#theory/db", "#theory/hibernate", "#theory/devops",
-  ...manifest.flatMap((group) => group.concepts.map(({id}) => route(id))),
+  ...manifest.flatMap(group => group.concepts.flatMap(({id}) => ["", "/overview", "/watch", "/explore", "/trace", "/quick", "/interview", "/transfer", "/transfer/delayed"].map(mode => route(id) + mode))),
   ...episodes.flatMap((name) => ["","/watch","/quick"].map((mode) => "#theory/" + name + mode)),
   ...["diagram","transfer","interview","delayed"].map((mode) => "#theory/recall/" + mode),
   ...recall.flatMap((name) => ["diagram","transfer","interview"].map((mode) => "#theory/recall/" + name + "/" + mode)),
@@ -25,10 +25,10 @@ export async function checkEveryConcept(page, base, button) {
       await page.goto(base + "/" + route(entry.id));
       await page.waitForFunction((id) => document.querySelector('select[aria-label="Concept"]')?.value === id,entry.id);
       const modes = page.getByRole("navigation",{name:"Concept modes"});
-      assert.equal(await modes.getByText("Watch & Learn",{exact:true}).count(),Number(entry.interactive && !entry.id.startsWith("frontend:")),entry.id + " watch");
-      assert.equal(await modes.getByText("Explore & Experiment",{exact:true}).count(),Number(entry.interactive && !entry.id.startsWith("frontend:")),entry.id + " explore");
+      assert.equal(await modes.getByText("Watch & Learn",{exact:true}).count(),Number(entry.interactive),entry.id + " watch");
+      assert.equal(await modes.getByText("Explore & Experiment",{exact:true}).count(),Number(entry.interactive),entry.id + " explore");
       if (entry.id.startsWith("frontend:")) await modes.getByRole("button",{name:"Trace lab",exact:true}).waitFor();
-      labs += Number(entry.interactive && !entry.id.startsWith("frontend:"));
+      labs += Number(entry.interactive);
       await button(page,"Visual overview").click();
       assert.equal(await page.locator(".java-study-overview .story-diagram").count(),1,entry.id + " visual");
       assert.ok((await page.locator(".java-study-overview").innerText()).length > 80,entry.id + " teaching body");

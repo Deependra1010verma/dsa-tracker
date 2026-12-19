@@ -298,7 +298,7 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
 .java-options { min-width: 0; border: 0; padding: 0; margin: 16px 0 0; }
 .java-options legend { font-size: 13px; font-weight: 650; }
 .java-options label { display:flex; gap: 10px; align-items: center; font-weight: 500; background: var(--panel-2); border: 1px solid var(--line); padding: 9px 12px; border-radius: 6px; }
-.java-options input { accent-color: var(--accent); flex: 0 0 auto; }
+.java-options input { accent-color: var(--accent); flex: 0 0 auto; width: auto; padding: 0; }
 .java-answer { margin-top: 16px; }
 .java-save-status { color: var(--muted); min-height: 1.5em; margin-top: 6px; font-size: 13px; }
 .java-error { color: var(--text); border-left: 3px solid #d97774; padding-left: 9px; }

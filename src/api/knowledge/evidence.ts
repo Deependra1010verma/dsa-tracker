@@ -1,3 +1,4 @@
+import { lessonQuestion, canonicalInterviewQuestion } from "../learning/questionIds.js";
 import {defenseView} from "../career/defense.js";
 import { labOf } from "../engineering/contract.js";
 import { cases, assessedSkill } from "../engineering/cases.js";
@@ -38,6 +39,7 @@ export type Observation = {
   at?: string;
   scope: string;
   category?: string;
+  questionId?: string;
 };
 export type Reminder = {
   id: string;
@@ -79,13 +81,14 @@ export function indexEvidence(
     at?: string,
     scope = source,
     category?: string,
+    questionId?: string,
   ) {
     if (
       !nodes.has(id) ||
       (at && (!Number.isFinite(Date.parse(at)) || Date.parse(at) > +now))
     )
       return;
-    entry(id).events.push({ kind, label, source, at, scope, category });
+    entry(id).events.push({ kind, label, source, at, scope, category, ...(questionId && { questionId }) });
   }
   function schedule(
     id: string,
@@ -248,7 +251,7 @@ export function indexEvidence(
               " · written reasoning ungraded",
             source,
             e.submitted,
-            ref,
+            ref, undefined, source,
           );
           log(
             id,
@@ -258,7 +261,7 @@ export function indexEvidence(
             e.exposed,
           );
           for (const [index, retry] of (e.practice??[]).entries()){
-            log(id,"Practice","After comparison · guided attempt "+(index+1)+" · confidence "+retry.response.confidence,source+"/practice/"+index,retry.at);
+            log(id,"Practice","After comparison · guided attempt "+(index+1)+" · confidence "+retry.response.confidence,source+"/practice/"+index,retry.at,undefined,undefined,source);
           }
         }
       }
@@ -359,7 +362,7 @@ export function indexEvidence(
             (ok ? "both choices matched" : "missed a fixed check"),
           ref + "/" + stage,
           a.at,
-          ref,
+          ref, undefined, ref + "/" + stage,
         );
       }
       if (!row.pilot.delayed)
@@ -423,17 +426,19 @@ export function indexEvidence(
         "Java lesson practice · " + a.evidence,
         r._id + "/" + a.operationId,
         a.at,
-        r._id,
+        r._id, undefined, lessonQuestion(r._id, a.exerciseId, a.seed),
       );
-    for (const a of r.reviews)
+    for (const a of r.reviews) {
+      const anchor = r.attempts.find(item => item.operationId === a.attemptId);
       log(
         id,
         "Revision",
         "Self-rated Java recall · " + a.outcome,
         r._id + "/" + a.operationId,
         a.at,
-        r._id,
+        r._id, undefined, anchor && lessonQuestion(r._id, anchor.exerciseId, anchor.seed),
       );
+    }
     if (r.nextReviewAt)
       schedule(id, r._id, "Java lesson recall", r.nextReviewAt, {
         kind: "java",
@@ -454,7 +459,7 @@ export function indexEvidence(
           if(!response)continue;
           if(response.work){
             const w=response.work;
-            log(id,"Learner report",[stage+" v1",w.outcome,w.implementation,w.edgeCases,w.mistake&&mistakeCategories[w.mistake][0],response.confidence,response.assisted?"Assisted":"",response.exposed?"Previously exposed":"","Code unverified"].filter(Boolean).join(" · "),source+"/"+stage,response.at,scope);
+            log(id,"Learner report",[stage+" v1",w.outcome,w.implementation,w.edgeCases,w.mistake&&mistakeCategories[w.mistake][0],response.confidence,response.assisted?"Assisted":"",response.exposed?"Previously exposed":"","Code unverified"].filter(Boolean).join(" · "),source+"/"+stage,response.at,scope,undefined,round.defense.external ? scope : undefined);
             continue;
           }
           const support=response.assisted||response.exposed;
@@ -484,11 +489,11 @@ export function indexEvidence(
             (a.exposed ? " · previously exposed" : ""),
           source,
           a.at,
-          "question/" + q,
+          "question/" + q, undefined, q,
         );
       if (round.reveals.includes(q))
-        log(id, "Exposure", "Interview guidance viewed", source);
-      if (round.reviews[q]) log(id, "Revision", "Written self-review", source);
+        log(id, "Exposure", "Interview guidance viewed", source, undefined, undefined, undefined, q);
+      if (round.reviews[q]) log(id, "Revision", "Written self-review", source, undefined, undefined, undefined, q);
     }
   }
   for (const r of e.interviews) {
@@ -523,7 +528,7 @@ export function indexEvidence(
         "Java interview · " + a.evidence,
         r._id + "/" + a.questionId,
         r.completion.at,
-        "interview/" + a.questionId,
+        "interview/" + a.questionId, undefined, canonicalInterviewQuestion(r.content, q),
       );
     }
   }

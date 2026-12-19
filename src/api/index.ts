@@ -52,7 +52,7 @@ import { memoryTheory, theoryRoutes } from "./theory/progress.js";
 import type { Progress as TheoryRecord } from "./theory/contract.js";
 import { interviewRoutes, memoryInterviews } from "./interview/routes.js";
 import { InterviewError, type InterviewRecord } from "./interview/record.js";
-import { isLearningReference, learningReferences, type LearningReference } from "./learning/identity.js";
+import { isLearningReference, learningReferences, javaEqualityRef, type LearningReference } from "./learning/identity.js";
 import { LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
 import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem, StudyPreferenceModel } from "./models.js";
 import { problemSeeds } from "./seed.js";
@@ -2753,6 +2753,29 @@ app.put("/api/study-preferences", asyncHandler(async (req, res) => {
 const memoryLearning = new Map<LearningReference, LearningRecord>();
 const learningRecord = (ref: LearningReference) =>
   storageMode === "memory" ? memoryLearning.get(ref) ?? null : LearningModel.findById(ref).lean();
+
+// The library requests only recorded activity. A subject includes its unstarted topics. Keep answers, disclosure flags and rubrics in their engines.
+app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
+  const { journey } = await import("./learning/catalog.js");
+  const { topicProgress } = await import("./learning/progress.js");
+  const subject = journey.subjects.find(s => s.id === req.params.area);
+  if (!subject && req.params.area !== "all") { res.status(404).json({ message: "Unknown subject." }); return; }
+  const topics = subject ? subject.modules.flatMap(m => m.topics) : [...journey.topics.values()];
+  const ids = topics.map(t => t.edition);
+  const [records, written] = await Promise.all([
+    storageMode === "memory" ? ids.flatMap(id => memoryTheory.get(id) ?? [])
+      : TheoryProgress.find({ _id: { $in: ids } }).select("_id pilot.initial.at pilot.initial.first.prediction pilot.initial.first.mechanism pilot.initial.first.assisted pilot.delayed.at pilot.delayed.first.prediction pilot.delayed.first.mechanism pilot.delayed.first.assisted").lean<TheoryRecord[]>(),
+    subject && subject.id !== "java" ? null : storageMode === "memory" ? memoryLearning.get(javaEqualityRef) ?? null
+      : LearningModel.findById(javaEqualityRef).select("_id attempts.exerciseId attempts.seed attempts.at nextReviewAt").lean<LearningRecord>(),
+  ]);
+  const now = Date.now();
+  const byEdition = new Map(records.map(r => [r._id, r]));
+  const summaries = Object.fromEntries(topics.flatMap(t => {
+    const status = topicProgress(t, byEdition.get(t.edition), written, now);
+    return subject || status.practiced || status.revisionDue ? [[t.id, status]] : [];
+  }));
+  res.set("Cache-Control", "private, no-store").json({ summaries });
+}));
 
 app.get("/api/learning", asyncHandler(async (_req, res) => {
   const records = storageMode === "memory" ? [...memoryLearning.values()]

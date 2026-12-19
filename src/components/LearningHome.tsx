@@ -1,3 +1,4 @@
+import { continuation } from "../theory/continuation";
 import { useEffect, useState } from "react";
 import type { Card } from "../api/tutor/contract";
 import { api } from "../utils/storageUtils";
@@ -100,6 +101,7 @@ export default function LearningHome({
   </>;
   const c = data?.next,
     visits = readConceptVisits();
+  const cursor = continuation();
   return (
     <div className="learning-home">
       {error ? (
@@ -175,7 +177,9 @@ export default function LearningHome({
               {data.session.completed}/{data.session.total} activities confirmed
             </p>
           )}
-          {visits?.recent && (
+          {cursor ? (
+            <p><a href={cursor.hash}>{cursor.title}</a> · continue on this device</p>
+          ) : visits?.recent && (
             <p>
               <a href={conceptRoute(visits.recent)}>
                 {visits.titles?.[visits.recent] ??
@@ -208,7 +212,7 @@ export default function LearningHome({
                 ))}
             </details>
           )}
-          {!data?.session && !visits?.recent && !data?.recent && (
+          {!data?.session && !cursor && !visits?.recent && !data?.recent && (
             <p>Start a visual lesson to keep your place here.</p>
           )}
         </section>

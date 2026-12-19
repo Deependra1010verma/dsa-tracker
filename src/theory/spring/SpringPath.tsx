@@ -1,3 +1,5 @@
+import { TopicGuide } from "../TopicGuide";
+import { referenceClick, inCourse } from "../continuation";
 import { studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
 import { Transfer } from "../java/pilot/Transfer";
@@ -66,7 +68,7 @@ export default function SpringPath({
   const item = springConcepts[index];
   useConceptVisit(item.id, item.title);
   const studio = studioFor(item.id);
-  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, "#theory/" + item.id.split(":")[0] + "/" + item.id);
+  const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, item.id, item.title);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -88,6 +90,7 @@ export default function SpringPath({
       className="java-study-path spring-path"
       aria-label="Spring Boot and backend visual path"
     >
+      {!inCourse() && <>
       <nav className="java-study-nav" aria-label="Spring study navigation">
         <button className="secondary-btn" onClick={back}>
           All episodes
@@ -117,8 +120,10 @@ export default function SpringPath({
       <h1 ref={heading} tabIndex={-1}>
         {item.title}
       </h1>
+      <TopicGuide id={item.id} />
+      </>}
       {mode!=="overview"?null:<CasePreview key={item.id} id={item.id}/>}
-      <nav className="film-modes" aria-label="Concept modes">
+      {!inCourse() && <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([key, label]) => (
           <button
             key={key}
@@ -128,7 +133,7 @@ export default function SpringPath({
             {label}
           </button>
         ))}
-      </nav>
+      </nav>}
       {studio && mode === "trace" && <TraceLab key={studio} edition={studio} open={() => setMode("transfer")} />}
       {studio && mode === "transfer" && <Transfer key={studio} edition={studio} explore={() => setMode("trace")} />}
       {mode === "overview" && (
@@ -188,7 +193,7 @@ export default function SpringPath({
           )}
         </article>
       )}
-      <details className="java-study-references">
+      <details className="java-study-references" onClick={referenceClick}>
         <summary>Prerequisites and sources</summary>
         {item.prerequisites.length > 0 && (
           <ul>
@@ -215,11 +220,11 @@ export default function SpringPath({
         </ul>
       </details>
       {related[item.id] && (
-        <nav className="spring-related" aria-label="Related lesson">
+        <nav onClick={referenceClick} className="spring-related" aria-label="Related lesson">
           <a href={related[item.id][1]}>{related[item.id][0]}</a>
         </nav>
       )}
-      <nav
+      {!inCourse() && <nav
         className="java-study-nav java-study-next"
         aria-label="Concept sequence"
       >
@@ -239,7 +244,7 @@ export default function SpringPath({
             Next concept
           </button>
         )}
-      </nav>
+      </nav>}
     </section>
   );
 }

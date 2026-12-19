@@ -57,7 +57,11 @@ export default function WatchFilm({
   const runtime = timeline[timeline.length - 1];
   const player = useRef<HTMLElement>(null);
   const [resumeWarning, setResumeWarning] = useState(false);
-  const [slot] = useState(() => resumeKey && localKey("film:" + resumeKey));
+  const [slot] = useState(() => {
+    const concept = /^#(?:theory\/[a-z]+|learn\/topic)\/([a-z]+:[a-z0-9-]+)(?:\/|$)/.exec(location.hash)?.[1];
+    const key = resumeKey ?? (concept && "watch/" + concept);
+    return key && localKey("film:" + key);
+  });
   const [start] = useState(() => {
     const saved = slot ? readLocal<number>(slot) : undefined;
     return typeof saved === "number" && saved >= 0 && saved <= runtime ? saved : timeline[initialChapter];

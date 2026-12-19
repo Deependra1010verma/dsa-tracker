@@ -433,8 +433,9 @@ try {
             .locator(".pilot-lab textarea")
             .fill("Separate retrieval draft");
         await p.reload();
+        assert.ok(p.url().endsWith("/transfer/delayed"));
+        await p.locator(".pilot-lab textarea").waitFor();
         if (trace) {
-          await button("Open seven-day follow-up").click();
           assert.equal(
             await p.locator(".pilot-lab textarea").inputValue(),
             "Separate retrieval draft",

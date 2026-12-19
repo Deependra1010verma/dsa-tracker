@@ -1,3 +1,4 @@
+import { continuation, remember } from "../../continuation";
 import { useState, useEffect } from "react";
 import { draftSlot, readLocal, writeLocal } from "../../../utils/drafts";
 import { api } from "../../../utils/storageUtils";
@@ -41,13 +42,27 @@ function Options({
 }
 type Props = { edition: TransferRef; explore: () => void };
 export function Transfer(props: Props) {
-  const [stage, set] = useState<"initial" | "delayed">("initial");
+  const [stage, set] = useState<"initial" | "delayed">(() => location.hash.split("/")[4] === "delayed" ? "delayed" : "initial");
+  useEffect(() => {
+    const sync = () => set(location.hash.split("/")[4] === "delayed" ? "delayed" : "initial");
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  function toggle() {
+    const next = stage === "initial" ? "delayed" : "initial";
+    const base = location.hash.split("/").slice(0, 4).join("/");
+    const hash = base + (next === "delayed" ? "/delayed" : "") + (location.hash.endsWith("/reference") ? "/reference" : "");
+    if (base.startsWith("#learn/topic/")) { location.hash = hash; return; }
+    history.replaceState(history.state, "", hash);
+    remember(hash, continuation()?.title ?? props.edition);
+    set(next);
+  }
   return (
     <CaseForm
       {...props}
       key={stage}
       stage={stage}
-      switchCase={() => set(stage === "initial" ? "delayed" : "initial")}
+      switchCase={toggle}
     />
   );
 }
@@ -122,6 +137,7 @@ function CaseForm({
       });
       const next = await api<CaseFile>(url);
       load(next);
+      window.dispatchEvent(new Event("learning-progress"));
       if (next.revision === request.operation) {
         writeLocal(requestSlot);
         if (transfer?.first) writeLocal(slot);
@@ -242,9 +258,6 @@ function CaseForm({
             ) : (
               <button onClick={switchCase}>Open seven-day follow-up</button>
             ))}
-          {stage === "delayed" && (
-            <button onClick={switchCase}>First case</button>
-          )}
         </>
       ) : (
         <form
@@ -305,6 +318,7 @@ function CaseForm({
           </fieldset>
         </form>
       )}
+      {stage === "delayed" && <button disabled={busy} onClick={switchCase}>First case</button>}
     </section>
   );
 }

@@ -8,8 +8,9 @@ export const readConceptVisits = () => readLocal<ConceptVisits>(key());
 export function useConceptVisit(id: string, title: string) {
   useEffect(() => {
     const visits = readConceptVisits();
+    const detour = location.hash.endsWith("/reference");
     if (visits?.recent === id && visits.titles?.[id]===title) return;
     const opened = visits?.opened ?? [];
-    writeLocal(key(), { recent: id, opened: [...opened.filter(value=>value!==id),id], titles:{...visits?.titles,[id]:title} });
+    writeLocal(key(), { recent: detour && visits ? visits.recent : id, opened: [...opened.filter(value=>value!==id),id], titles:{...visits?.titles,[id]:title} });
   }, [id,title]);
 }

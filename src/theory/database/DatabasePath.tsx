@@ -1,3 +1,5 @@
+import { TopicGuide } from "../TopicGuide";
+import { referenceClick, inCourse } from "../continuation";
 import { Compare } from "../studio/Compare";
 import { studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
@@ -10,12 +12,11 @@ import { useConceptVisit } from "../conceptVisits";
 import { useEffect, useRef } from "react";
 import { QuickSheet } from "../film/QuickSheet";
 import { StoryDiagram } from "../film/StoryDiagram";
-import { databaseConcepts, databaseGroups } from "./content";
+import { databaseConcepts, databaseGroups, databaseLabs, isolationTopic } from "./content";
 import {
   DatabaseExperiment,
   DatabaseFilm,
   labHeadings,
-  type LabId,
 } from "./Labs";
 import "./database.css";
 
@@ -29,11 +30,6 @@ type Mode =
   | "quick"
   | "interview";
 
-const labs: Partial<Record<string, LabId>> = {
-  "db:joins": "joins",
-  "hibernate:states": "entity",
-  "hibernate:n-plus-one": "queries",
-};
 const related: Record<string, readonly [string, string]> = {
   "db:conditional-update": [
     "Watch The Last Ticket",
@@ -86,13 +82,12 @@ export default function DatabasePath({
   const concept = rows[index];
   const studio = studioFor(concept.id);
   useConceptVisit(concept.id, concept.name);
-  const lab = labs[concept.id];
-  const isolation = concept.id === "db:isolation";
+  const lab = databaseLabs[concept.id];
+  const isolation = concept.id === isolationTopic;
   const episode = related[concept.id];
   const [mode, setMode] = useLessonMode<Mode>(
     lab ? "watch" : "overview",
-    !!studio,
-  );
+    !!studio, concept.id, concept.name);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -119,6 +114,7 @@ export default function DatabasePath({
       className="java-study-path database-path"
       aria-label={subjectName[subject] + " visual path"}
     >
+      {!inCourse() && <>
       <nav className="java-study-nav" aria-label="Database study navigation">
         <button className="secondary-btn" onClick={back}>
           All episodes
@@ -155,6 +151,8 @@ export default function DatabasePath({
       <h1 ref={heading} tabIndex={-1}>
         {lab ? labHeadings[lab] : concept.name}
       </h1>
+      <TopicGuide id={concept.id} />
+      </>}
       {mode === "trace" ||
       mode === "transfer" ||
       mode === "interview" ||
@@ -163,7 +161,7 @@ export default function DatabasePath({
       mode === "explore" ? null : (
         <CasePreview key={concept.id} id={concept.id} />
       )}
-      <nav className="film-modes" aria-label="Concept modes">
+      {!inCourse() && <nav className="film-modes" aria-label="Concept modes">
         {modes.map(([value, name]) => (
           <button
             key={value}
@@ -175,13 +173,13 @@ export default function DatabasePath({
         ))}
         {isolation && <a href="#theory/isolation/watch">Watch &amp; Learn</a>}
         {isolation && <a href="#theory/isolation">Explore &amp; Experiment</a>}
-      </nav>
+      </nav>}
       {mode === "overview" && (
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.diagram} />
           <p>{concept.lesson}</p>
           {episode && (
-            <a className="secondary-btn" href={episode[1]}>
+            <a className="secondary-btn" onClick={referenceClick} href={episode[1]}>
               {episode[0]}
             </a>
           )}
@@ -244,7 +242,7 @@ export default function DatabasePath({
           )}
         </article>
       )}
-      <details className="java-study-references">
+      <details className="java-study-references" onClick={referenceClick}>
         <summary>Prerequisites and sources</summary>
         {concept.prerequisites.length > 0 && (
           <ul>
@@ -276,7 +274,7 @@ export default function DatabasePath({
           ))}
         </ul>
       </details>
-      <nav
+      {!inCourse() && <nav
         className="java-study-nav java-study-next"
         aria-label="Concept sequence"
       >
@@ -299,7 +297,7 @@ export default function DatabasePath({
             Next concept
           </button>
         )}
-      </nav>
+      </nav>}
     </section>
   );
 }

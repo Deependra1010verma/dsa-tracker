@@ -1,3 +1,4 @@
+import { inCourse } from "../continuation";
 import { useState } from "react";
 import { pairs } from "./pairs";
 import "./trace.css";
@@ -8,7 +9,7 @@ export function Compare({ id }: { id: string }) {
   const pair = pairs[id];
   if (!pair) return null;
   const n = Number(second);
-  return (
+  const comparison = (
     <section className="trace-trial comparison" aria-label="Compare two cases">
       <h2>What changes?</h2>
       <p>{pair[0]}</p>
@@ -45,4 +46,5 @@ export function Compare({ id }: { id: string }) {
       </small>
     </section>
   );
+  return inCourse() ? <details><summary>Compare two cases</summary>{comparison}</details> : comparison;
 }

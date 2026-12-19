@@ -31,10 +31,10 @@ export function AppHero({
 }: Props) {
   return (
     <header className="workspace-head">
-      <div>
+      {heading === "Learn" ? <a href="#learn" className="course-brand">Learn</a> : <div>
         {heading !== "Today" && <p className="overline">{workspaces.find(item => item.id === workspace)?.label}</p>}
         <h1>{heading}</h1>
-      </div>
+      </div>}
       <div className="head-actions">
         <button className="finder-launch" onClick={onFind} aria-label="Search workspace">Search <kbd>⌘/Ctrl K</kbd></button>
         <button className="finder-launch" onClick={onTutor} aria-label="Open Study Tutor">Tutor</button>

@@ -19,7 +19,8 @@ export const workspaces = [
     { label: "Bookmarks", href: "#dsa/bookmarks" },
     { label: "Collections & targets", href: "#dsa/collections" },
   ] },
-  { id: "theory", label: "Theory", destinations: [
+  { id: "theory", label: "Learn", destinations: [
+    { label: "Learn", href: "#learn" },
     { label: "Theory Studio", href: "#theory" },
     { label: "Curriculum", href: "#theory/curriculum" },
     { label: "Knowledge map", href: "#knowledge" },
@@ -88,7 +89,8 @@ const defaultPages: Readonly<Record<string, string>> = {
 export function workspaceLocation(topic: string, hash: string, javaActive: boolean) {
   const exact = workspaces.find(workspace => workspace.destinations.some(destination => destination.href === hash));
   if (exact) return { workspace: exact.id, page: hash };
-  const page = hash.startsWith("#theory/") ? "#theory" :
+  const page = /^#learn\/(subject|topic)\//.test(hash) ? "#learn" :
+    hash.startsWith("#theory/") ? "#theory" :
     /^#knowledge[/?]/.test(hash) ? "#knowledge" :
     /^#engineering[/?]/.test(hash) ? "#engineering" :
     hash.startsWith("#career/projects/") ? "#career/projects" :
