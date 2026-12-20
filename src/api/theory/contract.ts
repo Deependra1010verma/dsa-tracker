@@ -1,7 +1,7 @@
 import {labOf,investigation,labRefs,validWork,type LabRef,type Work} from "../engineering/contract.js";
 import {isLab} from "../engineering/contract.js";
 import { mixedRef,validDeck,type Deck } from "../dsaChallenge/mixed.js";
-import { isPilotRef, delay, type Attempt, studioRoutes, type StudioRef, type TransferRef, type Pilot, type Prediction } from "./javaPilot.js";
+import { productionRoutes,type ProductionRef, repairTopic, isPilotRef, delay, type Attempt, studioRoutes, type StudioRef, type TransferRef, type Pilot, type Prediction } from "./javaPilot.js";
 import { isolationRef, isolationScenarios, isolationFrames } from "./isolationIdentity.js";
 export { isolationRef } from "./isolationIdentity.js";
 import {
@@ -74,6 +74,7 @@ export const editions = {
   ...Object.fromEntries(Object.values(labRefs).map(id=>[id,{predictions:[],recall:[]}])) as Record<LabRef,{predictions:[],recall:[]}>,
   [mixedRef]: {predictions:[],recall:[]},
   ...Object.fromEntries(Object.keys(studioRoutes).map(id=>[id,{predictions:[],recall:[]}])) as Record<StudioRef,{predictions:[],recall:[]}>,
+  ...Object.fromEntries(Object.keys(productionRoutes).map(id=>[id,{predictions:[],recall:[]}])) as Record<ProductionRef,{predictions:[],recall:[]}>,
   "java.alias@1": { predictions: [], recall: [] },
   "java.snapshot@1": { predictions: [], recall: [] },
   "java.publish@1": { predictions: [], recall: [] },
@@ -176,7 +177,7 @@ export type Change = {
   recall?: Record<string, string>;
   revealRecall?: true;
   visual?: RecallAction;
-  transfer?: { stage: "initial" | "delayed"; first?: Prediction; after?: number };
+  transfer?: { stage: "initial" | "delayed" | "repair"; first?: Prediction; after?: number };
 };
 export type Write = {
   expected: string | null;
@@ -233,7 +234,7 @@ export function validWrite(ref: EpisodeRef, value: unknown): value is Write {
   if (isPilotRef(ref)) {
     const entry = change.transfer;
     return only(change, ["transfer"]) && object(entry) &&
-      (entry.stage === "initial" || entry.stage === "delayed") &&
+      (entry.stage === "initial" || entry.stage === "delayed" || entry.stage==="repair" && !!repairTopic(ref)) &&
       ((only(entry, ["stage","first"]) && validPrediction(entry.first)) ||
        (only(entry, ["stage","after"]) && choice(entry.after)));
   }
@@ -318,9 +319,11 @@ export function validProgress(value: unknown): value is Progress {
     }
     return value.visual === undefined && value.completedAt === undefined &&
       value.recallExposedAt === undefined && !Object.keys(value.predictions).length &&
-      object(data) && only(data, ["initial","delayed"]) && validAttempt(data.initial) &&
+      object(data) && only(data, ["initial","delayed","repair"]) && validAttempt(data.initial) &&
+      (data.repair===undefined || (!!repairTopic(_id) && validAttempt(data.repair) && data.repair.at>=data.initial.at)) &&
       (data.delayed === undefined || (validAttempt(data.delayed) &&
-        Date.parse(data.delayed.at) >= Date.parse(data.initial.at) + delay));
+        Date.parse(data.delayed.at) >= Date.parse(data.initial.at) + delay &&
+        (!data.repair || data.repair.at>=data.delayed.at || Date.parse(data.delayed.at)>=Date.parse(data.repair.at)+delay)));
   }
   if (value.pilot !== undefined) return false;
   const edition = recallEdition(_id);

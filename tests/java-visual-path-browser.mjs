@@ -50,7 +50,7 @@ export async function checkJavaVisualPath({ first, second, base, button }) {
   await button(first, "Open Java visual path").click();
   const concepts = first.getByLabel("Concept", { exact: true });
   await concepts.waitFor();
-  assert.equal(await concepts.locator("option").count(), 40);
+  assert.equal(await concepts.locator("option").count(), 49);
   assert.equal(await concepts.locator('option[value^="oop:"]').count(), 15);
   await button(first, "Next concept").click();
   await first
@@ -169,6 +169,6 @@ export async function checkJavaVisualPath({ first, second, base, button }) {
   await button(first, "Open timed interview bank").click();
   await first.locator(".interview-lab").waitFor();
   console.log(
-    "Java visual path verified 40 selectable objectives, prerequisite and next links, account-local continuation, four focused experiments, timed interview and assessed practice handoffs.",
+    "Java visual path verified 49 selectable objectives, prerequisite and next links, account-local continuation, four focused experiments, timed interview and assessed practice handoffs.",
   );
 }

@@ -20,6 +20,7 @@ import {
   type DocumentValue,
   type Status,
 } from "../../api/career/studio";
+import {receiptProfile,receiptStages,receiptRoadmap,receiptIndex,investigations} from "../../api/career/receiptBlueprint";
 import { lendingProfile, lendingStages } from "../../api/career/blueprint";
 import { Portfolio } from "./Portfolio";
 import type { View, Save } from "./shared";
@@ -253,12 +254,26 @@ function ShowDocument({ value: x }: { value: DocumentValue }) {
     </div>
   );
 }
+const reportFields = [
+  "Diagnosis", "Supporting evidence and competing explanation", "Proposed correction",
+  "Trade-off", "Regression setup, expected and observed results", "Customer update"
+];
+const incidentTemplate = reportFields.map(title => "## " + title + "\n").join("\n");
+function validateReport({body}: DocumentValue) {
+  const sections = body.split(/^## /m);
+  const missing = reportFields.find(title => !sections.some(section =>
+    section.startsWith(title + "\n") && section.slice(title.length).trim()
+  ));
+  return missing ? "Keep each heading and complete the section “" + missing + "”." : "";
+}
 function DocumentEditor({
+  incident,
   docs,
   doc,
   route,
   send,
 }: {
+  incident?:string;
   docs: Artifact[];
   doc?: Artifact;
   route: string;
@@ -267,10 +282,12 @@ function DocumentEditor({
   const last = doc?.versions.at(-1);
   return (
     <Editor
-      initial={last?.value ?? newDocument()}
+      initial={last?.value ?? (incident ? {...newDocument(),kind:"Debugging record" as const,title:incident,
+        body:incidentTemplate}:newDocument())}
       version={last?.id}
-      slot={route + "/artifact/" + (doc?.id ?? "new")}
+      slot={route + "/artifact/" + (doc?.id ?? incident ?? "new")}
       label="Save artifact version"
+      validate={incident ? validateReport : undefined}
       existing={(key) =>
         !doc && docs.some((a) => a.id === key) ? route : undefined
       }
@@ -308,7 +325,7 @@ function DocumentEditor({
             value={x.title}
             set={(title) => update({ title })}
           />
-          <div className="ps-prompt">
+          {incident ? <p>{investigations.find(([name])=>name===incident)?.[1]} Cite the observed trace or mark a check as proposed.</p> : <div className="ps-prompt">
             <small>Writing prompts · adapt to your project</small>
             <pre>{kinds[x.kind]}</pre>
             <button
@@ -321,7 +338,7 @@ function DocumentEditor({
             >
               Insert prompts
             </button>
-          </div>
+          </div>}
           <div className="ps-writing">
             <Field
               label="Artifact content"
@@ -492,6 +509,10 @@ function Stage({
   send: Send;
   tab: string;
 }) {
+  const index=receiptIndex(m);
+  const milestone=receiptRoadmap[index];
+  const incident=index===11?investigations.find((_,i)=>tab==="incident-"+i):undefined;
+  const following=p.stages.slice(p.stages.indexOf(m)+1).find(s=>!s.removed);
   const x = m.spec,
     locked = ["Learner completed", "Self-review"].includes(m.status);
   const earlier = p.stages
@@ -521,8 +542,9 @@ function Stage({
               <StageFields x={value} update={update} earlier={earlier} />
             )}
           </Editor>
-        ) : tab === "new" || doc ? (
+        ) : tab === "new" || incident || doc ? (
           <DocumentEditor
+            incident={incident?.[0]}
             docs={m.artifacts}
             doc={doc}
             route={route}
@@ -589,6 +611,22 @@ function Stage({
           </a>{" "}
           · <a href="#tutor">Study Tutor</a>
         </div>
+        {milestone && <div className="ps-links">
+          {index===12 && <a href="#learn/topic/devops:devops-interview/ops-devops-interview-write">Defend the delivery plan</a>}
+          {index>=7 && <a href="#learn/topic/hld:multi-region/arch-multi-region-write">Evolve the architecture</a>}
+          <a href={"#learn/topic/"+milestone[6]+"/"+milestone[7]+"/reference"}>Open related lesson or lab</a>
+          {following && <a href={projectRoute(route.split("/")[2],following.id)}>Next · {following.spec.name}</a>}
+        </div>}
+        {index===11 && <details>
+          <summary>Investigate ten incidents</summary>
+          <a href="#learn/topic/net:net-interview/simulate">Trace a request from DNS to the database →</a>
+          <p>Write your own hypothesis before inspecting the related case. Cite evidence and specify the regression check.</p>
+          {investigations.map(([name,prompt,path],i)=><details key={name}>
+            <summary>{name}</summary><p>{prompt}</p>
+            {!locked && <a href={route+"/incident-"+i}>Write incident report</a>}{" · "}
+            <a href={"#learn/topic/"+path+"/reference"}>Inspect related case</a>
+          </details>)}
+        </details>}
         <Skills ids={x.skills} />
         <div className="ps-links">
           {x.labs.map((id) => (
@@ -701,8 +739,10 @@ export function ProjectStudio(props: Props) {
   );
 }
 function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
-  const [, , id, stage, tab = ""] = hash.split("/");
+  const [, , requested, stage, tab = ""] = hash.split("/");
   const items = v.items.filter((i) => i.kind === "project" && !i.archived);
+  const existing=items.find(i=>v.studios?.[i.id]?.stages.some(m=>!m.removed && receiptIndex(m)>=0));
+  const id=requested==="receipts" && existing?existing.id:requested;
   const item = items.find((i) => i.id === id);
   const p = v.studios?.[id] ?? emptyStudio();
   const next = nextStage(p);
@@ -731,7 +771,8 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
             your decisions. Existing projects come from Mission control.
           </p>
           <div className="ps-links">
-            <a className="ps-main" href={root + "/new/custom"}>
+            <a className="ps-main" href={root+"/receipts"}>{existing?"Receipt service roadmap":"Explore the receipt capstone"}</a>
+            <a href={root + "/new/custom"}>
               Start a custom project
             </a>
             <a href={root + "/new/lending"}>Explore the lending blueprint</a>
@@ -776,6 +817,26 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
       {item && stage && <a href={projectRoute(id)}>{item.values.Name}</a>}
     </div>
   );
+  if(id==="receipts" && !item) return <>
+    {back}
+    <section className="career-lead">
+      <small>Backend capstone · 13 milestones</small>
+      <h2>Receipt service</h2>
+      <p>{receiptProfile().problem}</p><a href="#learn/topic/hld:multi-region/arch-multi-region-write">Evolve the receipt architecture →</a>
+      <p>Follow a Java command through PostgreSQL, Hibernate and Spring Boot to a recoverable delivery. Build locally and keep your evidence in this private project.</p>
+      <button className="ps-main" onClick={async e=>{
+        const button=e.currentTarget;
+        button.disabled=true;
+        const project=uid(),seeds=receiptStages();
+        try{
+          if(await save("studio",{op:"create",project,value:receiptProfile(),seeds},v.revision))
+            location.hash=projectRoute(project);
+        }finally{button.disabled=false;}
+      }}>Start receipt project</button>
+      <ol>{receiptRoadmap.map(([name,goal])=><li key={name}><details><summary>{name}</summary>{goal}</details></li>)}</ol>
+      <a href="#career/interviews/external/lld:requirements">Try the independent inventory challenge</a>
+    </section>
+  </>;
   if (id === "new" || (stage === "scope" && item)) {
     const guided = id === "new" && stage === "lending";
     const initialProfile = item
@@ -929,6 +990,8 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
       </>
     );
   }
+  const receipt=p.stages.some(m=>receiptIndex(m)>=0);
+  const challenge=v.rounds.slice().reverse().find(r=>r.defense?.external && r.ids[0]==="lld:requirements" && !r.finished);
   const scope = p.profiles.at(-1)?.value;
   const active = p.stages.filter((m) => !m.removed);
   return (
@@ -943,8 +1006,23 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
         </small>
         <h2>{item.values.Name}</h2>
         <p>{item.values.Objective}</p>
-        <p>{item.values.Technologies}</p>
-        {scope && (
+        {receipt && next && <div className="ps-prompt">
+          <small>Current milestone · {next.status}</small>
+          <h3>{next.spec.name}</h3>
+          <p>{next.status==="Blocked"?next.history.at(-1)?.note:next.spec.tasks.find(t=>!t.done)?.title??nextStep(next,p)}</p>
+          <a className="ps-main" href={projectRoute(id,next.id)}>Continue project</a>
+        </div>}
+        {receipt && <details>
+          <summary>Independent challenge and project defense</summary>
+          <p>Work without the guided solution. Reports and spoken answers remain self-reported. No learner code runs here.</p>
+          <div className="ps-links">
+            <a href={challenge?"#career/interviews/round/"+challenge.id+"/0":"#career/interviews/external/lld:requirements"}>{challenge?"Resume inventory challenge":"Inventory challenge"}</a>
+            <a href={"#career/interviews/decision/project:tradeoff/"+id}>Defend the architecture</a>
+            <a href={"#career/interviews/decision/project:ownership/"+id}>Brief the customer</a>
+          </div>
+        </details>}
+        {!receipt && <p>{item.values.Technologies}</p>}
+        {scope && !receipt && (
           <>
             <p>{scope.problem}</p>
             <p>
@@ -958,7 +1036,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
           </>
         )}
         <div className="ps-links">
-          <a className="ps-main" href={projectRoute(id, "docs")}>
+          <a className={receipt?undefined:"ps-main"} href={projectRoute(id, "docs")}>
             Documentation & portfolio
           </a>
           <a href={projectRoute(id, "scope")}>Edit scope</a>
@@ -966,7 +1044,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
             Practice project deep dive
           </button>
         </div>
-        {next && (
+        {!receipt && next && (
           <div className="ps-prompt">
             <small>Suggested next milestone</small>
             <h3>
@@ -990,7 +1068,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
         </p>
       )}
       {active.map((m, i) => (
-        <section key={m.id}>
+        <section key={m.id} className={receipt?"ps-roadmap-row":undefined}>
           <small>
             {i + 1} · {m.status} ·{" "}
             {m.artifacts.filter((a) => !a.removed).length} artifacts
@@ -998,7 +1076,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
           <h3>
             <a href={projectRoute(id, m.id)}>{m.spec.name}</a>
           </h3>
-          <p>{m.spec.criterion}</p>
+          {(!receipt || next===m) && <p>{m.spec.criterion}</p>}
           {m.status === "Blocked" && <p>Blocked · {m.history.at(-1)?.note}</p>}
           <details>
             <summary>Order and lifecycle</summary>

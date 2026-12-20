@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync,writeFileSync} from "node:fs";
+import {journey} from "../src/api/learning/catalog";
+import {visibleItems,canonical} from "../src/api/learning/practiceCatalog";
+import type {Item} from "../src/api/learning/hub";
+import {springCases,sqlSteps} from "../src/api/learning/sql";
+import {springTeaching} from "../src/api/learning/springTeaching";
+import {springPractice,excerpts} from "../src/api/theory/springPractice";
+import {probes} from "../src/api/theory/repairFeedback";
+import {flowChecks} from "../src/api/theory/flowFeedback";
+import {isStudioRef} from "../src/api/theory/javaPilot";
+import {springConcepts} from "../src/theory/spring/content";
+
+const rows=visibleItems.filter(q=>q.topic.startsWith("spring:"));
+const original=rows.filter(q=>q.engine!=="spring" && !(q.engine==="transfer" && q.id.endsWith("/repair")));
+const identities=original.map(q=>[q.id,q.family,q.topic]).sort();
+assert.equal(createHash("sha256").update(JSON.stringify(identities)).digest("hex"),
+  "acd0bc347f0154bcbf725df7a083b35d2fb22bb00d6fa927a7449015cb88eda1");
+const before=rows.filter(q=>!q.family.startsWith("boot35-ops-"));
+assert.equal(createHash("sha256").update(JSON.stringify(before.map(q=>[q.id,q.family,q.topic]).sort())).digest("hex"),
+  "1908d78dbe3c4edb928a3acec4de0162bd6df232d3e74439d672fe1c519c18b4");
+const count=(items:Item[])=>({questions:new Set(items.map(q=>q.id)).size,families:new Set(items.map(q=>q.family)).size});
+const byType=(items:Item[])=>Object.fromEntries([...new Set(items.map(q=>q.kind))].sort().map(k=>[k,count(items.filter(q=>q.kind===k))]));
+const topics=journey.subjects.find(s=>s.id==="spring")!.modules.flatMap(m=>m.topics);
+assert.equal(topics.length,30);
+assert.equal(springCases.length,53);
+const source="scripts/spring-verification/src/test/java/careeros/";
+const compact=(s:string)=>s.trim().replace(/\s+/g," ");
+for(const {file,code} of Object.values(excerpts)){
+  assert.ok(compact(readFileSync(source+file,"utf8")).includes(compact(code)),file);
+}
+const measured:Record<string,string>={
+  boot:"OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions",
+  di:"ReceiptApiTest.missingDependency",beans:"OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions",
+  mvc:"ReceiptApiTest.contract",validation:"OrderMvcSliceTest.rejectReceipt",errors:"ReceiptApiTest.contract",
+  service:"ReceiptApiTest.rollbackAndCapacity",transactions:"ReceiptApiTest.deferredFailure",
+  propagation:"OrderFixtureTest.transactionalResultsMatchLearnerFixture",
+  repositories:"ReceiptApiTest.staleWrite",pagination:"ReceiptApiTest.contract",
+  "security-boundary":"ReceiptApiTest.contract","security-filters":"OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
+  testing:"OrderMvcSliceTest.conversionAndValidationRejectBeforeTheService","integration-tests":"ReceiptApiTest.race",
+  idempotency:"ReceiptApiTest.race","security-testing":"OrderFixtureTest.ownedResourceValidationAndKeyScope",
+  "spring-interview":"ReceiptApiTest.contract"
+};
+const advanced:Record<string,string>={
+  "security-boundary":"Principal and tenant policy, roles and object authorization",
+  "security-filters":"Chain ordering, token and session lifecycles, expiry and denial",
+  cors:"Credentialed browser and preflight tests",csrf:"Ambient credentials and CSRF denial tests",
+  "security-testing":"Identity, action and ownership regression matrix",
+  actuator:"Restricted probes and dependency outage drills",metrics:"Trace correlation, redaction, query and latency budgets",
+  async:"Executor saturation, context propagation and backpressure",events:"Durable outbox relay, duplicate delivery and recovery",
+  cache:"Tenant-safe keys, expiry and invalidation races including shared L2",
+  resilience:"Timeouts, bounded retries, circuit breaking and overload",deployment:"Compatible migrations, readiness and graceful drain",
+  "spring-interview":"Integrated secured, cached and observable receipt service with messaging and failure drills"
+};
+const additional:Record<string,string[]>={
+  autoconfig:["TheorySpringTest.backoff"],
+  configuration:["TheorySpringTest.cliWinsAndReadinessFollowsRunner","TheorySpringTest.invalidLimit"],
+  profiles:["RolloutTest.profiles"],
+  "security-boundary":["OperationsTest.bearerAccess"],"security-filters":["OperationsTest.bearerAccess"],
+  cors:["OperationsTest.browserPolicy"],csrf:["OperationsTest.browserPolicy","OperationsTest.sessionEnds"],
+  "security-testing":["OperationsTest.bearerAccess","OperationsTest.browserPolicy"],
+  actuator:["OperationsTest.probes"],metrics:["OperationsTest.telemetry","OperationsTest.downstream","ReceiptApiTest.rollbackAndCapacity"],
+  async:["OperationsTest.saturation"],events:["OperationsTest.relay"],
+  cache:["TheorySpringTest.lateFillAndExceptionalCompletion","OperationsTest.versionAndCache","OperationsTest.rolledBackReview","OperationsTest.competingEdits","RedisReceiptTest.invalidation"],
+  resilience:["OperationsTest.downstream"],deployment:["RolloutTest.drain"],
+  "spring-interview":["OperationsTest.relay","RolloutTest.drain","OperationsTest.competingEdits"]
+};
+const limits:Record<string,string>={
+  "security-boundary":"No hosted authorization server, OIDC sign-in or distributed revocation store.",
+  "security-filters":"Locally issued JWTs with an ephemeral key and in-process denylist.",
+  cors:"MockMvc OPTIONS and response headers. No cross-origin browser automation.",
+  csrf:"Server-side session and token tests using MockMvc helpers.",
+  cache:"In-process synchronized writes and Caffeine-backed L2. Standalone Redis command checks and controlled fallback. No multi-node cache coherence.",
+  async:"Future cancellation cannot establish termination of an external side effect.",
+  events:"Single Kafka broker with manual partition assignment. No rebalance or failover test. Notification is a database row, no email sent.",
+  metrics:"Real timers, pool gauge and trace headers. Percentile workload is illustrative. No external collector.",
+  actuator:"Application availability changed directly. No orchestrator.",
+  service:"Saga compensation is a design exercise.",
+  resilience:"Controlled HTTP server and local policies. No fleet rate limiter or end-to-end SLA test.",
+  deployment:"Same binary restarted on expanded schema. No container rollout.",
+  "spring-interview":"Connected reference tests exercise boundaries separately, without live third parties."
+};
+const checks=new Set<string>();
+const coverage=topics.map(t=>{
+  const id=t.id,slug=id.slice(7);
+  const lesson=springConcepts.find(c=>c.id===id)!;
+  const questions=rows.filter(q=>q.topic===id);
+  const practice=sqlSteps(id);
+  const exercises=practice.filter(s=>s.mode==="write").map(s=>{
+    const guide=springTeaching[s.id],task=springPractice[s.id];
+    const debug=practice.find(d=>d.id===s.id && d.mode==="debug")!;
+    assert.ok(guide.bridge && guide.why && guide.fault && guide.repair && task.request && task.answer);
+    assert.equal(canonical.get(s.question)?.kind,"coding");
+    assert.equal(canonical.get(debug.question)?.kind,"debugging");
+    for(const prompt of [task.request,guide.fault]){assert.ok(!checks.has(prompt));checks.add(prompt);}
+    return {family:s.id,title:s.title,level:canonical.get(s.question)!.level,measurement:task.measurement,write:s.question,debug:debug.question,excerpt:excerpts[s.id]?.file};
+  });
+  assert.ok(exercises.length && lesson.diagram && lesson.explanation && lesson.example && lesson.mistake && lesson.interview);
+  const stages=["initial","repair","delayed"].map(stage=>t.edition+"/"+stage);
+  assert.ok(isStudioRef(t.edition));
+  const prompts=[flowChecks[t.edition].initial,probes[id],flowChecks[t.edition].delayed];
+  assert.ok(stages.every(stage=>canonical.get(stage)?.protected));
+  assert.equal(new Set(prompts.map(p=>p.prompt.question)).size,3);
+  const verification=[...(measured[slug]?[measured[slug]]:[]),...(additional[slug]??[])];
+  assert.ok(verification.length,id);
+  for(const ref of verification){
+    const [file,method]=ref.split(".");
+    assert.ok(readFileSync(source+file+".java","utf8").includes("void "+method+"("));
+  }
+  return {id,title:t.title,module:t.module,prerequisites:t.prereqs,difficulty:t.level,
+    material:{diagram:lesson.diagram.labels,workedExample:lesson.example,interview:lesson.interview,hinglishAndFollowUps:exercises.map(e=>e.family)},
+    ...count(questions),byType:byType(questions),families:[...new Set(questions.map(q=>q.family))].sort(),
+    exercises,assessment:stages,verification,advancedScope:advanced[slug],incident:t.steps.some(s=>s.id==="incident"),
+    gaps:limits[slug]?[limits[slug]]:[]};
+});
+const matrix={
+  scope:"Spring Boot 3.5.8, Framework 6.2.14, Security 6.5.7, Hibernate 6.6.36.Final, Java 21, PostgreSQL 17.12, Redis 6.2.6 and Kafka 3.9.1. Runtime evidence concerns reference fixtures only.",
+  counting:"Canonical Practice Hub questions. Implementation includes design and test briefs. Comparison and diagnosis are ungraded. Protected checks remain server-side.",
+  evidenceRule:"A topic counts once when a named reference test exercises a relevant behavior. This does not certify every scenario, the learner, or a production deployment.",
+  original:{topics:30,...count(original),byType:byType(original)},
+  before:{topics:30,runtimeTopics:Object.keys(measured).length,...count(before),byType:byType(before)},
+  after:{topics:coverage.length,runtimeTopics:coverage.filter(t=>t.verification.length).length,...count(rows),byType:byType(rows)},
+  modules:journey.subjects.find(s=>s.id==="spring")!.modules.map(m=>{
+    const ids=new Set(m.topics.map(t=>t.id));
+    return {id:m.id,before:count(before.filter(q=>ids.has(q.topic))),after:count(rows.filter(q=>ids.has(q.topic)))};
+  }),
+  source,verifiedExcerpts:Object.keys(excerpts).length,
+  limits:["One runtime check per objective does not cover every variation. See topic gaps.","49K–L isolated learner execution including typed result comparisons remains mandatory."],
+  topics:coverage
+};
+const file="docs/spring-coverage.json";
+const json=JSON.stringify(matrix,null,2)+"\n";
+if(process.argv.includes("--check")) assert.equal(readFileSync(file,"utf8"),json);
+else writeFileSync(file,json);
+console.log("Spring",count(rows),coverage.length,"topics",springCases.length,"practical families");

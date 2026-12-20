@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import catalog from "../src/theory/curriculum-index.json";
 import {
-  pilotRoutes,
+  pilotRoutes, productionRoutes,
   studioFor,
   studioRoutes,
 } from "../src/api/theory/javaPilot";
@@ -12,13 +12,13 @@ import { flowChecks } from "../src/api/theory/flowFeedback";
 import { simulate, excerpt, trials } from "../src/theory/studio/model";
 
 const frontend = catalog.find((group) => group.area === "frontend")!.concepts;
-test("the 24 frontend routes extend the original 215 premium editions and prerequisite graph", () => {
+test("the 24 frontend routes retain their protected editions and prerequisite graph", () => {
   assert.equal(frontend.length, 24);
   const ids = catalog
     .flatMap((group) => group.concepts.map((item) => item.id))
     .sort();
   assert.deepEqual(
-    Object.values({ ...pilotRoutes, ...studioRoutes })
+    Object.values({ ...pilotRoutes, ...studioRoutes, ...productionRoutes })
       .map(([, id]) => id)
       .sort(),
     ids,

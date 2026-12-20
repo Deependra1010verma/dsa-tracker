@@ -1,0 +1,61 @@
+.hub {max-width:1040px;margin:0 auto 64px;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+.hub :where(p,h2,h3) {margin:10px 0}
+.hub h2 {font-size:1.3rem;letter-spacing:-.025em}
+.hub :where(button,a,summary) {font:inherit;cursor:pointer;color:var(--accent);text-underline-offset:3px}
+.hub button {border:0;background:none;font-weight:600;padding:8px 0;line-height:1.45;min-height:42px}
+.hub button:disabled {opacity:.55;cursor:default}
+.hub button:enabled:not(.hub-title):hover,.hub-title:hover strong {text-decoration:underline;text-underline-offset:4px}
+.hub :where(input:not([type=checkbox]),select,textarea) {display:block;color:var(--text);font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--panel);padding:10px 12px;border-radius:7px;width:100%;min-width:0;min-height:44px}
+.hub :where(button,input,select,textarea,summary,a):focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.hub nav,.hub-actions,.hub-links,.hub-search {display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px}
+.hub-links {justify-content:flex-end;font-size:.9rem}
+.hub-links a:first-child:not([href^="#dsa"]) {margin-right:auto}
+.hub nav {border-bottom:1px solid var(--line);margin:12px 0 20px}
+.hub nav button {color:var(--muted);font-size:.94rem;border-bottom:3px solid transparent;padding:10px 0}
+.hub nav button[aria-current] {color:var(--accent);border-color:var(--accent)}
+.hub-search {margin:18px 0 12px}
+.hub-search input {flex:1;font-size:1rem}
+.hub-fields {display:grid;grid-template-columns:1fr 1.2fr 1.55fr 1.1fr 1fr;gap:10px 14px}
+.hub label {display:block;min-width:0;font-size:.88rem;font-weight:600}
+.hub :where(select,textarea,input[type=number]) {font-weight:400;margin-top:5px}
+.hub .hub-check {display:flex;gap:9px;align-items:center;align-self:center;min-height:44px}
+.hub-check input {width:18px;height:18px;accent-color:var(--primary);flex:none}
+.hub-more,.hub-notes {margin-block:12px}
+.hub summary {padding-block:7px;font-weight:550;font-size:.94rem}
+.hub small,.hub-count,.hub-detail>p:first-child {display:block;color:var(--muted);font-size:.87rem;font-weight:400}
+.hub ul {list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.hub li {border-top:1px solid var(--line);scroll-margin-top:80px}
+.hub-line {display:flex;align-items:center;gap:12px;padding:0 8px}
+.hub button.hub-title {display:grid;gap:3px;flex:1;text-align:left;padding:16px 3px;color:var(--text);min-width:0;font-size:1rem}
+.hub-title strong {font-weight:600}
+.hub button.hub-star {font-size:1.55rem;min-width:44px;line-height:1}
+.hub-current .hub-line,.hub-recent {background:var(--tint);border-radius:7px}
+.hub-recent {padding:7px 16px}
+.hub-detail {max-width:76ch;padding:0 12px 12px}
+.hub-detail p {white-space:pre-wrap}
+.hub-actions {margin:15px 0}
+.hub .hub-primary {border-radius:7px;color:var(--on-primary);background:var(--primary);padding:11px 18px}
+.hub-history>div {border-left:2px solid var(--line);padding-left:14px;margin:12px 0;font-size:.93rem}
+.hub-history h2 {font-size:1rem;margin-top:18px}
+.hub textarea {min-height:94px;margin-bottom:14px}
+.hub-session {padding:12px 0 20px;border-block:1px solid var(--line)}
+.hub-session label input[type=number] {width:110px}
+.hub [role=alert] {position:sticky;top:65px;padding:12px;background:var(--panel);border:2px solid var(--accent);border-radius:8px;z-index:2}
+@media(max-width:1300px){.hub-fields {grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hub .hub-toggle {display:none}
+@media(max-width:690px){
+ .hub .hub-toggle {display:block;text-align:left}
+ .hub .hub-collapsed {display:none}
+ .hub-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub-fields label:nth-child(3) {grid-column:1/-1}
+ .hub nav {gap:2px 14px;margin:8px 0}
+ .hub nav button {font-size:.87rem;padding-block:6px;min-height:44px}
+ .hub button.hub-title {padding:12px 0}
+ .hub .hub-line {gap:4px}
+ .hub .hub-detail {padding-inline:6px}
+ .hub-links {justify-content:flex-start}
+ .hub-search {gap:10px}
+ .hub :where(input:not([type=checkbox]),select,textarea) {font-size:1rem}
+}
+
+.hub-search input::placeholder {color:var(--muted);opacity:1}

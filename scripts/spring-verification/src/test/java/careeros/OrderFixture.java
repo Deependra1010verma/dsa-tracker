@@ -52,7 +52,7 @@ class OrderFixture {
         return http.csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(registry -> registry
-                .requestMatchers(HttpMethod.POST, "/orders").hasRole("BUYER")
+                .requestMatchers(HttpMethod.POST, "/orders", "/receipts").hasRole("BUYER")
                 .anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults())
             .exceptionHandling(errors -> errors

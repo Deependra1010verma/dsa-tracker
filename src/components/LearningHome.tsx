@@ -1,3 +1,4 @@
+import { type Snapshot, syncState, usePositionChanges } from "../theory/positionSync";
 import { continuation } from "../theory/continuation";
 import { useEffect, useState } from "react";
 import type { Card } from "../api/tutor/contract";
@@ -10,6 +11,7 @@ import { LegacyRecovery } from "./LegacyRecovery";
 import "./learning-home.css";
 
 type Daily = {
+  continuation?:Snapshot;
   next?: Card;
   session: null | {
     phase: string;
@@ -83,9 +85,11 @@ export default function LearningHome({
     if (settings) return;
     const controller = new AbortController();
     fail("");
+    const generation=syncState()?.generation;
     api<Daily>("/api/career/home", { signal: controller.signal })
       .then((daily) => {
         if (controller.signal.aborted) return;
+        if (daily.continuation && generation===syncState()?.generation) syncState()?.receive(daily.continuation);
         set(daily);
         onSessionState(!!daily.session);
         writeLocal(localKey("session-return"), !!daily.session);
@@ -95,6 +99,7 @@ export default function LearningHome({
       });
     return () => controller.abort();
   }, [retry, settings, onSessionState]);
+  usePositionChanges();
   if (settings) return <>
     <Setup backup={backup} />
     <LegacyRecovery key={draftScope} scope={draftScope} onChanged={onDeviceRecoveryChange} onRecovered={onProgressRecovered} />
@@ -178,7 +183,7 @@ export default function LearningHome({
             </p>
           )}
           {cursor ? (
-            <p><a href={cursor.hash}>{cursor.title}</a> · continue on this device</p>
+            <p><a href={cursor.hash}>{cursor.title}</a></p>
           ) : visits?.recent && (
             <p>
               <a href={conceptRoute(visits.recent)}>

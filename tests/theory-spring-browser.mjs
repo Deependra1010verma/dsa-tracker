@@ -30,7 +30,7 @@ export async function checkSpringPath({ first, second, base, button }) {
   }
   const choose = (page) => page.getByLabel("Concept", { exact: true });
   await first.goto(base + "/#theory");
-  await button(first, "Open Spring Boot").click();
+  await first.getByRole("button",{name:/^(Open|Continue) Spring Boot$/}).click();
   await choose(first).waitFor();
   const ids = await choose(first)
     .locator("option")

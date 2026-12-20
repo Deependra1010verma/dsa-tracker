@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { keyTask, labPath } from "../api/learning/keyLab";
+import { followSideActivity } from "./PositionNotice";
+import { usePositionChanges } from "./positionSync";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { journey } from "../api/learning/catalog";
 import { applicationLabels, deviceState, hashMap, type Step, type Subject, type Topic } from "../api/learning/journey";
 import type { TopicProgress } from "../api/learning/progress";
 import { useDialog } from "../hooks/useDialog";
 import { localKey, readLocal, writeLocal } from "../utils/drafts";
-import { courseTopic, lessonPosition, remember } from "./continuation";
+import { previewResult, courseTopic, lessonPosition, remember } from "./continuation";
 import { readConceptVisits, useConceptVisit } from "./conceptVisits";
 import { useProgress, type Summary } from "./TopicGuide";
 import { currentStep, outcomes, recommendation, resolveTopic, resumeTarget, sectionFor,
@@ -12,6 +15,16 @@ import { currentStep, outcomes, recommendation, resolveTopic, resumeTarget, sect
 import "./course.css";
 
 const { subjects, topics } = journey;
+const DeliveryLibrary=lazy(()=>import("./devops/Guide").then(m=>({default:m.Library})));
+const HldLibrary=lazy(()=>import("./architecture/Library"));
+const DesignLibrary=lazy(()=>import("./design/DesignPractice").then(m=>({default:m.DesignLibrary})));
+const Walkthrough=lazy(()=>import("./design/Walkthrough"));
+const Simulation=lazy(()=>import("./systems/Simulation"));
+const IncidentTrace=lazy(()=>import("./spring/Incident"));
+const RequestTrace=lazy(()=>import("./spring/RequestTrace"));
+const SqlLab=lazy(()=>import("./database/SqlLab"));
+const KeyLab=lazy(()=>import("./java/KeyLab"));
+const HashGuide=lazy(()=>import("./java/HashGuide"));
 const number = (n:number) => String(n).padStart(2,"0");
 const subjectOf = (id?:string) => subjects.find(s => s.id === id);
 type Rows = Summary["summaries"];
@@ -60,11 +73,14 @@ function Library({rows}: {rows?:Rows}) {
   const row = rows?.[t.id];
   const step = active && currentStep(active, cursor!.hash);
   const action = recommendation(t,row);
-  const [query,setQuery] = useState("");
+  const [query,setQuery] = useState<string>(()=>history.state?.learnQuery ?? "");
+  useEffect(()=>{
+    if (location.hash==="#learn") history.replaceState({...history.state,learnQuery:query},"");
+  },[query]);
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const results = [...topics.values()].filter(t => {
     const s = subjectOf(t.subject)!;
-    const text = [t.title,t.id,s.title,moduleOf(s,t).title,t.id === hashMap ? "hash keys" : ""].join(" ").toLowerCase();
+    const text = [t.title,t.id,s.title,...t.steps.filter(step=>/^(sql|orm|spring|systems|pattern|arch|ops)-/.test(step.id)).map(step=>step.title),moduleOf(s,t).title,t.id === hashMap ? "hash keys" : ""].join(" ").toLowerCase();
     return words.every(w => text.includes(w));
   });
   const native = cursor && !active;
@@ -73,9 +89,9 @@ function Library({rows}: {rows?:Rows}) {
   return <div className="course-library">
     <section className="course-lead" aria-label="Recommended learning">
       <div>
-        <p className="course-eyebrow">{native ? "Written lesson" : subject.title + " / " + moduleName(moduleOf(subject,t).title)}</p>
+        <p className="course-eyebrow">{native ? cursor.hash.startsWith("#learn/interview/") ? "Interview practice" : "Written lesson" : subject.title + " / " + moduleName(moduleOf(subject,t).title)}</p>
         <h1 tabIndex={-1}>{native ? cursor.title : t.title}</h1>
-        <p>{cursor ? (native ? "Return to your saved position" : (step?.title ?? "Review the topic")) + " on this device."
+        <p>{cursor ? (native ? "Return to your saved position" : (step?.title ?? "Review the topic")) + "."
           : row?.revisionDue || row?.practiced ? action.why + " · " + action.label : t.id === subjects[0].entry ?
           "Start here to see how Java stores values and what changes when you copy a reference." : "Pick up the first unfinished topic in your syllabus."}</p>
         <div className="course-start">
@@ -93,7 +109,7 @@ function Library({rows}: {rows?:Rows}) {
     {words.length ? <>
       <p role="status">{results.length ? results.length + " matching topics" : "No matching topic. Try a subject name or a shorter search."}</p>
       <ul className="course-list">{results.map(item => <li key={item.id}>
-        <a href={startTopic(item.id)}>{item.title}<small>{subjectOf(item.subject)?.title}</small></a>
+        <a href={previewResult(startTopic(item.id))}>{item.title}<small>{subjectOf(item.subject)?.title}</small></a>
       </li>)}</ul>
     </> : <ol className="course-list course-subjects">
       {subjects.map((s,i) => {
@@ -136,12 +152,17 @@ function Syllabus({subject, rows, current, module, compact=false, close}: {
   const opened = new Set(readConceptVisits()?.opened);
   const cursor = resumeTarget();
   const [preview, setPreview] = useState(false);
+  const [expanded] = useState<Record<string,boolean>>(()=>compact ? {} : history.state?.learnModules ?? {});
   const reference = preview || location.hash.endsWith("/reference");
   return <div className={"course-syllabus" + (compact ? " compact" : "")}>
     {cursor && !location.hash.endsWith("/reference") && <label className="course-preview-toggle">
       <input type="checkbox" checked={preview} onChange={e=>setPreview(e.target.checked)}/> Preview without changing my place
     </label>}
-    {subject.modules.map((m,i) => <details key={m.id} open={m.id === (module ?? current.module)}>
+    {subject.modules.map((m,i) => <details key={m.id} open={expanded[m.id] ?? m.id === (module ?? current.module)}
+      onToggle={e=>{
+        if (compact || !location.hash.startsWith(subjectLink(subject.id))) return;
+        history.replaceState({...history.state,learnModules:{...history.state?.learnModules,[m.id]:e.currentTarget.open}},"");
+      }}>
       <summary><span className="course-number">{number(i+1)}</span><span>{moduleName(m.title)}</span>
         {!compact && <small>{rows ? m.topics.filter(t=>rows[t.id]?.complete).length + " / " + m.topics.length : m.topics.length + " topics"}</small>}
       </summary>
@@ -165,7 +186,19 @@ function Syllabus({subject, rows, current, module, compact=false, close}: {
   </div>;
 }
 
+function DesignSyllabus() {
+  const subject=subjectOf("oop")!;
+  const state=useProgress(subject.id,true);
+  const rows=state && state!=="unavailable"?state.summaries:undefined;
+  const first=standing(subject,rows??{}).next??subject.entry;
+  return <>
+    <p className="course-note">{outcomes.oop} <a href={subjectLink("oop")}>Open OOP syllabus</a></p>
+    <Syllabus subject={subject} rows={rows} current={topics.get(first)!}/>
+  </>;
+}
+
 function SubjectPage({subject, rows, module}: {subject:Subject; rows?:Rows; module?:string}) {
+  const [showDesign,expandDesign]=useState(false);
   const progress = standing(subject, rows ?? {});
   const cursor = resumeTarget();
   const active = cursor && resolveTopic(cursor.hash);
@@ -181,22 +214,28 @@ function SubjectPage({subject, rows, module}: {subject:Subject; rows?:Rows; modu
       <ProgressText subject={subject} rows={rows}/>
     </div>
     <section className="course-recommend">
-      <p><span className="course-eyebrow">{resume ? "On this device" : action.why}</span>
+      <p><span className="course-eyebrow">{resume ? "Your place" : action.why}</span>
         <strong>{resume ? current.title : action.label}</strong></p>
       <a className="course-primary" href={resume ? cursor!.hash : action.href}>{resume ? "Continue learning" : progress.complete ? "Continue" : "Start here"} →</a>
     </section>
     {current.prereqs.length>0 && <Prerequisites topic={current} rows={rows}/>}
     {current.next && !progress.complete && <p className="course-note">Next topic · <a href={startTopic(current.next)}>{topics.get(current.next)?.title}</a></p>}
+    {subject.id==="devops" && <Suspense fallback={null}><DeliveryLibrary/></Suspense>}
+    {subject.id==="hld" && <Suspense fallback={null}><HldLibrary/></Suspense>}
+    {subject.id==="lld" && <Suspense fallback={null}><DesignLibrary/></Suspense>}
     <h2>Syllabus</h2>
     <p className="course-note">Complete each topic’s required practice and pass an independent check. Revision tracks retention separately.</p>
     <Syllabus subject={subject} rows={rows} current={current} module={module}/>
-    {next && <p>Next subject · <a href={subjectLink(next.id)}>{next.title}</a></p>}
-    {subject.id === "java" && <p>Written lessons · <a href="#learn/java">Core Java</a> · <a href="#learn/collections">Collections lab</a></p>}
+    {subject.id==="java" ? <details className="course-plan" onToggle={e=>expandDesign(e.currentTarget.open)}>
+      <summary>Continue with object-oriented design · 15 topics</summary>
+      {showDesign && <DesignSyllabus/>}
+    </details> : next && <p>Next subject · <a href={subjectLink(next.id)}>{next.title}</a></p>}
   </div>;
 }
 
 function StepList({topic,row,current,reference}: {topic:Topic; row?:TopicProgress; current?:Step; reference?:boolean}) {
-  return <ol className="course-steps">{topic.steps.map(s => {
+  return <ol className="course-steps">{topic.steps.filter(s=>(!s.id.startsWith("lab-") || ["lab-build","lab-solo"].includes(s.id)) && (!/^(sql|orm|spring|systems|pattern|arch|ops)-/.test(s.id) || s.id.endsWith("-write") || current===s)).map(s => {
+    if(s.id==="repair" && !row?.freshCheck && !row?.retry) return null;
     const locked = s.id === "delayed" && (!row || row.delayed === "pending" && row.reviewStep !== "delayed");
     return <li key={s.id}>
       {locked ? <span>Follow-up opens seven days after the first check</span> :
@@ -204,7 +243,10 @@ function StepList({topic,row,current,reference}: {topic:Topic; row?:TopicProgres
       <small>{s.criterion === "optional" ? "Optional" : row && !row.remaining.includes(s.id) ? "Done" : "Required"}
         {s.id === "apply" && topic.application && " · " + applicationLabels[topic.application.relationship]}</small>
     </li>;
-  })}</ol>;
+  })}{["java","oop"].includes(topic.subject) && <li>
+    <a href={"#practice?topic="+encodeURIComponent(topic.id)+"&from="+encodeURIComponent(startTopic(topic.id))}>Topic exercises and interview cases</a>
+    <small>Optional</small>
+  </li>}</ol>;
 }
 
 function Outline({topic, subject, rows, open, close}: {
@@ -239,15 +281,18 @@ function TopicPage({topic, hash, rows, children}: {topic:Topic; hash:string; row
   const first = (id:string) => topic.steps.find(s=>s.id===id);
   const href = (s:Step) => stepLink(topic,s,ref);
   const required = topic.steps.filter(s=>s.criterion !== "optional");
-  const practice = required.find(s=>row?.remaining.includes(s.id)) ?? required[0];
+  const sql=topic.steps.find(s=>/^(sql|orm|spring|systems|pattern|arch|ops)-/.test(s.id));
+  const practice = (row?.freshCheck?first("repair"):undefined) ?? (row?.initial==="pending"?sql:undefined) ?? first("lab-"+row?.repairTask) ?? required.find(s=>row?.remaining.includes(s.id)) ?? required[0];
   const revision = first(row?.reviewStep ?? "quick")!;
-  const visual = first("watch") ?? first("trace")!;
+  const visual = first("design") ?? first("simulate") ?? first("incident") ?? first("request") ?? first("watch") ?? first("trace")!;
   const primary = section === "Learn" && step?.id === "concept" ? visual : undefined;
   const next = topic.next && topics.get(topic.next);
   const after = row && recommendation(topic,row);
   const remaining = row?.remaining.length;
   const native = lessonPosition(hash);
   const view = step?.id;
+  const task=keyTask(view?.replace(/^lab-/,""));
+  const concern=row?.concerns?.find(c=>c.group===step?.exercise);
   const device = deviceState(true,!ref && view !== "concept");
   const link = (id:string,label:string) => {
     const s = first(id);
@@ -263,11 +308,11 @@ function TopicPage({topic, hash, rows, children}: {topic:Topic; hash:string; row
         {!expanded && <button className="course-desktop-outline" onClick={()=>expand(true)}>☰ Syllabus</button>}
         <nav aria-label="Breadcrumb"><a href="#learn">Learn</a> / <a href={subjectLink(subject.id)}>{subject.title}</a> / <a href={subjectLink(group.id)}>{moduleName(group.title)}</a></nav>
       </div>
-      {ref && cursor && <p className="course-return">Optional reference · <a href={cursor.hash}>Return to {cursor.title}</a> · <a href={hash.replace(/\/reference$/,"")}>Study this topic</a></p>}
+      {ref && cursor && !history.state?.hubReturn && <p className="course-return">Optional reference · <a href={cursor.hash}>Return to {cursor.title}</a> · <a href={hash.replace(/\/reference$/,"")}>Study this topic</a></p>}
       {!ref && section === "Notes" && cursor && resolveTopic(cursor.hash) === topic &&
         <p className="course-return"><a href={cursor.hash}>Return to {currentStep(topic,cursor.hash)?.title ?? topic.title}</a></p>}
       <p className="course-eyebrow">Topic {group.topics.indexOf(topic)+1} of {group.topics.length} · {topic.level}</p>
-      <h1 tabIndex={-1}>{topic.title}</h1>
+      <h1 tabIndex={-1}>{topic.id==="db:db-interview" && view && /^(sql|orm|spring|systems|pattern|arch|ops)-/.test(view)?"Database design interview":topic.title}</h1>
       <div className="course-info">
         <span>{row ? (row.practiced ? statusLabel(row) : device) + " · " + (row.complete ? "Required work complete" : remaining + " required " + (remaining === 1 ? "step" : "steps") + " left") : device + " on this device"}</span>
         {row?.revisionDue && <a href={href(revision)}>Revision due</a>}
@@ -281,29 +326,45 @@ function TopicPage({topic, hash, rows, children}: {topic:Topic; hash:string; row
       </nav>
       <nav className="course-activities" aria-label="Current section">
         {section === "Learn" ? <>
-          {link("concept","Explanation")}{link("watch","Watch")}{link("explore","Experiment")}{link("trace","Trace")}
+          {link("concept","Explanation")}{link("request","Request path")}{link("design","Java calls")}{link("simulate","Simulate")}{link("incident","Incident")}{link("watch","Watch")}{link("explore","Experiment")}{link("trace","Trace")}
           {link("identity","Example")}
         </> : section === "Practice" ? <>
-          {topic.id === hashMap && link("compare-identity","Exercises")}{link("interview","Interview")}
-          {link("check","Independent check")}{link("apply",topic.application?.relationship === "transfer" ? "Transfer lab" : "Apply")}
+          {sql && link(view && /^(sql|orm|spring|systems|pattern|arch|ops)-/.test(view)?view:sql.id,sql.id.startsWith("ops-")?"Delivery lab":sql.id.startsWith("arch-")?"Architecture":sql.id.startsWith("pattern-")?"Pattern practice":sql.id.startsWith("systems-")?"Systems practice":topic.subject==="spring"?"Spring practice":topic.subject==="hibernate"?"ORM practice":"SQL practice")}
+          {topic.id === hashMap && <>{link("compare-identity","Exercises")}
+            <a aria-current={task?"step":undefined} href={href(first("lab-build")!)}>Key lab</a></>}{link("interview","Interview")}
+          {link("check","Independent check")}{(row?.freshCheck||row?.retry) && link("repair","Fresh case")}{link("apply",topic.application?.relationship === "transfer" ? "Transfer lab" : "Apply")}
         </> : section === "Revision" ? <>
           {link("quick","Quick revision")}{link("review","Review attempts")}
           {row && (row.reviewStep === "delayed" || row.delayed !== "pending") && link("delayed","Follow-up")}
         </> : null}
       </nav>
+      {view==="concept" && ["java:receiptbatch","db:db-interview","hibernate:orm-interview","spring:spring-interview"].includes(topic.id) &&
+        <p><a href="#career/projects/receipts">Receipt service · Project roadmap →</a></p>}
       {view === "concept" && topic.id === hashMap && <p className="course-lede">Two requests can refer to the same invoice. How does a map find the right entry when distinct keys share a hash?</p>}
-      <div className="course-content">{children}</div>
+      <div className="course-content">{view==="design"?<Suspense fallback={<p>Opening design…</p>}><Walkthrough topic={topic.id} key={topic.id}/></Suspense>:view==="simulate"?<Suspense fallback={<p>Opening simulation…</p>}><Simulation topic={topic.id} key={topic.id}/></Suspense>:view==="incident"?<Suspense fallback={<p>Opening incident…</p>}><IncidentTrace topic={topic.id} key={topic.id}/></Suspense>:view==="request"?<Suspense fallback={<p>Opening request path…</p>}><RequestTrace key={topic.id}/></Suspense>:view && /^(sql|orm|spring|systems|pattern|arch|ops)-/.test(view) ? <Suspense fallback={<p role="status">Opening practice…</p>}><SqlLab key={view} topic={topic.id} step={view} reference={ref}/></Suspense> : task ?
+        <Suspense fallback={<p role="status">Opening key lab…</p>}><KeyLab key={task[0]} id={task[0]}/></Suspense> : children}</div>
+      {view==="concept" && topic.id===hashMap && <Suspense fallback={null}><HashGuide/></Suspense>}
       {view === "explore" && <a className="course-next-step" href={href(practice)}>Continue to practice →</a>}
       {view === "quick" && row?.complete && next && !ref && <a className="course-primary" href={go(next.id)}>Continue to {next.title} →</a>}
-      {primary && <a className="course-primary" href={href(primary)}>{primary.id === "watch" ? "Watch the example" : "Trace a prediction"} →</a>}
+      {primary && <a className="course-primary" href={href(primary)}>{primary.id==="design"?"Inspect Java calls":primary.id==="simulate"?"Run a simulation":primary.id==="incident"?"Investigate an incident":primary.id==="request"?"Follow a receipt request":primary.id === "watch" ? "Watch the example" : "Trace a prediction"} →</a>}
       {view === "interview" && <p>{link("question","Write an interview answer")}{topic.id === hashMap && <> · {link("bank","Timed Collections interview")}</>}</p>}
-      {native?.section === "Practice" && row && step && !row.remaining.includes(step.id) && after &&
+      {native?.section==="Practice" && concern ? <p className="course-suggestion">
+        {concern.next ? <a href={href(first("lab-"+concern.next)!)}>Try a changed case · {keyTask(concern.next)![1]} →</a> :
+          "No fresh case remains for this mistake. Repeats are practice only."}
+      </p> : native?.section === "Practice" && row && step && !row.remaining.includes(step.id) && after &&
         <p className="course-suggestion">{after.why} · <a href={ref ? href(practice) : after.href}>{after.label}</a></p>}
-      {view === "check" && row && row.initial !== "pending" && <p className="course-suggestion">
+      {(view==="check" || view==="repair" && row?.retry || view==="delayed" && row?.delayed!=="pending") && row && row.initial!=="pending" && (row.freshCheck ?
+        <p className="course-suggestion"><a href={href(first("repair")!)}>Try a fresh case independently →</a></p> : row.repairTask ?
+        <p className="course-suggestion">Review the explanation, then try a different constraint. <a href={href(first("lab-"+row.repairTask)!)}>{keyTask(row.repairTask)![1]} →</a></p> :
+        row.repairExhausted ? <p>No fresh repair remains. Repeats cannot earn independent credit. Check Revision for scheduled retrieval.</p> :
+        <p className="course-suggestion">
         {row.complete ? "Required work complete." : row.initial === "assisted" ? "Help counts as practice. Try the changed case when it opens." : "Review the feedback before moving on."}
-        {" "}<a href={href(revision)}>Go to revision</a></p>}
+        {" "}<a href={href(revision)}>Go to revision</a></p>)}
+      <p className="course-suggestion"><a href={"#practice?topic="+encodeURIComponent(topic.id)+"&from="+encodeURIComponent(hash)}>All practice for this topic →</a></p>
       <details className="course-plan"><summary>All steps and related practice</summary>
         <StepList topic={topic} row={row} current={step} reference={ref}/>
+        {row?.concerns?.map(c=><p key={c.group}>Review · {c.group.replaceAll("-"," ")} · {c.next ?
+          <a href={labPath+c.next+(ref?"/reference":"")}>{keyTask(c.next)![1]}</a> : "No fresh case remains"}</p>)}
         {topic.related.map(id=><p key={id}><a href={startTopic(id)+"/reference"}>{topics.get(id)!.title}</a></p>)}
         {topic.id === hashMap && <p>Delivery is an advanced extension on durable messaging. It assesses outbox and streaming skills separately.</p>}
         <a href={"#knowledge/" + topic.id}>Knowledge map</a> · <a href={topic.route+"/reference"}>Open in Theory Studio</a>
@@ -319,18 +380,27 @@ function TopicPage({topic, hash, rows, children}: {topic:Topic; hash:string; row
 }
 
 export default function Course({hash,refresh,children}: {hash:string;refresh:number;children:ReactNode}) {
+  usePositionChanges();
   const [,kind,id,module] = hash.split("/");
   const topic = kind === "topic" ? topics.get(id) : undefined;
   const subject = subjectOf(topic?.subject ?? id);
   const state = useProgress(subject?.id ?? "all", true,refresh);
   const rows = state && state !== "unavailable" ? state.summaries : undefined;
+  const position=lessonPosition(hash);
+  const requested = topic && currentStep(topic,hash);
+  const unsupported = kind==="topic" && (!topic ||
+    requested?.id==="concept" && ![courseTopic(id),startTopic(id)].includes(hash.replace(/\/reference$/,"")) ||
+    position?.section==="Practice" && (!requested || position.seed>0 && position.activity!=="collision-invoices"));
   const root = useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    window.scrollTo(0,0);
+    window.scrollTo(0,topic ? 0 : history.state?.learnScroll ?? 0);
     root.current?.querySelector("h1")?.focus({preventScroll:true});
-    if (topic) remember(hash,topic.title);
-  },[hash,topic]);
-  return <div className="course" ref={root}>
+    if (topic && !unsupported) remember(hash,topic.title);
+  },[hash,topic,unsupported]);
+  if (unsupported) return <p role="alert">This learning step is unavailable. <a href="#learn">Return to Learn</a></p>;
+  return <div className="course" ref={root} onClick={followSideActivity} onClickCapture={event=>{
+    if (!topic && (event.target as Element).closest("a")) history.replaceState({...history.state,learnScroll:window.scrollY},"");
+  }}>
     {state === "unavailable" && <p role="status">Progress unavailable. You can still study. Use Refresh data to retry.</p>}
     {topic ? <TopicPage key={topic.id} hash={hash} topic={topic} rows={rows}>
       <div key={hash}>{children}</div>

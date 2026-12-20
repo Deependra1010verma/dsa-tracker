@@ -1,5 +1,14 @@
 // The complete set of parents is pinned to each reviewed joint task. A curriculum edit requires review.
 export const foundations: Record<string, [string, string]> = {
+  "java:stores":["java:generics,java:reference-copy", "Predict failure at compile time or at the actual store."],
+  "java:framing":["java:resources,java:strings", "Recover at a record boundary even after invalid UTF-8."],
+  "java:filecommit":["java:framing", "Handle short writes and failed replacement."],
+  "java:jupiter":["java:exceptions,java:method-calls", "Expose inclusive limit and invalid input bugs with Jupiter."],
+  "java:doubles":["java:jupiter,java:executors", "Separate deterministic unit tests from adapter integration tests."],
+  "java:incident":["java:executors,java:exceptions", "Localize a failure with a minimal input and thread evidence."],
+  "java:heaplab":["java:reachability,java:incident", "Separate allocation pressure from a growing retained set."],
+  "java:capacity":["java:cancellation,java:atomicity", "Measure and release scarce permits during cancellation."],
+  "java:receiptbatch":["java:filecommit,java:doubles,java:heaplab,java:capacity,java:equality,java:stores", "Validate a batch and reconcile bounded deliveries after failure."],
   "frontend:responsive": ["frontend:forms", "Check the semantic form before changing its layout."],
   "frontend:focus": ["frontend:forms", "Trace where an ordinary form places focus and reports errors."],
   "frontend:event-loop": ["frontend:closures", "Locate the callback's closure before predicting its execution order."],
@@ -405,7 +414,7 @@ export const foundations: Record<string, [string, string]> = {
     "Identify which application class anchors startup.",
   ],
   "spring:di": [
-    "oop:composition",
+    "spring:boot,oop:composition",
     "Locate the dependency supplied to a composed service.",
   ],
   "spring:beans": [
@@ -441,7 +450,7 @@ export const foundations: Record<string, [string, string]> = {
     "Trace a controller call into an injected business service.",
   ],
   "spring:transactions": [
-    "spring:service,db:transactions",
+    "spring:service,db:transactions,hibernate:transactions",
     "Place a transaction boundary around service work spanning several writes.",
   ],
   "spring:propagation": [
@@ -449,7 +458,7 @@ export const foundations: Record<string, [string, string]> = {
     "Compare joining an existing transaction with obtaining a separate one.",
   ],
   "spring:repositories": [
-    "spring:service",
+    "spring:service,hibernate:queries",
     "Identify which persistence operations the service delegates.",
   ],
   "spring:pagination": [
@@ -517,7 +526,7 @@ export const foundations: Record<string, [string, string]> = {
     "Test permitted and denied paths through the real request boundary.",
   ],
   "spring:spring-interview": [
-    "spring:idempotency,spring:metrics,spring:validation",
+    "spring:idempotency,spring:metrics,spring:validation,spring:pagination,spring:integration-tests,hibernate:orm-interview",
     "Defend input validation, duplicate handling and observability together.",
   ],
   "hibernate:entities": [
@@ -576,6 +585,7 @@ export const foundations: Record<string, [string, string]> = {
     "hibernate:context",
     "Separate a session identity lookup from shared cache reuse.",
   ],
+  "hibernate:pool":["hibernate:transactions,db:locks","Separate transaction duration from lock time and lease acquisition."],
   "hibernate:orm-interview": [
     "hibernate:n-plus-one,hibernate:locking",
     "Defend a fetch plan and a concurrent update policy independently.",

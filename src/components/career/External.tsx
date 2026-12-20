@@ -1,21 +1,24 @@
+import {machineFor} from "../../api/career/machineIndex";
 import { useState } from "react";
 import { testResults, type WorkReport } from "../../api/career/contract";
 import { resolveLink, projectRoute } from "../../api/career/studio";
 import { reportOptions, mistakeCategories } from "../../api/attempt";
 import type { View, Save } from "./shared";
 
-export function ExternalSetup({ v, save }: { v: View; save: Save }) {
-  const [task, choose] = useState(v.externalCases[0]);
-  const [minutes, time] = useState(45);
+export function ExternalSetup({ v, save, initial }: { v: View; save: Save;initial?:string }) {
+  const [task, choose] = useState(v.externalCases.find(t=>t.key===initial)??v.externalCases[0]);
+  const design=task.mode==="System design";
+  const [minutes, time] = useState(machineFor(task.key)?.minutes??45);
+  const ongoing=[...v.rounds].reverse().find(r=>r.defense?.external && r.ids[0]===task.key && !r.finished);
   const [guided, guide] = useState(false);
   return (
     <article className="decision">
-      <h3>External coding rehearsal</h3>
-      <p>
+      <h3>{design?"System design interview":"External coding rehearsal"}</h3>
+      {design?<p>Estimate first, defend a design and adapt to a surprise. Reserve a third of the time for the change. Prior comparisons count as help.</p>:<p>
         Lock your plan, implement and test outside CareerOS, then handle one
         change. Reserve the last third of the timer for that change. The clock
         keeps running while you are away.
-      </p>
+      </p>}
       <div className="career-grid">
         <label>
           Problem or repository brief
@@ -27,7 +30,7 @@ export function ExternalSetup({ v, save }: { v: View; save: Save }) {
                 (x) => x.key === e.target.value,
               )!;
               choose(next);
-              time(next.mode === "Machine coding" ? 90 : 45);
+              time(machineFor(next.key)?.minutes??(next.mode === "Machine coding" ? 90 : 45));
             }}
           >
             {v.externalCases.map((x) => (
@@ -56,12 +59,12 @@ export function ExternalSetup({ v, save }: { v: View; save: Save }) {
           checked={guided}
           onChange={(e) => guide(e.target.checked)}
         />
-        Guided external practice
+        {design?"Guided system design":"Guided external practice"}
       </label>
       {v.rounds.some((r) => r.defense?.external && r.ids[0] === task.key) && (
         <p>
-          Retake · previous exposure will be recorded. Resume an existing
-          attempt from history below.
+          {ongoing && <><a href={"#career/interviews/round/"+ongoing.id+"/0"}>Resume saved round</a> · </>}
+          Starting another attempt records prior exposure.
         </p>
       )}
       <div>
@@ -92,13 +95,14 @@ export function Brief({
   changed?: boolean;
 }) {
   const c = r.decision!;
+  const design=r.ids[0].startsWith("hld:");
   function download() {
     const text = [
       c.area + " · edition 1",
       c.stem,
       ...c.acceptance!,
       ...(changed ? ["Changed requirement", c.prompt] : []),
-      "Return to Interview Lab to record the tests you ran, failures and trade-offs.",
+      design?"Defend your proposal and explain the trade-off.":"Return to Interview Lab to record the tests you ran, failures and trade-offs.",
     ].join("\n\n");
     const url = URL.createObjectURL(
       new Blob([text], { type: "text/plain;charset=utf-8" }),
@@ -121,16 +125,16 @@ export function Brief({
           </ul>
           <p>
             Deadline · {new Date(r.end).toLocaleString()}. Return through
-            Interview Lab → Round history. Keep your work in your IDE or
-            external coding environment. Use synthetic inputs only.
+            Interview Lab → Round history. {!design && <>Keep your work in your IDE or
+            external coding environment. Use synthetic inputs only.</>}
           </p>
         </>
       )}
       <div className="career-buttons">
         <button onClick={download}>
-          {changed ? "Download changed brief" : "Download coding brief"}
+          {changed ? "Download changed brief" : design?"Download design brief":"Download coding brief"}
         </button>
-        {!r.finished && (
+        {!design && !r.finished && (
           <a
             href="https://vscode.dev/"
             target="_blank"
@@ -141,10 +145,10 @@ export function Brief({
           </a>
         )}
       </div>
-      <small>
+      {design?changed?null:<a href={"#learn/topic/"+r.ids[0]+"/arch-"+r.ids[0].slice(4)+"-write"}>Open architecture workspace</a>:<small>
         Only the authored task goes into the text file. No work is sent to the
         editor. Run your tests in your own environment.
-      </small>
+      </small>}
     </>
   );
 }

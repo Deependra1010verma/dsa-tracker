@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = {OrderFixture.class, OrderFixtureTest.LocalDatabase.class},
-    properties = {"server.address=127.0.0.1", "spring.jpa.hibernate.ddl-auto=validate", "spring.jpa.open-in-view=false", "spring.main.banner-mode=off"})
+    properties = {"server.address=127.0.0.1", "spring.jpa.hibernate.ddl-auto=validate", "spring.jpa.properties.hibernate.cache.use_second_level_cache=false","spring.jpa.open-in-view=false", "spring.main.banner-mode=off"})
 @AutoConfigureMockMvc
 @DirtiesContext
 class OrderFixtureTest {
@@ -105,7 +105,7 @@ class OrderFixtureTest {
         assertSame(orders,context.getBean(OrderService.class));
         assertNotSame(context.getBean("probe"),context.getBean("probe"));
         assertTrue(AopUtils.isAopProxy(orders));
-        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class));
+        assertEquals(3,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class));
         assertEquals("3.5.8", SpringBootVersion.getVersion());
         assertEquals("17.12",jdbc.queryForObject("SHOW server_version",String.class));
         System.out.println("Order fixture versions · Boot " + SpringBootVersion.getVersion() + " · Framework " + SpringVersion.getVersion() +

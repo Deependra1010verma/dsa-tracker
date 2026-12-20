@@ -1,3 +1,5 @@
+import {receiptStages,receiptProfile,receiptIndex,receiptRoadmap,investigations} from "../src/api/career/receiptBlueprint";
+import {journey} from "../src/api/learning/catalog";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID as uid } from "node:crypto";
@@ -782,4 +784,21 @@ test("project preparation stays opt-in, ungraded and bounded in both Planner and
   assert.deepEqual(block.keys, [card.key]);
   assert.doesNotMatch(JSON.stringify(block), /PRIVATE-CLAIM/);
   assert.deepEqual(career.blocks, []);
+});
+
+test("Receipt dependencies, incident links and original milestone identities survive backup",()=>{
+  const {append,journal}=fixture(),project=uid(),seeds=receiptStages();
+  append({op:"create",project,value:receiptProfile(),seeds});
+  const stages=replay(journal).studios![project].stages;
+  assert.equal(stages.length,13);
+  stages.forEach((m,i)=>{
+    assert.equal(receiptIndex(m),i);
+    assert.deepEqual(m.spec.depends,i?[stages[i-1].id]:[]);
+    assert.equal(m.status,"Planned");
+  });
+  for(const path of [...receiptRoadmap.map(r=>r[6]+"/"+r[7]),...investigations.map(r=>r[2])]){
+    const [topic,step]=path.split("/");
+    assert.ok(journey.topics.get(topic)?.steps.some(s=>s.id===step),path);
+  }
+  assert.deepEqual(decodeBackup(makeBackup(rows(journal),"mongo"),"mongo").career,[journal]);
 });

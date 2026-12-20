@@ -483,12 +483,28 @@ export const studioRoutes = {
     "frontend:debugging",
   ],
 } as const;
+export const productionRoutes={
+  "orm.pool@1":["hibernate/hibernate:pool/transfer","hibernate:pool"],
+  "java.stores@1":["java/java:stores/transfer","java:stores"],
+  "java.framing@1":["java/java:framing/transfer","java:framing"],
+  "java.filecommit@1":["java/java:filecommit/transfer","java:filecommit"],
+  "java.jupiter@1":["java/java:jupiter/transfer","java:jupiter"],
+  "java.doubles@1":["java/java:doubles/transfer","java:doubles"],
+  "java.incident@1":["java/java:incident/transfer","java:incident"],
+  "java.heaplab@1":["java/java:heaplab/transfer","java:heaplab"],
+  "java.capacity@1":["java/java:capacity/transfer","java:capacity"],
+  "java.receiptbatch@1":["java/java:receiptbatch/transfer","java:receiptbatch"],
+} as const;
+export type ProductionRef=keyof typeof productionRoutes;
+export function productionFor(id:string) {
+  return (Object.keys(productionRoutes) as ProductionRef[]).find(k=>productionRoutes[k][1]===id);
+}
 export type StudioRef = keyof typeof studioRoutes;
-export type TransferRef = PilotRef | StudioRef;
+export type TransferRef = PilotRef | StudioRef | ProductionRef;
 export const isStudioRef = (id: unknown): id is StudioRef =>
   typeof id === "string" && Object.hasOwn(studioRoutes, id);
 export const isPilotRef = (id: unknown): id is TransferRef =>
-  typeof id === "string" && (Object.hasOwn(pilotRoutes, id) || isStudioRef(id));
+  typeof id === "string" && (Object.hasOwn(pilotRoutes, id) || Object.hasOwn(productionRoutes,id) || isStudioRef(id));
 export function studioFor(id: string) {
   return (Object.keys(studioRoutes) as StudioRef[]).find(
     (ref) => studioRoutes[ref][1] === id,
@@ -507,7 +523,12 @@ export type Prediction = {
   before: number;
 };
 export type Attempt = { first: Prediction; at: string; after?: number };
-export type Pilot = { initial: Attempt; delayed?: Attempt };
+const transferRoutes={...pilotRoutes,...studioRoutes,...productionRoutes};
+export function repairTopic(ref:TransferRef) {
+  const id=transferRoutes[ref][1];
+  return /^(java|oop|db|hibernate|spring|os|net|lld|hld|devops):/.test(id) && id!=="java:equality" ? id : undefined;
+}
+export type Pilot = { initial: Attempt; repair?:Attempt; delayed?: Attempt };
 export const delay = 7 * 86400000;
 export type Prompt = {
   question: string;

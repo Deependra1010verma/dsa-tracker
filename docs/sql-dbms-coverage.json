@@ -1,0 +1,1577 @@
+{
+  "scope": "PostgreSQL 17.12. Complete covers the teaching, SQL, debugging, interview, remediation and delayed-review material. No learner execution or mastery is inferred.",
+  "counting": "Deduplicated Practice Hub identities. Families can span types. Debugging includes a changed requirement. Only write variants have author-run SQL.",
+  "before": {
+    "topics": 25,
+    "questions": 95,
+    "families": 69,
+    "byType": {
+      "application": {
+        "questions": 1,
+        "families": 1
+      },
+      "assessment": {
+        "questions": 50,
+        "families": 25
+      },
+      "engineering": {
+        "questions": 5,
+        "families": 4
+      },
+      "interview": {
+        "questions": 27,
+        "families": 27
+      },
+      "prediction": {
+        "questions": 7,
+        "families": 7
+      },
+      "revision": {
+        "questions": 5,
+        "families": 5
+      }
+    }
+  },
+  "after": {
+    "topics": 25,
+    "questions": 188,
+    "families": 103,
+    "byType": {
+      "application": {
+        "questions": 1,
+        "families": 1
+      },
+      "assessment": {
+        "questions": 75,
+        "families": 25
+      },
+      "coding": {
+        "questions": 34,
+        "families": 34
+      },
+      "debugging": {
+        "questions": 34,
+        "families": 34
+      },
+      "engineering": {
+        "questions": 5,
+        "families": 4
+      },
+      "interview": {
+        "questions": 27,
+        "families": 27
+      },
+      "prediction": {
+        "questions": 7,
+        "families": 7
+      },
+      "revision": {
+        "questions": 5,
+        "families": 5
+      }
+    }
+  },
+  "verification": {
+    "source": "scripts/db-verification/src/test/java/careeros/SqlPracticeTest.java",
+    "executable": 34,
+    "fixtures": 68,
+    "sessions": [
+      "seat claim",
+      "inventory decrement",
+      "payment key conflict",
+      "deadlock victim"
+    ],
+    "measuredPlan": "10,000 synthetic products. Sequential scan before, bitmap heap scan after partial index. 667 estimated and actual matches in each run. Access paths depend on environment."
+  },
+  "limitations": [
+    "49L must isolate and execute learner SQL. Saved SQL and debugging answers are ungraded.",
+    "Replica routing by event ID is illustrative. Physical replay is tested separately by RecoveryLessonTest.",
+    "Connection pool sizing and cross-shard routing are scenarios. Live application adapter and load tests remain with 49H.2 and 49L."
+  ],
+  "topics": [
+    {
+      "id": "db:relational",
+      "module": "db/queries",
+      "prerequisites": [],
+      "difficulty": "foundation",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-relational-1@1",
+          "title": "Trace reporting lines",
+          "level": "foundation",
+          "write": "pg17-relational-1@1/write",
+          "debug": "pg17-relational-1@1/debug",
+          "seed": "team",
+          "verified": [
+            "Published seed",
+            "Two employees named Ada"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.members@1/initial",
+        "flow.members@1/repair",
+        "flow.members@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.members@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:constraints",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:relational"
+      ],
+      "difficulty": "practical",
+      "questions": 9,
+      "families": 5,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-constraints-1@1",
+          "title": "Reject a reused payment identity",
+          "level": "practical",
+          "write": "pg17-constraints-1@1/write",
+          "debug": "pg17-constraints-1@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Target already has tenant 3"
+          ]
+        },
+        {
+          "family": "pg17-constraints-2@1",
+          "title": "Clean duplicate import rows",
+          "level": "advanced",
+          "write": "pg17-constraints-2@1/write",
+          "debug": "pg17-constraints-2@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Different amount survives"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.guard@1/initial",
+        "flow.guard@1/repair",
+        "flow.guard@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.guard@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:filtering",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:relational"
+      ],
+      "difficulty": "foundation",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-filtering-1@1",
+          "title": "Normalize a daily export",
+          "level": "foundation",
+          "write": "pg17-filtering-1@1/write",
+          "debug": "pg17-filtering-1@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Exclusive date boundary"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.nulls@1/initial",
+        "flow.nulls@1/repair",
+        "flow.nulls@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.nulls@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:joins",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:relational"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-joins-1@1",
+          "title": "Count without losing customers",
+          "level": "practical",
+          "write": "pg17-joins-1@1/write",
+          "debug": "pg17-joins-1@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "No qualifying orders"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.outer@1/initial",
+        "flow.outer@1/repair",
+        "flow.outer@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.outer@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:aggregation",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:filtering"
+      ],
+      "difficulty": "practical",
+      "questions": 9,
+      "families": 5,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-aggregation-1@1",
+          "title": "Audit high-volume buyers",
+          "level": "practical",
+          "write": "pg17-aggregation-1@1/write",
+          "debug": "pg17-aggregation-1@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Only one known amount"
+          ]
+        },
+        {
+          "family": "pg17-aggregation-2@1",
+          "title": "Measure next-day retention",
+          "level": "advanced",
+          "write": "pg17-aggregation-2@1/write",
+          "debug": "pg17-aggregation-2@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Two same-cohort buyers"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.groups@1/initial",
+        "flow.groups@1/repair",
+        "flow.groups@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.groups@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:subqueries",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:joins"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-subqueries-1@1",
+          "title": "Find inactive accounts",
+          "level": "practical",
+          "write": "pg17-subqueries-1@1/write",
+          "debug": "pg17-subqueries-1@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "All customers matched"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.anti@1/initial",
+        "flow.anti@1/repair",
+        "flow.anti@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.anti@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:cte",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:subqueries"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-cte-1@1",
+          "title": "Expand an employee hierarchy",
+          "level": "advanced",
+          "write": "pg17-cte-1@1/write",
+          "debug": "pg17-cte-1@1/debug",
+          "seed": "team",
+          "verified": [
+            "Published seed",
+            "Circular reporting path"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.reporting@1/initial",
+        "flow.reporting@1/repair",
+        "flow.reporting@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.reporting@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:windows",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:aggregation"
+      ],
+      "difficulty": "practical",
+      "questions": 12,
+      "families": 6,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 4,
+          "families": 4
+        },
+        "debugging": {
+          "questions": 4,
+          "families": 4
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-windows-1@1",
+          "title": "Top two salary bands",
+          "level": "practical",
+          "write": "pg17-windows-1@1/write",
+          "debug": "pg17-windows-1@1/debug",
+          "seed": "team",
+          "verified": [
+            "Published seed",
+            "Three distinct A salaries"
+          ]
+        },
+        {
+          "family": "pg17-windows-2@1",
+          "title": "Build a running ledger",
+          "level": "advanced",
+          "write": "pg17-windows-2@1/write",
+          "debug": "pg17-windows-2@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Missing amount"
+          ]
+        },
+        {
+          "family": "pg17-windows-3@1",
+          "title": "Find gaps and islands",
+          "level": "advanced",
+          "write": "pg17-windows-3@1/write",
+          "debug": "pg17-windows-3@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Fill the gap"
+          ]
+        },
+        {
+          "family": "pg17-windows-4@1",
+          "title": "Rolling calendar revenue",
+          "level": "advanced",
+          "write": "pg17-windows-4@1/write",
+          "debug": "pg17-windows-4@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Revenue on intervening day"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.frames@1/initial",
+        "flow.frames@1/repair",
+        "flow.frames@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.frames@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:normalization",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:relational"
+      ],
+      "difficulty": "practical",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-normalization-1@1",
+          "title": "Split repeated team metadata",
+          "level": "practical",
+          "write": "pg17-normalization-1@1/write",
+          "debug": "pg17-normalization-1@1/debug",
+          "seed": "team",
+          "verified": [
+            "Published seed",
+            "Entire team removed"
+          ]
+        },
+        {
+          "family": "pg17-normalization-2@1",
+          "title": "Migrate stock without breaking old writers",
+          "level": "advanced",
+          "write": "pg17-normalization-2@1/write",
+          "debug": "pg17-normalization-2@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Backfill empty table"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.facts@1/initial",
+        "flow.facts@1/repair",
+        "flow.facts@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.facts@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:transactions",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:constraints"
+      ],
+      "difficulty": "practical",
+      "questions": 10,
+      "families": 6,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "prediction": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-transactions-1@1",
+          "title": "Roll back a partial transfer",
+          "level": "practical",
+          "write": "pg17-transactions-1@1/write",
+          "debug": "pg17-transactions-1@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Undo against non-unit stock"
+          ]
+        },
+        {
+          "family": "pg17-transactions-2@1",
+          "title": "Audit a stock change",
+          "level": "advanced",
+          "write": "pg17-transactions-2@1/write",
+          "debug": "pg17-transactions-2@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Other SKU untouched"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.atomic@1/initial",
+        "flow.atomic@1/repair",
+        "flow.atomic@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.atomic@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:conditional-update",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:transactions"
+      ],
+      "difficulty": "practical",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "application": {
+          "questions": 1,
+          "families": 1
+        },
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-conditional-update-1@1",
+          "title": "Claim a seat once",
+          "level": "practical",
+          "write": "pg17-conditional-update-1@1/write",
+          "debug": "pg17-conditional-update-1@1/debug",
+          "seed": "book",
+          "verified": [
+            "Published seed",
+            "Seat was already booked"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.claim@1/initial",
+        "flow.claim@1/repair",
+        "flow.claim@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.claim@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:isolation",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:transactions"
+      ],
+      "difficulty": "advanced",
+      "questions": 13,
+      "families": 10,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 2,
+          "families": 2
+        },
+        "prediction": {
+          "questions": 4,
+          "families": 4
+        },
+        "revision": {
+          "questions": 2,
+          "families": 2
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-isolation-1@1",
+          "title": "Protect a stock revision",
+          "level": "advanced",
+          "write": "pg17-isolation-1@1/write",
+          "debug": "pg17-isolation-1@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Both versions obsolete"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.snapshotRead@1/initial",
+        "flow.snapshotRead@1/repair",
+        "flow.snapshotRead@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.snapshotRead@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:locks",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:transactions"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-locks-1@1",
+          "title": "Reserve two products in order",
+          "level": "advanced",
+          "write": "pg17-locks-1@1/write",
+          "debug": "pg17-locks-1@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Both quantities exactly one"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.cycle@1/initial",
+        "flow.cycle@1/repair",
+        "flow.cycle@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.cycle@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:mvcc",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:isolation"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-mvcc-1@1",
+          "title": "Read your own snapshot",
+          "level": "advanced",
+          "write": "pg17-mvcc-1@1/write",
+          "debug": "pg17-mvcc-1@1/debug",
+          "seed": "stock",
+          "verified": [
+            "Published seed",
+            "Start with zero"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.versions@1/initial",
+        "flow.versions@1/repair",
+        "flow.versions@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.versions@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:wal",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:transactions"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-wal-1@1",
+          "title": "Commit a durable handoff",
+          "level": "advanced",
+          "write": "pg17-wal-1@1/write",
+          "debug": "pg17-wal-1@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Same external ref for another tenant"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.redo@1/initial",
+        "flow.redo@1/repair",
+        "flow.redo@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.redo@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:pages",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:filtering"
+      ],
+      "difficulty": "foundation",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-pages-1@1",
+          "title": "Measure a broad scan",
+          "level": "foundation",
+          "write": "pg17-pages-1@1/write",
+          "debug": "pg17-pages-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "No matches"
+          ]
+        },
+        {
+          "family": "pg17-pages-2@1",
+          "title": "Partition a growing audit log",
+          "level": "advanced",
+          "write": "pg17-pages-2@1/write",
+          "debug": "pg17-pages-2@1/debug",
+          "seed": "feed",
+          "verified": [
+            "Published seed",
+            "Partition boundary"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.scan@1/initial",
+        "flow.scan@1/repair",
+        "flow.scan@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.scan@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:b-tree",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:pages"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-b-tree-1@1",
+          "title": "Find an exact product",
+          "level": "practical",
+          "write": "pg17-b-tree-1@1/write",
+          "debug": "pg17-b-tree-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "Nonunique names"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.seek@1/initial",
+        "flow.seek@1/repair",
+        "flow.seek@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.seek@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:index-range",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:b-tree"
+      ],
+      "difficulty": "practical",
+      "questions": 10,
+      "families": 7,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 2,
+          "families": 2
+        },
+        "prediction": {
+          "questions": 2,
+          "families": 2
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-index-range-1@1",
+          "title": "Filter a price interval",
+          "level": "practical",
+          "write": "pg17-index-range-1@1/write",
+          "debug": "pg17-index-range-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "End excluded"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.interval@1/initial",
+        "flow.interval@1/repair",
+        "flow.interval@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.interval@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:composite-index",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:b-tree"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-composite-index-1@1",
+          "title": "Cover active product search",
+          "level": "advanced",
+          "write": "pg17-composite-index-1@1/write",
+          "debug": "pg17-composite-index-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "New first active item"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.prefix@1/initial",
+        "flow.prefix@1/repair",
+        "flow.prefix@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.prefix@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:query-plan",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:pages"
+      ],
+      "difficulty": "advanced",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-query-plan-1@1",
+          "title": "Investigate a slow lookup",
+          "level": "advanced",
+          "write": "pg17-query-plan-1@1/write",
+          "debug": "pg17-query-plan-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "All candidates inactive"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.loops@1/initial",
+        "flow.loops@1/repair",
+        "flow.loops@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.loops@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:index-cost",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:query-plan"
+      ],
+      "difficulty": "advanced",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-index-cost-1@1",
+          "title": "Keep a selective index small",
+          "level": "advanced",
+          "write": "pg17-index-cost-1@1/write",
+          "debug": "pg17-index-cost-1@1/debug",
+          "seed": "search",
+          "verified": [
+            "Published seed",
+            "Empty review set"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.workload@1/initial",
+        "flow.workload@1/repair",
+        "flow.workload@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.workload@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:pagination",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:filtering"
+      ],
+      "difficulty": "practical",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-pagination-1@1",
+          "title": "Resume a tied feed",
+          "level": "practical",
+          "write": "pg17-pagination-1@1/write",
+          "debug": "pg17-pagination-1@1/debug",
+          "seed": "feed",
+          "verified": [
+            "Published seed",
+            "Cursor row deleted"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.paging@1/initial",
+        "flow.paging@1/repair",
+        "flow.paging@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.paging@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:backup",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:wal"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-backup-1@1",
+          "title": "Reconcile after restore",
+          "level": "practical",
+          "write": "pg17-backup-1@1/write",
+          "debug": "pg17-backup-1@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Already recovered key"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.restore@1/initial",
+        "flow.restore@1/repair",
+        "flow.restore@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.restore@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:replication",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:transactions"
+      ],
+      "difficulty": "advanced",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-replication-1@1",
+          "title": "Route a read after write",
+          "level": "advanced",
+          "write": "pg17-replication-1@1/write",
+          "debug": "pg17-replication-1@1/debug",
+          "seed": "feed",
+          "verified": [
+            "Published seed",
+            "No recent events"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.standby@1/initial",
+        "flow.standby@1/repair",
+        "flow.standby@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.standby@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:db-interview",
+      "module": "db/transactions",
+      "prerequisites": [
+        "db:conditional-update",
+        "db:index-range"
+      ],
+      "difficulty": "advanced",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-db-interview-1@1",
+          "title": "Receipt import capstone",
+          "level": "advanced",
+          "write": "pg17-db-interview-1@1/write",
+          "debug": "pg17-db-interview-1@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Previously imported B"
+          ]
+        },
+        {
+          "family": "pg17-db-interview-2@1",
+          "title": "Independent extension · Payment exception queue",
+          "level": "advanced",
+          "write": "pg17-db-interview-2@1/write",
+          "debug": "pg17-db-interview-2@1/debug",
+          "seed": "pay",
+          "verified": [
+            "Published seed",
+            "Everything reconciled"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.receipt@1/initial",
+        "flow.receipt@1/repair",
+        "flow.receipt@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.receipt@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    }
+  ]
+}

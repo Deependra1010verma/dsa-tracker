@@ -65,7 +65,7 @@ export async function checkDatabasePath({ first, second, base, button }) {
     .getByRole("button", { name: "NULL · Finance", exact: true })
     .waitFor();
 
-  await checkPath(second, "hibernate", 15, "hibernate:states");
+  await checkPath(second, "hibernate", 16, "hibernate:states");
   await inspect(second, ".database-path", "lifecycle-watch-mobile");
   await button(second, "Explore & Experiment").click();
   await button(second, "Flushed").click();
@@ -130,6 +130,6 @@ export async function checkDatabasePath({ first, second, base, button }) {
   await button(second, "Submit first response").click();
   await second.getByText(/first snapshot includes PAID/).waitFor();
   console.log(
-    "Database visual paths passed all 40 routes, desktop/mobile axe, verified predictions in all four labs, cross-context episode bookmark and protected transfer.",
+    "Database visual paths passed all 41 routes, desktop/mobile axe, verified predictions in all four labs, cross-context episode bookmark and protected transfer.",
   );
 }

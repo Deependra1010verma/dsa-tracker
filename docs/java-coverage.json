@@ -1,0 +1,2750 @@
+{
+  "criteria": {
+    "Complete": "Explained model, misconception, practical implementation, edge fixtures, interview, independent transfer, fresh assessed repair and delayed retrieval. Material only. Learner mastery and sandbox execution are separate.",
+    "Partial": "A viable sequence with a named teaching or repair gap.",
+    "Missing": "No independent pathway or dedicated sequence."
+  },
+  "scope": "Exact exercise IDs and reused seeds follow their tested topic. Chapter-only records and standalone bank prompts retain the broad historical association without inferring an origin or mastery.",
+  "counting": "Before is 49G.2. Module arrays give questions and distinct families. A family can cross type, level or module boundaries.",
+  "totals": [
+    671,
+    355
+  ],
+  "modules": [
+    {
+      "module": "java/values",
+      "before": [
+        54,
+        28
+      ],
+      "now": [
+        54,
+        28
+      ]
+    },
+    {
+      "module": "java/strings",
+      "before": [
+        28,
+        14
+      ],
+      "now": [
+        28,
+        14
+      ]
+    },
+    {
+      "module": "java/collections",
+      "before": [
+        238,
+        141
+      ],
+      "now": [
+        238,
+        141
+      ]
+    },
+    {
+      "module": "java/runtime",
+      "before": [
+        135,
+        75
+      ],
+      "now": [
+        135,
+        75
+      ]
+    },
+    {
+      "module": "java/production",
+      "before": [
+        0,
+        0
+      ],
+      "now": [
+        66,
+        28
+      ]
+    },
+    {
+      "module": "oop/objects",
+      "before": [
+        43,
+        21
+      ],
+      "now": [
+        43,
+        21
+      ]
+    },
+    {
+      "module": "oop/contracts",
+      "before": [
+        8,
+        4
+      ],
+      "now": [
+        8,
+        4
+      ]
+    },
+    {
+      "module": "oop/design",
+      "before": [
+        99,
+        47
+      ],
+      "now": [
+        99,
+        47
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "topic": "java:types",
+      "module": "java/values",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-values-and-methods@1/primitive-copy",
+        "java-values-and-methods@1/wrapper-equality",
+        "java-values-and-methods@1/implement-window",
+        "java-values-and-methods@1/change-window",
+        "java-values-and-methods@1/repair-window"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 10,
+      "uniqueFamilies": 6,
+      "families": {
+        "interview/foundation": 1,
+        "assessment/foundation": 1,
+        "prediction/foundation": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/implement-window/0",
+        "java-values-and-methods@1/repair-window/0",
+        "engineering.patchwork@1/initial"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-window/0"
+      ],
+      "remediation": "flow.copies@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "window",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:scope",
+      "module": "java/values",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-values-and-methods@1/block-scope",
+        "java-values-and-methods@1/unassigned-local",
+        "java-values-and-methods@1/implement-budget",
+        "java-values-and-methods@1/change-budget",
+        "java-values-and-methods@1/repair-budget"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/foundation": 1,
+        "assessment/foundation": 1,
+        "debugging/foundation": 1,
+        "theory/foundation": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/block-scope/0",
+        "java-values-and-methods@1/implement-budget/0",
+        "java-values-and-methods@1/repair-budget/0"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/block-scope/0",
+        "java-values-and-methods@1/repair-budget/0"
+      ],
+      "remediation": "flow.block@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "budget",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:reference-copy",
+      "module": "java/values",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-values-and-methods@1/method-interview",
+        "java-values-and-methods@1/method-rubric",
+        "java-values-and-methods@1/implement-grid",
+        "java-values-and-methods@1/change-grid",
+        "java-values-and-methods@1/repair-grid"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 15,
+      "uniqueFamilies": 7,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "prediction/practical": 1,
+        "engineering/advanced": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/implement-grid/0",
+        "java-values-and-methods@1/repair-grid/0",
+        "engineering.counter@1/return"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-grid/0"
+      ],
+      "remediation": "java.alias@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "grid",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:method-calls",
+      "module": "java/values",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-values-and-methods@1/method-variant",
+        "java-values-and-methods@1/overload-selection",
+        "java-values-and-methods@1/implement-once",
+        "java-values-and-methods@1/change-once",
+        "java-values-and-methods@1/repair-once"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 12,
+      "uniqueFamilies": 6,
+      "families": {
+        "interview/foundation": 1,
+        "assessment/foundation": 1,
+        "prediction/foundation": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/implement-once/0",
+        "java-values-and-methods@1/repair-once/0",
+        "engineering.tracework@1/initial"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-once/0"
+      ],
+      "remediation": "flow.calls@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "once",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:null",
+      "module": "java/values",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-values-and-methods@1/nullable-unboxing",
+        "java-values-and-methods@1/implement-tier",
+        "java-values-and-methods@1/change-tier",
+        "java-values-and-methods@1/repair-tier"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "debugging/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/nullable-unboxing/0",
+        "java-values-and-methods@1/implement-tier/0",
+        "java-values-and-methods@1/repair-tier/0"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/nullable-unboxing/0",
+        "java-values-and-methods@1/repair-tier/0"
+      ],
+      "remediation": "flow.unbox@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "tier",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:strings",
+      "module": "java/strings",
+      "chapters": [
+        "java-strings@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-strings@1/equality-variant",
+        "java-strings@1/unicode-cut",
+        "java-strings@1/wire-label",
+        "java-strings@1/display-cut",
+        "java-strings@1/text-interview",
+        "java-strings@1/text-rubric",
+        "java-strings@1/implement-unicode",
+        "java-strings@1/change-unicode",
+        "java-strings@1/repair-unicode"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 20,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "debugging/practical": 2,
+        "theory/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-strings@1/unicode-cut/0",
+        "java-strings@1/wire-label/0",
+        "java-strings@1/implement-unicode/0",
+        "java-strings@1/repair-unicode/0"
+      ],
+      "debugging": [
+        "java-strings@1/unicode-cut/0",
+        "java-strings@1/wire-label/0",
+        "java-strings@1/repair-unicode/0"
+      ],
+      "remediation": "flow.text@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "unicode",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:string-building",
+      "module": "java/strings",
+      "chapters": [
+        "java-strings@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-strings@1/buffer-snapshot",
+        "java-strings@1/implement-labels",
+        "java-strings@1/change-labels",
+        "java-strings@1/repair-labels"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-strings@1/implement-labels/0",
+        "java-strings@1/repair-labels/0"
+      ],
+      "debugging": [
+        "java-strings@1/repair-labels/0"
+      ],
+      "remediation": "flow.publishText@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "labels",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:generics",
+      "module": "java/collections",
+      "chapters": [
+        "java-generics@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-generics@1/typed-source",
+        "java-generics@1/wildcard-variant",
+        "java-generics@1/pecs-transfer",
+        "java-generics@1/bound-call",
+        "java-generics@1/raw-debug",
+        "java-generics@1/erasure-check",
+        "java-generics@1/generics-interview",
+        "java-generics@1/generics-rubric",
+        "java-generics@1/implement-variance",
+        "java-generics@1/change-variance",
+        "java-generics@1/repair-variance"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 19,
+      "uniqueFamilies": 12,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 2,
+        "theory/practical": 3,
+        "debugging/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-generics@1/raw-debug/0",
+        "java-generics@1/implement-variance/0",
+        "java-generics@1/repair-variance/0"
+      ],
+      "debugging": [
+        "java-generics@1/raw-debug/0",
+        "java-generics@1/repair-variance/0"
+      ],
+      "remediation": "flow.bounds@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "variance",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:collections",
+      "module": "java/collections",
+      "chapters": [
+        "java-collections@1",
+        "java-internals@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-collections@1/contract",
+        "java-collections@1/queue-output",
+        "java-collections@1/remove-bug",
+        "java-collections@1/select-map",
+        "java-collections@1/seeded-counter",
+        "java-collections@1/interview",
+        "java-collections@1/interview-rubric",
+        "java-collections@1/implement-imports",
+        "java-collections@1/change-imports",
+        "java-collections@1/repair-imports",
+        "java-internals@1/amortized-append",
+        "java-internals@1/list-operation-variant",
+        "java-internals@1/collision-threshold",
+        "java-internals@1/cursor-bug",
+        "java-internals@1/selection-output",
+        "java-internals@1/allocation-scenario",
+        "java-internals@1/internals-interview",
+        "java-internals@1/internals-rubric"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 30,
+      "uniqueFamilies": 20,
+      "families": {
+        "interview/practical": 5,
+        "assessment/practical": 1,
+        "theory/practical": 4,
+        "prediction/practical": 4,
+        "debugging/practical": 3,
+        "revision/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 2
+      },
+      "practical": [
+        "java-collections@1/remove-bug/0",
+        "java-collections@1/implement-imports/0",
+        "java-collections@1/repair-imports/0",
+        "java-internals@1/collision-threshold/0",
+        "java-internals@1/cursor-bug/0"
+      ],
+      "debugging": [
+        "java-collections@1/remove-bug/0",
+        "java-collections@1/repair-imports/0",
+        "java-internals@1/collision-threshold/0",
+        "java-internals@1/cursor-bug/0"
+      ],
+      "remediation": "flow.containers@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "imports",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:equality",
+      "module": "java/collections",
+      "chapters": [
+        "java-equality@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-equality@1/compare-identity",
+        "java-equality@1/hash-contract",
+        "java-equality@1/collision-invoices",
+        "java-equality@1/debug-customer",
+        "java-equality@1/record-scenario",
+        "java-equality@1/key-interview",
+        "java-equality@1/key-rubric"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 37,
+      "uniqueFamilies": 15,
+      "families": {
+        "interview/practical": 2,
+        "assessment/practical": 1,
+        "prediction/foundation": 3,
+        "theory/foundation": 1,
+        "debugging/practical": 3,
+        "application/practical": 3,
+        "revision/practical": 1,
+        "application/advanced": 3,
+        "interview/advanced": 1,
+        "coding/practical": 1,
+        "coding/advanced": 1,
+        "theory/practical": 1,
+        "debugging/advanced": 2,
+        "theory/advanced": 1,
+        "prediction/practical": 2,
+        "assessment/advanced": 1
+      },
+      "practical": [
+        "java-equality@1/debug-customer/0",
+        "request-keys@1/build/build",
+        "request-keys@1/build/solo",
+        "request-keys@1/iteration/remove",
+        "request-keys@1/iteration/touch",
+        "java-equality@1/hash-contract/fold",
+        "java-equality@1/hash-contract/overload",
+        "java-equality@1/debug-customer/snapshot",
+        "java-equality@1/debug-customer/rename"
+      ],
+      "debugging": [
+        "java-equality@1/debug-customer/0",
+        "request-keys@1/iteration/remove",
+        "request-keys@1/iteration/touch",
+        "java-equality@1/hash-contract/fold",
+        "java-equality@1/hash-contract/overload",
+        "java-equality@1/debug-customer/snapshot",
+        "java-equality@1/debug-customer/rename"
+      ],
+      "remediation": "key-lab",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "build",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:comparators",
+      "module": "java/collections",
+      "chapters": [
+        "java-ordering@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-ordering@1/natural-order",
+        "java-ordering@1/transaction-order",
+        "java-ordering@1/repair-schedule",
+        "java-ordering@1/int-overflow",
+        "java-ordering@1/missing-names",
+        "java-ordering@1/poll-tasks",
+        "java-ordering@1/order-interview",
+        "java-ordering@1/order-rubric",
+        "java-ordering@1/implement-rank",
+        "java-ordering@1/change-rank",
+        "java-ordering@1/repair-rank"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 19,
+      "uniqueFamilies": 12,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "theory/practical": 1,
+        "prediction/practical": 3,
+        "debugging/practical": 2,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-ordering@1/repair-schedule/0",
+        "java-ordering@1/int-overflow/0",
+        "java-ordering@1/implement-rank/0",
+        "java-ordering@1/repair-rank/0"
+      ],
+      "debugging": [
+        "java-ordering@1/repair-schedule/0",
+        "java-ordering@1/int-overflow/0",
+        "java-ordering@1/repair-rank/0"
+      ],
+      "remediation": "flow.ordering@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "rank",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:views",
+      "module": "java/collections",
+      "chapters": [
+        "java-views@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-views@1/copy-contract",
+        "java-views@1/copy-variant",
+        "java-views@1/map-views",
+        "java-views@1/null-policy",
+        "java-views@1/snapshot-bug",
+        "java-views@1/view-boundary",
+        "java-views@1/views-interview",
+        "java-views@1/views-rubric",
+        "java-views@1/implement-freeze",
+        "java-views@1/change-freeze",
+        "java-views@1/repair-freeze"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 19,
+      "uniqueFamilies": 12,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "theory/practical": 3,
+        "prediction/practical": 2,
+        "debugging/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-views@1/snapshot-bug/0",
+        "java-views@1/implement-freeze/0",
+        "java-views@1/repair-freeze/0"
+      ],
+      "debugging": [
+        "java-views@1/snapshot-bug/0",
+        "java-views@1/repair-freeze/0"
+      ],
+      "remediation": "flow.sharing@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "freeze",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:iteration",
+      "module": "java/collections",
+      "chapters": [
+        "java-iteration@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-iteration@1/cursor-output",
+        "java-iteration@1/iteration-variant",
+        "java-iteration@1/cleanup-bug",
+        "java-iteration@1/iterator-state",
+        "java-iteration@1/fail-fast-contract",
+        "java-iteration@1/copy-on-write",
+        "java-iteration@1/iteration-interview",
+        "java-iteration@1/iteration-rubric",
+        "java-iteration@1/implement-purge",
+        "java-iteration@1/change-purge",
+        "java-iteration@1/repair-purge"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 20,
+      "uniqueFamilies": 13,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 2,
+        "debugging/practical": 1,
+        "theory/practical": 3,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-iteration@1/cleanup-bug/0",
+        "java-iteration@1/implement-purge/0",
+        "java-iteration@1/repair-purge/0",
+        "engineering.patchwork@1/return"
+      ],
+      "debugging": [
+        "java-iteration@1/cleanup-bug/0",
+        "java-iteration@1/repair-purge/0"
+      ],
+      "remediation": "flow.cursor@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "purge",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:lambdas",
+      "module": "java/collections",
+      "chapters": [
+        "java-lambdas-and-optional@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-lambdas-and-optional@1/capture-reassignment",
+        "java-lambdas-and-optional@1/mutable-capture",
+        "java-lambdas-and-optional@1/pipeline-shapes",
+        "java-lambdas-and-optional@1/lookup-interview",
+        "java-lambdas-and-optional@1/lookup-rubric",
+        "java-lambdas-and-optional@1/implement-policy",
+        "java-lambdas-and-optional@1/change-policy",
+        "java-lambdas-and-optional@1/repair-policy"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 17,
+      "uniqueFamilies": 9,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "debugging/practical": 2,
+        "prediction/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-lambdas-and-optional@1/capture-reassignment/0",
+        "java-lambdas-and-optional@1/mutable-capture/0",
+        "java-lambdas-and-optional@1/implement-policy/0",
+        "java-lambdas-and-optional@1/repair-policy/0"
+      ],
+      "debugging": [
+        "java-lambdas-and-optional@1/capture-reassignment/0",
+        "java-lambdas-and-optional@1/mutable-capture/0",
+        "java-lambdas-and-optional@1/repair-policy/0"
+      ],
+      "remediation": "flow.capture@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "policy",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:optional",
+      "module": "java/collections",
+      "chapters": [
+        "java-lambdas-and-optional@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-lambdas-and-optional@1/optional-variant",
+        "java-lambdas-and-optional@1/absence-pipeline",
+        "java-lambdas-and-optional@1/implement-fallback",
+        "java-lambdas-and-optional@1/change-fallback",
+        "java-lambdas-and-optional@1/repair-fallback"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 11,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-lambdas-and-optional@1/implement-fallback/0",
+        "java-lambdas-and-optional@1/repair-fallback/0"
+      ],
+      "debugging": [
+        "java-lambdas-and-optional@1/repair-fallback/0"
+      ],
+      "remediation": "flow.optional@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "fallback",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:streams",
+      "module": "java/collections",
+      "chapters": [
+        "java-streams@1",
+        "java-parallel@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-streams@1/stream-contract",
+        "java-streams@1/pipeline-variant",
+        "java-streams@1/empty-reduce",
+        "java-streams@1/demand",
+        "java-streams@1/reuse-bug",
+        "java-streams@1/loop-choice",
+        "java-streams@1/stream-interview",
+        "java-streams@1/stream-rubric",
+        "java-streams@1/implement-payroll",
+        "java-streams@1/change-payroll",
+        "java-streams@1/repair-payroll",
+        "java-parallel@1/parallel-contract",
+        "java-parallel@1/reduction-variant",
+        "java-parallel@1/compatibility-bug",
+        "java-parallel@1/interleaving",
+        "java-parallel@1/encounter-order",
+        "java-parallel@1/pool-choice",
+        "java-parallel@1/parallel-interview",
+        "java-parallel@1/parallel-rubric"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 32,
+      "uniqueFamilies": 22,
+      "families": {
+        "interview/practical": 5,
+        "assessment/practical": 1,
+        "theory/practical": 5,
+        "prediction/practical": 5,
+        "debugging/practical": 2,
+        "revision/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 2,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-streams@1/reuse-bug/0",
+        "java-streams@1/implement-payroll/0",
+        "java-streams@1/repair-payroll/0",
+        "java-parallel@1/compatibility-bug/0",
+        "engineering.tracework@1/return"
+      ],
+      "debugging": [
+        "java-streams@1/reuse-bug/0",
+        "java-streams@1/repair-payroll/0",
+        "java-parallel@1/compatibility-bug/0"
+      ],
+      "remediation": "flow.streams@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "payroll",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:collectors",
+      "module": "java/collections",
+      "chapters": [
+        "java-collectors@1",
+        "java-custom-collectors@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-collectors@1/container-contract",
+        "java-collectors@1/aggregation-variant",
+        "java-collectors@1/duplicate-map",
+        "java-collectors@1/empty-partitions",
+        "java-collectors@1/collector-null",
+        "java-collectors@1/collector-choice",
+        "java-collectors@1/collector-interview",
+        "java-collectors@1/collector-rubric",
+        "java-collectors@1/implement-revenue",
+        "java-collectors@1/change-revenue",
+        "java-collectors@1/repair-revenue",
+        "java-custom-collectors@1/collector-lifecycle",
+        "java-custom-collectors@1/lifecycle-variant",
+        "java-custom-collectors@1/missing-records",
+        "java-custom-collectors@1/shared-supplier",
+        "java-custom-collectors@1/false-characteristics",
+        "java-custom-collectors@1/custom-downstream",
+        "java-custom-collectors@1/custom-interview",
+        "java-custom-collectors@1/custom-rubric"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 34,
+      "uniqueFamilies": 21,
+      "families": {
+        "interview/practical": 5,
+        "assessment/practical": 1,
+        "theory/practical": 5,
+        "prediction/practical": 5,
+        "debugging/practical": 3,
+        "revision/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 2
+      },
+      "practical": [
+        "java-collectors@1/duplicate-map/0",
+        "java-collectors@1/implement-revenue/0",
+        "java-collectors@1/repair-revenue/0",
+        "java-custom-collectors@1/missing-records/0",
+        "java-custom-collectors@1/shared-supplier/0"
+      ],
+      "debugging": [
+        "java-collectors@1/duplicate-map/0",
+        "java-collectors@1/repair-revenue/0",
+        "java-custom-collectors@1/missing-records/0",
+        "java-custom-collectors@1/shared-supplier/0"
+      ],
+      "remediation": "flow.collect@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "revenue",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:exceptions",
+      "module": "java/runtime",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-exceptions-and-resources@1/catch-order",
+        "java-exceptions-and-resources@1/finally-mask",
+        "java-exceptions-and-resources@1/cause-chain",
+        "java-exceptions-and-resources@1/failure-interview",
+        "java-exceptions-and-resources@1/failure-rubric",
+        "java-exceptions-and-resources@1/implement-load",
+        "java-exceptions-and-resources@1/change-load",
+        "java-exceptions-and-resources@1/repair-load"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 19,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "debugging/practical": 2,
+        "prediction/practical": 2,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/catch-order/0",
+        "java-exceptions-and-resources@1/finally-mask/0",
+        "java-exceptions-and-resources@1/implement-load/0",
+        "java-exceptions-and-resources@1/repair-load/0",
+        "engineering.decode@1/initial",
+        "engineering.decode@1/return"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/catch-order/0",
+        "java-exceptions-and-resources@1/finally-mask/0",
+        "java-exceptions-and-resources@1/repair-load/0"
+      ],
+      "remediation": "flow.causes@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "load",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:resources",
+      "module": "java/runtime",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/close-variant",
+        "java-exceptions-and-resources@1/owned-leak",
+        "java-exceptions-and-resources@1/implement-reader",
+        "java-exceptions-and-resources@1/change-reader",
+        "java-exceptions-and-resources@1/repair-reader"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 11,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "debugging/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/owned-leak/0",
+        "java-exceptions-and-resources@1/implement-reader/0",
+        "java-exceptions-and-resources@1/repair-reader/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/owned-leak/0",
+        "java-exceptions-and-resources@1/repair-reader/0"
+      ],
+      "remediation": "flow.cleanup@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "reader",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:class-loading",
+      "module": "java/runtime",
+      "chapters": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-jvm-execution-and-reachability@1/initialization-variant",
+        "java-jvm-execution-and-reachability@1/implement-plugin",
+        "java-jvm-execution-and-reachability@1/change-plugin",
+        "java-jvm-execution-and-reachability@1/repair-plugin"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 10,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "prediction/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-jvm-execution-and-reachability@1/implement-plugin/0",
+        "java-jvm-execution-and-reachability@1/repair-plugin/0"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/repair-plugin/0"
+      ],
+      "remediation": "flow.init@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "plugin",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:reachability",
+      "module": "java/runtime",
+      "chapters": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-jvm-execution-and-reachability@1/lost-root",
+        "java-jvm-execution-and-reachability@1/request-root",
+        "java-jvm-execution-and-reachability@1/reference-contract",
+        "java-jvm-execution-and-reachability@1/diagnostic-choice",
+        "java-jvm-execution-and-reachability@1/runtime-interview",
+        "java-jvm-execution-and-reachability@1/runtime-rubric",
+        "java-jvm-execution-and-reachability@1/implement-evict",
+        "java-jvm-execution-and-reachability@1/change-evict",
+        "java-jvm-execution-and-reachability@1/repair-evict"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 24,
+      "uniqueFamilies": 16,
+      "families": {
+        "interview/advanced": 4,
+        "assessment/advanced": 1,
+        "prediction/advanced": 4,
+        "debugging/advanced": 3,
+        "revision/advanced": 3,
+        "coding/practical": 1,
+        "application/advanced": 2,
+        "engineering/advanced": 1
+      },
+      "practical": [
+        "java-jvm-execution-and-reachability@1/request-root/0",
+        "java-jvm-execution-and-reachability@1/diagnostic-choice/0",
+        "java-jvm-execution-and-reachability@1/implement-evict/0",
+        "java-jvm-execution-and-reachability@1/repair-evict/0",
+        "engineering.runtime@1/initial"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/request-root/0",
+        "java-jvm-execution-and-reachability@1/diagnostic-choice/0",
+        "java-jvm-execution-and-reachability@1/repair-evict/0"
+      ],
+      "remediation": "flow.roots@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "evict",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:memory-model",
+      "module": "java/runtime",
+      "chapters": [
+        "java-thread-visibility-and-synchronization@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-thread-visibility-and-synchronization@1/visible-payload",
+        "java-thread-visibility-and-synchronization@1/explicit-lock",
+        "java-thread-visibility-and-synchronization@1/unrelated-guard",
+        "java-thread-visibility-and-synchronization@1/lock-cycle",
+        "java-thread-visibility-and-synchronization@1/concurrency-interview",
+        "java-thread-visibility-and-synchronization@1/synchronization-rubric",
+        "java-thread-visibility-and-synchronization@1/implement-publish",
+        "java-thread-visibility-and-synchronization@1/change-publish",
+        "java-thread-visibility-and-synchronization@1/repair-publish"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 18,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/advanced": 3,
+        "assessment/advanced": 1,
+        "prediction/advanced": 2,
+        "debugging/advanced": 3,
+        "revision/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 2
+      },
+      "practical": [
+        "java-thread-visibility-and-synchronization@1/unrelated-guard/0",
+        "java-thread-visibility-and-synchronization@1/lock-cycle/0",
+        "java-thread-visibility-and-synchronization@1/implement-publish/0",
+        "java-thread-visibility-and-synchronization@1/repair-publish/0"
+      ],
+      "debugging": [
+        "java-thread-visibility-and-synchronization@1/unrelated-guard/0",
+        "java-thread-visibility-and-synchronization@1/lock-cycle/0",
+        "java-thread-visibility-and-synchronization@1/repair-publish/0"
+      ],
+      "remediation": "java.publish@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "publish",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:atomicity",
+      "module": "java/runtime",
+      "chapters": [
+        "java-thread-visibility-and-synchronization@1",
+        "java-concurrent-collections@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-concurrent-collections@1/atomic-claim",
+        "java-concurrent-collections@1/handoff-variant",
+        "java-concurrent-collections@1/wrapper-lock",
+        "java-concurrent-collections@1/snapshot-output",
+        "java-concurrent-collections@1/overload-scenario",
+        "java-concurrent-collections@1/weak-scan",
+        "java-concurrent-collections@1/handoff-interview",
+        "java-concurrent-collections@1/handoff-rubric",
+        "java-concurrent-collections@1/implement-stock",
+        "java-concurrent-collections@1/change-stock",
+        "java-concurrent-collections@1/repair-stock",
+        "java-thread-visibility-and-synchronization@1/increment-variant"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 24,
+      "uniqueFamilies": 15,
+      "families": {
+        "interview/advanced": 3,
+        "assessment/advanced": 1,
+        "debugging/advanced": 3,
+        "prediction/advanced": 3,
+        "theory/advanced": 2,
+        "revision/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 3,
+        "engineering/advanced": 1
+      },
+      "practical": [
+        "java-concurrent-collections@1/atomic-claim/0",
+        "java-concurrent-collections@1/wrapper-lock/0",
+        "java-concurrent-collections@1/implement-stock/0",
+        "java-concurrent-collections@1/repair-stock/0",
+        "engineering.counter@1/initial"
+      ],
+      "debugging": [
+        "java-concurrent-collections@1/atomic-claim/0",
+        "java-concurrent-collections@1/wrapper-lock/0",
+        "java-concurrent-collections@1/repair-stock/0"
+      ],
+      "remediation": "java.reserve@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "stock",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:executors",
+      "module": "java/runtime",
+      "chapters": [
+        "java-executors-and-cancellation@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-executors-and-cancellation@1/composed-report",
+        "java-executors-and-cancellation@1/virtual-task",
+        "java-executors-and-cancellation@1/borrowed-pool",
+        "java-executors-and-cancellation@1/cancellation-interview",
+        "java-executors-and-cancellation@1/executor-rubric",
+        "java-executors-and-cancellation@1/implement-worker",
+        "java-executors-and-cancellation@1/change-worker",
+        "java-executors-and-cancellation@1/repair-worker"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 18,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 3,
+        "debugging/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "engineering/advanced": 1
+      },
+      "practical": [
+        "java-executors-and-cancellation@1/borrowed-pool/0",
+        "java-executors-and-cancellation@1/implement-worker/0",
+        "java-executors-and-cancellation@1/repair-worker/0",
+        "engineering.progress@1/return"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/borrowed-pool/0",
+        "java-executors-and-cancellation@1/repair-worker/0"
+      ],
+      "remediation": "flow.future@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "worker",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:cancellation",
+      "module": "java/runtime",
+      "chapters": [
+        "java-executors-and-cancellation@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-executors-and-cancellation@1/cancellation-variant",
+        "java-executors-and-cancellation@1/timeout-is-observation",
+        "java-executors-and-cancellation@1/implement-abort",
+        "java-executors-and-cancellation@1/change-abort",
+        "java-executors-and-cancellation@1/repair-abort"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 11,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "prediction/advanced": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-executors-and-cancellation@1/implement-abort/0",
+        "java-executors-and-cancellation@1/repair-abort/0"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-abort/0"
+      ],
+      "remediation": "flow.cancel@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "abort",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:stores",
+      "module": "java/production",
+      "chapters": [
+        "java-generics@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-generics@1/implement-stores",
+        "java-generics@1/change-stores",
+        "java-generics@1/repair-stores"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-generics@1/implement-stores/0",
+        "java-generics@1/repair-stores/0"
+      ],
+      "debugging": [
+        "java-generics@1/repair-stores/0"
+      ],
+      "remediation": "java.stores@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "stores",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:framing",
+      "module": "java/production",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/implement-framing",
+        "java-exceptions-and-resources@1/change-framing",
+        "java-exceptions-and-resources@1/repair-framing"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/implement-framing/0",
+        "java-exceptions-and-resources@1/repair-framing/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-framing/0"
+      ],
+      "remediation": "java.framing@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "framing",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:filecommit",
+      "module": "java/production",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/implement-filecommit",
+        "java-exceptions-and-resources@1/change-filecommit",
+        "java-exceptions-and-resources@1/repair-filecommit"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/implement-filecommit/0",
+        "java-exceptions-and-resources@1/repair-filecommit/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-filecommit/0"
+      ],
+      "remediation": "java.filecommit@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "filecommit",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:jupiter",
+      "module": "java/production",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/implement-jupiter",
+        "java-exceptions-and-resources@1/change-jupiter",
+        "java-exceptions-and-resources@1/repair-jupiter"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/implement-jupiter/0",
+        "java-exceptions-and-resources@1/repair-jupiter/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-jupiter/0"
+      ],
+      "remediation": "java.jupiter@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "jupiter",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:doubles",
+      "module": "java/production",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/implement-doubles",
+        "java-interfaces-and-composition@1/change-doubles",
+        "java-interfaces-and-composition@1/repair-doubles"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-doubles/0",
+        "java-interfaces-and-composition@1/repair-doubles/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-doubles/0"
+      ],
+      "remediation": "java.doubles@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "doubles",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:incident",
+      "module": "java/production",
+      "chapters": [
+        "java-executors-and-cancellation@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-executors-and-cancellation@1/implement-incident",
+        "java-executors-and-cancellation@1/change-incident",
+        "java-executors-and-cancellation@1/repair-incident"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-executors-and-cancellation@1/implement-incident/0",
+        "java-executors-and-cancellation@1/repair-incident/0"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-incident/0"
+      ],
+      "remediation": "java.incident@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "incident",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:heaplab",
+      "module": "java/production",
+      "chapters": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-jvm-execution-and-reachability@1/implement-heaplab",
+        "java-jvm-execution-and-reachability@1/change-heaplab",
+        "java-jvm-execution-and-reachability@1/repair-heaplab"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-jvm-execution-and-reachability@1/implement-heaplab/0",
+        "java-jvm-execution-and-reachability@1/repair-heaplab/0"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/repair-heaplab/0"
+      ],
+      "remediation": "java.heaplab@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "heaplab",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:capacity",
+      "module": "java/production",
+      "chapters": [
+        "java-executors-and-cancellation@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-executors-and-cancellation@1/implement-capacity",
+        "java-executors-and-cancellation@1/change-capacity",
+        "java-executors-and-cancellation@1/repair-capacity"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-executors-and-cancellation@1/implement-capacity/0",
+        "java-executors-and-cancellation@1/repair-capacity/0"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-capacity/0"
+      ],
+      "remediation": "java.capacity@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "capacity",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:receiptbatch",
+      "module": "java/production",
+      "chapters": [
+        "java-executors-and-cancellation@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-executors-and-cancellation@1/implement-receiptbatch",
+        "java-executors-and-cancellation@1/change-receiptbatch",
+        "java-executors-and-cancellation@1/repair-receiptbatch",
+        "java-executors-and-cancellation@1/implement-claims",
+        "java-executors-and-cancellation@1/change-claims",
+        "java-executors-and-cancellation@1/repair-claims"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 10,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 2,
+        "application/advanced": 2,
+        "debugging/advanced": 2
+      },
+      "practical": [
+        "java-executors-and-cancellation@1/implement-receiptbatch/0",
+        "java-executors-and-cancellation@1/repair-receiptbatch/0",
+        "java-executors-and-cancellation@1/implement-claims/0",
+        "java-executors-and-cancellation@1/repair-claims/0"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-receiptbatch/0",
+        "java-executors-and-cancellation@1/repair-claims/0"
+      ],
+      "remediation": "java.receiptbatch@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "additionalCases": [
+        "claims"
+      ],
+      "guided": "receiptbatch",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:classes",
+      "module": "oop/objects",
+      "chapters": [
+        "java-classes-and-records@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-classes-and-records@1/class-fields",
+        "java-classes-and-records@1/implement-meter",
+        "java-classes-and-records@1/change-meter",
+        "java-classes-and-records@1/repair-meter"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/foundation": 1,
+        "assessment/foundation": 1,
+        "prediction/foundation": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/implement-meter/0",
+        "java-classes-and-records@1/repair-meter/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-meter/0"
+      ],
+      "remediation": "flow.instances@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "meter",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:constructors",
+      "module": "oop/objects",
+      "chapters": [
+        "java-classes-and-records@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-classes-and-records@1/constructor-shadow",
+        "java-classes-and-records@1/compact-constructor",
+        "java-classes-and-records@1/implement-bounds",
+        "java-classes-and-records@1/change-bounds",
+        "java-classes-and-records@1/repair-bounds"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "debugging/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/constructor-shadow/0",
+        "java-classes-and-records@1/compact-constructor/0",
+        "java-classes-and-records@1/implement-bounds/0",
+        "java-classes-and-records@1/repair-bounds/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/constructor-shadow/0",
+        "java-classes-and-records@1/compact-constructor/0",
+        "java-classes-and-records@1/repair-bounds/0"
+      ],
+      "remediation": "flow.creation@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "bounds",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:encapsulation",
+      "module": "oop/objects",
+      "chapters": [
+        "java-classes-and-records@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-classes-and-records@1/private-access",
+        "java-classes-and-records@1/shared-record-element",
+        "java-classes-and-records@1/implement-wallet",
+        "java-classes-and-records@1/change-wallet",
+        "java-classes-and-records@1/repair-wallet"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "theory/practical": 1,
+        "debugging/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/shared-record-element/0",
+        "java-classes-and-records@1/implement-wallet/0",
+        "java-classes-and-records@1/repair-wallet/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/shared-record-element/0",
+        "java-classes-and-records@1/repair-wallet/0"
+      ],
+      "remediation": "flow.balance@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "wallet",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:records",
+      "module": "oop/objects",
+      "chapters": [
+        "java-classes-and-records@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-classes-and-records@1/policy-variant",
+        "java-classes-and-records@1/invariant-interview",
+        "java-classes-and-records@1/invariant-rubric",
+        "java-classes-and-records@1/implement-digest",
+        "java-classes-and-records@1/change-digest",
+        "java-classes-and-records@1/repair-digest"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 17,
+      "uniqueFamilies": 7,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/implement-digest/0",
+        "java-classes-and-records@1/repair-digest/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-digest/0"
+      ],
+      "remediation": "java.snapshot@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "digest",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:object-contracts",
+      "module": "oop/contracts",
+      "chapters": [
+        "java-equality@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-classes-and-records@1/record-equality",
+        "java-classes-and-records@1/implement-tenant",
+        "java-classes-and-records@1/change-tenant",
+        "java-classes-and-records@1/repair-tenant"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/implement-tenant/0",
+        "java-classes-and-records@1/repair-tenant/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-tenant/0"
+      ],
+      "remediation": "flow.identity@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "tenant",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:interfaces",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/default-conflict",
+        "java-interfaces-and-composition@1/implement-fake",
+        "java-interfaces-and-composition@1/change-fake",
+        "java-interfaces-and-composition@1/repair-fake"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "debugging/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/default-conflict/0",
+        "java-interfaces-and-composition@1/implement-fake/0",
+        "java-interfaces-and-composition@1/repair-fake/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/default-conflict/0",
+        "java-interfaces-and-composition@1/repair-fake/0"
+      ],
+      "remediation": "flow.promise@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "fake",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:composition",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-interfaces-and-composition@1/channel-variant",
+        "java-interfaces-and-composition@1/extension-choice",
+        "java-interfaces-and-composition@1/design-interview",
+        "java-interfaces-and-composition@1/design-rubric",
+        "java-interfaces-and-composition@1/implement-notify",
+        "java-interfaces-and-composition@1/change-notify",
+        "java-interfaces-and-composition@1/repair-notify"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 18,
+      "uniqueFamilies": 8,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "theory/practical": 1,
+        "revision/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-notify/0",
+        "java-interfaces-and-composition@1/repair-notify/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-notify/0"
+      ],
+      "remediation": "flow.decorate@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "notify",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:inheritance",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/class-precedence",
+        "java-interfaces-and-composition@1/implement-archive",
+        "java-interfaces-and-composition@1/change-archive",
+        "java-interfaces-and-composition@1/repair-archive"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-archive/0",
+        "java-interfaces-and-composition@1/repair-archive/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-archive/0"
+      ],
+      "remediation": "flow.subtype@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "archive",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:dispatch",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/constructor-dispatch",
+        "java-interfaces-and-composition@1/implement-route",
+        "java-interfaces-and-composition@1/change-route",
+        "java-interfaces-and-composition@1/repair-route"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 8,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "debugging/advanced": 2,
+        "coding/practical": 1,
+        "application/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/constructor-dispatch/0",
+        "java-interfaces-and-composition@1/implement-route/0",
+        "java-interfaces-and-composition@1/repair-route/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/constructor-dispatch/0",
+        "java-interfaces-and-composition@1/repair-route/0"
+      ],
+      "remediation": "flow.dispatch@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "route",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:abstract-types",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/implement-template",
+        "java-interfaces-and-composition@1/change-template",
+        "java-interfaces-and-composition@1/repair-template"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-template/0",
+        "java-interfaces-and-composition@1/repair-template/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-template/0"
+      ],
+      "remediation": "flow.lifecycle@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "template",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:enum-models",
+      "module": "oop/design",
+      "chapters": [
+        "java-enums-and-sealed-models@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-enums-and-sealed-models@1/state-edges",
+        "java-enums-and-sealed-models@1/wire-code",
+        "java-enums-and-sealed-models@1/implement-lifecycle",
+        "java-enums-and-sealed-models@1/change-lifecycle",
+        "java-enums-and-sealed-models@1/repair-lifecycle"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 5,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "theory/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-enums-and-sealed-models@1/implement-lifecycle/0",
+        "java-enums-and-sealed-models@1/repair-lifecycle/0"
+      ],
+      "debugging": [
+        "java-enums-and-sealed-models@1/repair-lifecycle/0"
+      ],
+      "remediation": "flow.states@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "lifecycle",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:sealed-models",
+      "module": "oop/design",
+      "chapters": [
+        "java-enums-and-sealed-models@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-enums-and-sealed-models@1/payment-variant",
+        "java-enums-and-sealed-models@1/missing-branch",
+        "java-enums-and-sealed-models@1/null-selector",
+        "java-enums-and-sealed-models@1/sealed-extension",
+        "java-enums-and-sealed-models@1/workflow-interview",
+        "java-enums-and-sealed-models@1/workflow-rubric",
+        "java-enums-and-sealed-models@1/implement-result",
+        "java-enums-and-sealed-models@1/change-result",
+        "java-enums-and-sealed-models@1/repair-result"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 20,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/advanced": 3,
+        "assessment/advanced": 1,
+        "prediction/advanced": 2,
+        "debugging/advanced": 3,
+        "revision/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 2
+      },
+      "practical": [
+        "java-enums-and-sealed-models@1/missing-branch/0",
+        "java-enums-and-sealed-models@1/null-selector/0",
+        "java-enums-and-sealed-models@1/implement-result/0",
+        "java-enums-and-sealed-models@1/repair-result/0"
+      ],
+      "debugging": [
+        "java-enums-and-sealed-models@1/missing-branch/0",
+        "java-enums-and-sealed-models@1/null-selector/0",
+        "java-enums-and-sealed-models@1/repair-result/0"
+      ],
+      "remediation": "flow.variants@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "result",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:dependency-direction",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/implement-port",
+        "java-interfaces-and-composition@1/change-port",
+        "java-interfaces-and-composition@1/repair-port"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-port/0",
+        "java-interfaces-and-composition@1/repair-port/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-port/0"
+      ],
+      "remediation": "flow.ports@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "port",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:behavior-refactor",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/implement-discount",
+        "java-interfaces-and-composition@1/change-discount",
+        "java-interfaces-and-composition@1/repair-discount"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-discount/0",
+        "java-interfaces-and-composition@1/repair-discount/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-discount/0"
+      ],
+      "remediation": "flow.metrics@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "discount",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:model-interview",
+      "module": "oop/design",
+      "chapters": [
+        "java-interfaces-and-composition@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-interfaces-and-composition@1/implement-shipment",
+        "java-interfaces-and-composition@1/change-shipment",
+        "java-interfaces-and-composition@1/repair-shipment"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 7,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1
+      },
+      "practical": [
+        "java-interfaces-and-composition@1/implement-shipment/0",
+        "java-interfaces-and-composition@1/repair-shipment/0"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-shipment/0"
+      ],
+      "remediation": "flow.duplicates@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "shipment",
+      "gaps": [],
+      "status": "Complete"
+    }
+  ],
+  "distribution": {
+    "application": 75,
+    "assessment": 149,
+    "coding": 51,
+    "debugging": 92,
+    "engineering": 10,
+    "interview": 124,
+    "prediction": 108,
+    "revision": 24,
+    "theory": 38
+  },
+  "extensions": [
+    [
+      "java:stores",
+      "Complete",
+      []
+    ],
+    [
+      "java:framing",
+      "Complete",
+      []
+    ],
+    [
+      "java:filecommit",
+      "Complete",
+      []
+    ],
+    [
+      "java:jupiter",
+      "Complete",
+      []
+    ],
+    [
+      "java:doubles",
+      "Complete",
+      []
+    ],
+    [
+      "java:incident",
+      "Complete",
+      []
+    ],
+    [
+      "java:heaplab",
+      "Complete",
+      []
+    ],
+    [
+      "java:capacity",
+      "Complete",
+      []
+    ],
+    [
+      "java:receiptbatch",
+      "Complete",
+      []
+    ]
+  ]
+}

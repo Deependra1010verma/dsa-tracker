@@ -3,7 +3,7 @@ export const javaTracks = [
   [
     "java",
     "Core Java",
-    25,
+    34,
     `
 types|Primitive and reference types|Distinguish stored primitives from reference values|micro|foundation||values
 scope|Variables and scope|Decide where a variable name can be used|micro|foundation|types|values
@@ -30,6 +30,15 @@ memory-model|Visibility and happens-before|Identify which synchronization action
 atomicity|Atomic updates and locks|Reproduce a lost update with a controlled interleaving|simulation|advanced|memory-model|visibility
 executors|Tasks and executor ownership|Choose submission and shutdown boundaries|trace|practical|resources|executors
 cancellation|Cancellation and virtual threads|Explain cooperative interruption and workload fit|simulation|advanced|executors|executors
+stores|Array stores and API boundaries|Predict failure at compile time or at the actual store|trace|advanced|generics,reference-copy|generics
+framing|Bounded log and CSV decoding|Recover at a record boundary even after invalid UTF-8|trace|advanced|resources,strings|exceptions
+filecommit|Channels and safe file publication|Handle short writes and failed replacement|trace|advanced|framing|exceptions
+jupiter|JUnit lifecycle and boundary tests|Expose inclusive limit and invalid input bugs with Jupiter|trace|advanced|exceptions,method-calls|exceptions
+doubles|Test doubles and flaky failures|Separate deterministic unit tests from adapter integration tests|trace|advanced|jupiter,executors|interfaces
+incident|Stack traces and blocked requests|Localize a failure with a minimal input and thread evidence|trace|advanced|executors,exceptions|executors
+heaplab|Heap growth and retention paths|Separate allocation pressure from a growing retained set|trace|advanced|reachability,incident|jvm
+capacity|Virtual threads and downstream limits|Measure and release scarce permits during cancellation|trace|advanced|cancellation,atomicity|executors
+receiptbatch|Capstone · Receipt batch recovery|Validate a batch and reconcile bounded deliveries after failure|trace|advanced|filecommit,doubles,heaplab,capacity,equality,stores|executors
 `,
   ],
   [

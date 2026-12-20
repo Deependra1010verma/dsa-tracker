@@ -1,7 +1,9 @@
+import {investigations} from "./investigations";
+import {work} from "../../api/learning/javaWork";
 import { TopicGuide } from "../TopicGuide";
 import { lessonRoute, referenceClick, inCourse } from "../continuation";
 import { Compare } from "../studio/Compare";
-import { studioFor } from "../../api/theory/javaPilot";
+import { productionFor,studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
 
 import { pilotFor, pilotRoutes } from "../../api/theory/javaPilot";
@@ -41,6 +43,17 @@ export default function JavaStudyPath({
   const found = javaConcepts.findIndex((concept) => concept.id === id);
   const index = Math.max(0, found);
   const concept = javaConcepts[index];
+  const investigation=investigations[concept.id];
+  const projects=work.filter(w=>w.topic===concept.id);
+  const project=projects[0];
+  const reading:Record<string,[string,string]>={
+    "java:collections":["java-internals@1","Internals and performance"],
+    "java:collectors":["java-custom-collectors@1","Custom collectors"],
+    "java:streams":["java-parallel@1","Parallel reductions"],
+    "java:atomicity":["java-concurrent-collections@1","Concurrent collections"],
+  };
+  const extension=reading[concept.id];
+  const production=productionFor(concept.id);
   const studio = studioFor(concept.id);
   useConceptVisit(concept.id, concept.title);
   const example = conceptExamples[concept.id];
@@ -55,7 +68,7 @@ export default function JavaStudyPath({
           ["explore", "Explore & Experiment"],
         ] as const)
       : []),
-    ...(pilot ? ([["transfer", "Try unseen case"]] as const) : []),
+    ...(pilot || production ? ([["transfer", "Try unseen case"]] as const) : []),
     ...(studio
       ? ([
           ["trace", "Trace lab"],
@@ -160,6 +173,7 @@ export default function JavaStudyPath({
         />
       )}
       {mode === "explore" && pilot && <Lab edition={pilot} />}
+      {mode==="transfer" && production && <Transfer key={production} edition={production} explore={()=>setMode("visual")} />}
       {mode === "transfer" && pilot && (
         <Transfer edition={pilot} explore={() => setMode("explore")} />
       )}
@@ -189,6 +203,19 @@ export default function JavaStudyPath({
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.visual} />
           <p>{concept.principle}</p>
+          {investigation && <details>
+            <summary>Reproduce the incident locally · Java 21</summary>
+            <ol>{investigation.steps.map(step=><li key={step}>{step}</li>)}</ol>
+            <pre className="java-investigation"><code>{investigation.code}</code></pre>
+          </details>}
+          {projects.map(project=><details key={project.id} className="java-work">
+            <summary>Backend exercise · {project.title}</summary>
+            <p lang="hi-Latn">{project.bridge}</p>
+            <p>{project.brief}</p>
+            {project.milestones && <ol>{project.milestones.map(step=><li key={step}>{step}</li>)}</ol>}
+            <a href={"#practice?"+new URLSearchParams({topic:concept.id,from:location.hash,
+              q:"implement-"+project.id,id:project.ref+"/implement-"+project.id+"/0"})}>Practice this case →</a>
+          </details>)}
           <details>
             <summary>Common mistake</summary>
             <p>{concept.misconception}</p>
@@ -266,7 +293,16 @@ export default function JavaStudyPath({
             <p>{concept.principle}</p>
             <p>{concept.misconception}</p>
           </details>
-          {(!inCourse() || concept.id !== "java:equality") && <div className="java-study-actions">
+          {project && <details>
+            <summary>Interview follow-up · {project.title}</summary>
+            <p>{project.brief}</p>
+            <details><summary>Compare an English answer</summary>
+              <p>{project.why}</p>
+              <p>{project.change}</p>
+              <a href={"#practice?"+new URLSearchParams({topic:concept.id,from:location.hash,q:"change-"+project.id,id:project.ref+"/change-"+project.id+"/0"})}>Answer the changed requirement →</a>
+            </details>
+          </details>}
+          {!inCourse() && <div className="java-study-actions">
             <button
               className="primary-btn"
               onClick={() => onInterview(concept.reference)}
@@ -307,6 +343,7 @@ export default function JavaStudyPath({
         >
           Open written lesson
         </button>
+        {extension && <p><a href={"#learn/lesson/"+extension[0]+"/Learn/0/reference"}>Go deeper · {extension[1]}</a></p>}
         {prerequisites.length > 0 && (
           <p>
             Before this concept:{" "}

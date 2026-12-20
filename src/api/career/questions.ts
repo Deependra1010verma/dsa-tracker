@@ -251,6 +251,108 @@ export default [
   ]
  },
  {
+  "id": "java:stores",
+  "prompt": "How would you design a numeric export API that must append a decimal to integer input?",
+  "referenceText": "Reference arrays are covariant. Number[] may point at Integer[]. Assignment through the view compiles for any Number, but the object retains its component class and checks every non-null store. A primitive int[] is an Object, never an Object[]. List<Integer> is invariant and generic arguments are normally erased. Use List<? extends Number> for reading and List<? super Integer> for writing integers.",
+  "level": "advanced",
+  "route": "#theory/java/java:stores",
+  "prereqs": [
+   "java:generics",
+   "java:reference-copy"
+  ]
+ },
+ {
+  "id": "java:framing",
+  "prompt": "How would you retain row numbers and resume after a broken byte without accumulating rejects in memory?",
+  "referenceText": "InputStream reads bytes. InputStreamReader decodes them and BufferedReader batches character reads. For trusted short lines, Files.newBufferedReader(path, UTF_8) in try-with-resources is sufficient. For untrusted LF-delimited UTF-8, cap the bytes before decoding. Drain oversized rows to LF and reset a reporting decoder per frame. Reject malformed text separately from field errors. Quoted multiline CSV needs a stateful parser and its own limits.",
+  "level": "advanced",
+  "route": "#theory/java/java:framing",
+  "prereqs": [
+   "java:resources",
+   "java:strings"
+  ]
+ },
+ {
+  "id": "java:filecommit",
+  "prompt": "When would a versioned output and committed manifest be safer than overwriting a live report?",
+  "referenceText": "Path names a location. Files opens the resource. A buffered Writer batches characters and an OutputStreamWriter encodes them. Close the outer writer and handle close failure before publishing. For bytes, put advances position, flip sets limit to position and rewinds, and a channel write advances only by bytes accepted. Use a sibling temp file, drain, force file data, close and request ATOMIC_MOVE. Require a provider supporting atomic replacement or fail closed.",
+  "level": "advanced",
+  "route": "#theory/java/java:filecommit",
+  "prereqs": [
+   "java:framing"
+  ]
+ },
+ {
+  "id": "java:jupiter",
+  "prompt": "What minimal examples distinguish a negative amount, a valid zero and a cap breach, and which mutant does each kill?",
+  "referenceText": "JUnit Jupiter discovers @Test methods. The default creates a new instance per invocation. @BeforeEach prepares fixtures and @AfterEach releases them, including for each @ParameterizedTest row. Use @CsvSource for input and expected values. Compare expected then actual with assertEquals. Scope assertThrows narrowly and inspect its returned exception. Keep shared @BeforeAll setup static under the default lifecycle.",
+  "level": "advanced",
+  "route": "#theory/java/java:jupiter",
+  "prereqs": [
+   "java:exceptions",
+   "java:method-calls"
+  ]
+ },
+ {
+  "id": "java:doubles",
+  "prompt": "How would you prove no retry occurred before a deadline and still detect a broken database mapping?",
+  "referenceText": "Inject Clock and a small delivery port. A stub supplies a response, a fake can model state and a mock checks interactions. With Mockito, mock(Sender.class), stub with when(sender.send(id)).thenThrow(failure), then verify(sender, times(1)).send(id) when calls matter. Test the real adapter separately against a disposable dependency to check serialization and rollback. For races, gate progress with latches and bound the wait.",
+  "level": "advanced",
+  "route": "#theory/java/java:doubles",
+  "prereqs": [
+   "java:jupiter",
+   "java:executors"
+  ]
+ },
+ {
+  "id": "java:incident",
+  "prompt": "How would you distinguish a slow dependency from a worker awaiting its own queued child?",
+  "referenceText": "Read each Caused by and suppressed exception. Break on the throw, inspect the local row, index and caller before changing code. Shrink to one failing input. For a hang, capture repeated jcmd PID Thread.print -l snapshots on a synthetic platform pool. Match the waiter to its owner, queue depth and lack of completions. For virtual threads use Thread.dump_to_file -format=json with a new file name.",
+  "level": "advanced",
+  "route": "#theory/java/java:incident",
+  "prereqs": [
+   "java:executors",
+   "java:exceptions"
+  ]
+ },
+ {
+  "id": "java:heaplab",
+  "prompt": "What evidence distinguishes a cache warming up from an unbounded listener leak?",
+  "referenceText": "Compare equal workloads and live baselines after comparable collections. JFR allocation samples identify hot producers. Compare jcmd PID GC.class_histogram snapshots and, on a small disposable JVM, GC.heap_dump /tmp/lab.hprof. In a heap analyzer follow paths to GC roots and inspect dominators. A live class can keep a static listener list, its closures and their request payloads reachable.",
+  "level": "advanced",
+  "route": "#theory/java/java:heaplab",
+  "prereqs": [
+   "java:reachability",
+   "java:incident"
+  ]
+ },
+ {
+  "id": "java:capacity",
+  "prompt": "How many concurrent queries can a service sustain with eight connections at 40 ms per query, and what makes that estimate optimistic?",
+  "referenceText": "A platform thread typically occupies an OS thread. Java 21 virtual threads run on carriers and can unmount during supported blocking I/O. They improve waiting capacity, not CPU throughput. Limit admission and guard a smaller connection pool with timed permits. Set a query deadline too. Future.get timeout only stops waiting. Request cancellation, propagate interruption and release only acquired permits in finally. Close the executor after workers exit.",
+  "level": "advanced",
+  "route": "#theory/java/java:capacity",
+  "prereqs": [
+   "java:cancellation",
+   "java:atomicity"
+  ]
+ },
+ {
+  "id": "java:receiptbatch",
+  "prompt": "If the provider accepted a receipt just before a timeout, how would you reconcile without delivering twice?",
+  "referenceText": "Extend the Core Java receipt service with a batch boundary. First frame and validate a restricted CSV, then claim the first valid ID in encounter order. Dispatch only unique receipts through a bounded window. Reconcile results by source line. Separate invalid input, duplicate identity, failed delivery and unknown remote outcomes. Test with a deterministic fake before connecting any live service.",
+  "level": "advanced",
+  "route": "#theory/java/java:receiptbatch",
+  "prereqs": [
+   "java:filecommit",
+   "java:doubles",
+   "java:heaplab",
+   "java:capacity",
+   "java:equality",
+   "java:stores"
+  ]
+ },
+ {
   "id": "oop:classes",
   "prompt": "Which members should be static when two shipments move independently?",
   "referenceText": "Each Shipment has its own instance status. A static member belongs to the loaded class, such as a shared default policy, while instance methods can access their receiver's state.",
@@ -673,7 +775,7 @@ export default [
  {
   "id": "os:syscalls",
   "prompt": "Trace read on an empty pipe and explain when the caller can sleep.",
-  "referenceText": "A system call is a controlled entry to kernel services. For a read, the kernel checks the descriptor and caller's access, then may return bytes, block, or report an error. Libraries can wrap calls or implement work entirely in user space.",
+  "referenceText": "A system call is a controlled entry to kernel services. For a read, the kernel checks the descriptor and caller's access, then may return bytes, block, or report an error. Libraries can wrap calls or implement work entirely in user space. The kernel manages CPU time, memory protection and devices. A syscall requests a synchronous service. A device interrupt can arrive asynchronously while unrelated code is running.",
   "level": "foundation",
   "route": "#theory/os/os:syscalls",
   "prereqs": [
@@ -683,7 +785,7 @@ export default [
  {
   "id": "os:scheduling",
   "prompt": "Why can Round Robin improve first response while increasing overhead on real machines?",
-  "referenceText": "FCFS serves ready work in arrival order. Non-preemptive SJF picks the shortest available burst. Round Robin rotates available tasks at quantum boundaries. A priority scheduler may prefer urgent work, with aging to reduce indefinite delay.",
+  "referenceText": "FCFS serves ready work in arrival order. Non-preemptive SJF picks the shortest available burst. Round Robin rotates available tasks at quantum boundaries. A priority scheduler may prefer urgent work, with aging to reduce indefinite delay. Preemptive SJF, also called shortest remaining time first (SRTF), revisits the choice when a new job arrives. Turnaround is completion minus arrival. Subtract CPU burst from turnaround for waiting time in a CPU-only trace.",
   "level": "practical",
   "route": "#theory/os/os:scheduling",
   "prereqs": [
@@ -703,7 +805,7 @@ export default [
  {
   "id": "os:vm",
   "prompt": "Why can two processes use the same virtual address and reach different frames?",
-  "referenceText": "Virtual memory gives a process a view independent of physical placement. Paging uses fixed-size chunks. Segmentation is a different model that can use variable-size regions with bounds and protection. Real address-space layouts depend on the ISA and OS.",
+  "referenceText": "Virtual memory gives a process a view independent of physical placement. Paging uses fixed-size chunks. Segmentation is a different model that can use variable-size regions with bounds and protection. Real address-space layouts depend on the ISA and OS. A fixed-size allocation can waste space inside its final page. With variable-sized contiguous segments, scattered free holes can prevent allocation even when their total is large enough.",
   "level": "foundation",
   "route": "#theory/os/os:vm",
   "prereqs": [
@@ -753,7 +855,7 @@ export default [
  {
   "id": "os:filesystem",
   "prompt": "Use rename, an open descriptor and a hard link to explain which parts of a file's identity can change.",
-  "referenceText": "A directory associates names with file identities. Unix-like systems use inode metadata and filesystem-specific structures to locate data. A hard link can add another name for the same file identity. A symbolic link stores a path to resolve.",
+  "referenceText": "A directory associates names with file identities. Unix-like systems use inode metadata and filesystem-specific structures to locate data. A hard link can add another name for the same file identity. A symbolic link stores a path to resolve. Linux checks search permission on parent directories and the requested access on the final object. For example 0640 allows the owner read and write, the group read, and others neither under basic mode bits.",
   "level": "practical",
   "route": "#theory/os/os:filesystem",
   "prereqs": [
@@ -773,7 +875,7 @@ export default [
  {
   "id": "os:conditions",
   "prompt": "Explain the lock and loop around waiting for a work item.",
-  "referenceText": "Wait on a condition variable while the predicate is false, under its mutex. Waiting releases the mutex and re-acquires it before returning. Wakeups and competing consumers mean one notification is not proof that the predicate still holds.",
+  "referenceText": "Wait on a condition variable while the predicate is false, under its mutex. Waiting releases the mutex and re-acquires it before returning. Wakeups and competing consumers mean one notification is not proof that the predicate still holds. For a bounded producer-consumer queue, protect count and contents under one lock. Producers wait while full and consumers while empty. Readers-writers policies instead allow concurrent readers while excluding writers.",
   "level": "advanced",
   "route": "#theory/os/os:conditions",
   "prereqs": [
@@ -783,7 +885,7 @@ export default [
  {
   "id": "os:deadlock",
   "prompt": "Show the cycle for two transactions acquiring the same two locks in reverse order.",
-  "referenceText": "Deadlock needs mutual exclusion, hold-and-wait, no forced resource preemption and circular wait. A global acquisition order removes circular wait for covered locks. Avoidance instead evaluates whether a grant could leave an unsafe state when resource claims are known.",
+  "referenceText": "Deadlock needs mutual exclusion, hold-and-wait, no forced resource preemption and circular wait. A global acquisition order removes circular wait for covered locks. Avoidance instead evaluates whether a grant could leave an unsafe state when resource claims are known. Starvation leaves a participant waiting while others progress. In livelock the participants keep reacting to each other without completing work.",
   "level": "advanced",
   "route": "#theory/os/os:deadlock",
   "prereqs": [
@@ -893,7 +995,7 @@ export default [
  {
   "id": "net:ip",
   "prompt": "Given a default route, a /16 and a matching /24, which route is preferred and why?",
-  "referenceText": "A router matches a destination against its routing information and forwards via a next hop. Longer matching prefixes are more specific, while routing protocols or configuration populate candidates. Link addressing changes as packets cross different links.",
+  "referenceText": "A router matches a destination against its routing information and forwards via a next hop. Longer matching prefixes are more specific, while routing protocols or configuration populate candidates. Link addressing changes as packets cross different links. IPv4 has 32 address bits and IPv6 has 128. An IPv6 /64 leaves 64 bits outside the prefix. On Ethernet IPv6 uses Neighbor Discovery instead of IPv4 ARP.",
   "level": "foundation",
   "route": "#theory/net/net:ip",
   "prereqs": [
@@ -973,7 +1075,7 @@ export default [
  {
   "id": "net:http",
   "prompt": "What happens to login state when an HTTP connection is replaced but a valid session cookie is still sent?",
-  "referenceText": "HTTP methods, status codes, headers and representations describe an exchange independently of transport. A server can issue Set-Cookie and a client can send a scoped Cookie on later requests. An application may use a cookie as a session identifier to look up server-side state.",
+  "referenceText": "HTTP methods, status codes, headers and representations describe an exchange independently of transport. A server can issue Set-Cookie and a client can send a scoped Cookie on later requests. An application may use a cookie as a session identifier to look up server-side state. CORS controls browser response sharing across origins. Some requests first need a successful OPTIONS preflight. Server authorization still applies to every request.",
   "level": "foundation",
   "route": "#theory/net/net:http",
   "prereqs": [
@@ -1024,7 +1126,7 @@ export default [
  {
   "id": "net:websocket",
   "prompt": "Choose WebSocket or SSE for a live status dashboard and explain the trade-off.",
-  "referenceText": "A WebSocket establishes a bidirectional message channel. The common HTTP/1.1 setup upgrades the connection. SSE sends server events over a streaming HTTP response and can reconnect with an event ID. Plan timeouts, reconnect and replay behavior.",
+  "referenceText": "A WebSocket establishes a bidirectional message channel. The common HTTP/1.1 setup upgrades the connection. SSE sends server events over a streaming HTTP response and can reconnect with an event ID. Plan timeouts, reconnect and replay behavior. Polling is simpler for infrequent updates but pays per request and can delay visibility until the next poll.",
   "level": "practical",
   "route": "#theory/net/net:websocket",
   "prereqs": [
@@ -1034,7 +1136,7 @@ export default [
  {
   "id": "net:timeouts",
   "prompt": "How would you distinguish a connection deadline from an upstream HTTP timeout and choose a safe retry?",
-  "referenceText": "Name resolution, connection setup, TLS and service work can each consume time. Use a request-wide deadline with stage limits where appropriate. Retry only when semantics and budgets permit; use backoff and jitter to avoid adding pressure during outages.",
+  "referenceText": "Name resolution, connection setup, TLS and service work can each consume time. Use a request-wide deadline with stage limits where appropriate. Retry only when semantics and budgets permit; use backoff and jitter to avoid adding pressure during outages. Measure pool checkout separately from connection establishment. A reusable socket avoids setup only while healthy. Bound pool waits and clean up on timeout so stalled calls cannot occupy every lease.",
   "level": "practical",
   "route": "#theory/net/net:timeouts",
   "prereqs": [
@@ -1055,6 +1157,170 @@ export default [
   ]
  },
  {
+  "id": "hibernate:entities",
+  "prompt": "Which identifier would you choose for a purchase and what does the generator mean for insertion timing?",
+  "referenceText": "Map a Purchase entity to a table with a stable identifier. Assigned, sequence-based and identity-generated values have different application and database timing. Let a schema and provider-specific mapping decide the strategy. A row can outlive any particular Java object.",
+  "level": "foundation",
+  "route": "#theory/hibernate/hibernate:entities",
+  "prereqs": [
+   "db:relational"
+  ]
+ },
+ {
+  "id": "hibernate:context",
+  "prompt": "Why are two find calls in one context different from finding the same row in two contexts?",
+  "referenceText": "The Jakarta Persistence context tracks a unique managed instance for an entity identity. It detects managed state changes and may satisfy repeated identity lookups. Closing or clearing the context ends that management relationship.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:context",
+  "prereqs": [
+   "hibernate:entities"
+  ]
+ },
+ {
+  "id": "hibernate:states",
+  "prompt": "What happens when you change the state of an object after it is detached?",
+  "referenceText": "New objects are outside the context. Persist makes an entity managed. Detach stops management while keeping its Java state. Remove marks a managed entity for deletion. Merge returns a managed instance representing copied state.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:states",
+  "prereqs": [
+   "hibernate:context"
+  ]
+ },
+ {
+  "id": "hibernate:flush",
+  "prompt": "Which parts of the system can see a flushed update before the writer commits?",
+  "referenceText": "Dirty checking detects changes to managed state. Flush synchronizes those changes to SQL. Query and flush mode can affect when flushing occurs. The lab uses explicit flush points to make the sequence clear.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:flush",
+  "prereqs": [
+   "hibernate:states"
+  ]
+ },
+ {
+  "id": "hibernate:transactions",
+  "prompt": "If order flush succeeds and later work fails, which records must be reloaded or discarded?",
+  "referenceText": "A transaction gives the ORM a boundary for synchronizing and committing a coherent change. A separate connection cannot read an uncommitted change in this PostgreSQL fixture. After rollback, discard or reload the affected context rather than relying on in-memory fields.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:transactions",
+  "prereqs": [
+   "hibernate:flush",
+   "db:transactions"
+  ]
+ },
+ {
+  "id": "hibernate:associations",
+  "prompt": "Which side should change when transferring a Line to a different Purchase?",
+  "referenceText": "With a bidirectional one-to-many, the many-to-one side owning the join column writes the FK. Keep both Java sides consistent in helper methods. A one-to-one often has a unique FK, and a many-to-many commonly uses a join table owned by one side.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:associations",
+  "prereqs": [
+   "hibernate:entities"
+  ]
+ },
+ {
+  "id": "hibernate:cascade",
+  "prompt": "Which should you use for a purchase line, and which should you avoid for a shared product?",
+  "referenceText": "Cascades propagate configured operations to associated entities. Orphan removal fits privately owned children that should disappear when removed from their parent relationship. Removing a many-to-many link should not ordinarily delete the target shared by others.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:cascade",
+  "prereqs": [
+   "hibernate:associations"
+  ]
+ },
+ {
+  "id": "hibernate:fetch",
+  "prompt": "How would you supply data for an API response without relying on a still-open session during serialization?",
+  "referenceText": "Jakarta Persistence treats LAZY as a hint and EAGER as a requirement of availability. Hibernate may fetch via joins or additional selects. Accessing an uninitialized association after closing the required context can fail.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:fetch",
+  "prereqs": [
+   "hibernate:context",
+   "hibernate:associations"
+  ]
+ },
+ {
+  "id": "hibernate:n-plus-one",
+  "prompt": "Show how you would measure an N+1 issue and choose between fetch join, batching and projection.",
+  "referenceText": "In Hibernate 6.6.15.Final with batching and shared caches disabled, the verified fixture loads 100 parents and touches each lazy collection. It emits 101 SELECTs. A bounded collection fetch join emits 1. A query projection also emits 1 for this summary.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:n-plus-one",
+  "prereqs": [
+   "hibernate:fetch"
+  ]
+ },
+ {
+  "id": "hibernate:fetch-pagination",
+  "prompt": "How would you return fifty purchases with their lines without losing parents or loading every row?",
+  "referenceText": "A collection join can duplicate parent rows in SQL. Combining collection fetch joins and limits can force Hibernate to limit in memory or reject the query when configured. Page stable parent IDs first, then fetch the associations for that bounded set.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:fetch-pagination",
+  "prereqs": [
+   "hibernate:n-plus-one"
+  ]
+ },
+ {
+  "id": "hibernate:queries",
+  "prompt": "Choose a query style for rendering a report versus editing purchase state.",
+  "referenceText": "JPQL names entity types and mapped attributes. Select managed entities for a transactional edit. Select scalar or DTO projections when a read report only needs certain fields. A fetch join initializes an association on the selected entity.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:queries",
+  "prereqs": [
+   "hibernate:context"
+  ]
+ },
+ {
+  "id": "hibernate:locking",
+  "prompt": "Two operators edit one purchase. When would you surface an optimistic conflict instead of serializing edits?",
+  "referenceText": "With optimistic locking, a versioned update checks the prior version and reports a conflict for a stale row. With pessimistic locking the provider acquires the underlying database lock within a transaction. Choose based on contention, conflict semantics and wait budgets.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:locking",
+  "prereqs": [
+   "hibernate:transactions"
+  ]
+ },
+ {
+  "id": "hibernate:batching",
+  "prompt": "How would you limit memory during an import while protecting its required commit semantics?",
+  "referenceText": "Use bounded flush and clear intervals in a long import. JDBC batching groups compatible statements when configured and supported. The ID strategy, statement order and driver can affect batching.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:batching",
+  "prereqs": [
+   "hibernate:flush"
+  ]
+ },
+ {
+  "id": "hibernate:cache",
+  "prompt": "Which cache would explain repeated find calls returning the same managed instance, and which might reduce later requests?",
+  "referenceText": "The first-level persistence context is intrinsic to managing identity. Hibernate's second-level cache is optional, provider-configured and region-scoped. Query caching is a separate choice. Cache policy and invalidation determine freshness trade-offs.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:cache",
+  "prereqs": [
+   "hibernate:context"
+  ]
+ },
+ {
+  "id": "hibernate:pool",
+  "prompt": "How would you separate connection starvation from a row lock during a slow import?",
+  "referenceText": "A pool limits concurrent physical connections. A caller can wait before SQL even starts. Check active leases, waiters and hold time. Close application-owned JDBC resources on every exit. For a managed transaction let the transaction manager release its connection.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:pool",
+  "prereqs": [
+   "hibernate:transactions",
+   "db:locks"
+  ]
+ },
+ {
+  "id": "hibernate:orm-interview",
+  "prompt": "Diagnose a slow paged endpoint that loads purchase lines and occasionally loses a status update.",
+  "referenceText": "Start with executed SQL, row counts and a cold context. Inspect association access during serialization. Compare bounded fetching and a projection. Preserve the read shape and the version conflict contract while changing query strategy.",
+  "level": "advanced",
+  "route": "#theory/hibernate/hibernate:orm-interview",
+  "prereqs": [
+   "hibernate:n-plus-one",
+   "hibernate:locking"
+  ]
+ },
+ {
   "id": "spring:boot",
   "prompt": "Which pieces belong to Spring Framework, and what does Boot add?",
   "referenceText": "Spring Framework supplies the IoC container, MVC and transaction abstractions. Boot adds dependency conventions, starters, auto-configuration and executable packaging. SpringApplication starts an ApplicationContext and ordinarily a web server for a servlet app.",
@@ -1071,6 +1337,7 @@ export default [
   "level": "foundation",
   "route": "#theory/spring/spring:di",
   "prereqs": [
+   "spring:boot",
    "oop:composition"
   ]
  },
@@ -1165,7 +1432,8 @@ export default [
   "route": "#theory/spring/spring:transactions",
   "prereqs": [
    "spring:service",
-   "db:transactions"
+   "db:transactions",
+   "hibernate:transactions"
   ]
  },
  {
@@ -1185,7 +1453,8 @@ export default [
   "level": "practical",
   "route": "#theory/spring/spring:repositories",
   "prereqs": [
-   "spring:service"
+   "spring:service",
+   "hibernate:queries"
   ]
  },
  {
@@ -1363,160 +1632,10 @@ export default [
   "prereqs": [
    "spring:idempotency",
    "spring:metrics",
-   "spring:validation"
-  ]
- },
- {
-  "id": "hibernate:entities",
-  "prompt": "Which identifier would you choose for a purchase and what does the generator mean for insertion timing?",
-  "referenceText": "Map a Purchase entity to a table with a stable identifier. Assigned, sequence-based and identity-generated values have different application and database timing. Let a schema and provider-specific mapping decide the strategy. A row can outlive any particular Java object.",
-  "level": "foundation",
-  "route": "#theory/hibernate/hibernate:entities",
-  "prereqs": [
-   "db:relational"
-  ]
- },
- {
-  "id": "hibernate:context",
-  "prompt": "Why are two find calls in one context different from finding the same row in two contexts?",
-  "referenceText": "The Jakarta Persistence context tracks a unique managed instance for an entity identity. It detects managed state changes and may satisfy repeated identity lookups. Closing or clearing the context ends that management relationship.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:context",
-  "prereqs": [
-   "hibernate:entities"
-  ]
- },
- {
-  "id": "hibernate:states",
-  "prompt": "What happens when you change the state of an object after it is detached?",
-  "referenceText": "New objects are outside the context. Persist makes an entity managed. Detach stops management while keeping its Java state. Remove marks a managed entity for deletion. Merge returns a managed instance representing copied state.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:states",
-  "prereqs": [
-   "hibernate:context"
-  ]
- },
- {
-  "id": "hibernate:flush",
-  "prompt": "Which parts of the system can see a flushed update before the writer commits?",
-  "referenceText": "Dirty checking detects changes to managed state. Flush synchronizes those changes to SQL. Query and flush mode can affect when flushing occurs. The lab uses explicit flush points to make the sequence clear.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:flush",
-  "prereqs": [
-   "hibernate:states"
-  ]
- },
- {
-  "id": "hibernate:transactions",
-  "prompt": "If order flush succeeds and later work fails, which records must be reloaded or discarded?",
-  "referenceText": "A transaction gives the ORM a boundary for synchronizing and committing a coherent change. A separate connection cannot read an uncommitted change in this PostgreSQL fixture. After rollback, discard or reload the affected context rather than relying on in-memory fields.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:transactions",
-  "prereqs": [
-   "hibernate:flush",
-   "db:transactions"
-  ]
- },
- {
-  "id": "hibernate:associations",
-  "prompt": "Which side should change when transferring a Line to a different Purchase?",
-  "referenceText": "With a bidirectional one-to-many, the many-to-one side owning the join column writes the FK. Keep both Java sides consistent in helper methods. A one-to-one often has a unique FK, and a many-to-many commonly uses a join table owned by one side.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:associations",
-  "prereqs": [
-   "hibernate:entities"
-  ]
- },
- {
-  "id": "hibernate:cascade",
-  "prompt": "Which should you use for a purchase line, and which should you avoid for a shared product?",
-  "referenceText": "Cascades propagate configured operations to associated entities. Orphan removal fits privately owned children that should disappear when removed from their parent relationship. Removing a many-to-many link should not ordinarily delete the target shared by others.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:cascade",
-  "prereqs": [
-   "hibernate:associations"
-  ]
- },
- {
-  "id": "hibernate:fetch",
-  "prompt": "How would you supply data for an API response without relying on a still-open session during serialization?",
-  "referenceText": "Jakarta Persistence treats LAZY as a hint and EAGER as a requirement of availability. Hibernate may fetch via joins or additional selects. Accessing an uninitialized association after closing the required context can fail.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:fetch",
-  "prereqs": [
-   "hibernate:context",
-   "hibernate:associations"
-  ]
- },
- {
-  "id": "hibernate:n-plus-one",
-  "prompt": "Show how you would measure an N+1 issue and choose between fetch join, batching and projection.",
-  "referenceText": "In Hibernate 6.6.15.Final with batching and shared caches disabled, the verified fixture loads 100 parents and touches each lazy collection. It emits 101 SELECTs. A bounded collection fetch join emits 1. A query projection also emits 1 for this summary.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:n-plus-one",
-  "prereqs": [
-   "hibernate:fetch"
-  ]
- },
- {
-  "id": "hibernate:fetch-pagination",
-  "prompt": "How would you return fifty purchases with their lines without losing parents or loading every row?",
-  "referenceText": "A collection join can duplicate parent rows in SQL. Combining collection fetch joins and limits can force Hibernate to limit in memory or reject the query when configured. Page stable parent IDs first, then fetch the associations for that bounded set.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:fetch-pagination",
-  "prereqs": [
-   "hibernate:n-plus-one"
-  ]
- },
- {
-  "id": "hibernate:queries",
-  "prompt": "Choose a query style for rendering a report versus editing purchase state.",
-  "referenceText": "JPQL names entity types and mapped attributes. Select managed entities for a transactional edit. Select scalar or DTO projections when a read report only needs certain fields. A fetch join initializes an association on the selected entity.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:queries",
-  "prereqs": [
-   "hibernate:context"
-  ]
- },
- {
-  "id": "hibernate:locking",
-  "prompt": "Two operators edit one purchase. When would you surface an optimistic conflict instead of serializing edits?",
-  "referenceText": "With optimistic locking, a versioned update checks the prior version and reports a conflict for a stale row. With pessimistic locking the provider acquires the underlying database lock within a transaction. Choose based on contention, conflict semantics and wait budgets.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:locking",
-  "prereqs": [
-   "hibernate:transactions"
-  ]
- },
- {
-  "id": "hibernate:batching",
-  "prompt": "How would you limit memory during an import while protecting its required commit semantics?",
-  "referenceText": "Use bounded flush and clear intervals in a long import. JDBC batching groups compatible statements when configured and supported. The ID strategy, statement order and driver can affect batching.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:batching",
-  "prereqs": [
-   "hibernate:flush"
-  ]
- },
- {
-  "id": "hibernate:cache",
-  "prompt": "Which cache would explain repeated find calls returning the same managed instance, and which might reduce later requests?",
-  "referenceText": "The first-level persistence context is intrinsic to managing identity. Hibernate's second-level cache is optional, provider-configured and region-scoped. Query caching is a separate choice. Cache policy and invalidation determine freshness trade-offs.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:cache",
-  "prereqs": [
-   "hibernate:context"
-  ]
- },
- {
-  "id": "hibernate:orm-interview",
-  "prompt": "Diagnose a slow paged endpoint that loads purchase lines and occasionally loses a status update.",
-  "referenceText": "Start with executed SQL, row counts and a cold context. Inspect association access during serialization. Compare bounded fetching and a projection. Preserve the read shape and the version conflict contract while changing query strategy.",
-  "level": "advanced",
-  "route": "#theory/hibernate/hibernate:orm-interview",
-  "prereqs": [
-   "hibernate:n-plus-one",
-   "hibernate:locking"
+   "spring:validation",
+   "spring:pagination",
+   "spring:integration-tests",
+   "hibernate:orm-interview"
   ]
  },
  {

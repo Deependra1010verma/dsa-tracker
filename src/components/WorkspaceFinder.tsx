@@ -1,4 +1,4 @@
-import { courseTopic } from "../theory/continuation";
+import { courseTopic, previewResult } from "../theory/continuation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../utils/storageUtils";
 import data from "../theory/curriculum-index.json";
@@ -136,7 +136,7 @@ export default function WorkspaceFinder({
     }
     close();
     if (r.id) openProblem(r.id);
-    else if (r.url) navigate(r.url);
+    else if (r.url) navigate(previewResult(r.url));
   }
   return (
     <dialog

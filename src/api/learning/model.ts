@@ -12,6 +12,7 @@ const schema = new mongoose.Schema<LearningRecord>({
   _id: { type: String, required: true },
   version: { type: Number, required: true },
   attempts: { type: [attempt], required: true },
+  keyWork: { type: [mongoose.Schema.Types.Mixed], default: undefined },
   reviews: { type: [review], required: true },
   nextReviewAt: { type: String, default: null },
   nextReviewAttemptId: { type: String, default: null },

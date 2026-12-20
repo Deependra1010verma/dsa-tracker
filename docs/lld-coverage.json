@@ -1,0 +1,849 @@
+{
+  "before": {
+    "questions": 67,
+    "families": 46
+  },
+  "after": {
+    "questions": 149,
+    "families": 85
+  },
+  "previousExternalRounds": 2,
+  "topics": [
+    {
+      "id": "lld:requirements",
+      "title": "Start with an invariant",
+      "level": "foundation",
+      "prerequisites": [
+        "oop:constructors"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldRequirements@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:requirements",
+        "flow.lldRequirements@1",
+        "external/v1"
+      ]
+    },
+    {
+      "id": "lld:responsibilities",
+      "title": "Give each decision an owner",
+      "level": "practical",
+      "prerequisites": [
+        "lld:requirements"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldResponsibilities@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:responsibilities",
+        "pattern-mediator@1",
+        "flow.lldResponsibilities@1",
+        "external/v1/lld:responsibilities"
+      ]
+    },
+    {
+      "id": "lld:value-objects",
+      "title": "Identity and equality",
+      "level": "practical",
+      "prerequisites": [
+        "oop:object-contracts"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldValueObjects@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:value-objects",
+        "pattern-flyweight@1",
+        "flow.lldValueObjects@1",
+        "external/v1/lld:value-objects"
+      ]
+    },
+    {
+      "id": "lld:boundaries",
+      "title": "Ports and dependency direction",
+      "level": "practical",
+      "prerequisites": [
+        "oop:dependency-direction"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldBoundaries@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:boundaries",
+        "pattern-proxy@1",
+        "flow.lldBoundaries@1",
+        "external/v1/lld:boundaries"
+      ]
+    },
+    {
+      "id": "lld:uml",
+      "title": "Read class and sequence views",
+      "level": "foundation",
+      "prerequisites": [
+        "lld:responsibilities"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldUml@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:uml",
+        "pattern-composite@1",
+        "pattern-visitor@1",
+        "flow.lldUml@1",
+        "external/v1/lld:uml"
+      ]
+    },
+    {
+      "id": "lld:strategy",
+      "title": "One Payment System, Many Payment Methods",
+      "level": "practical",
+      "prerequisites": [
+        "lld:responsibilities"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldStrategy@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:strategy",
+        "pattern-strategy@1",
+        "flow.lldStrategy@1",
+        "external/v1/lld:strategy"
+      ]
+    },
+    {
+      "id": "lld:factory",
+      "title": "Creation patterns and lifetime",
+      "level": "practical",
+      "prerequisites": [
+        "lld:value-objects"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldFactory@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:factory",
+        "pattern-singleton@1",
+        "pattern-factory-method@1",
+        "pattern-abstract-factory@1",
+        "pattern-builder@1",
+        "pattern-prototype@1",
+        "flow.lldFactory@1"
+      ]
+    },
+    {
+      "id": "lld:adapter",
+      "title": "Adapter and facade",
+      "level": "practical",
+      "prerequisites": [
+        "lld:boundaries"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldAdapter@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:adapter",
+        "pattern-adapter@1",
+        "pattern-bridge@1",
+        "pattern-facade@1",
+        "flow.lldAdapter@1"
+      ]
+    },
+    {
+      "id": "lld:decorator",
+      "title": "Layer behavior deliberately",
+      "level": "practical",
+      "prerequisites": [
+        "lld:strategy"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldDecorator@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:decorator",
+        "pattern-decorator@1",
+        "flow.lldDecorator@1",
+        "external/v1/lld:decorator"
+      ]
+    },
+    {
+      "id": "lld:observer",
+      "title": "Observer and delivery boundaries",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:responsibilities"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldObserver@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:observer",
+        "pattern-observer@1",
+        "flow.lldObserver@1",
+        "external/v1/lld:observer"
+      ]
+    },
+    {
+      "id": "lld:state",
+      "title": "Model transitions explicitly",
+      "level": "practical",
+      "prerequisites": [
+        "lld:requirements"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldState@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:state",
+        "pattern-state@1",
+        "flow.lldState@1",
+        "external/v1/lld:state"
+      ]
+    },
+    {
+      "id": "lld:commands",
+      "title": "Commands, outcomes and replays",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:state"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldCommands@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:commands",
+        "pattern-command@1",
+        "pattern-interpreter@1",
+        "flow.lldCommands@1",
+        "external/v1/lld:commands"
+      ]
+    },
+    {
+      "id": "lld:repository",
+      "title": "Design the repository around use cases",
+      "level": "practical",
+      "prerequisites": [
+        "lld:boundaries"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldRepository@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:repository",
+        "pattern-iterator@1",
+        "flow.lldRepository@1",
+        "external/v1/lld:repository"
+      ]
+    },
+    {
+      "id": "lld:errors",
+      "title": "Design usable failure outcomes",
+      "level": "practical",
+      "prerequisites": [
+        "lld:requirements"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldErrors@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:errors",
+        "pattern-chain-of-responsibility@1",
+        "flow.lldErrors@1",
+        "external/v1/lld:errors"
+      ]
+    },
+    {
+      "id": "lld:concurrency",
+      "title": "Put synchronization around the invariant",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:state",
+        "java:atomicity"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldConcurrency@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:concurrency",
+        "flow.lldConcurrency@1",
+        "external/v1/lld:concurrency"
+      ]
+    },
+    {
+      "id": "lld:testing",
+      "title": "Substitute time and external work",
+      "level": "practical",
+      "prerequisites": [
+        "lld:boundaries"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldTesting@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:testing",
+        "pattern-memento@1",
+        "flow.lldTesting@1",
+        "external/v1/lld:testing"
+      ]
+    },
+    {
+      "id": "lld:reservation",
+      "title": "Design a Parking Lot",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:state",
+        "lld:concurrency"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldReservation@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:reservation",
+        "flow.lldReservation@1",
+        "lld:case-lending",
+        "external/v1",
+        "decision/v1/lld:reservation",
+        "design.lending.recall@1/diagram",
+        "design.lending.recall@1/interview",
+        "design.lending.recall@1/transfer"
+      ]
+    },
+    {
+      "id": "lld:scheduler",
+      "title": "Design a bounded task scheduler",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:state",
+        "java:executors"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldScheduler@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:scheduler",
+        "flow.lldScheduler@1",
+        "external/v1/lld:scheduler"
+      ]
+    },
+    {
+      "id": "lld:refactoring",
+      "title": "Refactor around a stable contract",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:testing",
+        "lld:responsibilities"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldRefactoring@1/repair",
+      "javaTrace": true,
+      "families": [
+        "lld:refactoring",
+        "pattern-template-method@1",
+        "flow.lldRefactoring@1",
+        "external/v1/lld:refactoring"
+      ]
+    },
+    {
+      "id": "lld:lld-interview",
+      "title": "Run a low-level design interview",
+      "level": "advanced",
+      "prerequisites": [
+        "lld:reservation",
+        "lld:scheduler"
+      ],
+      "required": [
+        "check"
+      ],
+      "remediation": "flow.lldLldInterview@1/repair",
+      "javaTrace": false,
+      "families": [
+        "lld:lld-interview",
+        "flow.lldLldInterview@1",
+        "external/v1/lld:lld-interview"
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pattern-singleton@1",
+      "title": "Singleton",
+      "group": "Creational",
+      "topic": "lld:factory",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-factory-method@1",
+      "title": "Factory Method",
+      "group": "Creational",
+      "topic": "lld:factory",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-abstract-factory@1",
+      "title": "Abstract Factory",
+      "group": "Creational",
+      "topic": "lld:factory",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-builder@1",
+      "title": "Builder",
+      "group": "Creational",
+      "topic": "lld:factory",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-prototype@1",
+      "title": "Prototype",
+      "group": "Creational",
+      "topic": "lld:factory",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-adapter@1",
+      "title": "Adapter",
+      "group": "Structural",
+      "topic": "lld:adapter",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-bridge@1",
+      "title": "Bridge",
+      "group": "Structural",
+      "topic": "lld:adapter",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-composite@1",
+      "title": "Composite",
+      "group": "Structural",
+      "topic": "lld:uml",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-decorator@1",
+      "title": "Decorator",
+      "group": "Structural",
+      "topic": "lld:decorator",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-facade@1",
+      "title": "Facade",
+      "group": "Structural",
+      "topic": "lld:adapter",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-flyweight@1",
+      "title": "Flyweight",
+      "group": "Structural",
+      "topic": "lld:value-objects",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-proxy@1",
+      "title": "Proxy",
+      "group": "Structural",
+      "topic": "lld:boundaries",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-strategy@1",
+      "title": "Strategy",
+      "group": "Behavioral",
+      "topic": "lld:strategy",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-observer@1",
+      "title": "Observer",
+      "group": "Behavioral",
+      "topic": "lld:observer",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-state@1",
+      "title": "State",
+      "group": "Behavioral",
+      "topic": "lld:state",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-command@1",
+      "title": "Command",
+      "group": "Behavioral",
+      "topic": "lld:commands",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-template-method@1",
+      "title": "Template Method",
+      "group": "Behavioral",
+      "topic": "lld:refactoring",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-chain-of-responsibility@1",
+      "title": "Chain of Responsibility",
+      "group": "Behavioral",
+      "topic": "lld:errors",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-iterator@1",
+      "title": "Iterator",
+      "group": "Behavioral",
+      "topic": "lld:repository",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-mediator@1",
+      "title": "Mediator",
+      "group": "Behavioral",
+      "topic": "lld:responsibilities",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-memento@1",
+      "title": "Memento",
+      "group": "Behavioral",
+      "topic": "lld:testing",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-visitor@1",
+      "title": "Visitor",
+      "group": "Behavioral",
+      "topic": "lld:uml",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    },
+    {
+      "id": "pattern-interpreter@1",
+      "title": "Interpreter",
+      "group": "Behavioral",
+      "topic": "lld:commands",
+      "exercises": [
+        "write",
+        "debug"
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "key": "lld:responsibilities",
+      "title": "Library desk",
+      "minutes": 45,
+      "family": "external/v1/lld:responsibilities",
+      "acceptance": "A borrows copies 1 and 2 on day 4, due 18. Reject copy 3 and a second claim on 1. Reject another member’s return.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:decorator",
+      "title": "Audit logger",
+      "minutes": 45,
+      "family": "external/v1/lld:decorator",
+      "acceptance": "Drop level 1, then accept level 2 and emit 1:ready. A rejected line consumes no number.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:value-objects",
+      "title": "Shopping cart",
+      "minutes": 45,
+      "family": "external/v1/lld:value-objects",
+      "acceptance": "Two units of SKU 7 at 125 plus one at 125 give 375. Reject a new price and leave the total unchanged.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:state",
+      "title": "Task board",
+      "minutes": 45,
+      "family": "external/v1/lld:state",
+      "acceptance": "Finish before start fails. Start with 8, reject 7 finishing, accept 8, reject repeat.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:uml",
+      "title": "Accessible parking",
+      "minutes": 60,
+      "family": "external/v1/lld:uml",
+      "acceptance": "Permit 1 gets A, ordinary 2 gets B, 3 is refused. Duplicate 1 must not allocate again. Exiting frees the bay.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:errors",
+      "title": "Vending machine",
+      "minutes": 60,
+      "family": "external/v1/lld:errors",
+      "acceptance": "Insert 25, fail purchase, insert 50 and vend with zero change. A 100-cent payment returns 25. Refuse a third vend.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:commands",
+      "title": "ATM cash drawer",
+      "minutes": 60,
+      "family": "external/v1/lld:commands",
+      "acceptance": "60 uses three 20s. Then 40 fails and 50 still succeeds. 30 must fail on a fresh drawer.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:strategy",
+      "title": "Expense sharing",
+      "minutes": 60,
+      "family": "external/v1/lld:strategy",
+      "acceptance": "10 among 3 gives 4,3,3. 1 among 3 gives 1,0,0. Reject an empty group.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:observer",
+      "title": "Notification dispatch",
+      "minutes": 90,
+      "family": "external/v1/lld:observer",
+      "acceptance": "Email succeeds, SMS throws, report only SMS. A retry must skip email and retry SMS.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:repository",
+      "title": "In-memory file system",
+      "minutes": 90,
+      "family": "external/v1/lld:repository",
+      "acceptance": "Create /a then /a/b as a file. Refuse /a/b/c. Root lists only a. Missing directory listing throws.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:testing",
+      "title": "Two-level LRU cache",
+      "minutes": 90,
+      "family": "external/v1/lld:testing",
+      "acceptance": "Put 1 and 2, read 1 and put 3. Evict 2. Overwriting 1 must return the latest value.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:scheduler",
+      "title": "Elevator dispatch",
+      "minutes": 90,
+      "family": "external/v1/lld:scheduler",
+      "acceptance": "Request 5,2,5. Stop at 2, add 1, then visit 5 and 1. Ignore invalid floors.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:concurrency",
+      "title": "Group ticket booking",
+      "minutes": 120,
+      "family": "external/v1/lld:concurrency",
+      "acceptance": "Book 1 and 2 under A. Refuse B for 2 and 3. C can still claim 3. Race two groups for seat 8 and require exactly one winner.",
+      "coordinatedRace": true,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:boundaries",
+      "title": "Ride allocation",
+      "minutes": 120,
+      "family": "external/v1/lld:boundaries",
+      "acceptance": "A ride at 5 receives driver 1. A retry returns 1. Another request gets 2. Return −1 when none are free.",
+      "coordinatedRace": true,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:refactoring",
+      "title": "Kitchen order workflow",
+      "minutes": 120,
+      "family": "external/v1/lld:refactoring",
+      "acceptance": "Reject shipment before preparation. Decline once then pay 250. A duplicate payment must not invoke the callback again.",
+      "coordinatedRace": false,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:lld-interview",
+      "title": "Per-client rate limiter",
+      "minutes": 120,
+      "family": "external/v1/lld:lld-interview",
+      "acceptance": "For client A accept 0 and 1, deny 999 and accept 1000. Another client at 1000 succeeds. Race two requests for one remaining permit.",
+      "coordinatedRace": true,
+      "reference": "Solution.java + Checks.java after both reports and finish"
+    },
+    {
+      "key": "lld:requirements",
+      "title": "Field kit reservations",
+      "minutes": 120,
+      "family": "external/v1",
+      "reference": "Inventory transfer · KitApiTest in 49H.5"
+    },
+    {
+      "key": "lld:reservation",
+      "title": "Equipment holds",
+      "minutes": 90,
+      "family": "external/v1",
+      "reference": "Legacy equipment comparison with voluntary reveal, no Java solution"
+    }
+  ],
+  "byKind": {
+    "application": {
+      "questions": 2,
+      "families": 2
+    },
+    "assessment": {
+      "questions": 60,
+      "families": 20
+    },
+    "coding": {
+      "questions": 41,
+      "families": 40
+    },
+    "debugging": {
+      "questions": 23,
+      "families": 23
+    },
+    "interview": {
+      "questions": 21,
+      "families": 21
+    },
+    "revision": {
+      "questions": 2,
+      "families": 2
+    }
+  },
+  "java21": {
+    "authorOnly": true,
+    "verifier": "scripts/verify-lld.ts",
+    "patternDemos": 23,
+    "newCaseSuites": 16,
+    "reused": "scripts/verify-design.ts · parking and payment fixtures",
+    "planned49K": {
+      "language": "Java 21",
+      "learnerFiles": [
+        "Solution.java",
+        "Checks.java"
+      ],
+      "entry": "Checks",
+      "defaultPackage": true,
+      "assertions": true,
+      "network": false,
+      "timeoutMs": 8000,
+      "heapMiB": 48,
+      "independentSuite": "Separate author-owned harness in a fresh process. Never trust learner Checks as a verdict.",
+      "status": "author verification only"
+    }
+  },
+  "gaps": [
+    "Learner code runs externally. Isolated multi-file execution and independent hidden tests remain mandatory in 49K.",
+    "Design defense and run reports are ungraded. A changed task is not proof of retention.",
+    "Traces model two local Java workflows. No general UML editor, distributed race proof or production load tests."
+  ]
+}

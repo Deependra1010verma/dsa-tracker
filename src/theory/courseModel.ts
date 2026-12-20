@@ -67,6 +67,9 @@ export function standing(subject: Subject, rows: Record<string,TopicProgress>) {
 }
 
 export function recommendation(t: Topic, row?: TopicProgress) {
+  if(row?.freshCheck) return {href:stepLink(t,t.steps.find(s=>s.id==="repair")!),label:"Try a fresh case",why:"Check the same skill independently"};
+  const repair=t.steps.find(s=>s.id==="lab-"+row?.repairTask);
+  if (repair) return {href:stepLink(t,repair),label:repair.title,why:"Try a changed constraint"};
   const step = t.steps.find(s => s.id === row?.reviewStep);
   if (step) return { href:stepLink(t,step), label:step.title, why:"Revision is due" };
   if (row?.complete) {
@@ -82,7 +85,7 @@ export function recommendation(t: Topic, row?: TopicProgress) {
 }
 
 export function sectionFor(step: Step) {
-  if (step.kind === "revision" && !step.exercise) return "Revision";
-  if (step.exercise || ["check","question","bank","interview","apply"].includes(step.id)) return "Practice";
+  if (step.id==="lab-recall" || step.kind === "revision" && !step.exercise) return "Revision";
+  if (/^(sql|orm|spring|systems|pattern|arch|ops)-/.test(step.id) || step.id.startsWith("lab-") || step.exercise || ["check","repair","question","bank","interview","apply"].includes(step.id)) return "Practice";
   return "Learn";
 }

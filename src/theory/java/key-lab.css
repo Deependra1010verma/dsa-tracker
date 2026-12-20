@@ -1,0 +1,25 @@
+.key-lab {max-width:70ch}
+.key-select {display:flex;gap:12px;align-items:center;margin-bottom:26px}
+.key-lab select,.key-lab textarea,.course .key-lab button:not(.course-primary) {font:inherit;line-height:1.45;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;min-width:0;max-width:100%}
+.key-lab select {flex:1}
+.key-lab textarea {display:block;margin-top:6px;width:100%;resize:vertical}
+.key-lab textarea[rows="7"] {font: .9rem/1.6 ui-monospace,monospace}
+.key-lab p,.key-reading p {margin:12px 0;line-height:1.65}
+.key-lab fieldset {border:none;padding:0;margin:0;min-width:0}
+.key-lab fieldset fieldset,.key-lab label:not(.key-option),.key-lab details,.key-lab small {display:block;margin-bottom:16px}
+.key-lab .key-select {display:flex!important}
+.key-lab legend {font-weight:650;padding:0;margin:6px 0}
+.key-option {display:flex;align-items:flex-start;gap:11px;line-height:1.55;padding:10px 4px;cursor:pointer}
+.key-option input {flex:none;margin-top:.25em;accent-color:var(--primary);width:17px;height:17px}
+.key-option:has(:checked) {background:var(--tint)}
+.key-lab pre,.key-reading pre {font:.85rem/1.65 ui-monospace,monospace;background:var(--panel-2);padding:16px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.key-help {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.key-help small {margin:0}
+.key-feedback {margin:20px 0;padding:18px 0;border-block:1px solid var(--line)}
+.key-feedback h3 {margin:0}
+.key-feedback:focus {outline:none}
+.key-lab .secondary-btn {margin:0 0 16px}
+.key-lab button:disabled {cursor:default;opacity:.65}
+.key-lab button,.key-lab .course-primary {cursor:pointer}
+.key-lab fieldset:disabled {opacity:.75}
+@media(max-width:550px){.key-lab select {width:100%}.key-lab .key-select {flex-direction:column;align-items:stretch}.key-lab pre {padding:12px;font-size:.8rem}}

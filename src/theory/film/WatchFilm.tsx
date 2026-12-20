@@ -1,3 +1,4 @@
+import { canonicalPlace, continuation, rememberChapter } from "../continuation";
 import {
   useEffect,
   useEffectEvent,
@@ -60,11 +61,15 @@ export default function WatchFilm({
   const [slot] = useState(() => {
     const concept = /^#(?:theory\/[a-z]+|learn\/topic)\/([a-z]+:[a-z0-9-]+)(?:\/|$)/.exec(location.hash)?.[1];
     const key = resumeKey ?? (concept && "watch/" + concept);
-    return key && localKey("film:" + key);
+    return key && localKey("film:" + key + (location.hash.endsWith("/reference") ? ":preview" : ""));
   });
   const [start] = useState(() => {
     const saved = slot ? readLocal<number>(slot) : undefined;
-    return typeof saved === "number" && saved >= 0 && saved <= runtime ? saved : timeline[initialChapter];
+    const local=typeof saved === "number" && saved >= 0 && saved <= runtime ? saved : timeline[initialChapter];
+    const cursor=continuation();
+    const chapter=cursor && canonicalPlace(cursor.hash)===canonicalPlace(location.hash) ? cursor.chapter :
+      cursor?.returnHash===location.hash ? cursor.returnChapter : undefined;
+    return chapter!==undefined && chapter<chapters.length && filmFrame(timeline,local).chapter!==chapter ? timeline[chapter] : local;
   });
   const playback = useFilmPlayback(runtime, start);
   const { playing, speed, revision, seconds } = playback;
@@ -73,6 +78,11 @@ export default function WatchFilm({
     if (slot) setResumeWarning(!writeLocal(slot, bookmark));
   }, [slot, bookmark]);
   const { chapter, offset, progress } = filmFrame(timeline, seconds);
+  useEffect(()=>{
+    const hash=location.hash;
+    const timer=setTimeout(()=>{if (hash===location.hash) rememberChapter(hash,chapter);},0);
+    return ()=>clearTimeout(timer);
+  },[chapter]);
   const [languageKey] = useState(() => localKey("watch-language"));
   const [captionKey] = useState(() => localKey("watch-captions"));
   const [language, setLanguage] = useState<Language>(() =>

@@ -4,6 +4,8 @@ import VisualConceptPath from "../VisualConceptPath";
 import { designConcepts, designGroups, designTitles, type DesignArea } from "./content";
 import "./design.css";
 
+const HldGuide=lazy(()=>import("../architecture/Library").then(m=>({default:m.Guide})));
+const DesignPractice=lazy(()=>import("./DesignPractice"));
 const DesignFilm = lazy(() => import("./Film"));
 const Experiment = lazy(() => import("./Labs"));
 
@@ -49,7 +51,7 @@ export default function DesignPath({ subject, id, choose, back }: {
     title={designTitles[subject]} className="design-path" id={id} choose={choose} back={back}
     groups={designGroups.filter((group) => group.area === subject)} assessment={subject}
     reference={(ref) => <ConceptLink id={ref} />}
-    supplementary={(key) => key === "lld:uml" && <ParkingDiagrams />}
+    supplementary={(key) => subject==="hld"?<Suspense fallback={null}><HldGuide topic={key}/></Suspense>:subject==="lld" && <>{key === "lld:uml" && <ParkingDiagrams />}<Suspense fallback={null}><DesignPractice topic={key}/></Suspense></>}
     related={(key) => {
       if (!key) return null;
       const link = related[key] ?? (key !== id ? key : null);

@@ -1,3 +1,4 @@
+import { usePositionChanges } from "./positionSync";
 import { continuation, continueConcept, inCourse } from "./continuation";
 import {isLab} from "../api/engineering/contract";
 import {mixedRef} from "../api/dsaChallenge/mixed";
@@ -279,6 +280,7 @@ export default function WorkspaceStudio({
     lld: readLocal<string>(localKey("lld-visual-concept")),
     hld: readLocal<string>(localKey("hld-visual-concept")),
   }));
+  usePositionChanges();
   const cursor = continuation()?.hash;
   const resumeArea = (area: string, prior?: string) =>
     cursor?.startsWith("#theory/" + area + "/") ? cursor.split("/")[2] : prior;
@@ -644,10 +646,11 @@ export default function WorkspaceStudio({
               current edition to begin a new bookmark.
             </p>
           )}
+          {cursor && <p><a href={cursor}>Continue learning · {continuation()?.title}</a></p>}
           {resume && latest && (
             <section className="theory-resume" aria-label="Continue learning">
               <div>
-                <small>Continue learning</small>
+                <small>Saved episode</small>
                 <h3>{resume.title}</h3>
                 <p>
                   Last saved · {latest.position?.scene.replaceAll("-", " ")} /{" "}

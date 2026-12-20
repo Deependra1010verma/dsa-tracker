@@ -1,3 +1,6 @@
+import { labQuestion, keyTask, labPath, labFamily } from "../learning/keyLab.js";
+import {exerciseTopic} from "../learning/javaScope.js";
+import { repairState } from "../learning/keyWork.js";
 import { lessonQuestion, canonicalInterviewQuestion } from "../learning/questionIds.js";
 import {defenseView} from "../career/defense.js";
 import { labOf } from "../engineering/contract.js";
@@ -40,6 +43,7 @@ export type Observation = {
   scope: string;
   category?: string;
   questionId?: string;
+  resolvedByFreshPractice?: true;
 };
 export type Reminder = {
   id: string;
@@ -82,13 +86,14 @@ export function indexEvidence(
     scope = source,
     category?: string,
     questionId?: string,
+    resolvedByFreshPractice = false,
   ) {
     if (
       !nodes.has(id) ||
       (at && (!Number.isFinite(Date.parse(at)) || Date.parse(at) > +now))
     )
       return;
-    entry(id).events.push({ kind, label, source, at, scope, category, ...(questionId && { questionId }) });
+    entry(id).events.push({ kind, label, source, at, scope, category, ...(questionId && { questionId }), ...(resolvedByFreshPractice && {resolvedByFreshPractice:true}) });
   }
   function schedule(
     id: string,
@@ -342,7 +347,7 @@ export function indexEvidence(
     for (const [label, p] of Object.entries(row.predictions))
       log(id, "Practice", "Experiment prediction", ref + "/" + label, p.at);
     if (isPilotRef(ref) && row.pilot) {
-      for (const stage of ["initial", "delayed"] as const) {
+      for (const stage of ["initial", "repair", "delayed"] as const) {
         const a = row.pilot[stage],
           grade = caseFile(ref, stage, row, +now)?.review;
         if (!a || !grade) continue;
@@ -365,12 +370,13 @@ export function indexEvidence(
           ref, undefined, ref + "/" + stage,
         );
       }
-      if (!row.pilot.delayed)
+      const changed=ref==="flow.keys@1" && repairState(e.java.find(r=>r._id==="java-equality@1")?.keyWork??[],+now).match;
+      if (!row.pilot.delayed && !changed)
         schedule(
           id,
           ref,
           "Delayed transfer",
-          new Date(Date.parse(row.pilot.initial.at) + delay).toISOString(),
+          new Date(Date.parse(row.pilot.repair?.at??row.pilot.initial.at) + delay).toISOString(),
           { kind: "theory", hash: "#theory/" + path },
         );
     }
@@ -380,7 +386,7 @@ export function indexEvidence(
       const id = assessedConcept(ref, task);
       if (!a.submittedAt) {
         if (a.exposedAt)
-          log(id, "Exposure", task + " reference", ref, a.exposedAt);
+          log(id, "Exposure", task + " reference", ref, a.exposedAt, undefined, undefined, row.visual!.edition+"/"+task);
         continue;
       }
       const matches = recallFeedback(ref, task, a).matches;
@@ -405,7 +411,7 @@ export function indexEvidence(
             : " · ungraded response"),
         ref + "/" + a.id,
         a.submittedAt,
-        ref + "/" + (task === "delayed" ? "diagram" : task),
+        ref + "/" + (task === "delayed" ? "diagram" : task), undefined, row.visual!.edition+"/"+task,
       );
     }
     if (row.visual?.dueAt && !row.visual.attempts.delayed?.submittedAt)
@@ -419,19 +425,29 @@ export function indexEvidence(
   }
   for (const r of e.java) {
     const id = javaTopics[r._id];
+    for (const a of r.keyWork ?? []) {
+      const meta=keyTask(a.id)!;
+      const kind:Kind=a.verdict==="reported" ? "Learner report" : a.verdict==="revealed" ? "Exposure" :
+        a.verdict==="assisted" || a.verdict==="hint" ? "Assisted" : a.verdict==="miss" ? "Mismatch" :
+        a.verdict!=="independent" || meta[3]!=="assessment" ? "Practice" :
+        a.id==="recall" ? "Delayed match" : "Independent match";
+      log(id,kind,meta[1]+" · "+a.verdict,r._id+"/"+a.operationId,a.at,labFamily(meta[2]),undefined,labQuestion(a.id),kind==="Practice" && a.verdict==="independent");
+    }
+    const repair=repairState(r.keyWork??[],+now);
+    if (repair.due && !repair.recall) schedule(id,"request-keys@1","Changed key check",new Date(repair.due).toISOString(),{kind:"theory",hash:labPath+"recall"});
     for (const a of r.attempts)
       log(
-        id,
+        exerciseTopic(r._id,a.exerciseId),
         a.evidence === "incorrect" ? "Mismatch" : "Practice",
         "Java lesson practice · " + a.evidence,
         r._id + "/" + a.operationId,
         a.at,
-        r._id, undefined, lessonQuestion(r._id, a.exerciseId, a.seed),
+        r._id==="java-equality@1"?labFamily(a.exerciseId):r._id, undefined, lessonQuestion(r._id, a.exerciseId, a.seed),
       );
     for (const a of r.reviews) {
       const anchor = r.attempts.find(item => item.operationId === a.attemptId);
       log(
-        id,
+        anchor ? exerciseTopic(r._id,anchor.exerciseId) : id,
         "Revision",
         "Self-rated Java recall · " + a.outcome,
         r._id + "/" + a.operationId,
@@ -440,7 +456,7 @@ export function indexEvidence(
       );
     }
     if (r.nextReviewAt)
-      schedule(id, r._id, "Java lesson recall", r.nextReviewAt, {
+      schedule(exerciseTopic(r._id,r.attempts.find(a=>a.operationId===r.nextReviewAttemptId)?.exerciseId??""), r._id, "Java lesson recall", r.nextReviewAt, {
         kind: "java",
         section: "Review",
         ref: r._id,
@@ -453,7 +469,8 @@ export function indexEvidence(
         source = round.id + "/" + q;
       if(round.defense){
         if(!round.finished || round.finished>now.toISOString() || !a) continue;
-        const result=defenseView(round).debrief!;
+        const result=defenseView(round).debrief;
+        if(!result) continue; // Closed before the protected follow-up.
         const scope=(round.defense.external?"external/v1/":"decision/v1/")+q;
         for(const [stage,response] of [["Decision",a],["Implementation",round.defense.external?.run],["Follow-up",round.defense.follow]] as const){
           if(!response)continue;
@@ -467,11 +484,11 @@ export function indexEvidence(
           log(id,support?"Assisted":mismatch?"Mismatch":response.confidence==="Uncertain"?"Uncertain":"Practice",
             [stage+" v1",stage==="Decision"?(round.defense.external?"Plan choice only · ":"")+result.verdict:"Changed constraint",response.confidence,
             response.assisted?"Assisted":"",response.exposed?"Previously exposed":"",!support?"Unaided":"","Writing ungraded"].filter(Boolean).join(" · "),
-            source+"/"+stage,response.at,scope);
+            source+"/"+stage,response.at,scope,undefined,scope);
         }
         if(result.pending) schedule(id,"defense/"+round.id,"Rehearse the changed constraint",round.finished,{kind:"question",question:q,round:round.id});
         const repair=round.defense.repair;
-        if(repair) log(id,"Revision","Decision self-review · ungraded",source,repair.at,scope);
+        if(repair) log(id,"Revision","Decision self-review · ungraded",source,repair.at,scope,undefined,scope);
         continue;
       }
       if (a)
@@ -523,12 +540,12 @@ export function indexEvidence(
       const q = questionFor(r.content, a.questionId);
       if (!q || a.evidence === "unanswered") continue;
       log(
-        javaTopics[q.topic],
+        q.from ? exerciseTopic(q.topic,q.from.exercise) : javaTopics[q.topic],
         a.evidence === "incorrect" ? "Mismatch" : "Practice",
         "Java interview · " + a.evidence,
         r._id + "/" + a.questionId,
         r.completion.at,
-        "interview/" + a.questionId, undefined, canonicalInterviewQuestion(r.content, q),
+        q.topic==="java-equality@1" && q.from ? labFamily(q.from.exercise) : "interview/" + a.questionId, undefined, canonicalInterviewQuestion(r.content, q),
       );
     }
   }

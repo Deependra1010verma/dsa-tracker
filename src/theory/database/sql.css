@@ -1,0 +1,9 @@
+.sql-lab {max-width:68ch;line-height:1.6;overflow-wrap:anywhere}
+.sql-lab h2 {margin-block:.4rem 1rem}
+.sql-lab details {border-top:1px solid var(--line);padding:.7rem 0}
+.sql-lab summary {cursor:pointer;font-weight:600}
+.sql-lab label {display:block;margin-top:1.25rem;font-weight:600}
+.sql-lab pre,.sql-lab textarea {display:block;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;width:100%;font:normal 1rem/1.5 ui-monospace,monospace;padding:.85rem;border:1px solid var(--line);border-radius:.5rem;background:var(--panel);color:inherit}
+.sql-lab textarea {margin:.4rem 0;resize:vertical}
+.sql-lab small {font-size:.875rem}
+.sql-lab .course-next-step {display:block;margin-bottom:1rem}

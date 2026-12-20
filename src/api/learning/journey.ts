@@ -1,3 +1,8 @@
+import {designTopics} from "./designTrace.js";
+import {simulations} from "./simulation.js";
+import {incidentTopics} from "./incidents.js";
+import {sqlSteps} from "./sql.js";
+import { keyTasks, labPath, labQuestion } from "./keyLab.js";
 import { capstoneRef } from "../interview/contract.js";
 import { lessonQuestion } from "./questionIds.js";
 import type { Lab } from "../engineering/contract.js";
@@ -49,7 +54,7 @@ function sequence(t: TopicSource) {
     criterion: Step["criterion"] = "optional", exercise?: string) {
     const questionId = exercise ? lessonQuestion(javaEqualityRef, exercise, 0) :
       id === "question" ? t.id : id === "check" ? t.edition + "/initial" :
-      id === "delayed" ? t.edition + "/delayed" : undefined;
+      id==="repair"?t.edition+"/repair":id === "delayed" ? t.edition + "/delayed" : undefined;
     steps.push({ id, kind, title, route, criterion, exercise, questionId });
   }
   const native = "#learn/lesson/" + javaEqualityRef;
@@ -67,6 +72,10 @@ function sequence(t: TopicSource) {
     add("watch", "visualization", "Watch the example", player + "/watch");
     add("explore", "experiment", "Try a different input", player + (t.watch === "episode" ? "" : "/explore"));
   }
+  if (designTopics.includes(t.id)) add("design","experiment","Inspect Java calls",base+"/design");
+  if (simulations[t.id]) add("simulate","experiment","Run a simulation",base+"/simulate");
+  if (incidentTopics.includes(t.id)) add("incident","experiment","Investigate an incident",base+"/incident");
+  if (t.id==="spring:mvc" || t.id==="spring:spring-interview") add("request","experiment","Follow a receipt request",base+"/request");
   if (t.edition.startsWith("flow.")) add("trace", "experiment", "Trace a prediction", base + "/trace");
   if (t.id === hashMap) {
     exercise("compare-identity", "prediction", "Predict object identity");
@@ -76,11 +85,16 @@ function sequence(t: TopicSource) {
     exercise("record-scenario", "application", "Choose a tenant key");
     exercise("key-interview", "interview", "Defend the design and answer follow-ups");
     exercise("key-rubric", "revision", "Self-assess your design", false);
+    for (const [id,title,,kind] of keyTasks) steps.push({id:"lab-"+id,title,kind,route:labPath+id,criterion:"optional",questionId:labQuestion(id)});
   }
+  if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id)) for(const item of sqlSteps(t.id))
+    steps.push({id:item.step,title:item.label,kind:item.mode==="write"?("type" in item?item.type:"coding"):"debugging",
+      route:base+"/"+item.step,criterion:"optional",questionId:item.question});
   add("interview", "interview", "Rehearse aloud", base + "/interview");
   add("question", "theory", "Write an interview answer", "#career/interviews/practice/" + t.id);
   if (t.id === hashMap) add("bank", "interview", "Open the timed Collections bank", "#learn/interview/" + capstoneRef);
   add("check", "assessment", "Take the independent check", base + "/transfer", "independent");
+  if(/^(java|oop|db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id) && t.id!==hashMap) add("repair","assessment","Fresh independent case",base+"/transfer/repair");
   if (t.application) add("apply", "application", "Investigate a service case", "#engineering/" + t.application.lab);
   add("quick", "revision", "Recall the rule", base + "/quick");
   if (t.id === hashMap) add("review", "revision", "Review a saved attempt", native + "/Review");

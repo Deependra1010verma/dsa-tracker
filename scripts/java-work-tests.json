@@ -1,0 +1,207 @@
+{
+  "stock": [
+    "var m=new ConcurrentHashMap<String,Integer>(); check(!reserve(m,\"x\") && m.isEmpty());",
+    "var m=new ConcurrentHashMap<String,Integer>(); m.put(\"x\",1);\n var start=new CyclicBarrier(2);\n try(var pool=Executors.newFixedThreadPool(2)){\n Callable<Boolean> c=()->{start.await(); return reserve(m,\"x\");};\n var a=pool.submit(c); var b=pool.submit(c);\n check(a.get()!=b.get() && m.get(\"x\")==0 && !reserve(m,\"x\"));}"
+  ],
+  "revenue": [
+    "check(totals(List.of()).isEmpty());",
+    "check(totals(List.of(new Order(\"a\",8),new Order(\"b\",1),new Order(\"a\",-3))).equals(Map.of(\"a\",5L,\"b\",1L)));",
+    "try { totals(List.of(new Order(\"a\",Long.MAX_VALUE),new Order(\"a\",1))); throw new AssertionError(); } catch(ArithmeticException expected){}"
+  ],
+  "notify": [
+    "var out=new ArrayList<String>(); prefix(prefix(out::add,\"A\"),\"B\").send(\"x\"); check(out.equals(List.of(\"ABx\")));",
+    "var ex=new IllegalStateException(); try{ prefix(s->{throw ex;},\"\").send(\"\");throw new AssertionError();}catch(IllegalStateException e){check(e==ex);}"
+  ],
+  "reader": [
+    "check(header(new BufferedReader(new StringReader(\"\")))==null); check(header(new BufferedReader(new StringReader(\"id\\n42\"))).equals(\"id\"));",
+    "var bad=new BufferedReader(new StringReader(\"\")){public String readLine() throws IOException {throw new IOException(\"read\");} public void close() throws IOException {throw new IOException(\"close\");}};\n try{header(bad);throw new AssertionError();}catch(IOException e){check(e.getMessage().equals(\"read\") && e.getSuppressed()[0].getMessage().equals(\"close\"));}"
+  ],
+  "evict": [
+    "var m=cache(2); for(String k:List.of(\"a\",\"b\"))m.put(k,new byte[1]); m.get(\"a\");m.put(\"c\",new byte[2]);check(m.size()==2&&!m.containsKey(\"b\"));",
+    "var m=cache(0);m.put(\"a\",new byte[2]);check(m.isEmpty());try{cache(-1);throw new AssertionError();}catch(IllegalArgumentException expected){}"
+  ],
+  "payroll": [
+    "check(invite(List.of()).isEmpty());",
+    "check(invite(List.of(new Employee(8,false),new Employee(4,true),new Employee(4,true),new Employee(9,true),new Employee(1,true))).equals(List.of(4,9)));"
+  ],
+  "tenant": [
+    "var r=new ArrayList<>(List.of(\"r\"));var key=new Key(\"a\",r);var m=Map.of(key,7);r.clear();check(m.get(new Key(\"a\",List.of(\"r\")))==7);try{key.roles().clear(); throw new AssertionError();}catch(UnsupportedOperationException expected){}",
+    "try{new Key(\"a\",Arrays.asList(\"r\",null));throw new AssertionError();}catch(NullPointerException expected){}"
+  ],
+  "worker": [
+    "try(var p=Executors.newSingleThreadExecutor()){check(submit(p,()->42).get()==42 && !p.isShutdown());}",
+    "try(var p=Executors.newVirtualThreadPerTaskExecutor()){try{submit(p,()->{throw new IOException();}).get();throw new AssertionError();}catch(ExecutionException e){check(e.getCause() instanceof IOException);}}"
+  ],
+  "template": [
+    "var n=new int[1];var x=new Importer(){ protected String parse(String line){n[0]++;return line;}};check(x.load(\" x \").equals(\" x \")&&n[0]==1);",
+    "var x=new Importer(){protected String parse(String line){throw new AssertionError();}};try{x.load(\"  \");throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "port": [
+    "check(!checkout(0,n->{throw new AssertionError();}));",
+    "int[] calls={0};check(checkout(30,n->{calls[0]++;return n==30;}) && calls[0]==1 && !checkout(30,n->false));"
+  ],
+  "discount": [
+    "check(discount(1000,true)==100 && discount(999,true)==0 && discount(1010,true)==101);",
+    "check(discount(1000,false)==0 && discount(Long.MAX_VALUE,true)==Long.MAX_VALUE/10);"
+  ],
+  "shipment": [
+    "var s=new Shipment();check(s.dispatch()&&!s.dispatch()&&!s.cancel());",
+    "var s=new Shipment();check(s.cancel()&&!s.cancel()&&!s.dispatch());"
+  ],
+  "window": [
+    "check(total(new int[]{})==0 && total(new int[]{0,1,-1,3})==1);",
+    "check(total(new int[]{Integer.MAX_VALUE,1})==2147483648L);"
+  ],
+  "labels": [
+    "check(path(List.of(\"\",\"a\",\" \", \"b\")).equals(\"a/b\"));",
+    "check(path(List.of()).isEmpty());"
+  ],
+  "fallback": [
+    "check(resolve(Optional.of(\"x\"),()->{throw new AssertionError();}).get().equals(\"x\"));",
+    "int[] calls={0};check(resolve(Optional.of(\" \"),()->{calls[0]++;return Optional.empty();}).isEmpty() && calls[0]==1);"
+  ],
+  "plugin": [
+    "class Bad {static {if(true)throw new IllegalStateException();}} check(discover(Bad.class.getName(),Bad.class.getClassLoader())==Bad.class);",
+    "try{discover(\"missing.NoSuchPlugin\",null);throw new AssertionError();}catch(ClassNotFoundException expected){}"
+  ],
+  "abort": [
+    "check(await(new CountDownLatch(0)));",
+    "Thread.currentThread().interrupt();check(!await(new CountDownLatch(1)) && Thread.interrupted());"
+  ],
+  "meter": [
+    "var a=new Meter();var b=new Meter();check(a.record(3)==3&&b.count()==0);",
+    "var a=new Meter();try{a.record(-1);throw new AssertionError();}catch(IllegalArgumentException ok){} check(a.count()==0);a.total=Long.MAX_VALUE;try{a.record(1);throw new AssertionError();}catch(ArithmeticException ok){}check(a.count()==Long.MAX_VALUE);"
+  ],
+  "digest": [
+    "byte[] x={1};var d=new Digest(x);x[0]=0;d.bytes()[0]=2;check(Map.of(d,4).get(new Digest(new byte[]{1}))==4);",
+    "Object o=new Digest(new byte[]{4});switch(o){case Digest(byte[] data)->data[0]=1;default->throw new AssertionError();}check(((Digest)o).bytes()[0]==4);"
+  ],
+  "archive": [
+    "Export e=new Snapshot();check(e.rows(List.of()).isEmpty());",
+    "Export e=new Snapshot();var a=new ArrayList<String>();a.add(null);var b=e.rows(a);a.clear();check(b.size()==1&&b.get(0)==null);try{b.clear();throw new AssertionError();}catch(UnsupportedOperationException expected){}"
+  ],
+  "lifecycle": [
+    "for(State a:State.values()) for(State b:State.values()) check(a.accepts(b)==Set.of(\"NEWPAID\",\"NEWVOID\",\"PAIDSENT\").contains(a.name()+b.name()));",
+    "for(State a:State.values())check(!a.accepts(null));"
+  ],
+  "variance": [
+    "List<Number> n=new ArrayList<>();copy(List.of(3),n);check(n.equals(List.of(3)));",
+    "var x=new ArrayList<>(List.of(1,2));copy(x,x);check(x.equals(List.of(1,2,1,2)));"
+  ],
+  "imports": [
+    "var a=new Row(\"B\",2);var b=new Row(\"A\",3);check(clean(List.of(a,b,a)).equals(List.of(a,b)));",
+    "try{clean(List.of(new Row(\"x\",2),new Row(\"x\",1)));throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "rank": [
+    "check(rank().compare(new Ticket(Integer.MAX_VALUE,3,\"z\"),new Ticket(Integer.MIN_VALUE,0,\"a\"))<0);",
+    "check(rank().compare(new Ticket(1,0,\"a\"),new Ticket(1,0,\"b\"))<0);"
+  ],
+  "freeze": [
+    "var a=new ArrayList<>(List.of(\"r\"));var m=freeze(Map.of(\"a\",a));a.clear();check(m.get(\"a\").size()==1);",
+    "try{freeze(Map.of(\"x\",List.of(\"a\"))).get(\"x\").clear();throw new AssertionError();}catch(UnsupportedOperationException ok){}"
+  ],
+  "purge": [
+    "var x=new LinkedList<>(List.of(1L,2L,7L,5L));check(purge(x,2)==2&&x.equals(List.of(7L,5L)));",
+    "check(purge(new LinkedList<>(),0)==0);"
+  ],
+  "policy": [
+    "var p=policy(x->{throw new AssertionError();});check(!p.test(null)&&!p.test(\" \"));",
+    "int[] n={0};check(policy(x->++n[0]==1).test(\"id\")&&n[0]==1);"
+  ],
+  "budget": [
+    "check(Arrays.equals(sums(new int[][]{{2,3},{},{-1}}),new long[]{5,0,-1}));",
+    "check(sums(new int[][]{{Integer.MAX_VALUE,1}})[0]==2147483648L);"
+  ],
+  "grid": [
+    "int[] a={2};var r=snapshot(new int[][]{a,a});r[0][0]=9;check(a[0]==2&&r[1][0]==2);",
+    "check(snapshot(new int[][]{{},{1,2}})[1].length==2);"
+  ],
+  "once": [
+    "int[] n={0};check(quote(()->++n[0],4)==1&&n[0]==1);",
+    "try{quote(()->{throw new AssertionError();},-1);throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "tier": [
+    "var m=new HashMap<String,Integer>();m.put(\"x\",null);check(limit(m,\"x\")==0&&limit(m,\"z\")==10);",
+    "check(limit(Map.of(\"x\",5),\"x\")==5);"
+  ],
+  "unicode": [
+    "check(prefix(\"😀x\",1).equals(\"😀\")&&prefix(\"abc\",9).equals(\"abc\"));",
+    "try{prefix(\"\",-1);throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "load": [
+    "var f=java.nio.file.Files.createTempFile(java.nio.file.Path.of(\".\"),\"import\",\".txt\");try{java.nio.file.Files.writeString(f,\"é\\n \\n42\");check(count(f)==2);}finally{java.nio.file.Files.delete(f);}",
+    "var f=java.nio.file.Files.createTempFile(java.nio.file.Path.of(\".\"),\"bad\",\".txt\");try{java.nio.file.Files.write(f,new byte[]{65,10,(byte)0xff});try{count(f);throw new AssertionError();}catch(UncheckedIOException e){check(e.getCause() instanceof java.nio.charset.MalformedInputException);}}finally{java.nio.file.Files.delete(f);}"
+  ],
+  "publish": [
+    "var r=new Routes();var m=new HashMap<String,String>();m.put(\"a\",\"b\");r.replace(m);m.clear();check(r.read().get(\"a\").equals(\"b\"));",
+    "var r=new Routes();var gate=new CyclicBarrier(2);try(var pool=Executors.newFixedThreadPool(2)){var a=pool.submit(()->{gate.await();r.replace(Map.of(\"a\",\"1\",\"b\",\"1\"));return true;});var b=pool.submit(()->{gate.await();return r.read();});a.get();var v=b.get();check(v.isEmpty()||v.equals(Map.of(\"a\",\"1\",\"b\",\"1\")));}"
+  ],
+  "bounds": [
+    "check(new Window(5).width()==5&&new Window(4,4).width()==0);",
+    "try{new Window(-1);throw new AssertionError();}catch(IllegalArgumentException ok){}try{new Window(5,4);throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "wallet": [
+    "var w=new Wallet(4);check(!w.debit(-1)&&!w.debit(5)&&w.balance()==4&&w.debit(4)&&w.balance()==0);",
+    "try{new Wallet(-1);throw new AssertionError();}catch(IllegalArgumentException ok){}"
+  ],
+  "fake": [
+    "verify(Sender::send);",
+    "boolean rejected=false;try{verify(s->{});}catch(AssertionError ok){rejected=true;}check(rejected);"
+  ],
+  "route": [
+    "check(renderAll(List.of(new Html(),new Text()),8).equals(List.of(\"H8\",\"T8\")));",
+    "check(renderAll(List.of(i->\"X\"),0).equals(List.of(\"X\"))&&renderAll(List.of(),1).isEmpty());"
+  ],
+  "result": [
+    "check(status(new Saved(1))==201&&status(new Invalid(\"missing\"))==422);",
+    "check(status(null)==400);"
+  ],
+  "stores": [
+    "Number[] a=new Integer[]{1}; var b=append(a,2.5); check(a.length==1 && Arrays.equals(b,new Number[]{1,2.5}));",
+    "check(append(new Integer[0],1.5)[0].equals(1.5));",
+    "Object[] a=new String[1]; try{a[0]=4;throw new AssertionError();}catch(ArrayStoreException expected){check(a[0]==null);}"
+  ],
+  "framing": [
+    "var rows=new ArrayList<String>(); scan(new ByteArrayInputStream(new byte[]{-61,10,65,10,-30,-126,-84}),rows::add);check(rows.equals(List.of(\"#BAD\",\"A\",\"€\")));",
+    "var rows=new ArrayList<String>();scan(new ByteArrayInputStream((\"x\".repeat(64)+\"\\n\"+\"q\".repeat(100000)+\"\\n\\nZ\").getBytes()),rows::add);check(rows.equals(List.of(\"x\".repeat(64),\"#LONG\",\"\",\"Z\")));",
+    "var bad=new InputStream(){boolean closed; public int read() throws IOException {throw new IOException(\"broken\");} public void close(){closed=true;}};try{scan(bad,s->{});throw new AssertionError();}catch(IOException e){check(bad.closed && e.getMessage().equals(\"broken\"));}"
+  ],
+  "filecommit": [
+    "var p=java.nio.file.Path.of(\"report\");publish(p,new byte[]{1,2});publish(p,new byte[]{3});check(Arrays.equals(java.nio.file.Files.readAllBytes(p),new byte[]{3}));",
+    "var b=java.nio.ByteBuffer.wrap(new byte[]{1,2,3});var out=new ByteArrayOutputStream();drain(new java.nio.channels.WritableByteChannel(){public int write(java.nio.ByteBuffer src){out.write(src.get());return 1;}public boolean isOpen(){return true;}public void close(){}},b);check(Arrays.equals(out.toByteArray(),new byte[]{1,2,3}));",
+    "var dir=java.nio.file.Files.createDirectory(java.nio.file.Path.of(\"dir\"));var target=java.nio.file.Files.createDirectory(dir.resolve(\"live\"));try{publish(target,new byte[]{1});throw new AssertionError();}catch(IOException e){try(var paths=java.nio.file.Files.list(dir)){check(paths.count()==1 && java.nio.file.Files.isDirectory(target));}}"
+  ],
+  "jupiter": [
+    "var b=new Budget();check(!b.spend(11)&&b.spend(0)&&b.spend(10)&&b.left==0);",
+    "var b=new Budget();try{b.spend(-1);throw new AssertionError();}catch(IllegalArgumentException expected){check(b.left==10);}"
+  ],
+  "doubles": [
+    "verify();",
+    "check(dispatch(java.time.Clock.fixed(java.time.Instant.EPOCH,java.time.ZoneOffset.UTC),java.time.Instant.MIN,()->{}));"
+  ],
+  "incident": [
+    "regression();",
+    "for(String s:List.of(\",1\",\"A,1,2\",\"A,x\",\"A\"))try{parse(s);throw new AssertionError();}catch(IllegalArgumentException expected){}",
+    "try{String[] f=\"A,\".split(\",\");Integer.parseInt(f[1]);throw new AssertionError();}catch(ArrayIndexOutOfBoundsException expected){}",
+    "var pool=(ThreadPoolExecutor)Executors.newFixedThreadPool(1);var queued=new CountDownLatch(1);try{var parent=pool.submit(()->{var child=pool.submit(()->1);queued.countDown();return child.get(4,TimeUnit.SECONDS);});check(queued.await(2,TimeUnit.SECONDS));check(pool.getQueue().size()==1&&!parent.isDone());check(parent.cancel(true));}finally{pool.shutdownNow();check(pool.awaitTermination(2,TimeUnit.SECONDS));}"
+  ],
+  "heaplab": [
+    "experiment();",
+    "var bus=new ArrayList<Runnable>();Runnable prior=()->{};bus.add(prior);try{handle(bus,new byte[4096],()->{check(bus.size()==2);throw new IllegalStateException();});throw new AssertionError();}catch(IllegalStateException expected){check(bus.equals(List.of(prior)));}"
+  ],
+  "capacity": [
+    "exercise();",
+    "var s=new Semaphore(1);try{query(s,()->{throw new IOException();});throw new AssertionError();}catch(IOException expected){check(s.availablePermits()==1 && query(s,()->7)==7);}",
+    "var s=new Semaphore(0);Thread.currentThread().interrupt();try{query(s,()->1);throw new AssertionError();}catch(InterruptedException expected){check(s.availablePermits()==0);}"
+  ],
+  "receiptbatch": [
+    "verifyBatch();",
+    "check(batch(List.of(\",4\",\"A,-1\",\"B,00\",\"B,9999999999\"),(k,n)->{throw new AssertionError();}).equals(Collections.nCopies(4,\"INVALID\")));try{batch(Collections.nCopies(65,\"Z,2\"),(k,n)->true);throw new AssertionError();}catch(IllegalArgumentException expected){}",
+    "var live=new java.util.concurrent.atomic.AtomicInteger();var gate=new CountDownLatch(1);check(batch(List.of(\"A,3\",\"B,4\",\"C,5\"),(k,n)->{check(live.incrementAndGet()<=2);try{if(k.equals(\"A\")) check(gate.await(2,TimeUnit.SECONDS));if(k.equals(\"B\"))gate.countDown();return n!=4;}catch(InterruptedException e){throw new AssertionError(e);}finally{live.decrementAndGet();}}).equals(List.of(\"SENT\",\"FAILED\",\"SENT\")));",
+    "var rows=new ArrayList<String>();Case_framing.scan(new ByteArrayInputStream(new byte[]{-61,10,65,44,56,10,65,44,57}),rows::add);check(batch(rows,(k,n)->n==8).equals(List.of(\"INVALID\",\"SENT\",\"DUPLICATE\")));"
+  ],
+  "claims": [
+    "race();",
+    "var c=new Claims();check(c.claim(\"AB\",\"C\",500).equals(\"NEW\") && c.claim(\"A\",\"BC\",500).equals(\"NEW\"));check(c.claim(\"AB\",\"C\",501).equals(\"CONFLICT\") && c.claim(\"AB\",\"C\",500).equals(\"REPLAY\"));"
+  ]
+}

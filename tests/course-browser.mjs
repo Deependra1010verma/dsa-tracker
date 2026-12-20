@@ -4,11 +4,15 @@ import { once } from "node:events";
 import { chromium } from "playwright-core";
 
 const password = randomUUID();
+const lab=process.argv.includes("--key-lab");
+const port=process.env.DSA_TEST_MONGO_PORT;
+if (lab) assert.match(port??"",/^[1-9]\d{0,4}$/,"Key lab needs a disposable loopback Mongo replica");
+const database="batch49e_"+randomUUID().replaceAll("-","");
 
 Object.assign(process.env, {
   NODE_ENV: "test", USERNAME: "", PASSWORD: "", JWT_SECRET: "", SESSION_SECRET: "",
   VERCEL: "", VERCEL_ENV: "", VERCEL_TARGET_ENV: "", RAILWAY_ENVIRONMENT: "", DSA_DEMO: "",
-  PREVIEW_MONGODB_URI: "", MONGODB_URI: "", DOTENV_CONFIG_PATH: "/dev/null",
+  PREVIEW_MONGODB_URI: "", MONGODB_URI: lab ? "mongodb://127.0.0.1:"+port+"/"+database : "", DOTENV_CONFIG_PATH: "/dev/null",
   LOGIN_USERNAME: "journey-browser", LOGIN_PASSWORD: password,
 });
 const { default: app } = await import("../dist/api/index.js");
@@ -177,10 +181,15 @@ try {
             assert.equal(await page.locator(".java-followups summary").count(),3);
             await page.getByLabel("Your interview response").fill("Use immutable tenant and request identifiers.");
           } else if(id==="compare-identity") await answer.fill("Synthetic prediction");
-          else if(id!=="collision-invoices") await form.getByRole("radio").first().check();
+          else if(id!=="collision-invoices") await form.getByRole("radio").nth(lab && id==="debug-customer" ? 1 : 0).check();
           await click(form.locator("button[type=submit]"));
           await page.locator(".java-evidence h3").waitFor();
           await reflow(id);
+          if(lab && id==="debug-customer") {
+            const {practiceLab}=await import("./fixtures/key-lab.mjs");
+            await practiceLab({page,browser,base,password,phone,reflow,click});
+            await click(link("Exercises"));
+          }
         }
         await page.getByText(/Practiced · 1 required step left/).waitFor();
       }
@@ -204,11 +213,16 @@ try {
             const review=caseFile(ref,stage,{pilot:{...pilot,[stage]:entry}},Date.now()).review;
             if(review.outcome && review.reason) selection=[prediction,mechanism,1];
           }
+          if (lab) selection[0]=(selection[0]+1)%3;
           for(const [i,index] of selection.entries()) await page.locator(".pilot-lab fieldset fieldset").nth(i).getByRole("radio").nth(index).check();
           await click(page.getByRole("button",{name:"Save first response & compare"}));
           await page.getByRole("button",{name:"Rebuild the mechanism"}).waitFor();
         };
         await submit("initial");
+        if (lab) {
+          const {repairLab}=await import("./fixtures/key-lab.mjs");
+          await repairLab({page,base,phone,reflow,click,database});
+        } else {
         await page.getByText(/Independently assessed · Required work complete/).waitFor();
         await click(section("Revision"));
         await page.getByRole("heading",{name:"At a glance"}).waitFor();
@@ -220,6 +234,7 @@ try {
         assert.equal(await reason.inputValue(),"");
         await reason.fill("Separate retrieval draft");
         await submit("delayed");
+        }
         await page.getByText(/Retained · Required work complete/).waitFor();
         await click(page.locator(".course-turn").getByText(/Comparator contracts/));
         await page.getByRole("heading",{name:"Comparator contracts"}).waitFor();
@@ -227,7 +242,7 @@ try {
       await go("#learn");
       await page.getByLabel("Find a topic").fill("hash keys");
       await click(page.locator(".course-list a").first());
-      await page.waitForURL("**/#learn/topic/java:equality/overview");
+      await page.waitForURL(/#learn\/topic\/java:equality\/overview(?:\/reference)?$/);
       await page.locator(".java-study-overview").waitFor();
       if (full) {
         await go("#learn");
@@ -239,7 +254,7 @@ try {
         const finder = page.getByLabel("Search learning material");
         await finder.fill("hash keys");
         await finder.press("Enter");
-        await page.waitForURL("**/#learn/topic/java:equality/overview");
+        await page.waitForURL(/#learn\/topic\/java:equality\/overview(?:\/reference)?$/);
         await page.locator(".java-study-overview").waitFor();
         await page.reload();
         await page.locator(".java-study-overview").waitFor();
@@ -276,4 +291,5 @@ try {
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
+  if (lab) await (await import("mongoose")).default.disconnect();
 }

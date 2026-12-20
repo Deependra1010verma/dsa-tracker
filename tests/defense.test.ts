@@ -106,12 +106,12 @@ function trial(key = "java:atomicity", guided = false) {
   return { ...f, round, write: add, r, view, input, ledger, reject };
 }
 
-test("twelve canonical cases with different changed constraints and no discovery of references from setup", () => {
-  assert.deepEqual(Object.keys(cases).sort(), Object.keys(expected).sort());
+test("fourteen canonical cases with different changed constraints and no discovery of references from setup", () => {
+  assert.deepEqual(Object.keys(cases).sort(), [...Object.keys(expected),"project:tradeoff","project:ownership"].sort());
   assert.equal(
     new Set(Object.values(cases).flatMap((c) => c.branches.map((b) => b[2])))
       .size,
-    36,
+    42,
   );
   for (const key in expected) assert.ok(nodes.has(key), key);
 });
@@ -407,4 +407,19 @@ test("Planner targets the selected older gap once and never substitutes another 
   state.blocks.push(...blocks);
   assert.deepEqual(plan(task),[]);
   assert.deepEqual(plan("defense/"+state.rounds.at(-1)!.id),[]);
+});
+
+test("Receipt defenses protect all branches until both responses are locked",()=>{
+ for(const key of ["project:tradeoff","project:ownership"])for(let i=0;i<3;i++){
+  const {round,write,view,reject}=trial(key);
+  reject(op(round,"first","reveal"));
+  write(first(round,i));
+  assert.equal(view().prompt,cases[key].branches[i][2]);
+  reject(op(round,"follow","reveal"));
+  write(follow(round));
+  assert.equal(view().comparison,undefined);
+  write(op(round,"done","finish"));
+  assert.ok(view().debrief?.discussion);
+  assert.equal(view().comparison,cases[key].branches[i][4]);
+ }
 });

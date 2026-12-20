@@ -1,3 +1,4 @@
+import {hinglish} from "./hinglish";
 import { TopicGuide } from "../TopicGuide";
 import { referenceClick, inCourse } from "../continuation";
 import { studioFor } from "../../api/theory/javaPilot";
@@ -174,6 +175,7 @@ export default function SystemsPath({
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.diagram} />
           <p>{concept.lesson}</p>
+          <details><summary>Hinglish explanation</summary><p lang="hi-Latn">{hinglish[concept.id]}</p></details>
           <details>
             <summary>Common misconception</summary>
             <p>{concept.pitfall}</p>
@@ -232,6 +234,7 @@ export default function SystemsPath({
           <details>
             <summary>Open self-review guide</summary>
             <p>{concept.lesson}</p>
+          <details><summary>Hinglish explanation</summary><p lang="hi-Latn">{hinglish[concept.id]}</p></details>
             <p>{concept.pitfall}</p>
           </details>
           {subject === "net" && (

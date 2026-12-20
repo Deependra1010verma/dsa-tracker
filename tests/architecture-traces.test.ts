@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import catalog from "../src/theory/curriculum-index.json";
 import {
-  pilotRoutes,
+  pilotRoutes, productionRoutes,
   studioRoutes,
   studioFor,
 } from "../src/api/theory/javaPilot";
@@ -13,12 +13,12 @@ import { trials, simulate, excerpt } from "../src/theory/studio/model";
 const all = catalog
   .filter((group) => group.area !== "frontend")
   .flatMap((group) => group.concepts.map((row) => row.id));
-test("all 215 catalog IDs map one-to-one to four original pilots and 211 trace editions", () => {
-  const editions = Object.values({ ...pilotRoutes, ...studioRoutes })
+test("all 225 non-frontend objectives map one-to-one to protected editions", () => {
+  const editions = Object.values({ ...pilotRoutes, ...studioRoutes, ...productionRoutes })
     .filter(([, id]) => !id.startsWith("frontend:"))
     .map(([, id]) => id);
-  assert.equal(all.length, 215);
-  assert.equal(new Set(editions).size, 215);
+  assert.equal(all.length, 225);
+  assert.equal(new Set(editions).size, 225);
   assert.deepEqual(editions.sort(), [...all].sort());
 });
 const hld = all.filter((id) => id.startsWith("hld:"));

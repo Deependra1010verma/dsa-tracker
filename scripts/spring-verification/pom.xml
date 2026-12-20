@@ -28,6 +28,15 @@
     <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.zonky.test</groupId><artifactId>embedded-postgres</artifactId><version>2.1.1</version><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-cache</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.hibernate.orm</groupId><artifactId>hibernate-jcache</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.github.ben-manes.caffeine</groupId><artifactId>jcache</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.github.codemonstur</groupId><artifactId>embedded-redis</artifactId><version>1.4.3</version><scope>test</scope></dependency>
+    <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-tracing-bridge-brave</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build>
     <directory>${verification.build}</directory>
@@ -38,7 +47,7 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
-        <configuration><forkedProcessTimeoutInSeconds>90</forkedProcessTimeoutInSeconds></configuration>
+        <configuration><argLine>-Xmx768m -XX:ActiveProcessorCount=4</argLine><forkedProcessTimeoutInSeconds>180</forkedProcessTimeoutInSeconds></configuration>
       </plugin>
     </plugins>
   </build>

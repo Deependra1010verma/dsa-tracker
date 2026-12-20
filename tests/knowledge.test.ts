@@ -169,8 +169,8 @@ function uncertain(key: string) {
   return career;
 }
 test("stable catalog covers every objective, alias, pattern, Java resource and written question", () => {
-  assert.equal(nodes.size, 268);
-  assert.equal(catalog.length, 239);
+  assert.equal(nodes.size, 278);
+  assert.equal(catalog.length, 249);
   for (const c of catalog) {
     assert.equal(resolve(c.route)?.id, c.id);
     for (const pre of c.prereqs)
@@ -178,7 +178,7 @@ test("stable catalog covers every objective, alias, pattern, Java resource and w
         edges.some((e) => e.from === c.id && e.to === pre && e.why.length > 20),
       );
   }
-  assert.equal(bank.size, 247);
+  assert.equal(bank.size, 257);
   for (const id of bank.keys()) assert.ok(nodes.has(promptId(id)));
   assert.equal(new Set(allGuides.map((g) => familyId(g.family))).size, 23);
   for (const [name, pre] of patterns) {

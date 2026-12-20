@@ -1,6 +1,6 @@
 import { journey, type Scenario } from "../network/trace";
 
-export type Job = { id: string; arrival: number; burst: number };
+export type Job = { id: string; arrival: number; burst: number; priority?:number };
 export const workloads = {
   staggered: [
     { id: "A", arrival: 0, burst: 6 },
@@ -25,7 +25,7 @@ export const policies = {
 } as const;
 export type Policy = keyof typeof policies;
 type Slot = { id: string; start: number; end: number; waiting: string[] };
-export function schedule(jobs: readonly Job[], policy: Policy, quantum = 2) {
+export function schedule(jobs: readonly Job[], policy: Policy | "priority" | "srtf", quantum = 2) {
   if (!Number.isInteger(quantum) || quantum < 1)
     throw new RangeError("Quantum must be a positive integer");
   const incoming = [...jobs].sort(
@@ -50,10 +50,10 @@ export function schedule(jobs: readonly Job[], policy: Policy, quantum = 2) {
       time = next;
       continue;
     }
-    if (policy === "sjf")
+    if (policy === "sjf" || policy==="srtf" || policy==="priority")
       queue.sort(
         (a, b) =>
-          a.remaining - b.remaining ||
+          (policy==="priority" ? (a.job.priority??0)-(b.job.priority??0) : a.remaining-b.remaining) ||
           a.job.arrival - b.job.arrival ||
           a.job.id.localeCompare(b.job.id),
       );
@@ -61,7 +61,7 @@ export function schedule(jobs: readonly Job[], policy: Policy, quantum = 2) {
     const { id } = task.job;
     if (!first.has(id)) first.set(id, time);
     const duration =
-      policy === "rr" ? Math.min(task.remaining, quantum) : task.remaining;
+      policy === "rr" ? Math.min(task.remaining, quantum) : policy==="srtf" && incoming.length ? Math.min(task.remaining,incoming[0].arrival-time) : task.remaining;
     slots.push({
       id,
       start: time,

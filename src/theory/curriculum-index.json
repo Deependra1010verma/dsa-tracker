@@ -152,6 +152,60 @@
         "name": "Cancellation and virtual threads",
         "title": "Cancellation and virtual threads",
         "interactive": false
+      },
+      {
+        "id": "java:stores",
+        "name": "Array stores and API boundaries",
+        "title": "Array stores and API boundaries",
+        "interactive": false
+      },
+      {
+        "id": "java:framing",
+        "name": "Bounded log and CSV decoding",
+        "title": "Bounded log and CSV decoding",
+        "interactive": false
+      },
+      {
+        "id": "java:filecommit",
+        "name": "Channels and safe file publication",
+        "title": "Channels and safe file publication",
+        "interactive": false
+      },
+      {
+        "id": "java:jupiter",
+        "name": "JUnit lifecycle and boundary tests",
+        "title": "JUnit lifecycle and boundary tests",
+        "interactive": false
+      },
+      {
+        "id": "java:doubles",
+        "name": "Test doubles and flaky failures",
+        "title": "Test doubles and flaky failures",
+        "interactive": false
+      },
+      {
+        "id": "java:incident",
+        "name": "Stack traces and blocked requests",
+        "title": "Stack traces and blocked requests",
+        "interactive": false
+      },
+      {
+        "id": "java:heaplab",
+        "name": "Heap growth and retention paths",
+        "title": "Heap growth and retention paths",
+        "interactive": false
+      },
+      {
+        "id": "java:capacity",
+        "name": "Virtual threads and downstream limits",
+        "title": "Virtual threads and downstream limits",
+        "interactive": false
+      },
+      {
+        "id": "java:receiptbatch",
+        "name": "Capstone · Receipt batch recovery",
+        "title": "Capstone · Receipt batch recovery",
+        "interactive": false
       }
     ]
   },
@@ -660,6 +714,108 @@
     ]
   },
   {
+    "area": "hibernate",
+    "title": "Hibernate",
+    "concepts": [
+      {
+        "id": "hibernate:entities",
+        "name": "Entities and identity",
+        "title": "Entity mapping and identifiers",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:context",
+        "name": "Persistence context",
+        "title": "The persistence context",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:states",
+        "name": "Entity lifecycle states",
+        "title": "The Journey of a Hibernate Entity",
+        "interactive": true
+      },
+      {
+        "id": "hibernate:flush",
+        "name": "Dirty checking and flushing",
+        "title": "Dirty checking and flushing",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:transactions",
+        "name": "Hibernate transaction boundaries",
+        "title": "Flush, commit and rollback",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:associations",
+        "name": "Association ownership",
+        "title": "Association ownership",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:cascade",
+        "name": "Cascade and orphan removal",
+        "title": "Cascades and orphan removal",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:fetch",
+        "name": "Lazy and eager fetching",
+        "title": "Fetch timing and query shape",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:n-plus-one",
+        "name": "N plus one queries",
+        "title": "One Request, 101 Queries",
+        "interactive": true
+      },
+      {
+        "id": "hibernate:fetch-pagination",
+        "name": "Collections and pagination",
+        "title": "Collection fetch with paging",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:queries",
+        "name": "Projection and query design",
+        "title": "JPQL entities and projections",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:locking",
+        "name": "Optimistic concurrency",
+        "title": "Optimistic and pessimistic locking",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:batching",
+        "name": "Batch writes and memory",
+        "title": "Bulk writes and persistence-context size",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:cache",
+        "name": "Session and shared caches",
+        "title": "First-level and second-level caches",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:pool",
+        "name": "Connection leases and saturation",
+        "title": "Connection leases and saturation",
+        "interactive": false
+      },
+      {
+        "id": "hibernate:orm-interview",
+        "name": "ORM incident interview",
+        "title": "Investigate a slow purchase endpoint",
+        "interactive": false
+      }
+    ]
+  },
+  {
     "area": "spring",
     "title": "Spring Boot",
     "concepts": [
@@ -841,102 +997,6 @@
         "id": "spring:spring-interview",
         "name": "Spring backend interview",
         "title": "Design an observable order API",
-        "interactive": false
-      }
-    ]
-  },
-  {
-    "area": "hibernate",
-    "title": "Hibernate",
-    "concepts": [
-      {
-        "id": "hibernate:entities",
-        "name": "Entities and identity",
-        "title": "Entity mapping and identifiers",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:context",
-        "name": "Persistence context",
-        "title": "The persistence context",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:states",
-        "name": "Entity lifecycle states",
-        "title": "The Journey of a Hibernate Entity",
-        "interactive": true
-      },
-      {
-        "id": "hibernate:flush",
-        "name": "Dirty checking and flushing",
-        "title": "Dirty checking and flushing",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:transactions",
-        "name": "Hibernate transaction boundaries",
-        "title": "Flush, commit and rollback",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:associations",
-        "name": "Association ownership",
-        "title": "Association ownership",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:cascade",
-        "name": "Cascade and orphan removal",
-        "title": "Cascades and orphan removal",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:fetch",
-        "name": "Lazy and eager fetching",
-        "title": "Fetch timing and query shape",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:n-plus-one",
-        "name": "N plus one queries",
-        "title": "One Request, 101 Queries",
-        "interactive": true
-      },
-      {
-        "id": "hibernate:fetch-pagination",
-        "name": "Collections and pagination",
-        "title": "Collection fetch with paging",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:queries",
-        "name": "Projection and query design",
-        "title": "JPQL entities and projections",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:locking",
-        "name": "Optimistic concurrency",
-        "title": "Optimistic and pessimistic locking",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:batching",
-        "name": "Batch writes and memory",
-        "title": "Bulk writes and persistence-context size",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:cache",
-        "name": "Session and shared caches",
-        "title": "First-level and second-level caches",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:orm-interview",
-        "name": "ORM incident interview",
-        "title": "Investigate a slow purchase endpoint",
         "interactive": false
       }
     ]

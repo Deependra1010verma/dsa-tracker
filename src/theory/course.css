@@ -85,6 +85,7 @@
 .course .compact>details>summary {font-size:.88rem;gap:10px;padding:12px 4px}
 .course .compact li>a {font-size:.85rem;padding:10px;line-height:1.4}
 .course .compact .course-ordinal {font-size:.75rem}
+.course .compact li>a>small {white-space:nowrap;flex:none}
 .course .compact .here a {font-weight:650;color:var(--accent)}
 .course-mobile-outline {display:none}
 .course-drawer {position:fixed;inset:0 auto 0 0;z-index:1002;overflow:auto;background:var(--panel);width:min(350px,94vw);padding:22px}
@@ -192,3 +193,10 @@ body:has(.course-drawer) {overflow:hidden}
 .course-preview-toggle input {width:17px;height:17px;flex:none;accent-color:var(--primary)}
 .course-next-step {font-weight:600}
 .course-drawer .compact li>a {min-height:44px}
+
+.key-reading {margin:24px 0;max-width:68ch}
+.key-reading h2 {font-size:1.25rem;margin-bottom:12px}
+.key-reading details {border-top:1px solid var(--line);padding:6px 0}
+.key-reading p,.key-reading dd {margin:12px 0;line-height:1.65}
+.key-reading dt {font-weight:650}
+.key-reading pre {white-space:pre-wrap;background:var(--panel-2);padding:14px;border-radius:7px}

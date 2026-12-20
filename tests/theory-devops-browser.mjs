@@ -45,7 +45,7 @@ export async function checkEveryConcept(page, base, button) {
       count++;
     }
   }
-  assert.equal(count,239);
+  assert.equal(count,249);
   assert.equal(labs,29);
   console.log(`Curriculum route audit passed ${count} objectives, ${labs} Watch/Explore routes, ${count} visual revisions and interview prompts, and ${referenceCount} internal link instances.`);
 }

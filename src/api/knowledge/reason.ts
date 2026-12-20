@@ -27,7 +27,7 @@ export function interpret(r: Ledger, now: Date) {
   // Only a later match on the same assessment track can retire that mismatch.
   const latest = new Map<string, string>();
   for (const e of fresh)
-    if (positive(e) && !latest.has(e.scope)) latest.set(e.scope, e.at!);
+    if ((positive(e) || e.resolvedByFreshPractice) && !latest.has(e.scope)) latest.set(e.scope, e.at!);
   const concern = fresh.find(
     (e) => problem(e) && (latest.get(e.scope) ?? "") <= e.at!,
   );

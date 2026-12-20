@@ -1,3 +1,6 @@
+import {architectureBriefs} from "../src/api/career/architectureCases";
+import {machineBriefs} from "../src/api/career/machineCases";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
@@ -348,4 +351,72 @@ test("Exact artifact versions survive replacement, withdrawal and mixed v5 resto
     state().rounds[0].defense?.external?.run?.work?.citation,
     citation,
   );
+});
+
+test("Field kits · changes, reference and evidence follow the committed attempt",()=>{
+ for(const stop of ["first","run","follow","done"]){
+  const f=fixture("lld:requirements");
+  const {id,view,write,reject}=f;
+  for(const step of ["first","run","follow"]){
+   assert.equal(view().prompt!==undefined,step==="follow");
+   reject(op(id,step,"reveal"));
+   if(step===stop)break;
+   write(op(id,step,"hint"));
+   assert.ok(step==="follow"?view().followHint:view().hint);
+   write(step==="first"?first(id):report(id,step));
+   assert.ok(!view().reference && !view().comparison && !view().alternatives);
+  }
+  write(op(id,stop,"finish"));
+  if(stop==="done"){
+    assert.ok(view().reference?.includes(readFileSync("scripts/spring-verification/src/test/java/careeros/KitApi.java","utf8")));
+    assert.ok(f.current().defense?.follow?.assisted);
+  }else assert.ok(!view().reference && !view().debrief && !view().alternatives);
+  assert.doesNotThrow(()=>f.ledger());
+  const backup=makeBackup(f.rows,"mongo");
+  assert.ok(!JSON.stringify(backup).includes("class KitApi"));
+  assert.deepEqual(decodeBackup(backup,"mongo").career,[f.j]);
+ }
+});
+
+test("Machine coding protects each change and never grades design or external runs",()=>{
+ assert.equal(Object.keys(machineBriefs).length,16);
+ for(const [key,b] of Object.entries(machineBriefs)){
+  const {id,view,write,reject,ledger,rows,j}=fixture(key);
+  for(const step of ["first","run","follow"]){
+   assert.equal(view().prompt!==undefined,step==="follow");
+   reject(op(id,step,"reveal"));
+   assert.ok(!view().reference && !view().comparison && !view().alternatives);
+   write(step==="first"?first(id,b.miss):report(id,step,{...work,outcome:"Tests passed"}));
+  }
+  assert.ok(!view().reference);
+  write(op(id,"done","finish"));
+  assert.equal(view().reference,b.reference);
+  const events=ledger()!.events;
+  assert.equal(events.filter(e=>e.kind==="Learner report").length,2);
+  assert.ok(events.every(e=>!["Mismatch","Independent match","Delayed match","Provider verdict"].includes(e.kind)));
+  const backup=makeBackup(rows,"mongo");
+  assert.ok(!JSON.stringify(backup).includes("class Solution"));
+  assert.deepEqual(decodeBackup(backup,"mongo").career,[j]);
+ }
+});
+
+test("System designs withhold the change, comparison and reference throughout an interrupted defense",()=>{
+ assert.equal(Object.keys(architectureBriefs).length,17);
+ for(const [key,b] of Object.entries(architectureBriefs)){
+  const {id,view,write,reject,ledger,rows,j}=fixture(key);
+  for(const step of ["first","run","follow"]){
+   assert.equal(view().prompt!==undefined,step==="follow");
+   reject(op(id,step,"reveal"));
+   assert.ok(!view().reference && !view().alternatives && !view().comparison);
+   write(step==="first"?first(id,2):report(id,step));
+  }
+  assert.ok(!view().reference);
+  write(op(id,"done","finish"));
+  assert.equal(view().reference,b.reference);
+  assert.equal(view().debrief?.discussion,true);
+  assert.ok(ledger()!.events.every(e=>!["Mismatch","Independent match","Delayed match","Provider verdict"].includes(e.kind)));
+  const backup=makeBackup(rows,"mongo");
+  assert.ok(!JSON.stringify(backup).includes(b.change));
+  assert.deepEqual(decodeBackup(backup,"mongo").career,[j]);
+ }
 });

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import {
   studioRoutes,
-  pilotRoutes,
+  pilotRoutes, productionRoutes,
   delay,
   type StudioRef,
 } from "../src/api/theory/javaPilot";
@@ -57,7 +57,7 @@ const evidence = (row: Progress) => ({
   preferences: null,
   java: [],
 });
-test("all eighty original identities retain guided coverage with additional trace routes", () => {
+test("all Java and database identities retain guided coverage with additional trace routes", () => {
   const original = [...javaConcepts, ...databaseConcepts].map((c) => c.id);
   const current = [
     ...Object.keys(pairs).filter(
@@ -67,20 +67,20 @@ test("all eighty original identities retain guided coverage with additional trac
       .map(([, id]) => id)
       .filter((id) => !/^(os|net|spring|lld|hld|devops|frontend):/.test(id)),
   ];
-  assert.equal(original.length, 80);
-  assert.equal(new Set(current).size, 80);
+  assert.equal(original.length, 90);
+  assert.equal(new Set(current).size, 90);
   assert.deepEqual(current.sort(), original.sort());
   for (const p of Object.values(pairs)) {
     assert.equal(new Set(p).size, 6);
     assert.ok(p.every((v) => v.trim()));
   }
-  assert.equal(new Set(Object.values(pairs).map((p) => p[0])).size, 68);
+  assert.equal(new Set(Object.values(pairs).map((p) => p[0])).size, 78);
 });
-test("each of the original 80 objectives has its own protected edition even without the comparison fallback", () => {
+test("each Java and database objective has its own protected edition even without the comparison fallback", () => {
   const inventory = [...javaConcepts, ...databaseConcepts]
     .map((c) => c.id)
     .sort();
-  const protectedIds = Object.values({ ...pilotRoutes, ...studioRoutes })
+  const protectedIds = Object.values({ ...pilotRoutes, ...studioRoutes, ...productionRoutes })
     .map(([, id]) => id)
     .filter((id) => !/^(os|net|spring|lld|hld|devops|frontend):/.test(id))
     .sort();

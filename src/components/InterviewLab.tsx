@@ -1,3 +1,5 @@
+import { reusedKeys } from "../api/learning/keyLab";
+import { remember, interviewPosition } from "../theory/continuation";
 import {timeLabel,useRemaining} from "./assessmentTime";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -87,8 +89,10 @@ function Results({ interview, onLesson, onReplay, unsaved, onDiscard }: {
       const question = interview.questions[index];
       const answer = answered.get(question.id);
       const outcome = results.completion.evaluation[index].evidence;
+      const reuse=interview.content===capstoneRef ? reusedKeys[question.id as keyof typeof reusedKeys] : undefined;
       return <details className="java-details" key={question.id}>
         <summary>{index + 1}. {feedback.title} · {evidenceLabels[outcome]}</summary>
+        {reuse && <p>Same practice question · <a href={"#learn/topic/java:equality/Practice/"+reuse.exercise+"/"+reuse.seed+"/reference"}>{reuse.label}</a>. Separate attempt, no extra mastery credit.</p>}
         <p>{question.prompt}</p>
         {question.source && <SyntaxCodeBlock language="java" code={question.source} />}
         {answer ? <><p>Your response</p><pre className="java-output">{answer}</pre></> : <p>No saved answer.</p>}
@@ -114,6 +118,8 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
   const slot = draftSlot("interview:" + interview.id);
   const [draft, setDraft] = useState(() => readLocal<Draft>(slot) ?? { answers: {} });
   const [index, setIndex] = useState(() => {
+    const position=interviewPosition(location.hash);
+    if (position?.id===interview.id && position.index<interview.questions.length) return position.index;
     const savedDraft = draft.pending?.kind === "answer" ? draft.pending.input.questionId : Object.keys(draft.answers)[0];
     const recovered = interview.questions.findIndex(({ id }) => id === savedDraft);
     if (recovered >= 0) return recovered;
@@ -121,6 +127,12 @@ function Session({ interview, setInterview, reload, onLesson, onReplay }: {
     const next = interview.questions.findIndex(({ id }) => !answerIds.has(id));
     return next < 0 ? 0 : next;
   });
+  useEffect(()=>{
+    if (interview.content===dsaInterviewRef || interview.results) return;
+    const hash=["#learn/interview",interview.content,interview.id,index].join("/");
+    remember(hash,"Interview · Question "+(index+1));
+    window.history.replaceState(window.history.state,"",hash);
+  },[index,interview.content,interview.id,interview.results]);
   const question = interview.questions[index];
   const title = useRef<HTMLHeadingElement>(null);
   const navigate = useRef(false);
@@ -324,7 +336,8 @@ export function InterviewLab({ content, onLesson, refreshKey,initialMinutes }: {
     }
   }
   useEffect(() => {
-    void load(readLocal<string>(activeSlot));
+    const position=interviewPosition(location.hash);
+    void load(position?.content===content ? position.id : readLocal<string>(activeSlot));
     return () => { requestId.current++; };
   }, [activeSlot, refreshKey]);
   async function start(input: StartInterview) {
@@ -342,6 +355,7 @@ export function InterviewLab({ content, onLesson, refreshKey,initialMinutes }: {
     finally { setBusy(false); }
   }
   function returnToList() {
+    if (interviewPosition(location.hash)) window.history.replaceState(window.history.state,"","#learn/interview/"+content);
     writeLocal(activeSlot);
     setActive(undefined);
     void load();

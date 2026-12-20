@@ -3,6 +3,7 @@ import { journey } from "../api/learning/catalog";
 import { applicationLabels, deviceState, hashMap, subjectProgress, type Subject } from "../api/learning/journey";
 import type { TopicProgress } from "../api/learning/progress";
 import { api } from "../utils/storageUtils";
+import { stepLink } from "./courseModel";
 import { continuation, referenceClick } from "./continuation";
 
 export type Summary = { summaries: Record<string, TopicProgress> };
@@ -52,6 +53,10 @@ export function TopicGuide({ id }: { id: string }) {
   const repair = next?.id === "check" && status?.initial !== "pending";
   const cursor = continuation();
   const detour = location.hash.endsWith("/reference");
+  // Written labs and simulations render in Learn, outside the legacy concept player.
+  const activityLink=(step:typeof topic.steps[number])=>
+    /^(sql-|orm-|spring-|systems-|pattern-|arch-|ops-|simulate$|design$|request$|incident$|repair$)/.test(step.id)
+      ? stepLink(topic,step):step.route;
   const preparation = journey.path(topic.prereqs);
   return <details className="topic-guide" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>{subject.title} · {group.title} · Study steps</summary>
@@ -70,12 +75,12 @@ export function TopicGuide({ id }: { id: string }) {
       {status.initial === "missed" && <p>The first check missed a prediction or its mechanism.</p>}
       {repair ? <p>Review the first check. Repeating it cannot earn independent credit.{" "}
         <a href={"#knowledge/" + id}>See evidence and review options</a></p> :
-        next ? <p><a href={next.route}>Next required action · {next.title}</a></p> :
+        next ? <p><a href={activityLink(next)}>Next required action · {next.title}</a></p> :
         after ? <p><a href={after.route}>Next topic · {after.title}</a></p> : <p>Required work complete.</p>}
     </> : <p>{state === "unavailable" ? "Progress unavailable. Try reopening these steps." : "Checking saved work…"}</p>}
-    <ol onClick={detour ? referenceClick : undefined}>{topic.steps.map(step => <li key={step.id}>
+    <ol onClick={detour ? referenceClick : undefined}>{topic.steps.filter(step=>!step.id.startsWith("lab-") || step.id==="lab-build").map(step => <li key={step.id}>
       {step.id === "delayed" && status?.reviewStep !== "delayed" && (!status || status.delayed === "pending")
-        ? "Seven-day follow-up · locked" : <a href={step.route}>{step.title}</a>}
+        ? "Seven-day follow-up · locked" : <a href={activityLink(step)}>{step.title}</a>}
       {" · "}{step.criterion === "optional" ? "Optional" : remaining && !remaining.includes(step.id) ? "Done" : "Required"}
       {step.id === "apply" && topic.application && " · " + applicationLabels[topic.application.relationship]}
     </li>)}</ol>

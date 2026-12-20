@@ -1,0 +1,38 @@
+name: Receipt delivery example
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sh scripts/delivery/stage.sh "$RUNNER_TEMP/receipt"
+      - name: Test source and packaged application
+        run: |
+          cd "$RUNNER_TEMP/receipt"
+          mvn -B -Pbundle package
+          mvn -B -Ddelivery.jar=target/receipt-delivery-1.jar test
+          docker build -t receipt-lab:1 .
+          cd target
+          sha256sum receipt-delivery-1.jar > receipt.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt
+          path: |
+            ${{ runner.temp }}/receipt/target/receipt-delivery-1.jar
+            ${{ runner.temp }}/receipt/target/receipt.sha256
+  review:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: lab-review
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: receipt
+      - run: sha256sum -c receipt.sha256

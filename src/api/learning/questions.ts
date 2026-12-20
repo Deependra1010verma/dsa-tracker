@@ -1,3 +1,7 @@
+import {sqlSteps} from "./sql.js";
+import {exerciseTopic} from "./javaScope.js";
+import {workFor} from "./javaWork.js";
+import { keyTasks, labQuestion, labFamily, executionFor } from "./keyLab.js";
 // Server-only identity adapter. Item bodies and grading remain in their original engines.
 import { externalCases } from "../career/external.js";
 import { javaTopics, extraPrompts } from "../knowledge/catalog.js";
@@ -61,6 +65,19 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
   }
   for (const t of topics.values()) {
     add(t.id, t.id, "public", "interview", ["explanation", "follow-ups"], false, [], t.id);
+    if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id)) for(const item of sqlSteps(t.id)) {
+      const write=item.mode==="write";
+      add(t.id,item.id,item.mode,write?("type" in item?item.type:"coding"):"debugging",["solution","explanation"],/^(pattern|arch|ops)-/.test(item.id),[],item.question);
+      const q=items.get(item.question)!;
+      if(write && item.id.startsWith("orm66-")) q.execution={runtime:"Hibernate ORM 6.6",fixtureEdition:item.id,tests:["ReceiptPersistenceTest"]};
+      else if(write && item.id.startsWith("pg17-")) q.execution={runtime:"PostgreSQL 17",fixtureEdition:item.id,tests:["published seed","edge dataset"]};
+      else if(!write) q.variation="changed case";
+      if(item.id.startsWith("boot35-ops-") || item.id.endsWith("-2@1") || item.id.endsWith("-3@1") || item.id.endsWith("-4@1")) q.level="advanced";
+    }
+    if(t.steps.some(s=>s.id==="repair")) {
+      add(t.id,t.edition,"repair","assessment",["explanation"],true);
+      items.get(t.edition+"/repair")!.variation="changed case";
+    }
     for (const stage of ["initial", "delayed"])
       add(t.id, t.edition, stage, "assessment", ["explanation", "revision"], true);
   }
@@ -68,13 +85,18 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
     if (topics.has(topic)) add(topic, id, "case", "application", ["explanation"], true, [], id);
   }
   for (const { key, mode } of externalCases) {
-    if (mode === "Machine coding" && topics.has(key))
-      add(key, "external/v1", key, "coding", ["follow-ups"], true);
+    if ((mode === "Machine coding" || mode==="System design") && topics.has(key)) {
+      const id="external/v1/"+key;
+      const added=mode==="System design" || key.startsWith("lld:") && !["lld:requirements","lld:reservation"].includes(key);
+      add(key,added?id:"external/v1",key,mode==="System design"?"interview":"coding",["follow-ups"],true,[],id);
+      if(added && mode!=="System design")items.get(id)!.execution={runtime:"Java 21",fixtureEdition:id,tests:["Checks.java"]};
+    }
   }
   for (const ref of learningReferences) {
     const lesson = lessons[ref];
-    const topic = javaTopics[ref];
     for (const exercise of lesson.exerciseIds) {
+      const topic=exerciseTopic(ref,exercise);
+      const scenario=workFor(ref,exercise);
       for (const seed of [0, 1, 2]) {
         const item = exerciseFor(ref, exercise, seed);
         if (!item) continue;
@@ -83,11 +105,20 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
         if (item.explanation) support.push("explanation");
         if (item.followUps?.length && item.mode === "response") support.push("follow-ups");
         if (item.recallPrompt && item.mode !== "response") support.push("revision");
-        const kind = topics.get(topic)?.steps.find(s => s.exercise === exercise)?.kind ??
+        const kind = scenario ? (item.mode==="response"?"coding":exercise.startsWith("repair-")?"debugging":"application") : topics.get(topic)?.steps.find(s => s.exercise === exercise)?.kind ??
           (/^(Debug|Fix a bug)/.test(item.title) ? "debugging" : item.mode === "output" ? "prediction"
             : item.mode === "response" ? "interview" : item.mode === "rubric" ? "revision" : "theory");
         add(topic, ref + "/" + exercise, String(seed), kind, support, false,
           lesson.content.sources.map(s => s[1]), lessonQuestion(ref, exercise, seed));
+        if(scenario) {
+          const q=items.get(lessonQuestion(ref,exercise,seed))!;
+          q.family=ref+"/work-"+scenario.id;
+          q.level=item.mode==="response"?"practical":"advanced";
+          if(item.mode==="response") {
+            q.support.push("hint");
+            q.execution={runtime:"Java 21",fixtureEdition:"work-"+scenario.id+"@1",tests:["normal","boundary"]};
+          } else q.variation="changed case";
+        }
       }
     }
   }
@@ -115,6 +146,19 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
         ["hint", "explanation", "revision"], true);
       items.get(labRefs[lab] + "/" + stage)!.prerequisites = cases[lab].requires;
     }
+  }
+  for (const [id,,group,kind,level] of keyTasks) {
+    const coding=id==="build" || id==="solo";
+    add("java:equality",labFamily(group),id,kind,["hint","explanation","revision",...(coding?["solution" as const]:[])],true,
+      lessons["java-equality@1"].content.sources.map(s=>s[1]),labQuestion(id));
+    const q=items.get(labQuestion(id))!;
+    q.level=level;
+    q.variation=id==="build" || ["missing","remove","capacity","range"].includes(id) ? "original" : "changed case";
+    if (coding) q.execution=executionFor(id);
+  }
+  for (const q of new Set(items.values())) if (q.topic==="java:equality") {
+    if (["compare-identity","hash-contract","collision-invoices"].some(id=>q.family==="java-equality@1/"+id && /^\d$/.test(q.variant))) q.level="foundation";
+    if (q.family==="java-collections-interview@1/java-equality@1") q.level="advanced";
   }
   for (const topic of topics.values()) {
     for (const step of topic.steps) {

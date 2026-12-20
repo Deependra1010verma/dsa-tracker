@@ -34,7 +34,7 @@ db-interview|Database design interview|Defend a schema and a concurrency strateg
   [
     "hibernate",
     "Hibernate",
-    15,
+    16,
     `
 entities|Entities and identity|Distinguish row identity from entity instances|comparison|foundation|db:relational
 context|Persistence context|Trace management and identity inside a session|trace|practical|entities
@@ -50,6 +50,7 @@ queries|Projection and query design|Choose entity loading or projections for a r
 locking|Optimistic concurrency|Detect a stale write with a versioned entity|simulation|advanced|transactions
 batching|Batch writes and memory|Bound managed state during large imports|trace|advanced|flush
 cache|Session and shared caches|Explain scope and invalidation responsibilities|comparison|advanced|context
+pool|Connection leases and saturation|Distinguish waiting for a pool lease from waiting for a database lock|trace|advanced|transactions,db:locks
 orm-interview|ORM incident interview|Debug a query explosion and concurrent change safely|interview|advanced|n-plus-one,locking
 `,
   ],

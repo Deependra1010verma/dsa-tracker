@@ -1,16 +1,18 @@
+import { isCapstoneRound } from "../../api/career/contract";
 import { Brief, ReportFields, WorkSummary, emptyWork } from "./External";
-import { useState, useRef, useEffect } from "react";
+import { lazy,Suspense,useState, useRef, useEffect } from "react";
 import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import type { Answer, DecisionDraft } from "../../api/career/contract";
 import type { Save, View } from "./shared";
 
+const InterviewEstimate=lazy(()=>import("../../theory/architecture/InterviewEstimate"));
 type Trial = View["rounds"][number];
-export function DefenseSetup({ v, save, project = "", previous }: {
-  v: View; save: Save; project?: string; previous?: string;
+export function DefenseSetup({ v, save, project = "", previous, initial }: {
+  v: View; save: Save; project?: string; previous?: string; initial?:string;
 }) {
   const projects = v.items.filter(i => i.kind === "project" && !i.archived);
   const [linked, link] = useState(projects.some(i => i.id === project) ? project : "");
-  const [key, choose] = useState(v.defenseCases.find(c => c.key !== previous)!.key);
+  const [key, choose] = useState(initial??v.defenseCases.find(c => c.key !== previous)!.key);
   const [minutes, time] = useState("0");
   const [guided, guide] = useState(false);
   const seen = v.rounds.some((r) => r.defense && r.ids[0] === key);
@@ -151,7 +153,7 @@ function Locked({
             {step === "first"
               ? "First response"
               : step === "run"
-                ? "Original implementation"
+                ? r.ids[0].startsWith("hld:")?"Original design":"Original implementation"
                 : "Follow-up response"}{" "}
             · {a.confidence}
           </strong>
@@ -171,7 +173,7 @@ function Locked({
           </small>
         </p>
       )}
-      {a?.work && <WorkSummary v={v} w={a.work} />}
+      {a?.work && !r.ids[0].startsWith("hld:") && <WorkSummary v={v} w={a.work} />}
       {diff && (
         <details open>
           <summary>Compare unsent device copy · {step}</summary>
@@ -206,6 +208,7 @@ function Writer({
     repair = step === "repair",
     c = r.decision!;
   const external = !!r.defense?.external;
+  const design=external && r.ids[0].startsWith("hld:");
   const reporting = external && (step === "run" || step === "follow");
   const server = repair ? undefined : r.defense!.draft;
   const [local, set] = useState(() => readLocal<DecisionDraft>(slot));
@@ -248,7 +251,7 @@ function Writer({
   }
   const revealed = r.reveals.includes(step);
   const hint = step !== "follow" ? c.hint : c.followHint;
-  const label = external
+  const label = design && !repair ? step==="first"?"Requirements and estimate":step==="run"?"API, data model and architecture":"Changed design and customer explanation":external
     ? repair
       ? "Failure, trade-off and next test"
       : step === "first"
@@ -290,12 +293,12 @@ function Writer({
             : step === "first"
               ? "1 · Choose an approach"
               : step === "run"
-                ? "2 · Return from your IDE"
+                ? design?"2 · Defend the request path":"2 · Return from your IDE"
                 : external
-                  ? "3 · Implement the change"
+                  ? design?"3 · Respond to the change":"3 · Implement the change"
                   : "2 · Challenge your reasoning"}
         </legend>
-        {external && (
+        {design?<p>{step==="first"?"State assumptions, average and peak QPS, a customer promise and the first constraint.":step==="run"?"Name the key, trace one request, justify ownership and explain a failure. Reject one costlier alternative.":"Explain the change, failure recovery, cost and customer impact."}</p>:external && (
           <p>
             {repair
               ? "Explain one failure or remaining uncertainty aloud. Record what you would change and how to check it."
@@ -325,7 +328,7 @@ function Writer({
             onChange={(e) => update({ text: e.target.value })}
           />
         </label>
-        {reporting && (
+        {reporting && !design && (
           <ReportFields v={v} work={work} update={(w) => update({ work: w })} />
         )}
         {!repair && (
@@ -389,7 +392,7 @@ function Writer({
               {!hint && !revealed && (
                 <button onClick={() => void send("hint")}>Request hint</button>
               )}
-              {!revealed && (
+              {!revealed && !isCapstoneRound(r) && (
                 <button onClick={() => void send("reveal")}>
                   Reveal reference and mark exposure
                 </button>
@@ -400,7 +403,7 @@ function Writer({
       </fieldset>
       {!repair && (
         <p>
-          Help and early references count for this and later answers. Leave
+          {isCapstoneRound(r) ? "Hints count as help. Finish every stage to unlock the reference." : "Help and early references count for this and later answers."} Leave
           employer details out of your notes.
         </p>
       )}
@@ -450,6 +453,19 @@ export function DefenseRound({
       {r.project && <p>Private project · {v.items.find(i => i.id === r.project)?.values.Name}.
         Identify one relevant artifact and distinguish your contribution from the hypothetical scenario.</p>}
       {d.external && <Brief r={r} />}
+      {d.external && a && key.startsWith("hld:") && <Suspense fallback={null}><InterviewEstimate topic={key}/></Suspense>}
+      {d.external && r.ids[0].startsWith("hld:")?<details><summary>Design rubric · self-review</summary>Mark each as justified, partial or missing. Cite an assumption with units, API and storage invariant, request path, bottleneck, failure drill, simpler alternative and customer impact. No design score.</details>:d.external && isCapstoneRound(r) && <details>
+        <summary>Engineering rubric · self-review</summary>
+        <p>For each dimension cite a test, diff or decision. Mark demonstrated, partial or missing. Record any gaps in your report or reflection.</p>
+        <ul>
+          <li>Correctness · Which invariant survives rejection, retries and concurrent calls?</li>
+          <li>Maintainability · Can a reviewer locate each rule and understand failures?</li>
+          <li>Extensibility · What changed when the new requirement arrived?</li>
+          <li>Simplicity · Which speculative abstraction did you leave out?</li>
+          <li>Testing · Show before and after results, failure injection and boundary cases.</li>
+          <li>Reasoning · Defend the class relationships, costs and one rejected alternative.</li>
+        </ul>
+      </details>}
       {a && (
         <>
           <strong>{c.choices[d.choice!]}</strong>
@@ -484,7 +500,7 @@ export function DefenseRound({
       {result && (
         <>
           <h3 tabIndex={-1} ref={heading}>
-            {d.external ? "External rehearsal debrief" : "Decision debrief"}
+            {d.external && key.startsWith("hld:")?"System design debrief":d.external ? "External rehearsal debrief" : "Decision debrief"}
           </h3>
           <p>
             <strong>{result.verdict}</strong> ·{" "}
@@ -499,7 +515,7 @@ export function DefenseRound({
                   1000,
               )}{" "}
               seconds from start to last locked response, including time away.{" "}
-              Only the plan choice has a fixed check. Compare your actual
+              {result.discussion?"Design choices and written work are ungraded.":"Only the plan choice has a fixed check."} Compare your actual
               behavior with the acceptance criteria. No external test or judge
               result was verified.
             </p>
@@ -556,7 +572,7 @@ export function DefenseRound({
           >
             {step === "done"
               ? "Finish and reveal debrief"
-              : expired
+              : isCapstoneRound(r) ? "End without reference" : expired
                 ? "Close expired round and reveal reference"
                 : "End early and reveal reference"}
           </button>
@@ -574,6 +590,9 @@ export function DefenseRound({
           <Locked step={step} r={r} />
         </>
       )}
+      {c.reference && <details><summary>{r.ids[0].startsWith("hld:")?"Reference design · one approach":"Reference implementation · author-tested"}</summary>
+          <pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{c.reference}</pre>
+        </details>}
       {result && (
         <div className="round-debrief">
           <h3>Five-minute rehearsal</h3>

@@ -1,0 +1,1106 @@
+{
+  "scope": "Hibernate 6.6.15.Final, Jakarta Persistence 3.1, HikariCP 6.3.3 and PostgreSQL 17.12. Status covers material only.",
+  "counting": "Unique Practice Hub identities. Each practical family includes an author-run implementation and a separate diagnostic brief. Saved answers are ungraded.",
+  "before": {
+    "topics": 15,
+    "questions": 49,
+    "families": 32,
+    "byType": {
+      "assessment": {
+        "questions": 30,
+        "families": 15
+      },
+      "engineering": {
+        "questions": 4,
+        "families": 2
+      },
+      "interview": {
+        "questions": 15,
+        "families": 15
+      }
+    }
+  },
+  "after": {
+    "topics": 16,
+    "questions": 104,
+    "families": 52,
+    "byType": {
+      "assessment": {
+        "questions": 48,
+        "families": 16
+      },
+      "coding": {
+        "questions": 18,
+        "families": 18
+      },
+      "debugging": {
+        "questions": 18,
+        "families": 18
+      },
+      "engineering": {
+        "questions": 4,
+        "families": 2
+      },
+      "interview": {
+        "questions": 16,
+        "families": 16
+      }
+    }
+  },
+  "verification": {
+    "source": "scripts/db-verification/src/test/java/careeros/ReceiptPersistenceTest.java",
+    "excerpts": 18,
+    "additional": "DatabaseFixturesTest covers Purchase association failures, N+1, pessimistic locks and identifier strategies."
+  },
+  "limitations": [
+    "Learner execution requires 49K–49L isolation.",
+    "Shared cache enabled behavior is illustrative. No L2 provider benchmark.",
+    "Spring service and HTTP integration remain for 49H.3. Pool saturation here measures bounded checkout only."
+  ],
+  "topics": [
+    {
+      "id": "hibernate:entities",
+      "title": "Entity mapping and identifiers",
+      "material": {
+        "diagram": [
+          "Entity @Id",
+          "Database primary key",
+          "New session",
+          "Different Java instance"
+        ],
+        "lesson": "Map a Purchase entity to a table with a stable identifier. Assigned, sequence-based and identity-generated values have different application and database timing. Let a schema and provider-specific mapping decide the strategy. A row can outlive any particular Java object.",
+        "pitfall": "Row identity does not imply Java reference identity across persistence contexts.",
+        "interview": "Which identifier would you choose for a purchase and what does the generator mean for insertion timing?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "db:relational"
+      ],
+      "difficulty": "foundation",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-entities@1",
+          "title": "Map a tenant receipt key",
+          "level": "foundation",
+          "write": "orm66-entities@1/write",
+          "debug": "orm66-entities@1/debug",
+          "seed": "entities",
+          "verified": "Two Key(1,A) values compare equal with equal hashes. Key(2,A) differs. Access to amount on an uninitialized reference loaded the receipt.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.generated@1/initial",
+        "flow.generated@1/repair",
+        "flow.generated@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.generated@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:context",
+      "title": "The persistence context",
+      "material": {
+        "diagram": [
+          "find(Purchase, 8)",
+          "Managed instance",
+          "find again",
+          "Same instance in context"
+        ],
+        "lesson": "The Jakarta Persistence context tracks a unique managed instance for an entity identity. It detects managed state changes and may satisfy repeated identity lookups. Closing or clearing the context ends that management relationship.",
+        "pitfall": "The context is scoped to its owner. It is neither a shared cross-request cache nor a guarantee of identical objects across sessions.",
+        "interview": "Why are two find calls in one context different from finding the same row in two contexts?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:entities"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-context@1",
+          "title": "Count identity lookups",
+          "level": "practical",
+          "write": "orm66-context@1/write",
+          "debug": "orm66-context@1/debug",
+          "seed": "context",
+          "verified": "Two finds used one SELECT. After clear, a second SELECT returned a different instance.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.context@1/initial",
+        "flow.context@1/repair",
+        "flow.context@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.context@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:states",
+      "title": "The Journey of a Hibernate Entity",
+      "material": {
+        "diagram": [
+          "new then persist",
+          "Managed",
+          "detach or close",
+          "Detached"
+        ],
+        "lesson": "New objects are outside the context. Persist makes an entity managed. Detach stops management while keeping its Java state. Remove marks a managed entity for deletion. Merge returns a managed instance representing copied state.",
+        "pitfall": "Merge does not make the passed detached Java instance managed. Track the value returned by merge.",
+        "interview": "What happens when you change the state of an object after it is detached?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:context"
+      ],
+      "difficulty": "practical",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-states@1",
+          "title": "Merge an offline correction",
+          "level": "practical",
+          "write": "orm66-states@1/write",
+          "debug": "orm66-states@1/debug",
+          "seed": "states",
+          "verified": "The source stayed detached. The managed copy committed 120. Removing a managed reference later left zero tenant 1 rows.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.detached@1/initial",
+        "flow.detached@1/repair",
+        "flow.detached@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.detached@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:flush",
+      "title": "Dirty checking and flushing",
+      "material": {
+        "diagram": [
+          "Managed setter",
+          "Dirty state",
+          "flush",
+          "SQL synchronization"
+        ],
+        "lesson": "Dirty checking detects changes to managed state. Flush synchronizes those changes to SQL. Query and flush mode can affect when flushing occurs. The lab uses explicit flush points to make the sequence clear.",
+        "pitfall": "A flushed write can still be rolled back. The method return is not a commit acknowledgement.",
+        "interview": "Which parts of the system can see a flushed update before the writer commits?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:states"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-flush@1",
+          "title": "Catch an unintended write",
+          "level": "practical",
+          "write": "orm66-flush@1/write",
+          "debug": "orm66-flush@1/debug",
+          "seed": "flush",
+          "verified": "The setter produced no immediate SQL. Flush emitted a version-qualified UPDATE.",
+          "generatedSQL": true
+        }
+      ],
+      "assessment": [
+        "flow.flush@1/initial",
+        "flow.flush@1/repair",
+        "flow.flush@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.flush@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:transactions",
+      "title": "Flush, commit and rollback",
+      "material": {
+        "diagram": [
+          "Flush",
+          "Uncommitted changes",
+          "Commit or rollback",
+          "Final database outcome"
+        ],
+        "lesson": "A transaction gives the ORM a boundary for synchronizing and committing a coherent change. A separate connection cannot read an uncommitted change in this PostgreSQL fixture. After rollback, discard or reload the affected context rather than relying on in-memory fields.",
+        "pitfall": "Rollback does not promise to undo each mutation already made to Java objects.",
+        "interview": "If order flush succeeds and later work fails, which records must be reloaded or discarded?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:flush",
+        "db:transactions"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-transactions@1",
+          "title": "Verify rollback outside the session",
+          "level": "practical",
+          "write": "orm66-transactions@1/write",
+          "debug": "orm66-transactions@1/debug",
+          "seed": "transactions",
+          "verified": "A separate connection saw 120 before rollback and 120 afterward. The Java object alone was insufficient evidence.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.reversal@1/initial",
+        "flow.reversal@1/repair",
+        "flow.reversal@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.reversal@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:associations",
+      "title": "Association ownership",
+      "material": {
+        "diagram": [
+          "Line.purchase",
+          "Owning many-to-one",
+          "Purchase.lines",
+          "Inverse mappedBy"
+        ],
+        "lesson": "With a bidirectional one-to-many, the many-to-one side owning the join column writes the FK. Keep both Java sides consistent in helper methods. A one-to-one often has a unique FK, and a many-to-many commonly uses a join table owned by one side.",
+        "pitfall": "Adding a Line to an inverse collection alone does not set its purchase FK. Fetch direction is separate from ownership.",
+        "interview": "Which side should change when transferring a Line to a different Purchase?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:entities"
+      ],
+      "difficulty": "practical",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-associations@1",
+          "title": "Repair the dispatch foreign key",
+          "level": "practical",
+          "write": "orm66-associations@1/write",
+          "debug": "orm66-associations@1/debug",
+          "seed": "associations",
+          "verified": "Three receipts produced four correctly linked dispatch rows. The legacy nullable Purchase fixture also reproduced a missing FK.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.owning@1/initial",
+        "flow.owning@1/repair",
+        "flow.owning@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.owning@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:cascade",
+      "title": "Cascades and orphan removal",
+      "material": {
+        "diagram": [
+          "persist purchase",
+          "Cascade persist",
+          "Remove owned line",
+          "Orphan deletion"
+        ],
+        "lesson": "Cascades propagate configured operations to associated entities. Orphan removal fits privately owned children that should disappear when removed from their parent relationship. Removing a many-to-many link should not ordinarily delete the target shared by others.",
+        "pitfall": "ORM cascade and database ON DELETE CASCADE are distinct. Broad remove cascades on shared relationships can violate ownership expectations.",
+        "interview": "Which should you use for a purchase line, and which should you avoid for a shared product?"
+      },
+      "module": "hibernate/mapping",
+      "prerequisites": [
+        "hibernate:associations"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-cascade@1",
+          "title": "Remove one private dispatch",
+          "level": "advanced",
+          "write": "orm66-cascade@1/write",
+          "debug": "orm66-cascade@1/debug",
+          "seed": "cascade",
+          "verified": "The private child count dropped from four to three while the parent survived.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.orphan@1/initial",
+        "flow.orphan@1/repair",
+        "flow.orphan@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.orphan@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:fetch",
+      "title": "Fetch timing and query shape",
+      "material": {
+        "diagram": [
+          "LAZY",
+          "Load when needed",
+          "EAGER",
+          "Required availability"
+        ],
+        "lesson": "Jakarta Persistence treats LAZY as a hint and EAGER as a requirement of availability. Hibernate may fetch via joins or additional selects. Accessing an uninitialized association after closing the required context can fail.",
+        "pitfall": "EAGER does not guarantee SQL joins or a low statement count. Fetch per use case.",
+        "interview": "How would you supply data for an API response without relying on a still-open session during serialization?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:context",
+        "hibernate:associations"
+      ],
+      "difficulty": "practical",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 2,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-fetch@1",
+          "title": "Load a dispatch graph",
+          "level": "practical",
+          "write": "orm66-fetch@1/write",
+          "debug": "orm66-fetch@1/debug",
+          "seed": "fetch",
+          "verified": "Detached access raised LazyInitializationException. This graph loaded R1 and both jobs in one SELECT.",
+          "generatedSQL": true
+        }
+      ],
+      "assessment": [
+        "flow.lazy@1/initial",
+        "flow.lazy@1/repair",
+        "flow.lazy@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.lazy@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:n-plus-one",
+      "title": "One Request, 101 Queries",
+      "material": {
+        "diagram": [
+          "Read 100 purchases",
+          "1 parent SELECT",
+          "Access each collection",
+          "100 extra SELECTs"
+        ],
+        "lesson": "In Hibernate 6.6.15.Final with batching and shared caches disabled, the verified fixture loads 100 parents and touches each lazy collection. It emits 101 SELECTs. A bounded collection fetch join emits 1. A query projection also emits 1 for this summary.",
+        "pitfall": "Statement count is not latency. Fetch joins can multiply SQL rows, and projections return a different shape.",
+        "interview": "Show how you would measure an N+1 issue and choose between fetch join, batching and projection."
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:fetch"
+      ],
+      "difficulty": "advanced",
+      "questions": 7,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-n-plus-one@1",
+          "title": "Budget collection queries",
+          "level": "advanced",
+          "write": "orm66-n-plus-one@1/write",
+          "debug": "orm66-n-plus-one@1/debug",
+          "seed": "n-plus-one",
+          "verified": "Three parents caused four SELECTs. The separate 100-purchase fixture measured 101 lazy SELECTs versus one fetch join and one grouped projection.",
+          "generatedSQL": true
+        }
+      ],
+      "assessment": [
+        "flow.fanout@1/initial",
+        "flow.fanout@1/repair",
+        "flow.fanout@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.fanout@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:fetch-pagination",
+      "title": "Collection fetch with paging",
+      "material": {
+        "diagram": [
+          "Page ordered parent IDs",
+          "Bound parent set",
+          "Fetch child rows",
+          "Assemble requested parents"
+        ],
+        "lesson": "A collection join can duplicate parent rows in SQL. Combining collection fetch joins and limits can force Hibernate to limit in memory or reject the query when configured. Page stable parent IDs first, then fetch the associations for that bounded set.",
+        "pitfall": "A database row limit on an expanded join is not the same thing as a parent-entity page.",
+        "interview": "How would you return fifty purchases with their lines without losing parents or loading every row?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:n-plus-one"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-fetch-pagination@1",
+          "title": "Page roots before jobs",
+          "level": "advanced",
+          "write": "orm66-fetch-pagination@1/write",
+          "debug": "orm66-fetch-pagination@1/debug",
+          "seed": "fetch-pagination",
+          "verified": "Two SELECTs returned two roots. R1 retained both jobs.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.parentPage@1/initial",
+        "flow.parentPage@1/repair",
+        "flow.parentPage@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.parentPage@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:queries",
+      "title": "JPQL entities and projections",
+      "material": {
+        "diagram": [
+          "JPQL entity query",
+          "Managed results",
+          "Select id and count",
+          "Report rows"
+        ],
+        "lesson": "JPQL names entity types and mapped attributes. Select managed entities for a transactional edit. Select scalar or DTO projections when a read report only needs certain fields. A fetch join initializes an association on the selected entity.",
+        "pitfall": "A projection is not a managed Purchase and changing it does not trigger entity dirty checking.",
+        "interview": "Choose a query style for rendering a report versus editing purchase state."
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:context"
+      ],
+      "difficulty": "practical",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-queries@1",
+          "title": "Project a tenant report",
+          "level": "practical",
+          "write": "orm66-queries@1/write",
+          "debug": "orm66-queries@1/debug",
+          "seed": "queries",
+          "verified": "The Criteria projection produced R1 100, R2 200 and R3 300 in order.",
+          "generatedSQL": false
+        },
+        {
+          "family": "orm66-bulk@1",
+          "title": "Invalidate stale bulk state",
+          "level": "practical",
+          "write": "orm66-bulk@1/write",
+          "debug": "orm66-bulk@1/debug",
+          "seed": "bulk",
+          "verified": "One row changed. The old reference still held 120 and a fresh find read 125.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.tuples@1/initial",
+        "flow.tuples@1/repair",
+        "flow.tuples@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.tuples@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:locking",
+      "title": "Optimistic and pessimistic locking",
+      "material": {
+        "diagram": [
+          "@Version predicate",
+          "Detect stale write",
+          "PESSIMISTIC_WRITE",
+          "Database lock"
+        ],
+        "lesson": "With optimistic locking, a versioned update checks the prior version and reports a conflict for a stale row. With pessimistic locking the provider acquires the underlying database lock within a transaction. Choose based on contention, conflict semantics and wait budgets.",
+        "pitfall": "Retrying a stale write without reloading and reconciling state can clobber the winning update. Locks do not outlive the transaction.",
+        "interview": "Two operators edit one purchase. When would you surface an optimistic conflict instead of serializing edits?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:transactions"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-locking@1",
+          "title": "Reject a stale correction",
+          "level": "advanced",
+          "write": "orm66-locking@1/write",
+          "debug": "orm66-locking@1/debug",
+          "seed": "locking",
+          "verified": "The stale flush threw OptimisticLockException. A separate JDBC read returned 110. The existing pessimistic fixture also rejected a competing NOWAIT lock.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.stale@1/initial",
+        "flow.stale@1/repair",
+        "flow.stale@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.stale@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:batching",
+      "title": "Bulk writes and persistence-context size",
+      "material": {
+        "diagram": [
+          "Accumulate changes",
+          "Flush a batch",
+          "Clear context",
+          "Release tracked objects"
+        ],
+        "lesson": "Use bounded flush and clear intervals in a long import. JDBC batching groups compatible statements when configured and supported. The ID strategy, statement order and driver can affect batching.",
+        "pitfall": "Clearing does not commit. Clear after flush when pending managed changes must reach SQL.",
+        "interview": "How would you limit memory during an import while protecting its required commit semantics?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:flush"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-batching@1",
+          "title": "Bound a ten-row import",
+          "level": "advanced",
+          "write": "orm66-batching@1/write",
+          "debug": "orm66-batching@1/debug",
+          "seed": "batching",
+          "verified": "Ten inserts made three JDBC executeBatch calls with size four. All ten rows committed. No network round-trip count was inferred.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.chunks@1/initial",
+        "flow.chunks@1/repair",
+        "flow.chunks@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.chunks@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:cache",
+      "title": "First-level and second-level caches",
+      "material": {
+        "diagram": [
+          "Persistence context",
+          "Local identity map",
+          "Optional L2",
+          "Across contexts"
+        ],
+        "lesson": "The first-level persistence context is intrinsic to managing identity. Hibernate's second-level cache is optional, provider-configured and region-scoped. Query caching is a separate choice. Cache policy and invalidation determine freshness trade-offs.",
+        "pitfall": "Enabling a cache can hide an N+1 in one observation without fixing the query path on a cold request.",
+        "interview": "Which cache would explain repeated find calls returning the same managed instance, and which might reduce later requests?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:context"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-cache@1",
+          "title": "Compare two sessions",
+          "level": "advanced",
+          "write": "orm66-cache@1/write",
+          "debug": "orm66-cache@1/debug",
+          "seed": "cache",
+          "verified": "Four find calls in two contexts executed two SELECTs with L2 off. No L2 hit rate was measured.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "flow.layers@1/initial",
+        "flow.layers@1/repair",
+        "flow.layers@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.layers@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:pool",
+      "title": "Connection leases and saturation",
+      "material": {
+        "diagram": [
+          "Request",
+          "Borrow lease",
+          "SQL transaction",
+          "Return lease"
+        ],
+        "lesson": "A pool limits concurrent physical connections. A caller can wait before SQL even starts. Check active leases, waiters and hold time. Close application-owned JDBC resources on every exit. For a managed transaction let the transaction manager release its connection.",
+        "pitfall": "A query timeout cannot rescue a caller that never acquired a connection. A larger pool can increase database contention.",
+        "interview": "How would you separate connection starvation from a row lock during a slow import?"
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:transactions",
+        "db:locks"
+      ],
+      "difficulty": "advanced",
+      "questions": 6,
+      "families": 3,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-pool@1",
+          "title": "Recover a saturated connection pool",
+          "level": "advanced",
+          "write": "orm66-pool@1/write",
+          "debug": "orm66-pool@1/debug",
+          "seed": "pool",
+          "verified": "With two active leases the third acquisition timed out. A subsequent checkout succeeded and active leases returned to zero.",
+          "generatedSQL": false
+        }
+      ],
+      "assessment": [
+        "orm.pool@1/initial",
+        "orm.pool@1/repair",
+        "orm.pool@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "orm.pool@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "hibernate:orm-interview",
+      "title": "Investigate a slow purchase endpoint",
+      "material": {
+        "diagram": [
+          "Unexpected SELECTs",
+          "Trace use case",
+          "Concurrent edits",
+          "Version check"
+        ],
+        "lesson": "Start with executed SQL, row counts and a cold context. Inspect association access during serialization. Compare bounded fetching and a projection. Preserve the read shape and the version conflict contract while changing query strategy.",
+        "pitfall": "One SQL statement can be worse than several measured statements if it yields a huge row product.",
+        "interview": "Diagnose a slow paged endpoint that loads purchase lines and occasionally loses a status update."
+      },
+      "module": "hibernate/reads",
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ],
+      "difficulty": "advanced",
+      "questions": 8,
+      "families": 4,
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "orm66-import@1",
+          "title": "Receipt repository capstone",
+          "level": "advanced",
+          "write": "orm66-import@1/write",
+          "debug": "orm66-import@1/debug",
+          "seed": "import",
+          "verified": "An injected failure after flush left no payment or job. Parallel submissions returned NEW and REPLAY. A changed amount returned CONFLICT. Tenant 5 independently accepted A.",
+          "generatedSQL": false
+        },
+        {
+          "family": "orm66-reconcile@1",
+          "title": "Independent extension · Lost dispatch audit",
+          "level": "advanced",
+          "write": "orm66-reconcile@1/write",
+          "debug": "orm66-reconcile@1/debug",
+          "seed": "reconcile",
+          "verified": "A grouped left join used one SELECT. A valid receipt with exactly one job was omitted. B returned zero and C returned two. Tenant 5 was excluded.",
+          "generatedSQL": true
+        }
+      ],
+      "assessment": [
+        "flow.defense@1/initial",
+        "flow.defense@1/repair",
+        "flow.defense@1/delayed"
+      ],
+      "revision": [
+        "quick",
+        "flow.defense@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    }
+  ]
+}

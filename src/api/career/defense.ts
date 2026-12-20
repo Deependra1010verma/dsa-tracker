@@ -1,3 +1,5 @@
+import { isCapstoneRound } from "./contract.js";
+import { kitReference } from "./kitReference.js";
 import { briefs, externalCase, validWork, workReasons } from "./external.js";
 import type { Event, Round, State } from "./contract.js";
 import { cases } from "./defenses.js";
@@ -119,6 +121,7 @@ export function applyDefense(s: State, e: Event) {
     "This writing window has closed.",
   );
   if (op === "hint" || op === "reveal") {
+    requireValid(op !== "reveal" || !isCapstoneRound(r));
     const list = op === "hint" ? r.hints : r.reveals;
     requireValid(exact(...fields) && !list.includes(step));
     list.push(step);
@@ -212,20 +215,21 @@ export function defenseView(r: Round) {
     c = d.external ? externalCase(key) : cases[key],
     a = r.answers[key];
   const branch = d.choice === undefined ? undefined : c.branches[d.choice];
-  const compare = !!r.finished || r.reveals.includes("follow");
+  const guarded=isCapstoneRound(r);
+  const compare = guarded ? !!r.finished && !!d.follow : !!r.finished || r.reveals.includes("follow");
   const showInitial =
-    compare || r.reveals.includes("first") || r.reveals.includes("run");
+    compare || (!guarded && (r.reveals.includes("first") || r.reveals.includes("run")));
   const risk = d.choice === c.miss;
   const follow = d.follow;
   const run = d.external?.run;
   const responses = [a, run, follow];
-  const showChange = !d.external || !!run || !!r.finished;
+  const showChange = !d.external || !!run || (!guarded && !!r.finished);
   const reasons = [
     risk &&
       (c.discussion
         ? "Reconsider the assumption behind your opening."
         : "Your selected approach misses a constraint."),
-    d.external && !run && "No implementation report submitted.",
+    d.external && !run && (key.startsWith("hld:")?"No design submitted.":"No implementation report submitted."),
     !follow && (!d.external || run) && "You skipped the changed constraint.",
     ...[run, follow].map((x, i) => {
       const reason = x?.work && workReasons(x.work);
@@ -243,7 +247,7 @@ export function defenseView(r: Round) {
     ...(d.external ? { acceptance: briefs[key].acceptance } : {}),
     stem: c.stem,
     choices: c.branches.map((b) => b[0]),
-    ...(r.hints.includes("first") || r.hints.includes("run")
+    ...(guarded && d.external && a && !run ? (r.hints.includes("run") ? {hint:briefs[key].runHint} : {}) : r.hints.includes("first") || r.hints.includes("run")
       ? { hint: c.hint }
       : {}),
     ...(branch && showChange
@@ -254,7 +258,8 @@ export function defenseView(r: Round) {
       : {}),
     ...(showInitial ? { alternatives: c.branches.map((b) => b[1]) } : {}),
     ...(compare && branch ? { comparison: branch[4] } : {}),
-    ...(r.finished && branch
+    ...(guarded && d.external && compare ? { reference:key==="lld:requirements"?kitReference:briefs[key].reference } : {}),
+    ...(r.finished && compare && branch
       ? {
           debrief: {
             discussion: !!c.discussion,

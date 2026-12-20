@@ -395,4 +395,24 @@ export const cases: Record<string, Case> = {
       ]
     ]
   },
+  "project:tradeoff": {
+    area:"Receipt defense · Architecture", discussion:true, miss:1,
+    stem:"Walk an interviewer from an authenticated receipt request to a delivered event. Defend your Java framework, API response, database keys and transaction boundary against one alternative. Which constraint changes first at ten times traffic?",
+    hint:"Separate the point of acceptance from completion of delivery.",
+    branches:[
+      ["One relational write boundary with asynchronous delivery","A local commit can persist intent and receipt together.","A tenant generates half of all writes and retries during timeouts. What do you measure before partitioning?","Distinguish lock wait from relay lag.","Measure key skew, pool wait and oldest undelivered age. Bound admission before moving data. Pehle dekho rukawat database mein hai ya relay mein."],
+      ["Send to the provider inside the database transaction for atomicity","A remote effect can survive local rollback.","The provider accepted a call but the database rolled back. How do you recover without duplicating delivery?","What does the provider remember?","Reconcile by stable provider identity before retrying. Commit intent locally and deduplicate delivery. Database rollback se bheja hua message wapas nahi aata."],
+      ["A durable command queue with a status resource","Acceptance needs a durable identifier and a queryable result.","Clients now require immediate read after acceptance. Defend or revise your design.","Name the first visible state.","Persist a pending resource before acknowledgement or change the contract to polling. Queue mein jaana aur receipt milna alag baatein hain."]
+    ],repair:"Draw the write path and mark every durable acknowledgement and retry owner."
+  },
+  "project:ownership": {
+    area:"Receipt defense · Customer briefing", discussion:true, miss:2,
+    stem:"A retailer says customers were billed twice after a rollout. Clarify what they saw, what your team owns and what remains unknown. Give a plain English first update with a checkpoint. Which action do you take first?",
+    hint:"Distinguish payment, receipt and notification identifiers.",
+    branches:[
+      ["Reconcile payment and delivery records","Use a bounded sample and protect customer information.","One payment and two emails are confirmed. The customer now needs a daily exception report. Agree on scope.","Who can view it and what counts as an exception?","Say we found duplicate emails in the sample and are checking other orders. Agree on time zone, recipients and redaction. Do emails ka matlab do payments nahi hai."],
+      ["Pause affected notifications while investigating","A reversible pause trades delay for fewer duplicate sends.","The store needs urgent receipts within five minutes. Negotiate a safer fallback.","Separate urgent and routine work.","Offer a verified lookup for urgent orders, track backlog and give a timed update. Zaroori receipt abhi dikhao, baaki bhejne ka waqt batao."],
+      ["Promise automatic refunds immediately","Billing impact is still unknown.","A manager asks for a public all-clear while reconciliation is incomplete. Give a correction.","State evidence limits and the next decision time.","Withdraw the refund promise. Explain the affected sample, containment and next update without claiming resolution. Jitna pakka hai utna bolo, agli khabar ka waqt do."]
+    ],repair:"Record a thirty-second update covering impact, uncertainty, owner and next checkpoint."
+  },
 };

@@ -1,7 +1,7 @@
 import {isLab} from "../engineering/contract.js";
 import { mixedRef } from "../dsaChallenge/mixed.js";
 import { isPilotRef, delay, type Pilot } from "./javaPilot.js";
-import { caseFile } from "./javaFeedback.js";
+import { canRepair,caseFile } from "./javaFeedback.js";
 import { isActivity, validAnswers, updateVisual } from "./visualRecall.js";
 import { recommendTheory } from "./recommend.js";
 import { recallFeedback } from "./recallFeedback.js";
@@ -71,12 +71,13 @@ export function applyProgress(
     if (!action || !validWrite(ref, input)) return null;
     const { stage, first, after } = action;
     const saved = current?.pilot;
-    if (stage === "delayed" && (!saved || +now < Date.parse(saved.initial.at) + delay)) return null;
+    if (stage==="repair" && first && !canRepair(ref,current,+now)) return null;
+    if (stage === "delayed" && (!saved || +now < Date.parse(saved.repair && !saved.delayed ? saved.repair.at : saved.initial.at) + delay)) return null;
     const previous = saved?.[stage];
     if (first) {
       if (previous) return null;
       const attempt = { first, at };
-      pilot = saved ? { ...saved, delayed: attempt } : { initial: attempt };
+      pilot = saved ? { ...saved, [stage]: attempt } : { initial: attempt };
     } else {
       if (!previous || !saved || previous.after !== undefined) return null;
       pilot = { ...saved, [stage]: { ...previous, after } };
@@ -135,7 +136,7 @@ export function theoryRoutes(memory: () => boolean) {
   });
   routes.get("/:edition/transfer/:stage", async (request, response) => {
     const { edition, stage } = request.params;
-    if (!isPilotRef(edition) || (stage !== "initial" && stage !== "delayed")) return void response.sendStatus(404);
+    if (!isPilotRef(edition) || (stage !== "initial" && stage !== "delayed" && stage!=="repair")) return void response.sendStatus(404);
     const row = memory() ? memoryTheory.get(edition) : await TheoryProgress.findById(edition).lean();
     const file = caseFile(edition, stage, row, Date.now());
     if (!file) return void response.sendStatus(404);

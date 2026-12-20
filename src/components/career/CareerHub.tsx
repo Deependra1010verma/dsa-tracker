@@ -58,11 +58,18 @@ export default function CareerHub({
       await load();
       if(c.action==="defense" && c.data.op==="start"){
         writeLocal(localKey("career-round"), c.id);
+        if (/^#career\/interviews\/(decision|external)\//.test(location.hash)) {
+          const state=history.state;
+          location.hash="career/interviews";
+          if (state?.hubReturn) history.replaceState(state,"");
+        }
         window.dispatchEvent(new Event("decision-started"));
       }
       if (c.action === "round" && c.data.question) {
         writeLocal(localKey("career-round"), c.id);
+        const state=history.state;
         location.hash = "career/interviews";
+        if (state?.hubReturn) history.replaceState(state,"");
       }
       return true;
     } catch (e) {

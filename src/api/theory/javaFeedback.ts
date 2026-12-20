@@ -1,3 +1,6 @@
+import {productionChecks} from "./productionFeedback.js";
+import {probes} from "./repairFeedback.js";
+import {repairTopic} from "./javaPilot.js";
 import {flowChecks} from "./flowFeedback.js";
 // Server only. Neither the key nor a breakdown is returned for an unanswered case.
 import type { Progress } from "./contract.js";
@@ -25,6 +28,7 @@ function item(
 }
 const bank = {
   ...flowChecks,
+  ...productionChecks,
   "java.alias@1": {
     initial: item(
       "A codec receives two distinct byte arrays x={3} and y={8}. Calling patch(x,y) runs the following body. Which bytes does the caller see in x and y afterwards?\nbyte[] t = a; a = b; b = t; a[0]++;",
@@ -170,16 +174,29 @@ const bank = {
     ),
   },
 };
+export function canRepair(ref:TransferRef,row:Progress|null|undefined,now:number):boolean {
+  const pilot=row?.pilot;
+  if(!pilot || row?._id!==ref || !repairTopic(ref)) return false;
+  const stage=pilot.delayed && Date.parse(pilot.delayed.at)<=now ? "delayed":"initial";
+  if(stage==="initial" && now>=Date.parse(pilot.initial.at)+delay) return false;
+  const a=pilot[stage]!;
+  const [p,m]=bank[ref][stage].key;
+  return Date.parse(a.at)<=now && (a.first.assisted || a.first.prediction!==p || a.first.mechanism!==m);
+}
 export function caseFile(
   ref: TransferRef,
-  stage: "initial" | "delayed",
+  stage: "initial" | "delayed" | "repair",
   row: Progress | null | undefined,
   now: number,
 ): CaseFile | undefined {
-  const start = row?.pilot?.initial.at;
+  const pilot=row?.pilot;
+  const start = pilot?.repair && (!pilot.delayed || pilot.repair.at<pilot.delayed.at) ? pilot.repair.at : pilot?.initial.at;
   const due = start && Date.parse(start) + delay;
   if (stage === "delayed" && (!due || now < due)) return;
-  const { prompt, key, detail, hints } = bank[ref][stage];
+  if(stage==="repair" && !pilot?.repair && !canRepair(ref,row,now)) return;
+  const entry=stage==="repair"?probes[repairTopic(ref)??""]:bank[ref][stage];
+  if(!entry) return;
+  const {prompt,key,detail,hints}=entry;
   const saved = row?.pilot?.[stage];
   const file: CaseFile = { prompt, revision: row?.revision ?? null };
   if (!saved) return file;
@@ -188,7 +205,7 @@ export function caseFile(
   return {
     ...file,
     saved,
-    ...(stage === "initial" && due ? { due: new Date(due).toISOString() } : {}),
+    ...(stage !== "delayed" && !pilot?.delayed && due ? { due: new Date(due).toISOString() } : {}),
     review: { outcome, reason, detail, revisit: hints[saved.first.mechanism] },
   };
 }

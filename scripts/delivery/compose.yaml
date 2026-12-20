@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: receipts
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?set a synthetic lab value}
+    volumes:
+      - ledger:/var/lib/postgresql/data
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "receipts"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+  api:
+    build: .
+    image: receipt-lab:1
+    ports: ["127.0.0.1:18080:8080"]
+    mem_limit: 640m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/receipts
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${LAB_DB_PASSWORD:?set a synthetic lab value}
+      LAB_PASSWORD: ${LAB_PASSWORD:?use a disposable lab value}
+volumes:
+  ledger: {}

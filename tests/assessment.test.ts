@@ -196,7 +196,7 @@ test("observed facts use request denominator, missing-bin reset, additive effort
 });
 test("v5 preserves ordered launches and refuses stripped feature markers", () => {
   const rows = Object.fromEntries(
-    tables.map((t) => [
+    tables.filter(t => t !== "positions" && t !== "practice").map((t) => [
       t,
       t === "career"
         ? [journal(start, launch)]
@@ -235,7 +235,7 @@ test("cross-collection resume requires an in-window first submission before adva
   const j = journal(a, begin, next);
   assert.throws(() => checkMockSources(replay(j), [exercise(100)], next));
   const rows = Object.fromEntries(
-    tables.map((t) => [
+    tables.filter(t => t !== "positions" && t !== "practice").map((t) => [
       t,
       t === "career" ? [j] : t === "theory" ? [exercise(80)] : [],
     ]),

@@ -5,6 +5,7 @@ import { devopsConcepts, devopsGroups, type DevopsLab } from "./content";
 import "../design/design.css";
 import "./devops.css";
 
+const Guide=lazy(()=>import("./Guide"));
 const Film = lazy(() => import("./Film"));
 const Labs = lazy(() => import("./Labs"));
 
@@ -29,6 +30,7 @@ function Link({ id, label }: {id: string; label?: string}) {
 export default function DevopsPath({ id, choose, back }: {id: string; choose: (id: string) => void; back: () => void}) {
   return <VisualConceptPath<DevopsLab> title="DevOps and Cloud" className="devops-path" groups={devopsGroups}
     id={id} choose={choose} back={back} assessment="devops" reference={(ref) => <Link id={ref} />}
+    supplementary={key=><Suspense fallback={null}><Guide topic={key}/></Suspense>}
     related={(key) => {
       const connection = key && connections[key];
       if (connection) return <nav className="design-assess" aria-label="Related lesson"><Link id={connection[0]} label={connection[1]} /></nav>;

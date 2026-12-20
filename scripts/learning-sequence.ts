@@ -1,7 +1,7 @@
 import { questionIndex } from "../src/api/learning/questions.js";
 import { buildJourney, classifyApplication, type SubjectSource, type Level } from "../src/api/learning/journey.js";
 import { cases } from "../src/api/engineering/cases.js";
-import { pilotFor, studioFor } from "../src/api/theory/javaPilot.js";
+import { productionFor, pilotFor, studioFor } from "../src/api/theory/javaPilot.js";
 import { javaPath } from "../src/theory/java/pathContent.js";
 import { databaseGroups, isolationTopic } from "../src/theory/database/content.js";
 import { systemsGroups } from "../src/theory/systems/content.js";
@@ -15,6 +15,7 @@ import type { theoryCurriculum } from "./theory-curriculum.js";
 
 // Stable module keys are pinned to reviewed entry points, never generated from display labels.
 const moduleKeys: Record<string, string> = {
+  "java:stores":"production",
   "java:types":"values", "java:strings":"strings", "java:generics":"collections", "java:exceptions":"runtime",
   "oop:classes":"objects", "oop:object-contracts":"contracts", "oop:interfaces":"design",
   "db:relational":"queries", "db:transactions":"transactions", "hibernate:entities":"mapping", "hibernate:fetch":"reads",
@@ -39,7 +40,7 @@ export function learningSequence({ index, interviewCatalog }: ReturnType<typeof 
         topics: g.concepts.map(({ id }) => {
           const entry = concepts.find(c => c.id === id);
           const q = entries.get(id);
-          const studio = studioFor(id), edition = studio ?? pilotFor(id);
+          const studio = studioFor(id), edition = studio ?? pilotFor(id) ?? productionFor(id);
           if (!entry || !q || !edition) throw Error("Missing content for " + id);
           const lab = studio && practice[studio][0];
           const application = lab ? { lab, relationship: classifyApplication(id, cases[lab].skill, cases[lab].requires) } : undefined;

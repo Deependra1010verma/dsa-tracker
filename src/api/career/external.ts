@@ -1,10 +1,14 @@
+import {architectureBriefs} from "./architectureCases.js";
+import {machineBriefs} from "./machineCases.js";
 // Private edition 1. The journal stores the concept and decision index, never the solution.
 import type { Case } from "./defenses.js";
 type Brief = Omit<Case, "branches"> & {
-  mode: "Online assessment" | "Machine coding";
+  mode: "Online assessment" | "Machine coding" | "System design";
   acceptance: string[];
   options: [string, string][];
   change: string;
+  reference?:string;
+  runHint?: string;
   changeHint: string;
   comparison: string;
 };
@@ -147,6 +151,31 @@ export const briefs: Record<string, Brief> = {
     repair:
       "Sketch a retry before and after commit, then specify one restart test that checks the original receipt as well as the balance.",
   },
+  "lld:requirements": {
+    mode:"Machine coding", area:"Machine coding · Field kit reservations",
+    stem:"Two repair depots E and W draw from one warehouse. A kit uses two CABLE and one SENSOR. A technician may retry after a lost response. Design the storage, isolation and retry protocol yourself. Use a trusted depot principal, Spring and a disposable PostgreSQL database. Lock a design, then implement outside CareerOS. Keep time for a customer change.",
+    acceptance:[
+      "Model shared stock and durable depot reservations. Supply migrations, constraints and a reset fixture with CABLE 6 and SENSOR 2. Explain what survives a restart.",
+      "POST /kits/{key} with JSON { \"units\": 1 }. Keys use 1–16 uppercase ASCII letters or digits. Units must be integers 1–10. Reject 0 or bad-key with 400, leaving no claim. Return 201 and {key, units, state: HELD} on success.",
+      "From reset, E/A × 1 leaves 4 and 1. GET /kits/A returns 200 with that record for E and 404 for W. Replay after restart returns 200 without consumption. E/A × 2 returns 409. W/A × 1 succeeds independently.",
+      "Reset. Request three kits. Return 409 and leave both counts and identity reusable. Retry that key for one. Race two distinct keys for the last kit. Expect one 201, one 409 and stock 2 and 0.",
+      "Race identical requests from reset. Expect one 201, one 200 and one debit. Report your interleaving, actual statuses, final SQL rows and any failing case.",
+      "Review each dimension as demonstrated, partial or missing against a test or trace. Cover ownership and API semantics, atomicity under contention, reproducible tests and migration safety, then explain one throughput trade-off. A happy path alone cannot demonstrate race safety."
+    ],
+    hint:"Which two depots can legally reuse a key? Which rows do they still share?",
+    runHint:"Pause one transaction between component writes. Force the second component to fail, then inspect both quantities and the key from a fresh connection.",
+    options:[
+      ["Conditional writes in a transaction","Guard each decrement and roll back the whole claim on a miss. Ek part kam hai toh poora kit release karo."],
+      ["Check availability, then save the computed balances without coordination","Two readers can spend the same stock. Dono ko last kit dikhi, par dono ko mil nahi sakti."],
+      ["Lock component rows before deciding","Lock in stable order and also serialize duplicate keys. Stock ka lock aur request ki pehchaan alag problems hain."]
+    ],miss:1,
+    change:"Dispatch now allows cancellation. Add owner-only DELETE /kits/{key}. Unknown or foreign keys return 404. Race two cancels of the same hold. Both return 200 CANCELLED and stock returns to 6 and 2 exactly once. GET and an identical POST retry must return 200 CANCELLED without rebooking. Report the migration, concurrency proof and test results.",
+    changeHint:"What durable fact distinguishes an unknown key from a cancelled reservation?",
+    comparison:"Keep the key. Credit components only on a committed HELD to CANCELLED transition. Replaying returns current state. Cancel do baar aaye toh jawab dono ko do, stock sirf pehli baar wapas rakho.",
+    repair:"Trace a timeout immediately after commit and show the rows observed by each retry."
+  },
+  ...machineBriefs,
+  ...architectureBriefs,
 };
 export const externalCases = Object.entries(briefs).map(([key, c]) => ({
   key,

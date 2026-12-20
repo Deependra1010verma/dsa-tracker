@@ -1,4 +1,7 @@
-import { courseLesson, inCourse, withDetour, lessonPosition, lessonRoute, remember } from "../theory/continuation";
+import {workFor} from "../api/learning/javaWork";
+import { reusedKeys } from "../api/learning/keyLab";
+import { DraftAlternatives } from "./DraftAlternatives";
+import { continuation, courseLesson, inCourse, withDetour, lessonPosition, lessonRoute, remember } from "../theory/continuation";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "../api/learning/identity";
 import { lessons, standardLessonByRef } from "../api/learning/lessons";
@@ -219,6 +222,9 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
   lessonRef: LearningReference; id: string; seed: number; learning: ReturnType<typeof useJavaLearning>;
 }) {
   const question = lessons[lessonRef].exercise(id, seed)!;
+  const scenario=workFor(lessonRef,id);
+  const coding=scenario && question.mode==="response";
+  const follow=scenario && (coding?"change-"+scenario.id:id.startsWith("change-")?"repair-"+scenario.id:null);
   const solutionSource = question.solutionSource ?? (id === "remove-bug" ? question.source : undefined);
   const slot = draftSlot("learning:" + lessonRef + ":" + id + ":" + seed);
   const [draft, setDraft] = useState(() => readLocal<{ answer: string; operationId?: string }>(slot) ?? { answer: "" });
@@ -227,7 +233,9 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
   const [local, setLocal] = useState(true);
   const [confirmed, setConfirmed] = useState<LearningAttempt>();
   const naming = useId();
-  const saved = confirmed ?? learning.record?.attempts.slice().reverse().find((attempt) => attempt.exerciseId === id && attempt.seed === seed);
+  const cursor=continuation();
+  const attempts=learning.record?.attempts.filter(a=>a.exerciseId===id && a.seed===seed);
+  const saved = attempts?.find(a=>a.operationId===cursor?.attempt) ?? confirmed ?? attempts?.at(-1);
   const pending = draft.operationId && draft.operationId !== saved?.operationId;
   useEffect(() => {
     if (draft.operationId && learning.record?.attempts.some((attempt) => attempt.operationId === draft.operationId)) {
@@ -247,6 +255,9 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
     try {
       const record = await learning.submit("attempt", input);
       window.dispatchEvent(new Event("learning-progress"));
+      const target=continuation();
+      if (target && target.hash===location.hash && target.hash.endsWith("/"+id+"/"+seed))
+        remember(target.hash,target.title,input.operationId);
       setConfirmed(record.attempts.find((item) => item.operationId === input.operationId));
       writeLocal(slot);
       setDraft({ answer: "" });
@@ -257,6 +268,13 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
     <p className="java-kicker">{question.mode === "response" ? "Ungraded" : question.mode === "rubric" ? "Self-assessment" : "Objective check"}</p>
     <h2>{question.title}</h2>
     <p>{question.prompt}</p>
+    {scenario?.milestones && coding && <details className="java-details"><summary>Milestones and acceptance checks</summary><ol>{scenario.milestones.map(step=><li key={step}>{step}</li>)}</ol></details>}
+    {coding && <><p>Java 21 · Write a solution for self-review. Your code is saved without execution.</p>
+      <details className="java-details"><summary>Hint 1 · Identify the risk</summary><p>{scenario.hints[0]}</p>
+        <details><summary>Hint 2 · Choose an approach</summary><p>{scenario.hints[1]}</p></details>
+      </details></>}
+    {lessonRef===javaEqualityRef && Object.values(reusedKeys).some(item=>item.exercise===id && item.seed===seed) &&
+      <small>This exact variant also appears in the Collections interview bank. Repeat practice carries no independent credit.</small>}
     {question.followUps && (question.mode === "rubric"
       ? <ul>{question.followUps.map((item) => <li key={item}>{item}</li>)}</ul>
       : <ol className="java-followups">{question.followUps.map((item, index) =>
@@ -268,8 +286,8 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
             {question.options.map((option) => <label key={option}><input type="radio" name={naming} value={option}
               checked={draft.answer === option} onChange={() => saveDraft(option)} />{option}</label>)}
           </fieldset>
-        : <div className="java-answer"><label htmlFor={naming}>{question.mode === "output" ? "Predicted output" : "Your interview response"}</label>
-            <textarea id={naming} rows={question.mode === "output" ? 4 : 6} spellCheck={question.mode !== "output"}
+        : <div className="java-answer"><label htmlFor={naming}>{question.mode === "output" ? "Predicted output" : coding ? "Your Java solution" : "Your interview response"}</label>
+            <textarea id={naming} rows={question.mode === "output" ? 4 : 6} spellCheck={!coding && question.mode !== "output"}
               maxLength={maxAnswerLength} value={draft.answer} onChange={(event) => saveDraft(event.target.value)}
               readOnly={busy || Boolean(pending)} />
           </div>}
@@ -286,10 +304,23 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
       </div>
       {error && <p role="alert" className="java-error">{error}</p>}
     </form>
+    <DraftAlternatives slot={slot} field="answer" current={draft.answer}/>
     {saved && <section className="java-evidence" role="status">
       <h3>{draft.answer ? "Previous result · " + evidenceLabel[saved.evidence] : evidenceLabel[saved.evidence] + " · Saved attempt"}</h3>
+      <details><summary>Saved response</summary><pre className="java-output">{saved.answer}</pre></details>
       <p>{question.explanation ?? (saved.evidence === "ungraded" ? "You can compare this response with the interview rubric." : "This is your own assessment against the rubric.")}</p>
-      {solutionSource && <details className="java-details"><summary>Verified fix on Java 21</summary><SyntaxCodeBlock language="java" code={solutionSource} /></details>}
+      {lessonRef===javaEqualityRef && id==="key-interview" && <details className="java-details">
+        <summary>Compare an interview answer and three follow-ups</summary>
+        <p>I’d key the receipt by immutable tenant and external request ID. Display name belongs in the value. I’d test retries with separately constructed keys, a rename, two tenants and a deliberate collision.</p>
+        <ol>
+          <li>Normalize at the boundary under the source’s ID policy. Before switching, reindex old rows and resolve any identities that collapse together.</li>
+          <li>A final list reference still points to mutable state. For non-null strings I’d snapshot the list with List.copyOf, or leave it out of identity entirely.</li>
+          <li>I’d inspect hash distribution with a single writer, then reproduce the race with concurrent claims. I’d use an atomic per-key operation and avoid relying on a specific tree threshold.</li>
+        </ol>
+      </details>}
+      {follow && <p><a href={lessonRoute(lessonRef,"Practice",follow+"/0")+(location.hash.endsWith("/reference")?"/reference":"")}
+        onClick={e=>{e.preventDefault();const state=history.state;location.hash=e.currentTarget.hash;history.replaceState(state,"");}}>{coding?"Try the changed constraint →":"Diagnose a different failure →"}</a></p>}
+      {solutionSource && <details className="java-details"><summary>{coding?"Reference solution tested on Java 21":"Verified fix on Java 21"}</summary><SyntaxCodeBlock language="java" code={solutionSource} /></details>}
     </section>}
   </div>;
 }
@@ -303,12 +334,18 @@ function Practice({ lessonRef, learning, short }: {
   const [id, setId] = useState(() => exerciseIds.find(key => key === position?.activity) ?? exerciseIds[0]);
   const [seed, setSeed] = useState(() => position?.activity === seededExercise ? position.seed : 0);
   function chooseExercise(key: string, variant: number) {
-    if (inCourse()) location.hash = withDetour(courseLesson(lessonRoute(lessonRef, "Practice", key + "/" + variant)));
+    if (inCourse() || location.hash.endsWith("/reference")) {
+      const state=history.state;
+      const route=lessonRoute(lessonRef,"Practice",key+"/"+variant);
+      location.hash=withDetour(inCourse()?courseLesson(route):route);
+      history.replaceState(state,"");
+    }
     else { setId(key); setSeed(variant); }
   }
   useLessonPosition(lessonRef, "Practice", id + "/" + (id === seededExercise ? seed : 0));
-  return <div className="java-lesson-grid">
-    <aside className="java-lesson-rail" aria-label="Practice navigation">
+  const focused=!!workFor(lessonRef,id) && location.hash.endsWith("/reference");
+  return <div className={focused?"java-work-focus":"java-lesson-grid"}>
+    {!focused && <aside className="java-lesson-rail" aria-label="Practice navigation">
       <h2>Practice</h2>
       <p>{short ? "Short session: try one question and read its feedback." : "Work through the questions, then try the interview follow-ups."}</p>
       <label htmlFor={idBase + "-exercise"}>Exercise</label><select id={idBase + "-exercise"} value={id} onChange={(event) => {
@@ -324,11 +361,15 @@ function Practice({ lessonRef, learning, short }: {
           <details><summary>{exercise(attempt.exerciseId, attempt.seed)!.title} · {evidenceLabel[attempt.evidence]}</summary>
             <p>{displayTime(attempt.at)} · v{content.version} · Seed {attempt.seed}</p>
             <pre className="java-output">{attempt.answer}</pre>
-            <button className="secondary-btn" type="button" onClick={() => chooseExercise(attempt.exerciseId, attempt.seed)}>Open same variant</button>
+            <button className="secondary-btn" type="button" onClick={() => {
+              const target=lessonRoute(lessonRef,"Practice",attempt.exerciseId+"/"+attempt.seed);
+              if (!location.hash.endsWith("/reference")) remember(inCourse()?courseLesson(target):target,content.title,attempt.operationId);
+              chooseExercise(attempt.exerciseId, attempt.seed);
+            }}>Open same variant</button>
           </details>
         </li>)}</ul>
       </details> : null}
-    </aside>
+    </aside>}
     <article className="java-panel"><AttemptForm lessonRef={lessonRef} key={id + ":" + (id === seededExercise ? seed : 0)} id={id} seed={id === seededExercise ? seed : 0} learning={learning} /></article>
   </div>;
 }
@@ -453,8 +494,14 @@ export function JavaLearningView({ lessonRef, onOpenLesson, onOpenInterview, ref
     }
     if (next !== section) { focusOnChange.current = true; setSection(next); } }
   useEffect(() => { if (focusOnChange.current) activePanel.current?.focus(); }, [section]);
+  const detour=location.hash.endsWith("/reference");
   return <section className="java-learning" aria-label={content.title + (lessonRef === javaCollectionsRef ? " learning path" : " learning lab")}>
-    {!inCourse() && <header className="java-learning-head">
+    {!inCourse() && detour && <details className="java-details">
+      <summary>{content.title} · Lesson sections</summary>
+      {available.map(item=><a key={item} className="secondary-btn" href={lessonRoute(lessonRef,item,item==="Learn"?"0":item==="Practice"?lessons[lessonRef].exerciseIds[0]+"/0":undefined)+"/reference"}
+        onClick={e=>{e.preventDefault(); const state=history.state; location.hash=e.currentTarget.hash;history.replaceState(state,"");}}>{item}</a>)}
+    </details>}
+    {!inCourse() && !detour && <header className="java-learning-head">
       <div><p className="java-kicker">Java 21 · {standard ? "Core Java" : lessonRef === javaCollectionsRef ? "Learning path" : "Collections lab"}</p><h2>{heading}</h2>
         <p>{description}</p>
         <div className="java-companion-links">{companions.filter(({ ref }) => ref !== lessonRef).map(({ ref, label }) =>

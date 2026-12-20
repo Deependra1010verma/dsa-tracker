@@ -1,0 +1,665 @@
+{
+  "before": {
+    "questions": 75,
+    "families": 51
+  },
+  "after": {
+    "questions": 135,
+    "families": 71
+  },
+  "topics": [
+    {
+      "id": "devops:git",
+      "title": "Git history and integration",
+      "prerequisites": [],
+      "level": "foundation",
+      "lab": "Resolve a conflicting policy",
+      "exercises": [
+        "ops-git@1/write",
+        "ops-git@1/debug"
+      ],
+      "evidence": "Git conflict and syntax regression executed in temporary repository",
+      "checks": [
+        "flow.devopsGit@1/initial",
+        "flow.devopsGit@1/repair",
+        "flow.devopsGit@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "devops:git",
+        "ops-git@1",
+        "flow.devopsGit@1",
+        "engineering.merge@1",
+        "engineering.integrate@1"
+      ]
+    },
+    {
+      "id": "devops:build",
+      "title": "Reproducible build artifacts",
+      "prerequisites": [
+        "devops:git"
+      ],
+      "level": "foundation",
+      "lab": "Package the receipt API",
+      "exercises": [
+        "ops-build@1/write",
+        "ops-build@1/debug"
+      ],
+      "evidence": "Java 21 and Boot 3.5.8 thin and executable archive against temporary PostgreSQL 17.12",
+      "checks": [
+        "flow.devopsBuild@1/initial",
+        "flow.devopsBuild@1/repair",
+        "flow.devopsBuild@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "devops:build",
+        "ops-build@1",
+        "flow.devopsBuild@1",
+        "decision/v1/devops:build"
+      ]
+    },
+    {
+      "id": "devops:ci",
+      "title": "From Git Commit to Production",
+      "prerequisites": [
+        "devops:build"
+      ],
+      "level": "interview-essential",
+      "lab": "Repair a promotion gate",
+      "exercises": [
+        "ops-ci@1/write",
+        "ops-ci@1/debug"
+      ],
+      "evidence": "Workflow contract mutation plus simulated gates",
+      "checks": [
+        "flow.devopsCi@1/initial",
+        "flow.devopsCi@1/repair",
+        "flow.devopsCi@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "devops:ci",
+        "ops-ci@1",
+        "flow.devopsCi@1",
+        "engineering.merge@1",
+        "engineering.integrate@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "Approved build",
+          "Compiler failure",
+          "Unit failure",
+          "Integration failure",
+          "Await review",
+          "Deployment error"
+        ],
+        "control": "Scenario"
+      }
+    },
+    {
+      "id": "devops:deployment",
+      "title": "Promote one tested release",
+      "prerequisites": [
+        "devops:ci"
+      ],
+      "level": "interview-essential",
+      "lab": "Recover a mixed release",
+      "exercises": [
+        "ops-deployment@1/write",
+        "ops-deployment@1/debug"
+      ],
+      "evidence": "Mixed schema design review",
+      "checks": [
+        "flow.devopsDeployment@1/initial",
+        "flow.devopsDeployment@1/repair",
+        "flow.devopsDeployment@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "devops:deployment",
+        "ops-deployment@1",
+        "flow.devopsDeployment@1",
+        "delivery.versioned-rollback@1/diagram"
+      ]
+    },
+    {
+      "id": "devops:containers",
+      "title": "What Is Actually Inside a Docker Container?",
+      "prerequisites": [
+        "os:containers"
+      ],
+      "level": "foundation",
+      "lab": "Preserve PostgreSQL data",
+      "exercises": [
+        "ops-containers@1/write",
+        "ops-containers@1/debug"
+      ],
+      "evidence": "Compose CLI validation and DNS mutation. Storage modeled",
+      "checks": [
+        "flow.devopsContainers@1/initial",
+        "flow.devopsContainers@1/repair",
+        "flow.devopsContainers@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:containers",
+        "ops-containers@1",
+        "flow.devopsContainers@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "db with volume",
+          "localhost with volume",
+          "db without mount",
+          "localhost without mount"
+        ],
+        "control": "Scenario"
+      }
+    },
+    {
+      "id": "devops:image-security",
+      "title": "Build, patch and verify the image",
+      "prerequisites": [
+        "devops:build",
+        "devops:containers"
+      ],
+      "level": "interview-essential",
+      "lab": "Repair a Dockerfile",
+      "exercises": [
+        "ops-image-security@1/write",
+        "ops-image-security@1/debug"
+      ],
+      "evidence": "Dockerfile static checks and layer simulation",
+      "checks": [
+        "flow.devopsImageSecurity@1/initial",
+        "flow.devopsImageSecurity@1/repair",
+        "flow.devopsImageSecurity@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:image-security",
+        "ops-image-security@1",
+        "flow.devopsImageSecurity@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "No edits",
+          "New base",
+          "Dependency change",
+          "Source edit",
+          "Runtime config"
+        ],
+        "control": "Scenario"
+      }
+    },
+    {
+      "id": "devops:networking",
+      "title": "Draw ingress and egress boundaries",
+      "prerequisites": [
+        "net:ip"
+      ],
+      "level": "interview-essential",
+      "lab": "Trace a private endpoint",
+      "exercises": [
+        "ops-networking@1/write",
+        "ops-networking@1/debug"
+      ],
+      "evidence": "Synthetic route trace",
+      "checks": [
+        "flow.devopsNetworking@1/initial",
+        "flow.devopsNetworking@1/repair",
+        "flow.devopsNetworking@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:networking",
+        "ops-networking@1",
+        "flow.devopsNetworking@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "Healthy route",
+          "Missing route",
+          "Blocked target",
+          "Failed readiness",
+          "Database rule missing"
+        ],
+        "control": "Scenario"
+      }
+    },
+    {
+      "id": "devops:config",
+      "title": "Supply configuration at runtime",
+      "prerequisites": [
+        "devops:deployment"
+      ],
+      "level": "interview-essential",
+      "lab": "Diagnose startup on Linux",
+      "exercises": [
+        "ops-config@1/write",
+        "ops-config@1/debug"
+      ],
+      "evidence": "Real startup rejection and recovery. Linux account diagnosis is a case study",
+      "checks": [
+        "flow.devopsConfig@1/initial",
+        "flow.devopsConfig@1/repair",
+        "flow.devopsConfig@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "devops:config",
+        "ops-config@1",
+        "flow.devopsConfig@1",
+        "engineering.canary@1"
+      ]
+    },
+    {
+      "id": "devops:iam",
+      "title": "Give each workload the right identity",
+      "prerequisites": [
+        "devops:networking"
+      ],
+      "level": "interview-essential",
+      "lab": "Scope an export identity",
+      "exercises": [
+        "ops-iam@1/write",
+        "ops-iam@1/debug"
+      ],
+      "evidence": "Policy review",
+      "checks": [
+        "flow.devopsIam@1/initial",
+        "flow.devopsIam@1/repair",
+        "flow.devopsIam@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:iam",
+        "ops-iam@1",
+        "flow.devopsIam@1"
+      ]
+    },
+    {
+      "id": "devops:storage",
+      "title": "Choose storage by access pattern",
+      "prerequisites": [
+        "devops:networking"
+      ],
+      "level": "interview-essential",
+      "lab": "Choose recovery storage",
+      "exercises": [
+        "ops-storage@1/write",
+        "ops-storage@1/debug"
+      ],
+      "evidence": "Storage design exercise",
+      "checks": [
+        "flow.devopsStorage@1/initial",
+        "flow.devopsStorage@1/repair",
+        "flow.devopsStorage@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "devops:storage",
+        "ops-storage@1",
+        "flow.devopsStorage@1",
+        "engineering.dock@1"
+      ]
+    },
+    {
+      "id": "devops:compute",
+      "title": "Choose an execution and ownership model",
+      "prerequisites": [
+        "devops:containers"
+      ],
+      "level": "interview-essential",
+      "lab": "Size a service pool",
+      "exercises": [
+        "ops-compute@1/write",
+        "ops-compute@1/debug"
+      ],
+      "evidence": "Deterministic HPA and pool calculations",
+      "checks": [
+        "flow.devopsCompute@1/initial",
+        "flow.devopsCompute@1/repair",
+        "flow.devopsCompute@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:compute",
+        "ops-compute@1",
+        "flow.devopsCompute@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "30% CPU",
+          "60% CPU",
+          "90% CPU",
+          "150% CPU"
+        ],
+        "control": "Current replicas"
+      }
+    },
+    {
+      "id": "devops:orchestration",
+      "title": "Follow a request to a changing fleet",
+      "prerequisites": [
+        "devops:compute"
+      ],
+      "level": "interview-essential",
+      "lab": "Review a pending Deployment",
+      "exercises": [
+        "ops-orchestration@1/write",
+        "ops-orchestration@1/debug"
+      ],
+      "evidence": "Service selector mutation and scheduling simulation",
+      "checks": [
+        "flow.devopsOrchestration@1/initial",
+        "flow.devopsOrchestration@1/repair",
+        "flow.devopsOrchestration@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:orchestration",
+        "ops-orchestration@1",
+        "flow.devopsOrchestration@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "250m CPU request",
+          "700m CPU request",
+          "500m CPU request"
+        ],
+        "control": "Requested Pods"
+      }
+    },
+    {
+      "id": "devops:probes",
+      "title": "Kubernetes: Why Did My Application Restart?",
+      "prerequisites": [
+        "devops:orchestration"
+      ],
+      "level": "advanced",
+      "lab": "Repair a restart loop",
+      "exercises": [
+        "ops-probes@1/write",
+        "ops-probes@1/debug"
+      ],
+      "evidence": "HTTP probes executed. Java heap failure reproduced. Pod restarts modeled",
+      "checks": [
+        "flow.devopsProbes@1/initial",
+        "flow.devopsProbes@1/repair",
+        "flow.devopsProbes@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "devops:probes",
+        "ops-probes@1",
+        "flow.devopsProbes@1",
+        "engineering.dock@1",
+        "engineering.canary@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "Readiness only",
+          "Liveness threshold",
+          "Pod deleted",
+          "Slow startup"
+        ],
+        "control": "Initial replicas"
+      }
+    },
+    {
+      "id": "devops:release",
+      "title": "The Deployment That Went Wrong",
+      "prerequisites": [
+        "devops:deployment",
+        "devops:probes"
+      ],
+      "level": "advanced",
+      "lab": "Stop a bad canary",
+      "exercises": [
+        "ops-release@1/write",
+        "ops-release@1/debug"
+      ],
+      "evidence": "Synthetic canary and rollback decisions",
+      "checks": [
+        "flow.devopsRelease@1/initial",
+        "flow.devopsRelease@1/repair",
+        "flow.devopsRelease@1/delayed"
+      ],
+      "questions": 10,
+      "families": [
+        "devops:release",
+        "ops-release@1",
+        "flow.devopsRelease@1",
+        "engineering.rollout@1",
+        "engineering.align@1",
+        "delivery.versioned-rollback@1/interview",
+        "delivery.versioned-rollback@1/transfer"
+      ],
+      "simulation": {
+        "scenarios": [
+          "Healthy canary",
+          "Candidate gate",
+          "Aggregate gate",
+          "Incompatible schema",
+          "Unready candidate"
+        ],
+        "control": "Scenario"
+      }
+    },
+    {
+      "id": "devops:iac",
+      "title": "Make infrastructure changes reviewable",
+      "prerequisites": [
+        "devops:config"
+      ],
+      "level": "interview-essential",
+      "lab": "Review infrastructure drift",
+      "exercises": [
+        "ops-iac@1/write",
+        "ops-iac@1/debug"
+      ],
+      "evidence": "Plan interpretation only",
+      "checks": [
+        "flow.devopsIac@1/initial",
+        "flow.devopsIac@1/repair",
+        "flow.devopsIac@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:iac",
+        "ops-iac@1",
+        "flow.devopsIac@1"
+      ]
+    },
+    {
+      "id": "devops:observability",
+      "title": "Correlate logs, metrics and traces",
+      "prerequisites": [
+        "devops:orchestration",
+        "hld:reliability"
+      ],
+      "level": "interview-essential",
+      "lab": "Trace a slow receipt",
+      "exercises": [
+        "ops-observability@1/write",
+        "ops-observability@1/debug"
+      ],
+      "evidence": "Measured local semaphore delay and synthetic trace. No live collector",
+      "checks": [
+        "flow.devopsObservability@1/initial",
+        "flow.devopsObservability@1/repair",
+        "flow.devopsObservability@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:observability",
+        "ops-observability@1",
+        "flow.devopsObservability@1"
+      ]
+    },
+    {
+      "id": "devops:incident",
+      "title": "Use evidence to mitigate an incident",
+      "prerequisites": [
+        "devops:observability",
+        "devops:release"
+      ],
+      "level": "advanced",
+      "lab": "Triage a failing service",
+      "exercises": [
+        "ops-incident@1/write",
+        "ops-incident@1/debug"
+      ],
+      "evidence": "Synthetic Linux evidence and bounded heap substitute",
+      "checks": [
+        "flow.devopsIncident@1/initial",
+        "flow.devopsIncident@1/repair",
+        "flow.devopsIncident@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "devops:incident",
+        "ops-incident@1",
+        "flow.devopsIncident@1",
+        "engineering.escalate@1"
+      ]
+    },
+    {
+      "id": "devops:backup",
+      "title": "Rehearse recovery from an independent copy",
+      "prerequisites": [
+        "devops:storage",
+        "hld:disaster-recovery"
+      ],
+      "level": "interview-essential",
+      "lab": "Measure recovery objectives",
+      "exercises": [
+        "ops-backup@1/write",
+        "ops-backup@1/debug"
+      ],
+      "evidence": "Actual single-file recovery. Regional recovery modeled",
+      "checks": [
+        "flow.devopsBackup@1/initial",
+        "flow.devopsBackup@1/repair",
+        "flow.devopsBackup@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:backup",
+        "ops-backup@1",
+        "flow.devopsBackup@1"
+      ]
+    },
+    {
+      "id": "devops:cost",
+      "title": "Estimate cost from measured usage",
+      "prerequisites": [
+        "devops:compute",
+        "devops:storage"
+      ],
+      "level": "interview-essential",
+      "lab": "Price a reliable fleet",
+      "exercises": [
+        "ops-cost@1/write",
+        "ops-cost@1/debug"
+      ],
+      "evidence": "Hypothetical credits",
+      "checks": [
+        "flow.devopsCost@1/initial",
+        "flow.devopsCost@1/repair",
+        "flow.devopsCost@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:cost",
+        "ops-cost@1",
+        "flow.devopsCost@1"
+      ],
+      "simulation": {
+        "scenarios": [
+          "Standard",
+          "One spare",
+          "Double egress"
+        ],
+        "control": "Demand · hundreds of requests/s"
+      }
+    },
+    {
+      "id": "devops:devops-interview",
+      "title": "Defend the delivery system",
+      "prerequisites": [
+        "devops:incident",
+        "devops:iam"
+      ],
+      "level": "advanced",
+      "lab": "Deliver the receipt service",
+      "exercises": [
+        "ops-devops-interview@1/write",
+        "ops-devops-interview@1/debug"
+      ],
+      "evidence": "Receipt delivery defense and changed customer constraint",
+      "checks": [
+        "flow.devopsDevopsInterview@1/initial",
+        "flow.devopsDevopsInterview@1/repair",
+        "flow.devopsDevopsInterview@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "devops:devops-interview",
+        "ops-devops-interview@1",
+        "flow.devopsDevopsInterview@1"
+      ]
+    }
+  ],
+  "practice": {
+    "application": {
+      "questions": 21,
+      "families": 21
+    },
+    "assessment": {
+      "questions": 60,
+      "families": 20
+    },
+    "debugging": {
+      "questions": 20,
+      "families": 20
+    },
+    "engineering": {
+      "questions": 11,
+      "families": 7
+    },
+    "interview": {
+      "questions": 21,
+      "families": 21
+    },
+    "revision": {
+      "questions": 2,
+      "families": 2
+    }
+  },
+  "simulationPaths": 9,
+  "scenarioCount": 39,
+  "evidence": "Ungraded lab reports and predictions. Independent checks require the correct outcome and mechanism. Fresh repair follows help or a miss. Retention requires the delayed check.",
+  "verification": "sh scripts/delivery/verify.sh and tests/delivery-practice.test.ts",
+  "limits": [
+    "No Docker build or container runtime, Kubernetes admission or rollout, hosted workflow, cloud resources or Terraform apply.",
+    "Synthetic authentication and isolated read path only in the packaged lab. Original receipt fixtures own writes and event replay.",
+    "Isolated learner execution remains mandatory in 49K–49L. No real retention claim."
+  ],
+  "sources": [
+    "https://docs.docker.com/build/cache/invalidation/",
+    "https://docs.docker.com/compose/how-tos/networking/",
+    "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+    "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+    "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+    "https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+    "https://developer.hashicorp.com/terraform/cli/commands/plan",
+    "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+    "https://opentelemetry.io/docs/concepts/signals/",
+    "https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html",
+    "https://git-scm.com/docs/git-rebase"
+  ]
+}

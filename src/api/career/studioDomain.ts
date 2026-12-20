@@ -222,7 +222,7 @@ export function applyStudio(s: State, e: Event) {
     ensure(
       shape(d, "op project value seeds") &&
         Array.isArray(d.seeds) &&
-        d.seeds.length <= 12,
+        d.seeds.length <= 13,
     );
     ensure(
       op === "create"

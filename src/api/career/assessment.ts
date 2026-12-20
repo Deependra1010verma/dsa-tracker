@@ -53,7 +53,7 @@ function validPart(x: unknown, s: State): x is Part {
     typeof x.key === "string" &&
     typeof x.minutes === "number" &&
     (x.stage === "external"
-      ? Object.hasOwn(briefs, x.key) && [15, 30, 45, 60, 90].includes(x.minutes)
+      ? Object.hasOwn(briefs, x.key) && [15, 30, 45, 60, 90, 120].includes(x.minutes)
       : (x.stage === "initial" || x.stage === "return") &&
         investigation(x.key) &&
         x.minutes === 15)

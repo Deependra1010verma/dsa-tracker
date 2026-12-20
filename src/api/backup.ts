@@ -1,8 +1,11 @@
+import { HubModel, validHub } from "./learning/hubStore.js";
+import { validKeyWork } from "./learning/keyWork.js";
+import { PositionModel, validPosition } from "./learning/position.js";
 import { planSet } from "./personalPlan.js";
 import {validSessionLinks} from "./career/assessment.js";
 
 import {labOf,investigation} from "./engineering/contract.js";
-import {isStudioRef} from "./theory/javaPilot.js";
+import {productionRoutes,isStudioRef} from "./theory/javaPilot.js";
 import {expanded as expandedCareer,growthFeature} from "./career/capacity.js";
 import {Career} from "./career/model.js";
 import {replay} from "./career/domain.js";
@@ -34,6 +37,8 @@ import { observationKey } from "./attemptEvidence.js";
 import { isReviewOperationId, isReviewOutcome } from "./reviewOutcome.js";
 
 import { TheoryProgress, withTheoryMaps } from "./theory/progress.js";
+import {canRepair} from "./theory/javaFeedback.js";
+import {isPilotRef} from "./theory/javaPilot.js";
 import { validProgress } from "./theory/contract.js";
 
 import {TutorSession,validSession} from "./tutor/session.js";
@@ -48,11 +53,13 @@ const models = {
   learning: LearningModel,
   interviews: InterviewModel,
   theory: TheoryProgress,
+  positions: PositionModel,
+  practice: HubModel,
 };
 export type Table = keyof typeof models;
 export const tables = Object.keys(models) as Table[];
 type Row = Record<string, any>;
-export type Rows = Record<Table, Row[]>;
+export type Rows = Record<Exclude<Table,"positions"|"practice">, Row[]> & {positions?: Row[];practice?:Row[]};
 export type Store = "mongo" | "demo" | "memory";
 const ejson = mongoose.mongo.BSON.EJSON;
 
@@ -213,6 +220,16 @@ function fields(row: Row, schema: Schema, store: Store, allowLegacy = false) {
 }
 function validateRows(rows: Rows, store: Store, allowLegacy = false) {
   for (const table of tables) {
+    if (table === "practice") {
+      if(rows.practice!==undefined && (!Array.isArray(rows.practice) || rows.practice.length>1 || !rows.practice.every(row=>validHub(row as import("./learning/hub.js").Hub))))
+        reject("Invalid practice bookmarks or session.");
+      continue;
+    }
+    if (table === "positions") {
+      if (rows.positions!==undefined && (!Array.isArray(rows.positions) || rows.positions.length>1 || !rows.positions.every(validPosition)))
+        reject("Unsupported learning position or edition. Restore with a compatible release.");
+      continue;
+    }
     if (table === "career") {
       if (rows.career === undefined) continue;
       if (!Array.isArray(rows.career) || rows.career.length > 1) reject("Invalid career workspace.");
@@ -248,6 +265,7 @@ function validateRows(rows: Rows, store: Store, allowLegacy = false) {
       const identities = new Set<string>();
       for (const row of rows.theory) {
         if (!validProgress(row) || identities.has(row._id)) reject("Invalid or unsupported theory episode progress.");
+        if(row.pilot?.repair && (!isPilotRef(row._id) || !canRepair(row._id,row,Date.parse(row.pilot.repair.at)))) reject("Invalid repair eligibility.");
         identities.add(row._id);
       }
       continue;
@@ -272,10 +290,12 @@ function validateRows(rows: Rows, store: Store, allowLegacy = false) {
     }
     if (table === "learning") {
       const identities = new Set<string>();
+      const transfer=Array.isArray(rows.theory) && rows.theory.find(entry=>entry?._id==="flow.keys@1");
+      const keys=transfer && validProgress(transfer) ? transfer : undefined;
       for (const row of rows.learning) {
         if (record(row) && typeof row._id === "string" && !isLearningReference(row._id))
           reject("Unsupported learning lesson identity or version. Restore with a release that supports every lesson in this backup.");
-        if (!validLearningRecord(row) || identities.has(row._id))
+        if (!validLearningRecord(row) || !validKeyWork(row,keys) || identities.has(row._id))
           reject("Invalid, duplicate or unsupported learning evidence.");
         identities.add(row._id);
       }
@@ -299,7 +319,7 @@ function validateRows(rows: Rows, store: Store, allowLegacy = false) {
       fields(row, models[table].schema, store, allowLegacy);
       if (table === "notes" && row.learningItem !== undefined && !isLearningReference(row.learningItem))
         reject("Unsupported notebook lesson identity or version. Restore with a release that supports every lesson in this backup.");
-      const required: Record<Exclude<Table, "career" | "tutor" | "preferences" | "learning" | "interviews" | "theory">, string[]> = {
+      const required: Record<Exclude<Table, "practice" | "positions" | "career" | "tutor" | "preferences" | "learning" | "interviews" | "theory">, string[]> = {
         topics: ["name", "slug"],
         problems: store === "mongo" ? ["title","topic"] : ["title", "topic", "platformUrl", "platformName"],
         notes: ["title"],
@@ -471,7 +491,12 @@ const tutorFeature="tutor-sessions-v1";
 const journalFeature = "career-confirmations-v2";
 const legacyFeature = "historical-mongo-records-v1";
 const planFeature = "device-practice-plans-v1";
-const supportedFeatures = [planFeature,integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const positionFeature="learning-position-v1";
+const repairFeature="java-repair-v1";
+const keyFeature="request-keys-v1";
+const sqlFeature="sql-practice-v1";
+const hubFeature="practice-hub-v1";
+const supportedFeatures = [sqlFeature,repairFeature,hubFeature,keyFeature,positionFeature,planFeature,integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
     if (action === "center") return true;
@@ -482,6 +507,11 @@ function featuresFor(rows: Rows) {
   const problems = [...rows.problems, ...rows.archives.map((row) => row.document)];
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
   return [
+    ...(rows.theory.some(r=>validProgress(r) && r.pilot?.repair)?[repairFeature]:[]),
+    ...(rows.learning.some(r=>r.keyWork) ? [keyFeature] : []),
+    ...(rows.practice?.some(row=>row.sql) ? [sqlFeature] : []),
+    ...(rows.practice?.length ? [hubFeature] : []),
+    ...(rows.positions?.length ? [positionFeature] : []),
     ...(attempts.some(a=>a.report?.verdict||a.report?.scope)?[externalFeature]:[]),
     ...(attempts.some(({ report }) => report) ? [practiceEvidenceFeature] : []),
     ...(attempts.some(({ evidence, report }) => evidence?.length || report?.timing) ? [observationsFeature] : []),
@@ -502,7 +532,7 @@ function featuresFor(rows: Rows) {
     ...(rows.theory.some(row => row.lab) ? [labFeature] : []),
     ...(rows.theory.some(row => row.mixed) ? [mixedFeature] : []),
     ...(rows.theory.some(row=>investigation(labOf(row._id)??""))?[investigationFeature]:[]),
-    ...(rows.theory.some(row=>isStudioRef(row._id))?[flowFeature]:[]),
+    ...(rows.theory.some(row=>isStudioRef(row._id)||Object.hasOwn(productionRoutes,row._id))?[flowFeature]:[]),
     ...(rows.theory.some(row => row.pilot) ? [pilotFeature] : []),
     ...(rows.theory.some(row => row.visual) ? [visualFeature] : []),
   ];
@@ -554,7 +584,11 @@ export function makeBackup(rows: Rows, store: Store, options: {
   if (version < 4 && (rows.learning.length || rows.notes.some((row) => row.learningItem !== undefined))) {
     throw new BackupError("Older versions cannot restore lesson evidence or notebook links. Export a version 4 backup.", 409);
   }
-  const { preferences, learning, interviews, theory,tutor,career, ...legacyRows } = rows;
+  if(version<5 && features.includes(repairFeature)) throw new BackupError("Java repair history requires v5.",409);
+  if (version<5 && features.includes(keyFeature)) throw new BackupError("Key lab history requires a version 5 backup.",409);
+  if (version<5 && rows.positions?.length) throw new BackupError("Learning positions require a version 5 backup.",409);
+  if (version<5 && rows.practice?.length) throw new BackupError("Practice sessions require a version 5 backup.",409);
+  const { practice, positions, preferences, learning, interviews, theory,tutor,career, ...legacyRows } = rows;
   const payload = {
     format: "dsa-workspace",
     version,
@@ -562,7 +596,7 @@ export function makeBackup(rows: Rows, store: Store, options: {
     exportedAt: new Date().toISOString(),
     ...(features.length ? { features } : {}),
     ...(historical ? { historical } : {}),
-    records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews, ...(career?.length?{career}:{}), ...(tutor.length?{tutor}:{}), ...(theory.length ? { theory } : {}) }
+    records: ejson.serialize(version === 5 ? { ...legacyRows, preferences, learning, interviews, ...(positions?.length?{positions}:{}), ...(practice?.length?{practice}:{}), ...(career?.length?{career}:{}), ...(tutor.length?{tutor}:{}), ...(theory.length ? { theory } : {}) }
       : version === 4 ? { ...legacyRows, preferences, learning } : version === 3 ? { ...legacyRows, preferences } : legacyRows),
     ...(devicePreferences === undefined ? {} : { devicePreferences }),
   };
@@ -599,6 +633,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   const version = file.version;
   const hasTheory = version === 5 && file.features?.includes(theoryFeature);
   const tableNames = tables.filter((table) =>
+    (table!=="practice" || version===5 && file.features?.includes(hubFeature)) &&
+    (table!=="positions" || version===5 && file.features?.includes(positionFeature)) &&
     (table!=="career" || version===5 && file.features?.includes("career-workspace-v1")) && (table!=="tutor" || version===5 && file.features?.includes(tutorFeature)) && (table !== "theory" || hasTheory) && (table !== "preferences" || version >= 3) && (table !== "learning" || version >= 4) && (table !== "interviews" || version >= 5));
   if (!record(file.records) || Object.keys(file.records).length !== tableNames.length ||
     Object.keys(file.records).some((key) => !tableNames.includes(key as Table))) reject("Unexpected backup tables.");
@@ -611,6 +647,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     }
   }
   const rows = ejson.deserialize(file.records) as Rows;
+  if (file.features?.includes(hubFeature) && !rows.practice?.length) reject("Missing practice session.");
+  if (file.features?.includes(positionFeature) && !rows.positions?.length) reject("Missing learning position.");
   if(!file.features?.includes(tutorFeature))rows.tutor=[];
   if (!hasTheory) rows.theory = [];
   if (version < 5) rows.interviews = [];
@@ -635,6 +673,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
     reject("Versioned attempt observations require a marked version 5 backup.");
   if (features.includes(practiceEvidenceFeature) && (version < 5 || !file.features?.includes(practiceEvidenceFeature)))
     reject("Learner-reported attempts and mistakes require a marked version 5 backup.");
+  if(features.includes(sqlFeature)!==!!file.features?.includes(sqlFeature))reject("SQL practice history requires the matching v5 feature marker.");
   if(features.includes(externalFeature)!==!!file.features?.includes(externalFeature))reject("External practice reports require the matching v5 feature marker.");
   if(features.includes(expandedFeature)!==!!file.features?.includes(expandedFeature))reject("Expanded exercises require the matching v5 feature marker.");
   if(features.includes(growthFeature)!==!!file.features?.includes(growthFeature))reject("Expanded career storage requires its matching v5 marker.");
@@ -649,6 +688,8 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
   if(features.includes(investigationFeature)!==!!file.features?.includes(investigationFeature))reject("Investigations require their v5 marker.");
   if(features.includes(flowFeature)!==!!file.features?.includes(flowFeature))reject("Trace labs require the matching v5 feature marker.");
+  if(features.includes(repairFeature)!==!!file.features?.includes(repairFeature)) reject("Missing Java repair marker.");
+  if (features.includes(keyFeature)!==!!file.features?.includes(keyFeature)) reject("Key lab history requires its v5 marker.");
   if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");
   if (features.includes(visualFeature) !== !!file.features?.includes(visualFeature)) reject("Visual recall evidence requires its version 5 feature marker.");
   if ((file.features?.length ?? 0) !== features.length) reject("Backup declares a feature without its records.");
@@ -656,7 +697,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
 }
 
 export function compareBackup(current: Rows, incoming: Rows, destination?: string) {
-  const additions = {} as Rows;
+  const additions = {} as Required<Rows>;
   const conflicts: Array<{ table: Table; id: string }> = [];
   let skipped = 0;
   const slugs = new Map(current.topics.map((r) => [r.slug, id(r._id)]));
@@ -713,6 +754,8 @@ export async function mongoRows(session: ClientSession, limit = browserBackupByt
       result[table].push(table==="theory"?withTheoryMaps(row):row);
     }
   }
+  if (!result.practice?.length) delete result.practice;
+  if (!result.positions?.length) delete result.positions;
   return result;
 }
 
@@ -772,6 +815,6 @@ export async function inSnapshot<T>(work: (s: ClientSession) => Promise<T>) {
 }
 export async function insertBackup(additions: Rows, session: ClientSession) {
   for (const table of tables)
-    if (additions[table].length)
+    if (additions[table]?.length)
       await models[table].collection.insertMany(additions[table], { session });
 }

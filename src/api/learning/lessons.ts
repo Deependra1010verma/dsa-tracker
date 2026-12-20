@@ -1,3 +1,4 @@
+import {work,workIds,task} from "./javaWork.js";
 import { exercise, exerciseIds, javaCollections, workedCases, type Exercise } from "./javaCollections.js";
 import { equalityExercise, equalityExerciseIds, javaEquality } from "./javaEquality.js";
 import { javaOrdering, orderingExercise, orderingExerciseIds } from "./javaOrdering.js";
@@ -178,6 +179,16 @@ const standardLessons = Object.fromEntries(coreLessons.map((lesson): [LearningRe
   },
 ])) as Record<CoreLessonReference, Lesson>;
 export const lessons: Record<LearningReference, Lesson> = { ...collectionLessons, ...standardLessons };
+for(const ref of new Set(work.map(w=>w.ref))) {
+  const lesson=lessons[ref];
+  const resolve=lesson.exercise;
+  const tasks=new Map(work.filter(w=>w.ref===ref).flatMap(w=>workIds(w).map(id=>[id,w] as const)));
+  lesson.exerciseIds=[...lesson.exerciseIds,...tasks.keys()];
+  lesson.exercise=(id,seed)=>{
+    const entry=tasks.get(id);
+    return entry ? (seed===0?task(entry,id):undefined) : resolve(id,seed);
+  };
+}
 export const standardLessonByRef = new Map(coreLessons.map((lesson) => [lesson.ref, lesson]));
 
 export function exerciseFor(ref: LearningReference, id: string, seed: number) {

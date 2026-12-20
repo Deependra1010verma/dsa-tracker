@@ -1,3 +1,4 @@
+import type { KeyEvent } from "./keyLab.js";
 import { isReviewOperationId, isReviewOutcome, type ReviewOutcome } from "../reviewOutcome.js";
 import { studyDayKey } from "../studyCalendar.js";
 import { isLearningReference, javaCollectionsRef, type LearningReference } from "./identity.js";
@@ -13,6 +14,7 @@ export type LearningRecord = {
   _id: LearningReference;
   version: number;
   attempts: LearningAttempt[];
+  keyWork?: KeyEvent[];
   reviews: LearningReview[];
   nextReviewAt: string | null;
   nextReviewAttemptId: string | null;
@@ -62,10 +64,11 @@ export function assessExercise(question: Exercise, answer: string): Evidence {
 }
 
 export function validLearningRecord(value: unknown): value is LearningRecord {
-  if (!isObject(value) || !only(value, ["_id", "version", "attempts", "reviews", "nextReviewAt", "nextReviewAttemptId"]) ||
+  if (!isObject(value) || !only(value, ["_id", "version", "attempts", "reviews", "keyWork", "nextReviewAt", "nextReviewAttemptId"]) ||
       !isLearningReference(value._id) || typeof value.version !== "number" || !Array.isArray(value.attempts) ||
-      !Array.isArray(value.reviews) || !value.attempts.length || value.attempts.length > maxAttempts ||
-      value.reviews.length > maxAttempts || value.version !== value.attempts.length + value.reviews.length ||
+      !Array.isArray(value.reviews) || (value.keyWork!==undefined && (!Array.isArray(value.keyWork) || !value.keyWork.length)) ||
+      (!value.attempts.length && !value.keyWork) || value.attempts.length > maxAttempts ||
+      value.reviews.length > maxAttempts || value.version !== value.attempts.length + value.reviews.length + (value.keyWork?.length ?? 0) ||
       !(value.nextReviewAt === null || isoDate(value.nextReviewAt))) return false;
   const attempts = new Map<string, LearningAttempt>();
   for (const attempt of value.attempts) {
@@ -104,7 +107,7 @@ export function recordLearning(
     ? record.attempts.find((entry) => entry.operationId === input.operationId)
     : record.reviews.find((entry) => entry.operationId === input.operationId);
   if (prior && Object.entries(input).every(([key, val]) => prior[key as keyof typeof prior] === val)) return record;
-  if (prior || [...record.attempts, ...record.reviews].some((entry) => entry.operationId === input.operationId))
+  if (prior || [...record.attempts, ...record.reviews, ...(record.keyWork??[])].some((entry) => entry.operationId === input.operationId))
     throw new LearningError("This submission ID is already used. Reload the saved evidence before retrying.", 409);
   const at = now.toISOString();
   if (kind === "attempt") {

@@ -1,0 +1,7 @@
+.receipt-trace {max-width:64ch;line-height:1.6;overflow-wrap:anywhere}
+.receipt-trace select {display:block;margin-top:.35rem;max-width:100%;padding:.5rem;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:.4rem}
+.receipt-trace h2 {margin:.25rem 0}
+.receipt-trace pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:.85rem;border-left:3px solid currentColor}
+.receipt-actions {display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.receipt-trace details {border-top:1px solid var(--line);padding:.8rem 0}
+.receipt-trace summary {font-weight:600;cursor:pointer}

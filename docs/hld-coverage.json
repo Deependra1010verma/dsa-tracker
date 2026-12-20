@@ -1,0 +1,884 @@
+{
+  "before": {
+    "questions": 95,
+    "families": 67
+  },
+  "after": {
+    "questions": 171,
+    "families": 101
+  },
+  "objectives": [
+    {
+      "id": "hld:requirements",
+      "title": "Turn requirements into numbers",
+      "level": "foundation",
+      "prerequisites": [],
+      "checks": [
+        "flow.hldRequirements@1/initial",
+        "flow.hldRequirements@1/repair",
+        "flow.hldRequirements@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:requirements",
+        "flow.hldRequirements@1",
+        "engineering.align@1",
+        "engineering.ticket@1",
+        "engineering.tail@1"
+      ]
+    },
+    {
+      "id": "hld:estimation",
+      "title": "Estimate with units",
+      "level": "practical",
+      "prerequisites": [
+        "hld:requirements"
+      ],
+      "checks": [
+        "flow.hldEstimation@1/initial",
+        "flow.hldEstimation@1/repair",
+        "flow.hldEstimation@1/delayed"
+      ],
+      "questions": 4,
+      "families": [
+        "hld:estimation",
+        "flow.hldEstimation@1"
+      ]
+    },
+    {
+      "id": "hld:apis",
+      "title": "Make contracts evolvable",
+      "level": "practical",
+      "prerequisites": [
+        "hld:requirements"
+      ],
+      "checks": [
+        "flow.hldApis@1/initial",
+        "flow.hldApis@1/repair",
+        "flow.hldApis@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "hld:apis",
+        "flow.hldApis@1",
+        "engineering.rollout@1",
+        "engineering.evolve@1"
+      ]
+    },
+    {
+      "id": "hld:ownership",
+      "title": "Assign data and invariants to owners",
+      "level": "practical",
+      "prerequisites": [
+        "hld:requirements"
+      ],
+      "checks": [
+        "flow.hldOwnership@1/initial",
+        "flow.hldOwnership@1/repair",
+        "flow.hldOwnership@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:ownership",
+        "arch-ownership@1",
+        "flow.hldOwnership@1",
+        "external/v1/hld:ownership"
+      ]
+    },
+    {
+      "id": "hld:balancing",
+      "title": "Pick the right routing boundary",
+      "level": "practical",
+      "prerequisites": [
+        "net:load-balancing"
+      ],
+      "checks": [
+        "flow.hldBalancing@1/initial",
+        "flow.hldBalancing@1/repair",
+        "flow.hldBalancing@1/delayed"
+      ],
+      "questions": 4,
+      "families": [
+        "hld:balancing",
+        "flow.hldBalancing@1"
+      ]
+    },
+    {
+      "id": "hld:scaling",
+      "title": "Can Your Server Survive the Traffic?",
+      "level": "practical",
+      "prerequisites": [
+        "hld:estimation"
+      ],
+      "checks": [
+        "flow.hldScaling@1/initial",
+        "flow.hldScaling@1/repair",
+        "flow.hldScaling@1/delayed"
+      ],
+      "questions": 4,
+      "families": [
+        "hld:scaling",
+        "flow.hldScaling@1"
+      ]
+    },
+    {
+      "id": "hld:cache",
+      "title": "Choose a caching boundary",
+      "level": "practical",
+      "prerequisites": [
+        "hld:ownership"
+      ],
+      "checks": [
+        "flow.hldCache@1/initial",
+        "flow.hldCache@1/repair",
+        "flow.hldCache@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:cache",
+        "arch-cache@1",
+        "flow.hldCache@1",
+        "external/v1/hld:cache"
+      ]
+    },
+    {
+      "id": "hld:invalidation",
+      "title": "The Cache That Lied",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:cache"
+      ],
+      "checks": [
+        "flow.hldInvalidation@1/initial",
+        "flow.hldInvalidation@1/repair",
+        "flow.hldInvalidation@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "hld:invalidation",
+        "arch-invalidation@1",
+        "flow.hldInvalidation@1",
+        "external/v1/hld:invalidation",
+        "engineering.freshness@1"
+      ]
+    },
+    {
+      "id": "hld:cdn",
+      "title": "Cache closer to the reader",
+      "level": "practical",
+      "prerequisites": [
+        "net:http-cache"
+      ],
+      "checks": [
+        "flow.hldCdn@1/initial",
+        "flow.hldCdn@1/repair",
+        "flow.hldCdn@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:cdn",
+        "arch-cdn@1",
+        "flow.hldCdn@1",
+        "external/v1/hld:cdn"
+      ]
+    },
+    {
+      "id": "hld:partitioning",
+      "title": "Partition for ownership and access",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:ownership"
+      ],
+      "checks": [
+        "flow.hldPartitioning@1/initial",
+        "flow.hldPartitioning@1/repair",
+        "flow.hldPartitioning@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:partitioning",
+        "arch-partitioning@1",
+        "flow.hldPartitioning@1",
+        "external/v1/hld:partitioning"
+      ]
+    },
+    {
+      "id": "hld:replication",
+      "title": "Choose what a reader may see",
+      "level": "advanced",
+      "prerequisites": [
+        "db:replication"
+      ],
+      "checks": [
+        "flow.hldReplication@1/initial",
+        "flow.hldReplication@1/repair",
+        "flow.hldReplication@1/delayed"
+      ],
+      "questions": 4,
+      "families": [
+        "hld:replication",
+        "flow.hldReplication@1"
+      ]
+    },
+    {
+      "id": "hld:multi-region",
+      "title": "Design for a named region failure",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:replication"
+      ],
+      "checks": [
+        "flow.hldMultiRegion@1/initial",
+        "flow.hldMultiRegion@1/repair",
+        "flow.hldMultiRegion@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:multi-region",
+        "arch-multi-region@1",
+        "flow.hldMultiRegion@1",
+        "external/v1/hld:multi-region"
+      ]
+    },
+    {
+      "id": "hld:queues",
+      "title": "What Happens When a Service Fails?",
+      "level": "practical",
+      "prerequisites": [
+        "hld:ownership"
+      ],
+      "checks": [
+        "flow.hldQueues@1/initial",
+        "flow.hldQueues@1/repair",
+        "flow.hldQueues@1/delayed"
+      ],
+      "questions": 12,
+      "families": [
+        "hld:queues",
+        "arch-queues@1",
+        "flow.hldQueues@1",
+        "hld:case-export",
+        "external/v1/hld:queues",
+        "engineering.replay@1",
+        "decision/v1/hld:queues",
+        "design.reporting.recall@1/interview",
+        "design.reporting.recall@1/transfer"
+      ]
+    },
+    {
+      "id": "hld:streaming",
+      "title": "Reason about replay and ordering",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:queues",
+        "hld:partitioning"
+      ],
+      "checks": [
+        "flow.hldStreaming@1/initial",
+        "flow.hldStreaming@1/repair",
+        "flow.hldStreaming@1/delayed"
+      ],
+      "questions": 9,
+      "families": [
+        "hld:streaming",
+        "arch-streaming@1",
+        "flow.hldStreaming@1",
+        "external/v1/hld:streaming",
+        "engineering.relay@1",
+        "engineering.delivery@1"
+      ]
+    },
+    {
+      "id": "hld:outbox",
+      "title": "Close the database-to-broker gap",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:queues",
+        "db:transactions"
+      ],
+      "checks": [
+        "flow.hldOutbox@1/initial",
+        "flow.hldOutbox@1/repair",
+        "flow.hldOutbox@1/delayed"
+      ],
+      "questions": 10,
+      "families": [
+        "hld:outbox",
+        "arch-outbox@1",
+        "flow.hldOutbox@1",
+        "external/v1/hld:outbox",
+        "engineering.relay@1",
+        "engineering.delivery@1",
+        "design.reporting.recall@1/diagram"
+      ]
+    },
+    {
+      "id": "hld:sagas",
+      "title": "Make partial progress recoverable",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:outbox"
+      ],
+      "checks": [
+        "flow.hldSagas@1/initial",
+        "flow.hldSagas@1/repair",
+        "flow.hldSagas@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:sagas",
+        "arch-sagas@1",
+        "flow.hldSagas@1",
+        "external/v1/hld:sagas"
+      ]
+    },
+    {
+      "id": "hld:rate-limit",
+      "title": "Allow bursts within a budget",
+      "level": "practical",
+      "prerequisites": [
+        "hld:estimation"
+      ],
+      "checks": [
+        "flow.hldRateLimit@1/initial",
+        "flow.hldRateLimit@1/repair",
+        "flow.hldRateLimit@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:rate-limit",
+        "arch-rate-limit@1",
+        "flow.hldRateLimit@1",
+        "external/v1/hld:rate-limit"
+      ]
+    },
+    {
+      "id": "hld:overload",
+      "title": "Reject before the queue owns you",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:queues",
+        "hld:rate-limit"
+      ],
+      "checks": [
+        "flow.hldOverload@1/initial",
+        "flow.hldOverload@1/repair",
+        "flow.hldOverload@1/delayed"
+      ],
+      "questions": 6,
+      "families": [
+        "hld:overload",
+        "flow.hldOverload@1",
+        "engineering.surge@1",
+        "engineering.tail@1"
+      ]
+    },
+    {
+      "id": "hld:reliability",
+      "title": "Measure a promise users can verify",
+      "level": "practical",
+      "prerequisites": [
+        "hld:requirements"
+      ],
+      "checks": [
+        "flow.hldReliability@1/initial",
+        "flow.hldReliability@1/repair",
+        "flow.hldReliability@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "hld:reliability",
+        "arch-reliability@1",
+        "flow.hldReliability@1",
+        "external/v1/hld:reliability",
+        "engineering.cascade@1"
+      ]
+    },
+    {
+      "id": "hld:observability",
+      "title": "Connect symptoms to the failing boundary",
+      "level": "practical",
+      "prerequisites": [
+        "hld:ownership",
+        "hld:reliability"
+      ],
+      "checks": [
+        "flow.hldObservability@1/initial",
+        "flow.hldObservability@1/repair",
+        "flow.hldObservability@1/delayed"
+      ],
+      "questions": 8,
+      "families": [
+        "hld:observability",
+        "arch-observability@1",
+        "flow.hldObservability@1",
+        "external/v1/hld:observability",
+        "engineering.escalate@1"
+      ]
+    },
+    {
+      "id": "hld:disaster-recovery",
+      "title": "Plan recovery and test it",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:reliability",
+        "hld:replication"
+      ],
+      "checks": [
+        "flow.hldDisasterRecovery@1/initial",
+        "flow.hldDisasterRecovery@1/repair",
+        "flow.hldDisasterRecovery@1/delayed"
+      ],
+      "questions": 4,
+      "families": [
+        "hld:disaster-recovery",
+        "flow.hldDisasterRecovery@1"
+      ]
+    },
+    {
+      "id": "hld:feed",
+      "title": "Design a feed around skew",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:partitioning",
+        "hld:queues"
+      ],
+      "checks": [
+        "flow.hldFeed@1/initial",
+        "flow.hldFeed@1/repair",
+        "flow.hldFeed@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:feed",
+        "arch-feed@1",
+        "flow.hldFeed@1",
+        "external/v1/hld:feed"
+      ]
+    },
+    {
+      "id": "hld:storage",
+      "title": "Design secure file delivery",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:cdn",
+        "hld:apis"
+      ],
+      "checks": [
+        "flow.hldStorage@1/initial",
+        "flow.hldStorage@1/repair",
+        "flow.hldStorage@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:storage",
+        "arch-storage@1",
+        "flow.hldStorage@1",
+        "external/v1/hld:storage"
+      ]
+    },
+    {
+      "id": "hld:notifications",
+      "title": "Separate submission from delivery",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:queues",
+        "hld:rate-limit"
+      ],
+      "checks": [
+        "flow.hldNotifications@1/initial",
+        "flow.hldNotifications@1/repair",
+        "flow.hldNotifications@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:notifications",
+        "arch-notifications@1",
+        "flow.hldNotifications@1",
+        "external/v1/hld:notifications"
+      ]
+    },
+    {
+      "id": "hld:hld-interview",
+      "title": "Design a URL Shortener",
+      "level": "advanced",
+      "prerequisites": [
+        "hld:feed",
+        "hld:storage",
+        "hld:notifications"
+      ],
+      "checks": [
+        "flow.hldHldInterview@1/initial",
+        "flow.hldHldInterview@1/repair",
+        "flow.hldHldInterview@1/delayed"
+      ],
+      "questions": 7,
+      "families": [
+        "hld:hld-interview",
+        "arch-hld-interview@1",
+        "flow.hldHldInterview@1",
+        "external/v1/hld:hld-interview"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "title": "Short links",
+      "topic": "hld:hld-interview",
+      "questions": [
+        "arch-hld-interview@1/write",
+        "arch-hld-interview@1/debug",
+        "external/v1/hld:hld-interview"
+      ],
+      "workload": "Synthetic day · 100000 daily users × 12 operations each. Peak 8× average. 95% reads. 1 kB per operation. Count metadata only for large objects.",
+      "scenario": "stampede"
+    },
+    {
+      "title": "Tenant API limits",
+      "topic": "hld:rate-limit",
+      "questions": [
+        "arch-rate-limit@1/write",
+        "arch-rate-limit@1/debug",
+        "external/v1/hld:rate-limit"
+      ],
+      "workload": "Synthetic day · 50000 daily users × 60 operations each. Peak 5× average. 80% reads. 1 kB per operation. Count metadata only for large objects.",
+      "scenario": "partition"
+    },
+    {
+      "title": "Concert holds",
+      "topic": "hld:ownership",
+      "questions": [
+        "arch-ownership@1/write",
+        "arch-ownership@1/debug",
+        "external/v1/hld:ownership"
+      ],
+      "workload": "Synthetic day · 200000 daily users × 8 operations each. Peak 25× average. 85% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "hot"
+    },
+    {
+      "title": "Delivery preferences",
+      "topic": "hld:notifications",
+      "questions": [
+        "arch-notifications@1/write",
+        "arch-notifications@1/debug",
+        "external/v1/hld:notifications"
+      ],
+      "workload": "Synthetic day · 300000 daily users × 4 operations each. Peak 6× average. 20% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "timeout"
+    },
+    {
+      "title": "Team file vault",
+      "topic": "hld:storage",
+      "questions": [
+        "arch-storage@1/write",
+        "arch-storage@1/debug",
+        "external/v1/hld:storage"
+      ],
+      "workload": "Synthetic day · 40000 daily users × 20 operations each. Peak 4× average. 90% reads. 8 kB per operation. Count metadata only for large objects.",
+      "scenario": "node"
+    },
+    {
+      "title": "Group chat",
+      "topic": "hld:streaming",
+      "questions": [
+        "arch-streaming@1/write",
+        "arch-streaming@1/debug",
+        "external/v1/hld:streaming"
+      ],
+      "workload": "Synthetic day · 600000 daily users × 75 operations each. Peak 6× average. 70% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "duplicate"
+    },
+    {
+      "title": "Following feed",
+      "topic": "hld:feed",
+      "questions": [
+        "arch-feed@1/write",
+        "arch-feed@1/debug",
+        "external/v1/hld:feed"
+      ],
+      "workload": "Synthetic day · 900000 daily users × 50 operations each. Peak 6× average. 98% reads. 4 kB per operation. Count metadata only for large objects.",
+      "scenario": "queue"
+    },
+    {
+      "title": "Video lessons",
+      "topic": "hld:cdn",
+      "questions": [
+        "arch-cdn@1/write",
+        "arch-cdn@1/debug",
+        "external/v1/hld:cdn"
+      ],
+      "workload": "Synthetic day · 120000 daily users × 30 operations each. Peak 10× average. 99% reads. 8 kB per operation. Count metadata only for large objects.",
+      "scenario": "spike"
+    },
+    {
+      "title": "Driver dispatch",
+      "topic": "hld:partitioning",
+      "questions": [
+        "arch-partitioning@1/write",
+        "arch-partitioning@1/debug",
+        "external/v1/hld:partitioning"
+      ],
+      "workload": "Synthetic day · 250000 daily users × 40 operations each. Peak 7× average. 65% reads. 1 kB per operation. Count metadata only for large objects.",
+      "scenario": "hot"
+    },
+    {
+      "title": "Order fulfillment",
+      "topic": "hld:sagas",
+      "questions": [
+        "arch-sagas@1/write",
+        "arch-sagas@1/debug",
+        "external/v1/hld:sagas"
+      ],
+      "workload": "Synthetic day · 120000 daily users × 10 operations each. Peak 12× average. 75% reads. 3 kB per operation. Count metadata only for large objects.",
+      "scenario": "database"
+    },
+    {
+      "title": "Payment ledger",
+      "topic": "hld:outbox",
+      "questions": [
+        "arch-outbox@1/write",
+        "arch-outbox@1/debug",
+        "external/v1/hld:outbox"
+      ],
+      "workload": "Synthetic day · 80000 daily users × 12 operations each. Peak 9× average. 50% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "duplicate"
+    },
+    {
+      "title": "Prefix suggestions",
+      "topic": "hld:cache",
+      "questions": [
+        "arch-cache@1/write",
+        "arch-cache@1/debug",
+        "external/v1/hld:cache"
+      ],
+      "workload": "Synthetic day · 800000 daily users × 24 operations each. Peak 8× average. 98% reads. 1 kB per operation. Count metadata only for large objects.",
+      "scenario": "lag"
+    },
+    {
+      "title": "Distributed product cache",
+      "topic": "hld:invalidation",
+      "questions": [
+        "arch-invalidation@1/write",
+        "arch-invalidation@1/debug",
+        "external/v1/hld:invalidation"
+      ],
+      "workload": "Synthetic day · 450000 daily users × 90 operations each. Peak 6× average. 96% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "stampede"
+    },
+    {
+      "title": "Scheduled jobs",
+      "topic": "hld:queues",
+      "questions": [
+        "arch-queues@1/write",
+        "arch-queues@1/debug",
+        "external/v1/hld:queues"
+      ],
+      "workload": "Synthetic day · 40000 daily users × 8 operations each. Peak 18× average. 40% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "queue"
+    },
+    {
+      "title": "Fleet telemetry",
+      "topic": "hld:observability",
+      "questions": [
+        "arch-observability@1/write",
+        "arch-observability@1/debug",
+        "external/v1/hld:observability"
+      ],
+      "workload": "Synthetic day · 20000 daily users × 600 operations each. Peak 5× average. 10% reads. 1 kB per operation. Count metadata only for large objects.",
+      "scenario": "region"
+    },
+    {
+      "title": "Live analytics",
+      "topic": "hld:reliability",
+      "questions": [
+        "arch-reliability@1/write",
+        "arch-reliability@1/debug",
+        "external/v1/hld:reliability"
+      ],
+      "workload": "Synthetic day · 150000 daily users × 100 operations each. Peak 4× average. 15% reads. 2 kB per operation. Count metadata only for large objects.",
+      "scenario": "duplicate"
+    },
+    {
+      "title": "Receipt service evolution",
+      "topic": "hld:multi-region",
+      "questions": [
+        "arch-multi-region@1/write",
+        "arch-multi-region@1/debug",
+        "external/v1/hld:multi-region"
+      ],
+      "workload": "Synthetic day · 180000 daily users × 32 operations each. Peak 12× average. 70% reads. 3 kB per operation. Count metadata only for large objects.",
+      "scenario": "region"
+    }
+  ],
+  "counting": "Design versions and diagnostic exercises share a family. Timed defenses have separate changes and separate identities. These are 17 business contexts, not 34 independent domains.",
+  "calculations": {
+    "inputs": [
+      "Active users per month",
+      "Active users per day",
+      "Operations per daily user",
+      "Peak multiplier",
+      "Read %",
+      "kB per operation",
+      "Retention days",
+      "Copies including primary",
+      "Hot objects",
+      "Requests/s per server",
+      "Reserved capacity %"
+    ],
+    "outputs": [
+      "Average QPS",
+      "Peak QPS",
+      "Peak reads/s",
+      "Peak writes/s",
+      "Peak Mbit/s",
+      "Logical GB",
+      "Physical GB",
+      "Cache MB",
+      "Servers",
+      "Daily active share %",
+      "Growth GB/day",
+      "Extra copies GB"
+    ],
+    "limits": "Decimal units. Constant payload per operation. No protocol overhead or compression. Scratch estimates are locally checked, never evidence of mastery."
+  },
+  "components": [
+    "Client",
+    "Gateway",
+    "Load balancer",
+    "Service",
+    "Database",
+    "Replica",
+    "Cache",
+    "Queue",
+    "Worker",
+    "Object storage",
+    "CDN",
+    "Monitoring"
+  ],
+  "simulations": [
+    {
+      "id": "spike",
+      "title": "Traffic spike",
+      "controls": [
+        "Peak requests/s",
+        "Healthy instances"
+      ],
+      "output": "rejected requests/s",
+      "assumptions": "Each instance serves 500/s. Bound admission before work accumulates."
+    },
+    {
+      "id": "database",
+      "title": "Database overload",
+      "controls": [
+        "Queries/s",
+        "Connections"
+      ],
+      "output": "queued after 10 s",
+      "assumptions": "Each connection completes 25/s. More clients cannot remove this bottleneck."
+    },
+    {
+      "id": "stampede",
+      "title": "Cache loss",
+      "controls": [
+        "Simultaneous misses",
+        "Distinct keys"
+      ],
+      "output": "origin calls with coalescing",
+      "assumptions": "Without coalescing every miss reaches origin. Assume overlapping calls and one owner per key, at most one key per miss."
+    },
+    {
+      "id": "lag",
+      "title": "Replica lag",
+      "controls": [
+        "Committed writes/s",
+        "Lag seconds"
+      ],
+      "output": "writes missing from replica",
+      "assumptions": "Constant write rate. Read the primary for read-your-writes or wait for the commit position."
+    },
+    {
+      "id": "hot",
+      "title": "Hot partition",
+      "controls": [
+        "Writes/s",
+        "Share on busiest shard %"
+      ],
+      "output": "excess writes/s on hot shard",
+      "assumptions": "Capacity 600/s on this shard. Adding idle shards does not split one popular key."
+    },
+    {
+      "id": "queue",
+      "title": "Queue backlog",
+      "controls": [
+        "Arrivals/s",
+        "Workers"
+      ],
+      "output": "waiting after one minute",
+      "assumptions": "Empty queue, 100 jobs/s per worker. More workers help only if partitions allow it."
+    },
+    {
+      "id": "duplicate",
+      "title": "Duplicate events",
+      "controls": [
+        "Original events",
+        "Repeated deliveries"
+      ],
+      "output": "effects without deduplication",
+      "assumptions": "Every delivery applies once. With durable atomic event keys only original events apply. Replays can repeat one event."
+    },
+    {
+      "id": "timeout",
+      "title": "Downstream timeout",
+      "controls": [
+        "Concurrent callers",
+        "Retries per caller"
+      ],
+      "output": "total attempts",
+      "assumptions": "Every call times out and retries fully. Use deadlines, retry budgets and a breaker to stop amplification."
+    },
+    {
+      "id": "node",
+      "title": "Node loss",
+      "controls": [
+        "Requests/s",
+        "Failed nodes of five"
+      ],
+      "output": "rejected requests/s",
+      "assumptions": "Five equal nodes at 500/s before failures. Assume instant rerouting and no spare tier."
+    },
+    {
+      "id": "partition",
+      "title": "Network partition",
+      "controls": [
+        "Voters",
+        "Reachable voters"
+      ],
+      "output": "additional reachable votes needed",
+      "assumptions": "Fixed membership. Majority is floor(N/2) + 1. Zero means enough votes in principle, without guaranteeing election or log safety."
+    },
+    {
+      "id": "region",
+      "title": "Region outage",
+      "controls": [
+        "Standby lag seconds",
+        "Writes/s"
+      ],
+      "output": "acknowledged writes at risk",
+      "assumptions": "An asynchronous standby trails the lost primary. Recovery also takes detection, fencing, promotion and validation time."
+    }
+  ],
+  "evidence": "Initial transfer, fresh repair after help or miss and delayed assessment use separate submissions. Interviews, incident explanations and diagram comparisons are self-review.",
+  "limitations": [
+    "Ordered labeled edges with learner-selected flow. No deployment or live infrastructure emulation.",
+    "Synthetic models are independent and deterministic. No measured fleet throughput, distributed cache guarantee, broker failover or regional recovery proof.",
+    "Saved designs include notes and selected hop. Workload and scenario inputs sync with new versions since 49I.4. Guesses remain temporary. Existing 500-entry combined written history limit applies."
+  ],
+  "primaryReferences": {
+    "SLO and error budget": "https://sre.google/sre-book/service-level-objectives/",
+    "Raft terms and quorum": "https://raft.github.io/raft.pdf",
+    "Kafka groups and replay": "https://kafka.apache.org/41/design/design/",
+    "Transactional outbox": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+    "Asynchronous standby": "https://www.postgresql.org/docs/current/warm-standby.html",
+    "Recovery objectives": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html"
+  }
+}

@@ -1,0 +1,2505 @@
+{
+  "scope": "Spring Boot 3.5.8, Framework 6.2.14, Security 6.5.7, Hibernate 6.6.36.Final, Java 21, PostgreSQL 17.12, Redis 6.2.6 and Kafka 3.9.1. Runtime evidence concerns reference fixtures only.",
+  "counting": "Canonical Practice Hub questions. Implementation includes design and test briefs. Comparison and diagnosis are ungraded. Protected checks remain server-side.",
+  "evidenceRule": "A topic counts once when a named reference test exercises a relevant behavior. This does not certify every scenario, the learner, or a production deployment.",
+  "original": {
+    "topics": 30,
+    "questions": 111,
+    "families": 77,
+    "byType": {
+      "application": {
+        "questions": 1,
+        "families": 1
+      },
+      "assessment": {
+        "questions": 60,
+        "families": 30
+      },
+      "coding": {
+        "questions": 1,
+        "families": 1
+      },
+      "engineering": {
+        "questions": 16,
+        "families": 12
+      },
+      "interview": {
+        "questions": 31,
+        "families": 31
+      },
+      "revision": {
+        "questions": 2,
+        "families": 2
+      }
+    }
+  },
+  "before": {
+    "topics": 30,
+    "runtimeTopics": 18,
+    "questions": 207,
+    "families": 110,
+    "byType": {
+      "application": {
+        "questions": 1,
+        "families": 1
+      },
+      "assessment": {
+        "questions": 90,
+        "families": 30
+      },
+      "coding": {
+        "questions": 34,
+        "families": 34
+      },
+      "debugging": {
+        "questions": 33,
+        "families": 33
+      },
+      "engineering": {
+        "questions": 16,
+        "families": 12
+      },
+      "interview": {
+        "questions": 31,
+        "families": 31
+      },
+      "revision": {
+        "questions": 2,
+        "families": 2
+      }
+    }
+  },
+  "after": {
+    "topics": 30,
+    "runtimeTopics": 30,
+    "questions": 247,
+    "families": 130,
+    "byType": {
+      "application": {
+        "questions": 1,
+        "families": 1
+      },
+      "assessment": {
+        "questions": 90,
+        "families": 30
+      },
+      "coding": {
+        "questions": 54,
+        "families": 54
+      },
+      "debugging": {
+        "questions": 53,
+        "families": 53
+      },
+      "engineering": {
+        "questions": 16,
+        "families": 12
+      },
+      "interview": {
+        "questions": 31,
+        "families": 31
+      },
+      "revision": {
+        "questions": 2,
+        "families": 2
+      }
+    }
+  },
+  "modules": [
+    {
+      "id": "spring/wiring",
+      "before": {
+        "questions": 37,
+        "families": 19
+      },
+      "after": {
+        "questions": 43,
+        "families": 22
+      }
+    },
+    {
+      "id": "spring/requests",
+      "before": {
+        "questions": 60,
+        "families": 34
+      },
+      "after": {
+        "questions": 62,
+        "families": 35
+      }
+    },
+    {
+      "id": "spring/security",
+      "before": {
+        "questions": 28,
+        "families": 15
+      },
+      "after": {
+        "questions": 36,
+        "families": 19
+      }
+    },
+    {
+      "id": "spring/operations",
+      "before": {
+        "questions": 82,
+        "families": 45
+      },
+      "after": {
+        "questions": 106,
+        "families": 57
+      }
+    }
+  ],
+  "source": "scripts/spring-verification/src/test/java/careeros/",
+  "verifiedExcerpts": 29,
+  "limits": [
+    "One runtime check per objective does not cover every variation. See topic gaps.",
+    "49K–L isolated learner execution including typed result comparisons remains mandatory."
+  ],
+  "topics": [
+    {
+      "id": "spring:boot",
+      "title": "From main to ApplicationContext",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "oop:classes"
+      ],
+      "difficulty": "foundation",
+      "material": {
+        "diagram": [
+          "SpringApplication.run",
+          "ApplicationContext",
+          "Starter dependency",
+          "Class path conditions"
+        ],
+        "workedExample": "The order application can use the web starter and its managed dependencies instead of wiring MVC and the embedded container by hand.",
+        "interview": "Which pieces belong to Spring Framework, and what does Boot add?",
+        "hinglishAndFollowUps": [
+          "boot35-boot@1"
+        ]
+      },
+      "questions": 6,
+      "families": [
+        "boot35-boot@1",
+        "flow.springBoot@1",
+        "spring:boot"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-boot@1",
+          "title": "Start the receipt server",
+          "level": "foundation",
+          "write": "boot35-boot@1/write",
+          "debug": "boot35-boot@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springBoot@1/initial",
+        "flow.springBoot@1/repair",
+        "flow.springBoot@1/delayed"
+      ],
+      "verification": [
+        "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:di",
+      "title": "IoC and constructor injection",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "spring:boot",
+        "oop:composition"
+      ],
+      "difficulty": "foundation",
+      "material": {
+        "diagram": [
+          "OrderService",
+          "OrdersRepository",
+          "Container",
+          "Injects collaborator"
+        ],
+        "workedExample": "Build OrderService with a repository and stock gateway in a unit test. Let the application context provide real collaborators in integration tests.",
+        "interview": "Why prefer constructor injection for mandatory collaborators?",
+        "hinglishAndFollowUps": [
+          "boot35-di@1"
+        ]
+      },
+      "questions": 7,
+      "families": [
+        "boot35-di@1",
+        "engineering.wiring@1",
+        "flow.springDi@1",
+        "spring:di"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-di@1",
+          "title": "Choose a settlement adapter",
+          "level": "foundation",
+          "write": "boot35-di@1/write",
+          "debug": "boot35-di@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springDi@1/initial",
+        "flow.springDi@1/repair",
+        "flow.springDi@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.missingDependency"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:beans",
+      "title": "Bean lifecycle and scopes",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "spring:di"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Construct → inject",
+          "Initialize bean",
+          "Context closes",
+          "Managed cleanup"
+        ],
+        "workedExample": "A shared order service can stay stateless. Per-request data belongs in arguments or a request-scoped collaborator.",
+        "interview": "How do you choose a scope and ensure the resource owner closes it?",
+        "hinglishAndFollowUps": [
+          "boot35-beans@1"
+        ]
+      },
+      "questions": 6,
+      "families": [
+        "boot35-beans@1",
+        "flow.springBeans@1",
+        "spring:beans"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-beans@1",
+          "title": "Remove shared request state",
+          "level": "practical",
+          "write": "boot35-beans@1/write",
+          "debug": "boot35-beans@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springBeans@1/initial",
+        "flow.springBeans@1/repair",
+        "flow.springBeans@1/delayed"
+      ],
+      "verification": [
+        "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:autoconfig",
+      "title": "Scanning and conditional configuration",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "spring:boot",
+        "spring:beans"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Component scan",
+          "Find application beans",
+          "Auto-configuration",
+          "Apply matching conditions"
+        ],
+        "workedExample": "Supply a DataSource in the fixture. Inspect Boot conditions when expecting the embedded database configuration to back off.",
+        "interview": "How would you explain an unexpected bean or a configuration that did not activate?",
+        "hinglishAndFollowUps": [
+          "boot35-autoconfig@1",
+          "boot35-ops-fallback@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-autoconfig@1",
+        "boot35-ops-fallback@1",
+        "flow.springAutoconfig@1",
+        "spring:autoconfig"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-autoconfig@1",
+          "title": "Back off when a custom client exists",
+          "level": "practical",
+          "write": "boot35-autoconfig@1/write",
+          "debug": "boot35-autoconfig@1/debug"
+        },
+        {
+          "family": "boot35-ops-fallback@1",
+          "title": "Keep a custom exporter",
+          "level": "advanced",
+          "measurement": "The test selected the default exporter without an override and the supplied CSV exporter with one.",
+          "write": "boot35-ops-fallback@1/write",
+          "debug": "boot35-ops-fallback@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springAutoconfig@1/initial",
+        "flow.springAutoconfig@1/repair",
+        "flow.springAutoconfig@1/delayed"
+      ],
+      "verification": [
+        "TheorySpringTest.backoff"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:configuration",
+      "title": "External configuration and secrets",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Properties and env",
+          "Property sources",
+          "Typed settings",
+          "Validated configuration"
+        ],
+        "workedExample": "Use a fixture-only database binding. Validate pool limits and avoid exposing connection data in logs or runtime metadata.",
+        "interview": "How would you diagnose which property source won without printing any secret value?",
+        "hinglishAndFollowUps": [
+          "boot35-configuration@1",
+          "boot35-ops-budget@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-configuration@1",
+        "boot35-ops-budget@1",
+        "flow.springConfiguration@1",
+        "spring:configuration"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-configuration@1",
+          "title": "Bind and validate page limits",
+          "level": "practical",
+          "write": "boot35-configuration@1/write",
+          "debug": "boot35-configuration@1/debug"
+        },
+        {
+          "family": "boot35-ops-budget@1",
+          "title": "Fail startup on unsafe limits",
+          "level": "advanced",
+          "measurement": "The command-line limit 2 replaced the default 8. Both 0 and nonnumeric input failed startup.",
+          "write": "boot35-ops-budget@1/write",
+          "debug": "boot35-ops-budget@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springConfiguration@1/initial",
+        "flow.springConfiguration@1/repair",
+        "flow.springConfiguration@1/delayed"
+      ],
+      "verification": [
+        "TheorySpringTest.cliWinsAndReadinessFollowsRunner",
+        "TheorySpringTest.invalidLimit"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:profiles",
+      "title": "Profiles and environments",
+      "module": "spring/wiring",
+      "prerequisites": [
+        "spring:configuration"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Active test profile",
+          "Isolated adapters",
+          "Same service",
+          "Stable rules"
+        ],
+        "workedExample": "Use isolated notification adapters in a test profile. Keep stock reservation rules the same.",
+        "interview": "When should you choose a profile rather than a property flag or a test override?",
+        "hinglishAndFollowUps": [
+          "boot35-profiles@1",
+          "boot35-ops-ports@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-ops-ports@1",
+        "boot35-profiles@1",
+        "flow.springProfiles@1",
+        "spring:profiles"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-profiles@1",
+          "title": "Separate demo and live adapters",
+          "level": "practical",
+          "write": "boot35-profiles@1/write",
+          "debug": "boot35-profiles@1/debug"
+        },
+        {
+          "family": "boot35-ops-ports@1",
+          "title": "Reject mixed providers",
+          "level": "advanced",
+          "measurement": "Single profiles exposed one provider each. Mixed and default profiles exposed none.",
+          "write": "boot35-ops-ports@1/write",
+          "debug": "boot35-ops-ports@1/debug",
+          "excerpt": "RolloutTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springProfiles@1/initial",
+        "flow.springProfiles@1/repair",
+        "flow.springProfiles@1/delayed"
+      ],
+      "verification": [
+        "RolloutTest.profiles"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:mvc",
+      "title": "The Journey of an API Request",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:boot",
+        "net:http"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Servlet filters",
+          "DispatcherServlet",
+          "Controller → service",
+          "Repository and response"
+        ],
+        "workedExample": "POST /orders binds the JSON body. GET /orders/{id} binds a path variable. Pagination belongs in query parameters rather than hiding it in the body.",
+        "interview": "Locate mapping, deserialization, validation, service work and response serialization in one request.",
+        "hinglishAndFollowUps": [
+          "boot35-mvc@1"
+        ]
+      },
+      "questions": 7,
+      "families": [
+        "boot35-mvc@1",
+        "flow.springMvc@1",
+        "order-service.recall@1/diagram",
+        "spring:mvc"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-mvc@1",
+          "title": "Bind a receipt request",
+          "level": "practical",
+          "write": "boot35-mvc@1/write",
+          "debug": "boot35-mvc@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springMvc@1/initial",
+        "flow.springMvc@1/repair",
+        "flow.springMvc@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:validation",
+      "title": "Why Was My Request Rejected?",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Malformed JSON",
+          "Converter rejects",
+          "Valid DTO",
+          "Service checks stock"
+        ],
+        "workedExample": "Zero quantity is a 400 validation failure. A valid quantity beyond current stock triggers the fixture's 409 conflict without creating an order.",
+        "interview": "How do you separate syntax, input shape, authorization and business-rule failures?",
+        "hinglishAndFollowUps": [
+          "boot35-validation@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-validation@1",
+        "engineering.boundary@1",
+        "engineering.evolve@1",
+        "flow.springValidation@1",
+        "spring:validation"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-validation@1",
+          "title": "Reject a bad payment before dispatch",
+          "level": "practical",
+          "write": "boot35-validation@1/write",
+          "debug": "boot35-validation@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springValidation@1/initial",
+        "flow.springValidation@1/repair",
+        "flow.springValidation@1/delayed"
+      ],
+      "verification": [
+        "OrderMvcSliceTest.rejectReceipt"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:errors",
+      "title": "Consistent HTTP errors",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Known exception",
+          "Controller advice",
+          "Authentication error",
+          "Security handler"
+        ],
+        "workedExample": "In the fixture 401 challenges for credentials, 403 denies the viewer, 404 hides another buyer's order, and 409 reports stock or key conflict.",
+        "interview": "How would you return consistent errors from both MVC and the security chain?",
+        "hinglishAndFollowUps": [
+          "boot35-errors@1"
+        ]
+      },
+      "questions": 7,
+      "families": [
+        "boot35-errors@1",
+        "engineering.checkout@1",
+        "flow.springErrors@1",
+        "spring:errors"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-errors@1",
+          "title": "Keep error bodies stable",
+          "level": "practical",
+          "write": "boot35-errors@1/write",
+          "debug": "boot35-errors@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springErrors@1/initial",
+        "flow.springErrors@1/repair",
+        "flow.springErrors@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:service",
+      "title": "Controller, service and repository boundaries",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:mvc",
+        "spring:di"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Controller",
+          "HTTP boundary",
+          "Service",
+          "Transactional business operation"
+        ],
+        "workedExample": "CreateOrder is the inbound DTO. The service reserves inventory and stores an order through Spring Data JPA. The controller returns a response DTO with a Location header.",
+        "interview": "Where would you enforce stock, serialize JSON and filter a lookup by owner?",
+        "hinglishAndFollowUps": [
+          "boot35-service@1",
+          "boot35-ops-saga@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-ops-saga@1",
+        "boot35-service@1",
+        "flow.springService@1",
+        "spring:service"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-service@1",
+          "title": "Keep the transaction inside the use case",
+          "level": "practical",
+          "write": "boot35-service@1/write",
+          "debug": "boot35-service@1/debug",
+          "excerpt": "ReceiptApi.java"
+        },
+        {
+          "family": "boot35-ops-saga@1",
+          "title": "Recover a partially completed workflow",
+          "level": "advanced",
+          "write": "boot35-ops-saga@1/write",
+          "debug": "boot35-ops-saga@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springService@1/initial",
+        "flow.springService@1/repair",
+        "flow.springService@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "incident": false,
+      "gaps": [
+        "Saga compensation is a design exercise."
+      ]
+    },
+    {
+      "id": "spring:transactions",
+      "title": "The Transaction That Did Not Roll Back",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:service",
+        "db:transactions",
+        "hibernate:transactions"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "External proxy call",
+          "Transaction interceptor",
+          "this.method()",
+          "Ordinary internal call"
+        ],
+        "workedExample": "A direct external call to reserveThenFail rolls back the stock change. An unannotated outer method calling it through this leaves JDBC’s independent statement committed in the test.",
+        "interview": "Why can the same annotated method behave differently when invoked externally or via this?",
+        "hinglishAndFollowUps": [
+          "boot35-transactions@1",
+          "boot35-transactions-proxy@1"
+        ]
+      },
+      "questions": 12,
+      "families": [
+        "boot35-transactions-proxy@1",
+        "boot35-transactions@1",
+        "decision/v1/spring:transactions",
+        "engineering.rollback@1",
+        "engineering.wiring@1",
+        "flow.springTransactions@1",
+        "order-service.recall@1/interview",
+        "spring:transactions"
+      ],
+      "byType": {
+        "application": {
+          "questions": 1,
+          "families": 1
+        },
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 2,
+          "families": 2
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-transactions@1",
+          "title": "Trace a transaction proxy",
+          "level": "advanced",
+          "write": "boot35-transactions@1/write",
+          "debug": "boot35-transactions@1/debug",
+          "excerpt": "ReceiptApi.java"
+        },
+        {
+          "family": "boot35-transactions-proxy@1",
+          "title": "Separate audit advice",
+          "level": "advanced",
+          "write": "boot35-transactions-proxy@1/write",
+          "debug": "boot35-transactions-proxy@1/debug",
+          "excerpt": "OrderFixture.java"
+        }
+      ],
+      "assessment": [
+        "flow.springTransactions@1/initial",
+        "flow.springTransactions@1/repair",
+        "flow.springTransactions@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.deferredFailure"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:propagation",
+      "title": "Transaction propagation",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "REQUIRED",
+          "Join an existing transaction",
+          "REQUIRES_NEW",
+          "Separate transaction"
+        ],
+        "workedExample": "The order and REQUIRED audit rows roll back together. The fixture's REQUIRES_NEW audit survives an outer order rollback.",
+        "interview": "When should an audit survive a business transaction failure, and what resources does that require?",
+        "hinglishAndFollowUps": [
+          "boot35-propagation@1"
+        ]
+      },
+      "questions": 6,
+      "families": [
+        "boot35-propagation@1",
+        "flow.springPropagation@1",
+        "spring:propagation"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-propagation@1",
+          "title": "Budget independent audit writes",
+          "level": "advanced",
+          "write": "boot35-propagation@1/write",
+          "debug": "boot35-propagation@1/debug",
+          "excerpt": "OrderFixture.java"
+        }
+      ],
+      "assessment": [
+        "flow.springPropagation@1/initial",
+        "flow.springPropagation@1/repair",
+        "flow.springPropagation@1/delayed"
+      ],
+      "verification": [
+        "OrderFixtureTest.transactionalResultsMatchLearnerFixture"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:repositories",
+      "title": "Spring Data JPA and migrations",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:service",
+        "hibernate:queries"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Repository method",
+          "Managed entity",
+          "Flyway version",
+          "Schema contract"
+        ],
+        "workedExample": "Flyway creates orders, inventory and request receipts before Hibernate validates the schema. Change the migration deliberately when adding an index.",
+        "interview": "How do a JPA repository, Hibernate and a migration tool each contribute to a durable order write?",
+        "hinglishAndFollowUps": [
+          "boot35-repositories@1",
+          "boot35-repositories-version@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-repositories-version@1",
+        "boot35-repositories@1",
+        "flow.springRepositories@1",
+        "spring:repositories"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-repositories@1",
+          "title": "Project only receipt fields",
+          "level": "practical",
+          "write": "boot35-repositories@1/write",
+          "debug": "boot35-repositories@1/debug",
+          "excerpt": "ReceiptApi.java"
+        },
+        {
+          "family": "boot35-repositories-version@1",
+          "title": "Reject a stale edit",
+          "level": "practical",
+          "write": "boot35-repositories-version@1/write",
+          "debug": "boot35-repositories-version@1/debug",
+          "excerpt": "ReceiptApiTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springRepositories@1/initial",
+        "flow.springRepositories@1/repair",
+        "flow.springRepositories@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.staleWrite"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:pagination",
+      "title": "Stable pagination and sorting",
+      "module": "spring/requests",
+      "prerequisites": [
+        "spring:repositories",
+        "db:pagination"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Validated page request",
+          "Stable order",
+          "Cursor boundary",
+          "Fetch next bounded page"
+        ],
+        "workedExample": "Return a bounded buyer order list sorted by created time and then ID. At scale, compare keyset continuation with expensive offsets.",
+        "interview": "How would you design stable pagination for a continuously updated order feed?",
+        "hinglishAndFollowUps": [
+          "boot35-pagination@1"
+        ]
+      },
+      "questions": 6,
+      "families": [
+        "boot35-pagination@1",
+        "flow.springPagination@1",
+        "spring:pagination"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-pagination@1",
+          "title": "Bound a filtered list",
+          "level": "practical",
+          "write": "boot35-pagination@1/write",
+          "debug": "boot35-pagination@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springPagination@1/initial",
+        "flow.springPagination@1/repair",
+        "flow.springPagination@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:security-boundary",
+      "title": "Authentication and authorization",
+      "module": "spring/security",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Credentials",
+          "Authenticated principal",
+          "Principal + resource",
+          "Authorization decision"
+        ],
+        "workedExample": "The fixture's role can create orders, and repository lookup also scopes the ID to the authenticated owner. It uses fixture-only HTTP Basic with stateless security.",
+        "interview": "Distinguish a missing credential, a forbidden action and an order owned by another buyer.",
+        "hinglishAndFollowUps": [
+          "boot35-security-boundary@1",
+          "boot35-ops-identity@1"
+        ]
+      },
+      "questions": 11,
+      "families": [
+        "boot35-ops-identity@1",
+        "boot35-security-boundary@1",
+        "engineering.access@1",
+        "engineering.reviewwork@1",
+        "flow.springSecurityBoundary@1",
+        "spring:security-boundary"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 3,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-security-boundary@1",
+          "title": "Protect receipt ownership",
+          "level": "practical",
+          "write": "boot35-security-boundary@1/write",
+          "debug": "boot35-security-boundary@1/debug"
+        },
+        {
+          "family": "boot35-ops-identity@1",
+          "title": "Separate login and API access",
+          "level": "advanced",
+          "write": "boot35-ops-identity@1/write",
+          "debug": "boot35-ops-identity@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springSecurityBoundary@1/initial",
+        "flow.springSecurityBoundary@1/repair",
+        "flow.springSecurityBoundary@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.bearerAccess"
+      ],
+      "advancedScope": "Principal and tenant policy, roles and object authorization",
+      "incident": false,
+      "gaps": [
+        "No hosted authorization server, OIDC sign-in or distributed revocation store."
+      ]
+    },
+    {
+      "id": "spring:security-filters",
+      "title": "Spring Security filter chains",
+      "module": "spring/security",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "Servlet container",
+          "FilterChainProxy",
+          "Selected chain",
+          "Authentication and authorization"
+        ],
+        "workedExample": "POST /orders requires the buyer role. An authenticated viewer receives a 403 before the request body reaches a controller.",
+        "interview": "Where should the application map unauthenticated versus forbidden requests?",
+        "hinglishAndFollowUps": [
+          "boot35-security-filters@1",
+          "boot35-ops-jwt@1"
+        ]
+      },
+      "questions": 9,
+      "families": [
+        "boot35-ops-jwt@1",
+        "boot35-security-filters@1",
+        "engineering.boundary@1",
+        "flow.springSecurityFilters@1",
+        "spring:security-filters"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-security-filters@1",
+          "title": "Choose a matching chain",
+          "level": "advanced",
+          "write": "boot35-security-filters@1/write",
+          "debug": "boot35-security-filters@1/debug"
+        },
+        {
+          "family": "boot35-ops-jwt@1",
+          "title": "Expire and revoke access",
+          "level": "advanced",
+          "measurement": "Malformed, expired, revoked and wrong-audience bearer credentials returned 401. A valid read returned 200. The test used an ephemeral issuer key and a process-local denylist.",
+          "write": "boot35-ops-jwt@1/write",
+          "debug": "boot35-ops-jwt@1/debug",
+          "excerpt": "AdvancedReceipts.java"
+        }
+      ],
+      "assessment": [
+        "flow.springSecurityFilters@1/initial",
+        "flow.springSecurityFilters@1/repair",
+        "flow.springSecurityFilters@1/delayed"
+      ],
+      "verification": [
+        "OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
+        "OperationsTest.bearerAccess"
+      ],
+      "advancedScope": "Chain ordering, token and session lifecycles, expiry and denial",
+      "incident": true,
+      "gaps": [
+        "Locally issued JWTs with an ephemeral key and in-process denylist."
+      ]
+    },
+    {
+      "id": "spring:cors",
+      "title": "CORS and browser credentials",
+      "module": "spring/security",
+      "prerequisites": [
+        "spring:security-boundary",
+        "net:url"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Browser preflight",
+          "Check allowed origin and method",
+          "Allowed request",
+          "Eligible response exposure"
+        ],
+        "workedExample": "Allow the dashboard origin to call the order API with its intended methods and headers. Distinguish an allowed preflight from a successful authorized operation.",
+        "interview": "Why might curl work while the browser cannot read the response?",
+        "hinglishAndFollowUps": [
+          "boot35-cors@1",
+          "boot35-ops-preflight@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-cors@1",
+        "boot35-ops-preflight@1",
+        "flow.springCors@1",
+        "spring:cors"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-cors@1",
+          "title": "Allow one dashboard origin",
+          "level": "practical",
+          "write": "boot35-cors@1/write",
+          "debug": "boot35-cors@1/debug"
+        },
+        {
+          "family": "boot35-ops-preflight@1",
+          "title": "Diagnose a rejected preflight",
+          "level": "advanced",
+          "measurement": "MockMvc tested OPTIONS through the actual filter chain. The allowed origin received 200 and the unrelated one received 403. No browser-origin enforcement was measured.",
+          "write": "boot35-ops-preflight@1/write",
+          "debug": "boot35-ops-preflight@1/debug",
+          "excerpt": "AdvancedReceipts.java"
+        }
+      ],
+      "assessment": [
+        "flow.springCors@1/initial",
+        "flow.springCors@1/repair",
+        "flow.springCors@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.browserPolicy"
+      ],
+      "advancedScope": "Credentialed browser and preflight tests",
+      "incident": false,
+      "gaps": [
+        "MockMvc OPTIONS and response headers. No cross-origin browser automation."
+      ]
+    },
+    {
+      "id": "spring:csrf",
+      "title": "CSRF and ambient credentials",
+      "module": "spring/security",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Ambient session cookie",
+          "Browser attaches it",
+          "CSRF token",
+          "Server checks intent signal"
+        ],
+        "workedExample": "Keep CSRF protection on a browser order form that uses sessions. The deliberately narrow non-browser fixture uses explicit Authorization and no session cookies to focus on filter behavior.",
+        "interview": "When does a backend with no server-side session still need CSRF analysis?",
+        "hinglishAndFollowUps": [
+          "boot35-csrf@1",
+          "boot35-ops-desk@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-csrf@1",
+        "boot35-ops-desk@1",
+        "flow.springCsrf@1",
+        "spring:csrf"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-csrf@1",
+          "title": "Check browser write intent",
+          "level": "practical",
+          "write": "boot35-csrf@1/write",
+          "debug": "boot35-csrf@1/debug"
+        },
+        {
+          "family": "boot35-ops-desk@1",
+          "title": "Guard the session write",
+          "level": "advanced",
+          "measurement": "Missing and incorrect CSRF tokens returned 403. The valid session and token added one receipt. MockMvc supplied the tokens.",
+          "write": "boot35-ops-desk@1/write",
+          "debug": "boot35-ops-desk@1/debug",
+          "excerpt": "OperationsTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springCsrf@1/initial",
+        "flow.springCsrf@1/repair",
+        "flow.springCsrf@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.browserPolicy",
+        "OperationsTest.sessionEnds"
+      ],
+      "advancedScope": "Ambient credentials and CSRF denial tests",
+      "incident": false,
+      "gaps": [
+        "Server-side session and token tests using MockMvc helpers."
+      ]
+    },
+    {
+      "id": "spring:testing",
+      "title": "Choose a test boundary",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Plain unit test",
+          "Business logic",
+          "MVC slice",
+          "Web boundary"
+        ],
+        "workedExample": "Use a recording sender for a unit check, MockMvc for the order request boundary, and PostgreSQL for unique-key blocking.",
+        "interview": "Which regression suite should prove the 409 response, and which should prove stored stock did not change?",
+        "hinglishAndFollowUps": [
+          "boot35-testing@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-testing@1",
+        "engineering.rollback@1",
+        "engineering.testwork@1",
+        "flow.springTesting@1",
+        "spring:testing"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-testing@1",
+          "title": "Choose a test double",
+          "level": "practical",
+          "write": "boot35-testing@1/write",
+          "debug": "boot35-testing@1/debug",
+          "excerpt": "OrderMvcSliceTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springTesting@1/initial",
+        "flow.springTesting@1/repair",
+        "flow.springTesting@1/delayed"
+      ],
+      "verification": [
+        "OrderMvcSliceTest.conversionAndValidationRejectBeforeTheService"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:integration-tests",
+      "title": "Reproducible integration fixtures",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:testing"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Start disposable PostgreSQL",
+          "Run migrations",
+          "Issue observed request",
+          "Inspect committed rows"
+        ],
+        "workedExample": "Hold the first receipt claim, wait for PostgreSQL to report the second request blocked, then release the first transaction.",
+        "interview": "How will you prove the retry waited on the unique key rather than running later?",
+        "hinglishAndFollowUps": [
+          "boot35-integration-tests@1"
+        ]
+      },
+      "questions": 6,
+      "families": [
+        "boot35-integration-tests@1",
+        "flow.springIntegrationTests@1",
+        "spring:integration-tests"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 1,
+          "families": 1
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-integration-tests@1",
+          "title": "Prove commit visibility",
+          "level": "practical",
+          "write": "boot35-integration-tests@1/write",
+          "debug": "boot35-integration-tests@1/debug",
+          "excerpt": "ReceiptApiTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springIntegrationTests@1/initial",
+        "flow.springIntegrationTests@1/repair",
+        "flow.springIntegrationTests@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.race"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:actuator",
+      "title": "Actuator health and probes",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Liveness",
+          "Should process restart?",
+          "Readiness",
+          "Should it receive work?"
+        ],
+        "workedExample": "Allow infrastructure to read appropriate health groups without exposing environment values or bean metadata to public callers.",
+        "interview": "What should happen when the database is unavailable and restarting every application instance would make things worse?",
+        "hinglishAndFollowUps": [
+          "boot35-actuator@1",
+          "boot35-ops-health@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-actuator@1",
+        "boot35-ops-health@1",
+        "flow.springActuator@1",
+        "spring:actuator"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-actuator@1",
+          "title": "Design probe behavior",
+          "level": "practical",
+          "write": "boot35-actuator@1/write",
+          "debug": "boot35-actuator@1/debug"
+        },
+        {
+          "family": "boot35-ops-health@1",
+          "title": "Separate health from admission",
+          "level": "advanced",
+          "measurement": "The restricted endpoint returned 503 for readiness while liveness returned 200. Readiness recovered to 200.",
+          "write": "boot35-ops-health@1/write",
+          "debug": "boot35-ops-health@1/debug",
+          "excerpt": "OperationsTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springActuator@1/initial",
+        "flow.springActuator@1/repair",
+        "flow.springActuator@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.probes"
+      ],
+      "advancedScope": "Restricted probes and dependency outage drills",
+      "incident": true,
+      "gaps": [
+        "Application availability changed directly. No orchestrator."
+      ]
+    },
+    {
+      "id": "spring:metrics",
+      "title": "Metrics, traces and structured logs",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:actuator"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Request duration",
+          "Bounded metric labels",
+          "Trace ID",
+          "Correlate downstream work"
+        ],
+        "workedExample": "Count stock conflicts and time order requests by templated route and status class. Use a trace ID to investigate a single failure.",
+        "interview": "Which signals distinguish an inventory conflict spike from a database outage?",
+        "hinglishAndFollowUps": [
+          "boot35-metrics@1",
+          "boot35-ops-latency@1",
+          "boot35-ops-pool@1"
+        ]
+      },
+      "questions": 10,
+      "families": [
+        "boot35-metrics@1",
+        "boot35-ops-latency@1",
+        "boot35-ops-pool@1",
+        "flow.springMetrics@1",
+        "spring:metrics"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 3,
+          "families": 3
+        },
+        "debugging": {
+          "questions": 3,
+          "families": 3
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-metrics@1",
+          "title": "Measure query cost per request",
+          "level": "practical",
+          "write": "boot35-metrics@1/write",
+          "debug": "boot35-metrics@1/debug"
+        },
+        {
+          "family": "boot35-ops-latency@1",
+          "title": "Investigate the slow percentile",
+          "level": "advanced",
+          "measurement": "Micrometer recorded a positive timer for the route template. Three downstream HTTP attempts carried the parent trace ID. Traffic volume and p99 in this exercise are illustrative.",
+          "write": "boot35-ops-latency@1/write",
+          "debug": "boot35-ops-latency@1/debug",
+          "excerpt": "OperationsTest.java"
+        },
+        {
+          "family": "boot35-ops-pool@1",
+          "title": "Locate checkout starvation",
+          "level": "advanced",
+          "measurement": "Hikari reported two active leases. In the saturation test a request returned 503 at a 600 ms configured checkout limit. Release restored creation.",
+          "write": "boot35-ops-pool@1/write",
+          "debug": "boot35-ops-pool@1/debug",
+          "excerpt": "OperationsTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springMetrics@1/initial",
+        "flow.springMetrics@1/repair",
+        "flow.springMetrics@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.telemetry",
+        "OperationsTest.downstream",
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "advancedScope": "Trace correlation, redaction, query and latency budgets",
+      "incident": true,
+      "gaps": [
+        "Real timers, pool gauge and trace headers. Percentile workload is illustrative. No external collector."
+      ]
+    },
+    {
+      "id": "spring:async",
+      "title": "Asynchronous service boundaries",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:service",
+        "java:executors"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "Caller thread",
+          "Submit task",
+          "Executor worker",
+          "Independent context"
+        ],
+        "workedExample": "Build a receipt export using a bounded executor and explicit owner context. Keep database writes in the transaction on the worker where needed.",
+        "interview": "Where would you place transaction and cancellation boundaries for an order export?",
+        "hinglishAndFollowUps": [
+          "boot35-async@1",
+          "boot35-ops-queue@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-async@1",
+        "boot35-ops-queue@1",
+        "flow.springAsync@1",
+        "spring:async"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-async@1",
+          "title": "Bound background work",
+          "level": "advanced",
+          "write": "boot35-async@1/write",
+          "debug": "boot35-async@1/debug"
+        },
+        {
+          "family": "boot35-ops-queue@1",
+          "title": "Bound the dispatch queue",
+          "level": "advanced",
+          "measurement": "One worker and one waiting slot caused rejection of a third job. The worker retained the correlation ID and saw no caller transaction. The queued future reported cancellation.",
+          "write": "boot35-ops-queue@1/write",
+          "debug": "boot35-ops-queue@1/debug",
+          "excerpt": "AdvancedReceipts.java"
+        }
+      ],
+      "assessment": [
+        "flow.springAsync@1/initial",
+        "flow.springAsync@1/repair",
+        "flow.springAsync@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.saturation"
+      ],
+      "advancedScope": "Executor saturation, context propagation and backpressure",
+      "incident": true,
+      "gaps": [
+        "Future cancellation cannot establish termination of an external side effect."
+      ]
+    },
+    {
+      "id": "spring:events",
+      "title": "Application events and durable delivery",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "Local application event",
+          "In-process listener",
+          "Outbox row",
+          "Durable publisher"
+        ],
+        "workedExample": "Save an order and its notification request together. Publish later with an independently retryable consumer and deduplication key.",
+        "interview": "What survives a crash immediately after the order commits?",
+        "hinglishAndFollowUps": [
+          "boot35-events@1",
+          "boot35-ops-kafka@1",
+          "boot35-ops-poison@1"
+        ]
+      },
+      "questions": 10,
+      "families": [
+        "boot35-events@1",
+        "boot35-ops-kafka@1",
+        "boot35-ops-poison@1",
+        "flow.springEvents@1",
+        "spring:events"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 3,
+          "families": 3
+        },
+        "debugging": {
+          "questions": 3,
+          "families": 3
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-events@1",
+          "title": "Close the publish gap",
+          "level": "advanced",
+          "write": "boot35-events@1/write",
+          "debug": "boot35-events@1/debug"
+        },
+        {
+          "family": "boot35-ops-kafka@1",
+          "title": "Recover a duplicated notification",
+          "level": "advanced",
+          "measurement": "The relay published twice on Kafka after a simulated interruption. Consumer restart before checkpoint replayed offset 0. PostgreSQL retained one notification.",
+          "write": "boot35-ops-kafka@1/write",
+          "debug": "boot35-ops-kafka@1/debug",
+          "excerpt": "ReceiptDelivery.java"
+        },
+        {
+          "family": "boot35-ops-poison@1",
+          "title": "Quarantine a failed delivery",
+          "level": "advanced",
+          "measurement": "Kafka partition 0 advanced to offset 3 after dead-letter acknowledgment. An independent partition started at offset 0. One broker and manual partition assignment were used.",
+          "write": "boot35-ops-poison@1/write",
+          "debug": "boot35-ops-poison@1/debug",
+          "excerpt": "ReceiptDelivery.java"
+        }
+      ],
+      "assessment": [
+        "flow.springEvents@1/initial",
+        "flow.springEvents@1/repair",
+        "flow.springEvents@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.relay"
+      ],
+      "advancedScope": "Durable outbox relay, duplicate delivery and recovery",
+      "incident": true,
+      "gaps": [
+        "Single Kafka broker with manual partition assignment. No rebalance or failover test. Notification is a database row, no email sent."
+      ]
+    },
+    {
+      "id": "spring:cache",
+      "title": "Application caching and invalidation",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Owner + order + version",
+          "Scoped key",
+          "Committed change",
+          "Evict or refresh"
+        ],
+        "workedExample": "Cache a public product lookup separately from an order view filtered by buyer. Evict a summary after committing an update.",
+        "interview": "How would you avoid serving the previous buyer's result or stale summary after a commit?",
+        "hinglishAndFollowUps": [
+          "boot35-cache@1",
+          "boot35-ops-edits@1",
+          "boot35-ops-redis@1"
+        ]
+      },
+      "questions": 10,
+      "families": [
+        "boot35-cache@1",
+        "boot35-ops-edits@1",
+        "boot35-ops-redis@1",
+        "flow.springCache@1",
+        "spring:cache"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 3,
+          "families": 3
+        },
+        "debugging": {
+          "questions": 3,
+          "families": 3
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-cache@1",
+          "title": "Prevent stale tenant reads",
+          "level": "practical",
+          "write": "boot35-cache@1/write",
+          "debug": "boot35-cache@1/debug"
+        },
+        {
+          "family": "boot35-ops-edits@1",
+          "title": "Protect concurrent review edits",
+          "level": "advanced",
+          "measurement": "Two revision-0 edits returned 204 and 412. Revision reached 1. A rolled-back edit retained its old cached value.",
+          "write": "boot35-ops-edits@1/write",
+          "debug": "boot35-ops-edits@1/debug",
+          "excerpt": "AdvancedReceipts.java"
+        },
+        {
+          "family": "boot35-ops-redis@1",
+          "title": "Measure three cache layers",
+          "level": "advanced",
+          "measurement": "Four concurrent reads produced one SELECT. Warm Spring Cache and then Hibernate L2 after a Spring cache clear each produced zero. A separate Redis process verified expiry, DEL and NX. Its stopped-server fallback used a controlled supplier.",
+          "write": "boot35-ops-redis@1/write",
+          "debug": "boot35-ops-redis@1/debug",
+          "excerpt": "OperationsTest.java"
+        }
+      ],
+      "assessment": [
+        "flow.springCache@1/initial",
+        "flow.springCache@1/repair",
+        "flow.springCache@1/delayed"
+      ],
+      "verification": [
+        "TheorySpringTest.lateFillAndExceptionalCompletion",
+        "OperationsTest.versionAndCache",
+        "OperationsTest.rolledBackReview",
+        "OperationsTest.competingEdits",
+        "RedisReceiptTest.invalidation"
+      ],
+      "advancedScope": "Tenant-safe keys, expiry and invalidation races including shared L2",
+      "incident": true,
+      "gaps": [
+        "In-process synchronized writes and Caffeine-backed L2. Standalone Redis command checks and controlled fallback. No multi-node cache coherence."
+      ]
+    },
+    {
+      "id": "spring:resilience",
+      "title": "Time budgets and retry choices",
+      "module": "spring/operations",
+      "prerequisites": [
+        "net:timeouts",
+        "spring:service"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "End-to-end deadline",
+          "Bound each dependency",
+          "Safe retry",
+          "Backoff and budget"
+        ],
+        "workedExample": "A checkout gateway can retry a lost order response with the original key. A retry should not open an unbounded loop around an insufficient-stock result.",
+        "interview": "How would you decide whether a 503 or timeout should trigger a retry?",
+        "hinglishAndFollowUps": [
+          "boot35-resilience@1",
+          "boot35-ops-client@1"
+        ]
+      },
+      "questions": 9,
+      "families": [
+        "boot35-ops-client@1",
+        "boot35-resilience@1",
+        "engineering.cascade@1",
+        "flow.springResilience@1",
+        "spring:resilience"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "engineering": {
+          "questions": 1,
+          "families": 1
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-resilience@1",
+          "title": "Budget retry time",
+          "level": "advanced",
+          "write": "boot35-resilience@1/write",
+          "debug": "boot35-resilience@1/debug"
+        },
+        {
+          "family": "boot35-ops-client@1",
+          "title": "Contain an unavailable dependency",
+          "level": "advanced",
+          "measurement": "Loopback HTTP returned 503, 503, 200. Configured waits were 20 and 40 ms. A 400 stopped immediately. The open breaker suppressed a call and the recovery probe succeeded. A competing call was rejected locally.",
+          "write": "boot35-ops-client@1/write",
+          "debug": "boot35-ops-client@1/debug",
+          "excerpt": "DownstreamProbe.java"
+        }
+      ],
+      "assessment": [
+        "flow.springResilience@1/initial",
+        "flow.springResilience@1/repair",
+        "flow.springResilience@1/delayed"
+      ],
+      "verification": [
+        "OperationsTest.downstream"
+      ],
+      "advancedScope": "Timeouts, bounded retries, circuit breaking and overload",
+      "incident": true,
+      "gaps": [
+        "Controlled HTTP server and local policies. No fleet rate limiter or end-to-end SLA test."
+      ]
+    },
+    {
+      "id": "spring:idempotency",
+      "title": "One Request, Two Orders?",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "Owner + request key",
+          "Unique receipt claim",
+          "Identical payload",
+          "Replay committed result"
+        ],
+        "workedExample": "After a lost 201 response, retry with the same buyer, key, SKU and quantity. Compare that with sending two ordinary POSTs without a key.",
+        "interview": "How do you avoid recording a receipt if the order transaction rolls back?",
+        "hinglishAndFollowUps": [
+          "boot35-idempotency@1"
+        ]
+      },
+      "questions": 11,
+      "families": [
+        "boot35-idempotency@1",
+        "engineering.client@1",
+        "engineering.replay@1",
+        "engineering.ticket@1",
+        "external/v1",
+        "flow.springIdempotency@1",
+        "order-service.recall@1/transfer",
+        "spring:idempotency"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 1,
+          "families": 1
+        },
+        "engineering": {
+          "questions": 3,
+          "families": 3
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-idempotency@1",
+          "title": "Resolve a lost acknowledgement",
+          "level": "advanced",
+          "write": "boot35-idempotency@1/write",
+          "debug": "boot35-idempotency@1/debug",
+          "excerpt": "ReceiptApi.java"
+        }
+      ],
+      "assessment": [
+        "flow.springIdempotency@1/initial",
+        "flow.springIdempotency@1/repair",
+        "flow.springIdempotency@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.race"
+      ],
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:deployment",
+      "title": "Packaging and graceful shutdown",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:boot",
+        "spring:actuator"
+      ],
+      "difficulty": "practical",
+      "material": {
+        "diagram": [
+          "Executable artifact",
+          "Start and configure",
+          "Shutdown signal",
+          "Drain until deadline"
+        ],
+        "workedExample": "Remove an order-service instance from readiness, allow active requests to finish, and keep client retry keys stable during rollouts.",
+        "interview": "What happens when a process exits just after committing an order but before sending its response?",
+        "hinglishAndFollowUps": [
+          "boot35-deployment@1",
+          "boot35-ops-drain@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-deployment@1",
+        "boot35-ops-drain@1",
+        "flow.springDeployment@1",
+        "spring:deployment"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-deployment@1",
+          "title": "Drain an in-flight import",
+          "level": "practical",
+          "write": "boot35-deployment@1/write",
+          "debug": "boot35-deployment@1/debug"
+        },
+        {
+          "family": "boot35-ops-drain@1",
+          "title": "Rehearse a compatible rollback",
+          "level": "advanced",
+          "measurement": "The held HTTP request returned 201 during context shutdown. Restart against the expanded schema returned 200 on replay and retained one job. This was a local restart of the same binary.",
+          "write": "boot35-ops-drain@1/write",
+          "debug": "boot35-ops-drain@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springDeployment@1/initial",
+        "flow.springDeployment@1/repair",
+        "flow.springDeployment@1/delayed"
+      ],
+      "verification": [
+        "RolloutTest.drain"
+      ],
+      "advancedScope": "Compatible migrations, readiness and graceful drain",
+      "incident": true,
+      "gaps": [
+        "Same binary restarted on expanded schema. No container rollout."
+      ]
+    },
+    {
+      "id": "spring:security-testing",
+      "title": "Authorization regression tests",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:testing",
+        "spring:security-boundary"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "No principal",
+          "401",
+          "Wrong role or owner",
+          "403 or scoped 404"
+        ],
+        "workedExample": "Assert buyer can create, viewer cannot, and another buyer cannot fetch the same order by guessing its numeric ID.",
+        "interview": "Which user combinations prove creation and retrieval are both safe?",
+        "hinglishAndFollowUps": [
+          "boot35-security-testing@1",
+          "boot35-ops-owner@1"
+        ]
+      },
+      "questions": 8,
+      "families": [
+        "boot35-ops-owner@1",
+        "boot35-security-testing@1",
+        "flow.springSecurityTesting@1",
+        "spring:security-testing"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 2,
+          "families": 2
+        },
+        "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-security-testing@1",
+          "title": "Test negative access paths",
+          "level": "advanced",
+          "write": "boot35-security-testing@1/write",
+          "debug": "boot35-security-testing@1/debug"
+        },
+        {
+          "family": "boot35-ops-owner@1",
+          "title": "Authorize before a cache hit",
+          "level": "advanced",
+          "measurement": "The filter and method checks returned 403 for an unauthorized role or owner. The denied write left the review unchanged.",
+          "write": "boot35-ops-owner@1/write",
+          "debug": "boot35-ops-owner@1/debug",
+          "excerpt": "AdvancedReceipts.java"
+        }
+      ],
+      "assessment": [
+        "flow.springSecurityTesting@1/initial",
+        "flow.springSecurityTesting@1/repair",
+        "flow.springSecurityTesting@1/delayed"
+      ],
+      "verification": [
+        "OrderFixtureTest.ownedResourceValidationAndKeyScope",
+        "OperationsTest.bearerAccess",
+        "OperationsTest.browserPolicy"
+      ],
+      "advancedScope": "Identity, action and ownership regression matrix",
+      "incident": false,
+      "gaps": []
+    },
+    {
+      "id": "spring:spring-interview",
+      "title": "Design an observable order API",
+      "module": "spring/operations",
+      "prerequisites": [
+        "spring:idempotency",
+        "spring:metrics",
+        "spring:validation",
+        "spring:pagination",
+        "spring:integration-tests",
+        "hibernate:orm-interview"
+      ],
+      "difficulty": "advanced",
+      "material": {
+        "diagram": [
+          "Validate → authorize",
+          "Execute one service action",
+          "Commit → serialize",
+          "Return and observe outcome"
+        ],
+        "workedExample": "Walk a buyer's order from DNS and TLS through MVC, then describe a 409 stock conflict and an identical replay.",
+        "interview": "Design a buyer-scoped order API and explain rollback, replay and how you diagnose intermittent duplicates.",
+        "hinglishAndFollowUps": [
+          "boot35-spring-interview@1",
+          "boot35-spring-interview-audit@1",
+          "boot35-ops-handoff@1"
+        ]
+      },
+      "questions": 10,
+      "families": [
+        "boot35-ops-handoff@1",
+        "boot35-spring-interview-audit@1",
+        "boot35-spring-interview@1",
+        "flow.springSpringInterview@1",
+        "spring:spring-interview"
+      ],
+      "byType": {
+        "assessment": {
+          "questions": 3,
+          "families": 1
+        },
+        "coding": {
+          "questions": 3,
+          "families": 3
+        },
+        "debugging": {
+          "questions": 3,
+          "families": 3
+        },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "exercises": [
+        {
+          "family": "boot35-spring-interview@1",
+          "title": "Receipt REST capstone",
+          "level": "advanced",
+          "write": "boot35-spring-interview@1/write",
+          "debug": "boot35-spring-interview@1/debug",
+          "excerpt": "ReceiptApi.java"
+        },
+        {
+          "family": "boot35-spring-interview-audit@1",
+          "title": "Independent transfer · dispatch audit",
+          "level": "advanced",
+          "write": "boot35-spring-interview-audit@1/write",
+          "debug": "boot35-spring-interview-audit@1/debug"
+        },
+        {
+          "family": "boot35-ops-handoff@1",
+          "title": "Defend the production receipt path",
+          "level": "advanced",
+          "write": "boot35-ops-handoff@1/write",
+          "debug": "boot35-ops-handoff@1/debug"
+        }
+      ],
+      "assessment": [
+        "flow.springSpringInterview@1/initial",
+        "flow.springSpringInterview@1/repair",
+        "flow.springSpringInterview@1/delayed"
+      ],
+      "verification": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.relay",
+        "RolloutTest.drain",
+        "OperationsTest.competingEdits"
+      ],
+      "advancedScope": "Integrated secured, cached and observable receipt service with messaging and failure drills",
+      "incident": false,
+      "gaps": [
+        "Connected reference tests exercise boundaries separately, without live third parties."
+      ]
+    }
+  ]
+}

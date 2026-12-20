@@ -28,6 +28,7 @@ export const workspaces = [
     { label: "Core Java", href: "#learn/java" },
   ] },
   { id: "practice", label: "Practice", destinations: [
+    { label: "Practice Hub", href: "#practice" },
     { label: "Interview Lab", href: "#career/interviews" },
     { label: "DSA interviews", href: "#dsa/interview" },
     { label: "Company Assessment Lab", href: "#engineering?path=investigation" },
@@ -75,6 +76,7 @@ const defaultPages: Readonly<Record<string, string>> = {
   dsa_patterns: "#dsa/patterns",
   dsa_mistakes: "#dsa/mistakes",
   mixed_practice: "#dsa/mixed",
+  practice: "#practice",
   dsa_interview: "#dsa/interview",
   java_interview: "#career/interviews",
   core_java_interview: "#career/interviews",
@@ -89,7 +91,7 @@ const defaultPages: Readonly<Record<string, string>> = {
 export function workspaceLocation(topic: string, hash: string, javaActive: boolean) {
   const exact = workspaces.find(workspace => workspace.destinations.some(destination => destination.href === hash));
   if (exact) return { workspace: exact.id, page: hash };
-  const page = /^#learn\/(subject|topic)\//.test(hash) ? "#learn" :
+  const page = hash.startsWith("#practice?") ? "#practice" : /^#learn\/(subject|topic)\//.test(hash) ? "#learn" :
     hash.startsWith("#theory/") ? "#theory" :
     /^#knowledge[/?]/.test(hash) ? "#knowledge" :
     /^#engineering[/?]/.test(hash) ? "#engineering" :

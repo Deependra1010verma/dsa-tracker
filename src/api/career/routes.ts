@@ -1,3 +1,4 @@
+import { loadPosition, snapshot } from "../learning/position.js";
 import {checkMockSources,availableSections,mockHistory} from "./assessment.js";
 import {externalCases} from "./external.js";
 import {defenseView,defenseCases} from "./defense.js";
@@ -313,7 +314,7 @@ export function careerRoutes(
     next();
   });
   router.get("/home", async (_req, res) => {
-    const [, s, input, history] = await studyInputs();
+    const [[, s, input, history],position] = await Promise.all([studyInputs(),loadPosition(mem())]);
     const now = new Date(), day = localDate(now, s.availability.zone);
     const active = history.find((r) => r.active);
     const last = history.reduce<Session | undefined>(
@@ -364,6 +365,7 @@ export function careerRoutes(
       .filter((t) => t.position)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
     res.json({
+      continuation:snapshot(position),
       next,
       session: active
         ? {

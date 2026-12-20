@@ -1,3 +1,13 @@
+import {dsaInterviewRef} from "./interview/contract.js";
+import {sqlCard} from "./theory/sqlFeedback.js";
+import {HubModel,loadHub,commitHub,changeHub,memoryHub} from "./learning/hubStore.js";
+import type { Hub } from "./learning/hub.js";
+import {inventory,standaloneTopics,studyKeys,visibleItems} from "./learning/practiceCatalog.js";
+import {practiceEvidence} from "./learning/practiceEvidence.js";
+import { keyTask } from "./learning/keyLab.js";
+import { eligibleForRepair, keyView, recordKeyWork } from "./learning/keyWork.js";
+import { topicProgress } from "./learning/progress.js";
+import { loadPosition, memoryPositions, positionFor, savePosition, snapshot as positionSnapshot, type SavedPosition } from "./learning/position.js";
 import { latestDayRun, packActivityPage, streakFromDays, studyActivityWindowMs, type ActivityPage } from "./activityView.js";
 import { privateJson } from "./privateJson.js";
 import { packProblemList } from "./problemList.js";
@@ -2755,23 +2765,92 @@ const learningRecord = (ref: LearningReference) =>
   storageMode === "memory" ? memoryLearning.get(ref) ?? null : LearningModel.findById(ref).lean();
 
 // The library requests only recorded activity. A subject includes its unstarted topics. Keep answers, disclosure flags and rubrics in their engines.
+app.get("/api/continuation", asyncHandler(async (_req,res)=>{
+  res.set("Cache-Control","private, no-store").json(positionSnapshot(await loadPosition(storageMode==="memory")));
+}));
+app.put("/api/continuation", asyncHandler(async (req,res)=>{
+  const mem=storageMode==="memory";
+  const {expected,place}=req.body ?? {};
+  const position=positionFor(place);
+  if (!req.get(recoveryScopeHeader) || !position || !(expected===null || validPreferenceVersion(expected))) {
+    res.status(400).json({message:"Unsupported learning position. Choose another lesson."}); return;
+  }
+  if (position.hash.startsWith("#learn/interview/")) {
+    const id=position.hash.split("/")[3];
+    const record=mem ? memoryInterviews.get(id) : await InterviewModel.findById(id).select("content").lean();
+    if (record?.content!==position.edition) {res.status(400).json({message:"Interview unavailable."}); return;}
+  }
+  if (position.attempt) {
+    const record=mem ? memoryLearning.get(position.edition as LearningReference) :
+      await LearningModel.findById(position.edition).select("attempts.operationId attempts.exerciseId attempts.seed").lean();
+    if (!record?.attempts.some(a=>a.operationId===position.attempt && position.hash.endsWith("/"+a.exerciseId+"/"+a.seed))) {
+      res.status(400).json({message:"Attempt unavailable."}); return;
+    }
+  }
+  const result=await savePosition(mem,expected,position);
+  if (!result) {res.status(409).json({message:"Learning position changed elsewhere."});return;}
+  res.set("Cache-Control","private, no-store").json(positionSnapshot(result));
+}));
+
+// Disclosure follows a confirmed event. All edits use the same Java lesson revision.
+app.route("/api/learning/java-equality@1/lab/:task")
+  .get(asyncHandler(keyActivity)).post(asyncHandler(keyActivity));
+async function keyActivity(req:express.Request,res:express.Response) {
+  const task=keyTask(req.params.task);
+  if (!task) {res.status(404).json({message:"Unknown activity."});return;}
+  const memory=storageMode==="memory";
+  const record=task[3]!=="assessment" ? undefined : memory ? memoryTheory.get("flow.keys@1") :
+    await TheoryProgress.findById("flow.keys@1").select("_id pilot").lean<TheoryRecord>();
+  const now=Date.now();
+  const ref=javaEqualityRef;
+  let current=memory ? memoryLearning.get(ref) ?? null : await learningRecord(ref);
+  const missed=eligibleForRepair(record??undefined,now,current?.keyWork);
+  try {
+    if (req.method==="POST") {
+      const {input,expected}=req.body ?? {};
+      if (input?.id!==task[0]) throw new LearningError("Check the selected activity.",400);
+      const next=recordKeyWork(current,input,expected,now,missed);
+      if (current!==next) {
+        if (memory) memoryLearning.set(ref,next);
+        else {
+          const saved=current ? await LearningModel.findOneAndUpdate({_id:ref,version:current.version},
+            {$set:{version:next.version},$push:{keyWork:next.keyWork!.at(-1)}},{returnDocument:"after"}).lean()
+            : await LearningModel.create(next).catch((e:unknown)=>{
+              if ((e as {code?:number}).code===11000) return null;
+              throw e;
+            });
+          if (!saved) throw new LearningError("Another device saved work. Compare your draft before retrying.",409);
+        }
+        current=next;
+      }
+    }
+    res.set("Cache-Control","private, no-store").json(keyView(task[0],current,now,missed));
+  } catch (error) {
+    if (!(error instanceof LearningError)) throw error;
+    res.status(error.status).json({message:error.message});
+  }
+}
+
 app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
   const { journey } = await import("./learning/catalog.js");
-  const { topicProgress } = await import("./learning/progress.js");
   const subject = journey.subjects.find(s => s.id === req.params.area);
   if (!subject && req.params.area !== "all") { res.status(404).json({ message: "Unknown subject." }); return; }
   const topics = subject ? subject.modules.flatMap(m => m.topics) : [...journey.topics.values()];
   const ids = topics.map(t => t.edition);
-  const [records, written] = await Promise.all([
+  const [records, written, attempts] = await Promise.all([
     storageMode === "memory" ? ids.flatMap(id => memoryTheory.get(id) ?? [])
-      : TheoryProgress.find({ _id: { $in: ids } }).select("_id pilot.initial.at pilot.initial.first.prediction pilot.initial.first.mechanism pilot.initial.first.assisted pilot.delayed.at pilot.delayed.first.prediction pilot.delayed.first.mechanism pilot.delayed.first.assisted").lean<TheoryRecord[]>(),
+      : TheoryProgress.find({ _id: { $in: ids } }).select("_id pilot.repair.at pilot.repair.first.prediction pilot.repair.first.mechanism pilot.repair.first.assisted pilot.initial.at pilot.initial.first.prediction pilot.initial.first.mechanism pilot.initial.first.assisted pilot.delayed.at pilot.delayed.first.prediction pilot.delayed.first.mechanism pilot.delayed.first.assisted").lean<TheoryRecord[]>(),
     subject && subject.id !== "java" ? null : storageMode === "memory" ? memoryLearning.get(javaEqualityRef) ?? null
-      : LearningModel.findById(javaEqualityRef).select("_id attempts.exerciseId attempts.seed attempts.at nextReviewAt").lean<LearningRecord>(),
+      : LearningModel.findById(javaEqualityRef).select("_id attempts.exerciseId attempts.seed attempts.at attempts.evidence nextReviewAt keyWork.id keyWork.at keyWork.kind keyWork.verdict").lean<LearningRecord>(),
+    subject && !["db","hibernate","spring","os","net","lld"].includes(subject.id) ? null : storageMode==="memory" ? memoryHub.get("bank") :
+      HubModel.findById("bank").select("sql.id").lean<Pick<Hub,"sql">>(),
   ]);
+  const sqlTopics=new Set(attempts?.sql?.map(a=>inventory.get(a.id)?.topic));
   const now = Date.now();
   const byEdition = new Map(records.map(r => [r._id, r]));
   const summaries = Object.fromEntries(topics.flatMap(t => {
     const status = topicProgress(t, byEdition.get(t.edition), written, now);
+    if(sqlTopics.has(t.id)) status.practiced=true;
     return subject || status.practiced || status.revisionDue ? [[t.id, status]] : [];
   }));
   res.set("Cache-Control", "private, no-store").json({ summaries });
@@ -2840,7 +2919,7 @@ app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 async function workspaceEvidence(){
  const mem=storageMode==="memory";
  const [problems,java,theory,interviews,preferences]=await Promise.all([
-   loadDsaEvidence(), mem?[...memoryLearning.values()]:LearningModel.find().select("-attempts.answer").lean<LearningRecord[]>(),
+   loadDsaEvidence(), mem?[...memoryLearning.values()]:LearningModel.find().select("-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
    mem?[...memoryTheory.values()]:TheoryProgress.find().lean().then(rows=>rows.map(withTheoryMaps)),
    mem?[...memoryInterviews.values()]:InterviewModel.find().select("-writes.answer").lean<InterviewRecord[]>(),loadStudyPreferences(),
  ]);
@@ -2872,6 +2951,70 @@ async function tutorEvidence(loadedCareer?: Promise<CareerState>) {
   const weekActivity=recent.filter(a=>a.kind!=="revisit"&&known.has(String(a.problem))).map(a=>({id:String(a.problem),kind:a.kind,at:new Date(a.occurredAt).toISOString()}));
   return { ...input, historicalActivity, weekActivity, career };
 }
+// A read-only projection over the source engines. Scoped history reads never include open interview packets.
+function publicHub(state:Hub|null) {
+  if(!state) return null;
+  const {_id,marks,version,focus,run}=state;
+  return {_id,marks,version,focus,run};
+}
+app.get("/api/practice/sql",asyncHandler(async(req,res)=>{
+  const id=req.query.id;
+  const card=typeof id==="string" && sqlCard(id,await loadHub(storageMode==="memory"));
+  if(!card){res.status(404).json({message:"Unknown practice exercise."});return;}
+  res.set("Cache-Control","private, no-store").json(card);
+}));
+app.get("/api/practice/catalog",asyncHandler(async(_req,res)=>{
+  res.set("Cache-Control","private, no-store").json({items:visibleItems,extra:standaloneTopics});
+}));
+app.get("/api/practice",asyncHandler(async(req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  const id=req.query.question;
+  const selected=typeof id==="string"?inventory.get(id):undefined;
+  if(id!==undefined && !selected) {res.status(404).json({message:"Unknown question edition."});return;}
+  const mem=storageMode==="memory";
+  const engine=selected?.engine;
+  const want=(...engines:string[])=>!engine || engines.includes(engine);
+  const javaRef=selected?.engine==="key"?javaEqualityRef:selected?.id.split("/")[0];
+  const theoryRef=engine==="transfer" || engine==="engineering"?selected?.family:
+    engine==="episode"?selected?.id.split("/")[0]:undefined;
+  const interviewIds=selected?[selected.id,...(selected.aliases??[])].map(s=>s.split("/")[1]):[];
+  const [java,theory,interviews,career,tutor,state]=await Promise.all([
+    !want("lesson","key")?[]:mem?[...memoryLearning.values()]:
+      LearningModel.find(selected?{_id:javaRef as LearningReference}:{}).select(selected?"":"-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
+    !want("transfer","visual","episode","engineering")?[]:mem?[...memoryTheory.values()].filter(r=>!r.mixed):
+      TheoryProgress.find({mixed:{$exists:false},...(theoryRef?{_id:theoryRef as TheoryRecord["_id"]}:engine==="visual"?{"visual.edition":selected!.id.split("/")[0] as import("./theory/visualRecall.js").RecallEdition}:{})})
+        .select(selected?"":"-lab.journal -pilot.repair.first.explanation -pilot.initial.first.explanation -pilot.delayed.first.explanation")
+        .lean().then(rows=>rows.map(withTheoryMaps)),
+    !want("interview","lesson")?[]:mem?[...memoryInterviews.values()]:
+      InterviewModel.find({completion:{$ne:null},content:{$ne:dsaInterviewRef},...(selected?{questionIds:{$in:interviewIds}}:{})})
+        .select(selected?"":"-writes").lean<InterviewRecord[]>(),
+    want("career","decision","external")?loadCareerState():undefined,
+    !selected?[]:mem?[...memoryTutor.values()]:TutorSession.find({"items.key":{$in:studyKeys(selected)}})
+      .select("items").lean<TutorRecord[]>(),
+    selected && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
+  ]);
+  const {history,...summary}=practiceEvidence({java,theory,career,interviews,preferences:null,problems:[]},tutor,new Date(),selected?.id,state?.sql);
+  res.json(selected?{history}:{...summary,state:publicHub(state)});
+}));
+app.post("/api/practice",asyncHandler(async(req,res)=>{
+  const mem=storageMode==="memory";
+  const state=await loadHub(mem);
+  const {expected,command}=req.body??{};
+  if(command?.action==="sql") {
+    const previous=state?.sql?.find(a=>a.operation===command.operation);
+    if(previous && previous.id===command.id && previous.answer===command.answer) {
+      res.set("Cache-Control","private, no-store").json(sqlCard(previous.id,state));return;
+    }
+    if((state?.sql?.length??0)>=500){res.status(409).json({message:"Saved written practice is full. Keep your local copy."});return;}
+  }
+  const conflict=()=>res.status(409).json({message:"Practice changed on another device. Reload saved work before trying again."});
+  if((state?.version??null)!==expected) {conflict();return;}
+  const next=changeHub(state,command);
+  if(!next) {res.status(400).json({message:"Check the question or current session before continuing."});return;}
+  if(!await commitHub(mem,expected,next)) {conflict();return;}
+  res.set("Cache-Control","private, no-store").json(command.action==="sql"?sqlCard(command.id,next):publicHub(next));
+}));
+
 app.use("/api/career",careerRoutes(()=>storageMode==="memory",tutorEvidence));
 app.get("/api/knowledge",asyncHandler(async(req,res)=>{
  res.set("Cache-Control","private, no-store");
@@ -2894,7 +3037,7 @@ app.get("/api/knowledge",asyncHandler(async(req,res)=>{
 app.use("/api/tutor",tutorRoutes(()=>storageMode==="memory",tutorEvidence));
 
 function memoryRows():Rows {
-  return {career:[...memoryCareer.values()],tutor:[...memoryTutor.values()],topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
+  return {...(memoryHub.size?{practice:[...memoryHub.values()]}:{}),...(memoryPositions.size ? {positions:[...memoryPositions.values()]} : {}),career:[...memoryCareer.values()],tutor:[...memoryTutor.values()],topics:memoryTopics,problems:memoryProblems.map(p=>({...p,topic:p.topic._id})),
     activities:memoryActivities.map(a=>({_id:a._id,problem:a.problemId,topic:a.topicId,kind:a.kind,occurredAt:a.occurredAt})),
     notes:memoryGeneralNotes,archives:memoryArchives,
     preferences: memoryStudyPreferences ? [memoryStudyPreferences] : [],
@@ -2910,6 +3053,8 @@ function applyMemoryBackup(add:Rows){
   const nextNotes=[...memoryGeneralNotes,...add.notes as GeneralNote[]];
   for(const t of add.topics as MemoryTopic[]){memoryTopics.push(t);memoryTopicsById.set(t._id,t);memoryTopicsBySlug.set(t.slug,t);}
   memoryProblems=nextProblems;memoryActivities=nextActivities;memoryGeneralNotes=nextNotes;memoryArchives.push(...add.archives);
+  for (const entry of (add.practice??[]) as Hub[]) memoryHub.set(entry._id,entry);
+  for (const entry of (add.positions??[]) as SavedPosition[]) memoryPositions.set(entry._id,entry);
   if (add.preferences[0]) memoryStudyPreferences = add.preferences[0] as StoredStudyPreferences;
   for (const entry of add.learning as LearningRecord[]) memoryLearning.set(entry._id, entry);
   for (const entry of add.interviews as InterviewRecord[]) memoryInterviews.set(entry._id, entry);

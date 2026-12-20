@@ -1,7 +1,14 @@
+import {designTopics} from "../api/learning/designTrace";
+import {simulations} from "../api/learning/simulation";
+import {incidentTopics} from "../api/learning/incidents";
+import {sqlSteps} from "../api/learning/sql";
+import { keyTask, labPath } from "../api/learning/keyLab";
 import { coreLessonCatalog } from "../api/learning/coreCatalog";
 import { javaEqualityRef, isLearningReference, type LearningReference } from "../api/learning/identity";
 import type { Section } from "../components/JavaLearningView";
-import { localKey, readLocal, writeLocal } from "../utils/drafts";
+import { devicePosition, setPosition, syncState, type Cursor } from "./positionSync";
+import { capstoneRef, coreCapstoneRef, interviewCurricula } from "../api/interview/contract";
+import { isReviewOperationId } from "../api/reviewOutcome";
 import { conceptRoute } from "./curriculumRoutes";
 
 export const courseTopic = (id: string) => "#learn/topic/" + id;
@@ -9,7 +16,11 @@ export const inCourse = () => location.hash.startsWith("#learn/topic/");
 export const courseLesson = (route: string) => route.replace("#learn/lesson/" + javaEqualityRef, courseTopic("java:equality"));
 export const withDetour = (hash: string) => hash + (location.hash.endsWith("/reference") ? "/reference" : "");
 
-type Cursor = { hash: string; title: string };
+export function interviewPosition(hash:string) {
+  const [,kind,content,id,index,...rest]=hash.split("/");
+  if (hash.startsWith("#learn/") && kind==="interview" && (content===capstoneRef || content===coreCapstoneRef) &&
+    isReviewOperationId(id) && /^([0-9]|1[01])$/.test(index) && Number(index)<interviewCurricula[content].questionCount && !rest.length) return {content,id,index:Number(index)};
+}
 export function lessonRoute(ref: LearningReference, section: Section, activity?: string) {
   return "#learn/lesson/" + ref + "/" + section + (activity ? "/" + activity : "");
 }
@@ -23,20 +34,62 @@ export function lessonPosition(hash: string) {
   return { ref: ref as LearningReference, section: section as Section, activity, seed: Number(seed ?? 0) };
 }
 function valid(hash: string) {
-  if (lessonPosition(hash)) return true;
+  if (hash.startsWith(labPath)) return !!keyTask(hash.slice(labPath.length));
+  if (lessonPosition(hash) || interviewPosition(hash)) return true;
   const id = hash.split("/")[2];
   const base = hash.startsWith("#learn/topic/") ? courseTopic(id) : conceptRoute(id ?? "");
+  if(hash===courseTopic(id)+"/design") return designTopics.includes(id);
+  if(hash===courseTopic(id)+"/simulate") return !!simulations[id];
+  if(hash.endsWith("/incident")) return incidentTopics.includes(id) && hash===courseTopic(id)+"/incident";
+  if(hash.endsWith("/request")) return (id==="spring:mvc" || id==="spring:spring-interview") && hash===courseTopic(id)+"/request";
+  if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(id) && /^(sql|orm|spring|systems|pattern|arch|ops)-/.test(hash.split("/")[3])) return sqlSteps(id).some(s=>hash===courseTopic(id)+"/"+s.step);
   return !!id && /^[a-z]+:[a-z0-9-]+$/.test(id) && hash.startsWith(base) &&
-    /^(?:\/(?:overview|watch|explore|trace|quick|interview|transfer(?:\/delayed)?))?$/.test(hash.slice(base.length));
+    /^(?:\/(?:overview|watch|explore|trace|quick|interview|transfer(?:\/(?:delayed|repair))?))?$/.test(hash.slice(base.length));
 }
 export function continuation() {
-  const cursor = readLocal<Cursor>(localKey("learning-position-v1"));
+  const cursor = devicePosition();
   return cursor && typeof cursor.title === "string" && typeof cursor.hash === "string" && valid(cursor.hash)
     ? cursor : undefined;
 }
-export function remember(hash: string, title: string) {
-  if (!hash.endsWith("/reference") && !hash.endsWith("/Notes") && valid(hash))
-    writeLocal(localKey("learning-position-v1"), { hash, title });
+const activity = (hash:string) => /\/(Practice|Review|transfer|interview|quick|lab|(?:sql|orm|spring|systems|pattern|arch|ops)-[a-z0-9-]+)(?:\/|$)/.test(hash);
+const lesson = (hash:string) => hash.split("/").slice(0,3).join("/");
+// Match the original visual and written URLs to the integrated course without losing a bookmark.
+export function canonicalPlace(hash:string) {
+  return courseLesson(hash).replace(/^#theory\/[a-z]+\/([a-z]+:[a-z0-9-]+)/,"#learn/topic/$1");
+}
+export function remember(hash:string,title:string,attempt?:string) {
+  if (typeof history!=="undefined" && history.state?.hubReturn) return;
+  if (hash.endsWith("/reference") || hash.endsWith("/Notes") || !valid(hash)) return;
+  const previous=continuation();
+  if (previous?.hash===hash) {
+    if (attempt && previous.attempt!==attempt) setPosition({...previous,attempt});
+    else syncState()?.adoptLegacy(previous);
+    return;
+  }
+  const next:Cursor={hash,title,attempt};
+  if (previous && canonicalPlace(previous.hash)===canonicalPlace(hash)) {
+    setPosition({...previous,hash,title});
+    return;
+  }
+  if (previous && (interviewPosition(hash) || activity(hash) && lesson(previous.hash)===lesson(hash))) {
+    const continuing=interviewPosition(previous.hash) || !interviewPosition(hash) && activity(previous.hash);
+    next.returnHash=continuing ? previous.returnHash : previous.hash;
+    next.returnChapter=continuing ? previous.returnChapter : previous.chapter;
+  }
+  if (hash===previous?.returnHash) next.chapter=previous.returnChapter;
+  if (next.returnHash===hash) {delete next.returnHash;delete next.returnChapter;}
+  setPosition(next);
+}
+export function rememberChapter(hash:string,chapter:number) {
+  const cursor=continuation();
+  if (cursor?.hash===hash && /\/(watch|trace|request|incident|simulate|design)$/.test(hash) && (cursor.chapter ?? 0)!==chapter)
+    setPosition({...cursor,chapter});
+}
+export function previewResult(hash:string) {
+  const cursor=continuation();
+  if (!cursor) return hash;
+  const target=canonicalPlace(hash);
+  return target.startsWith("#learn/topic/") && cursor.hash!==target ? target+"/reference" : hash;
 }
 export function continueConcept(id: string) {
   const base = conceptRoute(id), hash = continuation()?.hash;

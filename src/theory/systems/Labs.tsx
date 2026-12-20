@@ -50,7 +50,7 @@ function Choice<T extends string>({
 
 const scheduleNotes =
   "One CPU, known positive CPU bursts, no I/O, zero switch cost. FCFS/SJF are non-preemptive. Arrival ties use job ID. SJF considers arrival then ID when bursts tie. Round Robin preempts at each quantum and admits boundary arrivals before requeuing an unfinished job.";
-function Gantt({
+export function Gantt({
   run,
   progress,
   active,
@@ -200,7 +200,7 @@ function SchedulingLab() {
   );
 }
 
-function memoryDiagram(index: number, repaired = false): Diagram {
+export function memoryDiagram(index: number, repaired = false): Diagram {
   const item = accesses[index];
   const result = translate(item, repaired);
   return {
@@ -316,7 +316,7 @@ function MemoryLab() {
   );
 }
 
-function lockDiagram(frame: ReturnType<typeof lockTrace>[number]): Diagram {
+export function lockDiagram(frame: ReturnType<typeof lockTrace>[number]): Diagram {
   const links: (readonly [number, number])[] = [];
   const workerIndex = { A: 0, B: 1 };
   if (frame.owners.L1) links.push([2, workerIndex[frame.owners.L1]]);

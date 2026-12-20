@@ -243,7 +243,7 @@ function Builder({ v, save }: { v: View; save: Save }) {
             value={minutes}
             onChange={(e) => budget(Number(e.target.value))}
           >
-            {[15, 30, 45, 60, 90].map((n) => (
+            {[15, 30, 45, 60, 90, 120].map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>

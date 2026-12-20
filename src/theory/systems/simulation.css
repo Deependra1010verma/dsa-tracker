@@ -1,0 +1,11 @@
+.system-sim .sim-strip,.sim-jobs,.sim-buttons,.sim-jobs > div,.system-sim form {
+  display:flex; flex-wrap:wrap; gap:.55rem; align-items:end; margin:.75rem 0;
+}
+.sim-jobs {gap:1rem}
+.system-sim .sim-jobs label {display:grid;gap:.25rem;font-size:.92rem}
+.system-sim .sim-strip span {border-bottom:2px solid currentColor;padding:.35rem .5rem;font-size:.9rem}
+.system-sim .sim-strip [aria-current] {background:var(--accent);color:white}
+.system-sim pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.system-sim details {margin:1rem 0}
+.system-sim summary {cursor:pointer}
+.system-sim :is(button,input,select){min-height:44px;max-width:100%}

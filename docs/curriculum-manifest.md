@@ -48,19 +48,19 @@ Generated with `npm run content:manifest`. The content check detects drift. Vali
 
 ## CareerOS theory concept map
 
-239 planned objectives across 11 subjects. 239 map to authored, reviewed and locally available visual material. All routes use the same local preview.
+249 planned objectives across 11 subjects. 249 map to authored, reviewed and locally available visual material. All routes use the same local preview.
 
 The presentation column describes available modes. A visual objective can share a written reference with other objectives. The integrated Java capstones remain linked above.
 
 | Subject | Objectives | Authored and reviewed | Planned |
 | --- | ---: | ---: | ---: |
-| Core Java | 25 | 25 | 0 |
+| Core Java | 34 | 34 | 0 |
 | OOPs | 15 | 15 | 0 |
 | DBMS and SQL | 25 | 25 | 0 |
 | Operating Systems | 20 | 20 | 0 |
 | Computer Networks | 20 | 20 | 0 |
+| Hibernate | 16 | 16 | 0 |
 | Spring Boot | 30 | 30 | 0 |
-| Hibernate | 15 | 15 | 0 |
 | Low-Level Design | 20 | 20 | 0 |
 | High-Level Design | 25 | 25 | 0 |
 | DevOps and Cloud | 20 | 20 | 0 |
@@ -95,6 +95,15 @@ The presentation column describes available modes. A visual objective can share 
 | `java:atomicity` | **Atomic updates and locks.** Reproduce a lost update with a controlled interleaving. | `java:memory-model` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:atomicity) · practice in `java-thread-visibility-and-synchronization@1` |
 | `java:executors` | **Tasks and executor ownership.** Choose submission and shutdown boundaries. | `java:resources` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/java/java:executors) · practice in `java-executors-and-cancellation@1` |
 | `java:cancellation` | **Cancellation and virtual threads.** Explain cooperative interruption and workload fit. | `java:executors` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:cancellation) · practice in `java-executors-and-cancellation@1` |
+| `java:stores` | **Array stores and API boundaries.** Predict failure at compile time or at the actual store. | `java:generics`, `java:reference-copy` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:stores) · practice in `java-generics@1` |
+| `java:framing` | **Bounded log and CSV decoding.** Recover at a record boundary even after invalid UTF-8. | `java:resources`, `java:strings` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:framing) · practice in `java-exceptions-and-resources@1` |
+| `java:filecommit` | **Channels and safe file publication.** Handle short writes and failed replacement. | `java:framing` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:filecommit) · practice in `java-exceptions-and-resources@1` |
+| `java:jupiter` | **JUnit lifecycle and boundary tests.** Expose inclusive limit and invalid input bugs with Jupiter. | `java:exceptions`, `java:method-calls` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:jupiter) · practice in `java-exceptions-and-resources@1` |
+| `java:doubles` | **Test doubles and flaky failures.** Separate deterministic unit tests from adapter integration tests. | `java:jupiter`, `java:executors` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:doubles) · practice in `java-interfaces-and-composition@1` |
+| `java:incident` | **Stack traces and blocked requests.** Localize a failure with a minimal input and thread evidence. | `java:executors`, `java:exceptions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:incident) · practice in `java-executors-and-cancellation@1` |
+| `java:heaplab` | **Heap growth and retention paths.** Separate allocation pressure from a growing retained set. | `java:reachability`, `java:incident` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:heaplab) · practice in `java-jvm-execution-and-reachability@1` |
+| `java:capacity` | **Virtual threads and downstream limits.** Measure and release scarce permits during cancellation. | `java:cancellation`, `java:atomicity` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:capacity) · practice in `java-executors-and-cancellation@1` |
+| `java:receiptbatch` | **Capstone · Receipt batch recovery.** Validate a batch and reconcile bounded deliveries after failure. | `java:filecommit`, `java:doubles`, `java:heaplab`, `java:capacity`, `java:equality`, `java:stores` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/java/java:receiptbatch) · practice in `java-executors-and-cancellation@1` |
 
 ### OOPs
 
@@ -196,41 +205,6 @@ The presentation column describes available modes. A visual objective can share 
 | `net:timeouts` | **Time budgets and retries.** Budget time across connections and requests. | `net:http`, `net:tcp` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/net/net:timeouts) |
 | `net:net-interview` | **End-to-end network interview.** Isolate a failure across DNS transport TLS and HTTP. | `net:dns`, `net:tls`, `net:http` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/net/net:net-interview) |
 
-### Spring Boot
-
-| Stable ID | Concept and learning objective | Prerequisites | Presentation | Interview relevance | Authorship, review and availability |
-| --- | --- | --- | --- | --- | --- |
-| `spring:boot` | **Spring Boot application startup.** Identify the application context and startup lifecycle. | `oop:classes` | Visual overview and revision | foundation | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:boot) |
-| `spring:di` | **Dependency injection.** Replace hidden construction with explicit dependencies. | `oop:composition` | Visual overview and revision | foundation | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:di) |
-| `spring:beans` | **Bean lifecycle and scopes.** Select scope and reason about initialization order. | `spring:di` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:beans) |
-| `spring:autoconfig` | **Auto-configuration.** Explain why a conditional configuration applies or backs off. | `spring:boot`, `spring:beans` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:autoconfig) |
-| `spring:configuration` | **Externalized configuration.** Resolve configuration values by source and environment. | `spring:boot` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:configuration) |
-| `spring:profiles` | **Profiles and deployment settings.** Keep environment-specific decisions outside business logic. | `spring:configuration` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:profiles) |
-| `spring:mvc` | **MVC request dispatch.** Trace a request into a controller and response converter. | `spring:boot`, `net:http` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:mvc) |
-| `spring:validation` | **Input validation.** Place field-level and cross-field checks at the boundary. | `spring:mvc` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:validation) |
-| `spring:errors` | **HTTP error mapping.** Map domain failures to stable API error responses. | `spring:mvc` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:errors) |
-| `spring:service` | **Service layer boundaries.** Keep orchestration and domain rules away from transport. | `spring:mvc`, `spring:di` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:service) |
-| `spring:transactions` | **Transactions and proxies.** Identify when a transactional boundary is applied. | `spring:service`, `db:transactions` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:transactions) |
-| `spring:propagation` | **Transaction propagation.** Predict a nested call's transaction participation. | `spring:transactions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:propagation) |
-| `spring:repositories` | **Repository contracts.** Define persistence operations that reflect aggregate access. | `spring:service` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:repositories) |
-| `spring:pagination` | **API pagination.** Expose bounded results with stable ordering. | `spring:repositories`, `db:pagination` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:pagination) |
-| `spring:security-boundary` | **Authentication and authorization.** Trace an authenticated request through access decisions. | `spring:mvc` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-boundary) |
-| `spring:security-filters` | **Security filter chains.** Place authentication and authorization actions in request flow. | `spring:security-boundary` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-filters) |
-| `spring:cors` | **CORS and browser credentials.** Explain preflight handling and origin configuration. | `spring:security-boundary`, `net:url` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:cors) |
-| `spring:csrf` | **CSRF with cookie sessions.** Choose request protections for a browser session. | `spring:security-boundary` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:csrf) |
-| `spring:testing` | **Service and slice testing.** Choose a test boundary for validation and persistence behavior. | `spring:service` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:testing) |
-| `spring:integration-tests` | **Integration tests with disposable services.** Verify wiring using isolated infrastructure and repeatable fixtures. | `spring:testing` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:integration-tests) |
-| `spring:actuator` | **Actuator and health signals.** Expose only operational endpoints needed by deploy tooling. | `spring:boot` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:actuator) |
-| `spring:metrics` | **Metrics traces and logs.** Correlate request outcomes without leaking sensitive data. | `spring:actuator` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:metrics) |
-| `spring:async` | **Asynchronous service boundaries.** Choose an executor and propagate request context explicitly. | `spring:service`, `java:executors` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:async) |
-| `spring:events` | **Application events.** Separate in-process notifications from durable delivery. | `spring:transactions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:events) |
-| `spring:cache` | **Application caching.** Choose a key scope and invalidation rule. | `spring:service` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:cache) |
-| `spring:resilience` | **Timeouts and resilience.** Contain dependency failures using bounded time and retry rules. | `net:timeouts`, `spring:service` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:resilience) |
-| `spring:idempotency` | **Idempotent API commands.** Design a replay-safe write with a stable request identifier. | `spring:transactions` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:idempotency) |
-| `spring:deployment` | **Packaging and graceful shutdown.** Stop accepting work and drain bounded requests before exit. | `spring:boot`, `spring:actuator` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:deployment) |
-| `spring:security-testing` | **Authorization regression tests.** Verify routing and ownership with separate users. | `spring:testing`, `spring:security-boundary` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-testing) |
-| `spring:spring-interview` | **Spring backend interview.** Defend a consistent observable booking API end to end. | `spring:idempotency`, `spring:metrics`, `spring:validation` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:spring-interview) |
-
 ### Hibernate
 
 | Stable ID | Concept and learning objective | Prerequisites | Presentation | Interview relevance | Authorship, review and availability |
@@ -249,7 +223,43 @@ The presentation column describes available modes. A visual objective can share 
 | `hibernate:locking` | **Optimistic concurrency.** Detect a stale write with a versioned entity. | `hibernate:transactions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/hibernate/hibernate:locking) |
 | `hibernate:batching` | **Batch writes and memory.** Bound managed state during large imports. | `hibernate:flush` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/hibernate/hibernate:batching) |
 | `hibernate:cache` | **Session and shared caches.** Explain scope and invalidation responsibilities. | `hibernate:context` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/hibernate/hibernate:cache) |
+| `hibernate:pool` | **Connection leases and saturation.** Distinguish waiting for a pool lease from waiting for a database lock. | `hibernate:transactions`, `db:locks` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/hibernate/hibernate:pool) |
 | `hibernate:orm-interview` | **ORM incident interview.** Debug a query explosion and concurrent change safely. | `hibernate:n-plus-one`, `hibernate:locking` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/hibernate/hibernate:orm-interview) |
+
+### Spring Boot
+
+| Stable ID | Concept and learning objective | Prerequisites | Presentation | Interview relevance | Authorship, review and availability |
+| --- | --- | --- | --- | --- | --- |
+| `spring:boot` | **Spring Boot application startup.** Identify the application context and startup lifecycle. | `oop:classes` | Visual overview and revision | foundation | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:boot) |
+| `spring:di` | **Dependency injection.** Replace hidden construction with explicit dependencies. | `spring:boot`, `oop:composition` | Visual overview and revision | foundation | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:di) |
+| `spring:beans` | **Bean lifecycle and scopes.** Select scope and reason about initialization order. | `spring:di` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:beans) |
+| `spring:autoconfig` | **Auto-configuration.** Explain why a conditional configuration applies or backs off. | `spring:boot`, `spring:beans` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:autoconfig) |
+| `spring:configuration` | **Externalized configuration.** Resolve configuration values by source and environment. | `spring:boot` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:configuration) |
+| `spring:profiles` | **Profiles and deployment settings.** Keep environment-specific decisions outside business logic. | `spring:configuration` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:profiles) |
+| `spring:mvc` | **MVC request dispatch.** Trace a request into a controller and response converter. | `spring:boot`, `net:http` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:mvc) |
+| `spring:validation` | **Input validation.** Place field-level and cross-field checks at the boundary. | `spring:mvc` | Walkthrough and experiment | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:validation) |
+| `spring:errors` | **HTTP error mapping.** Map domain failures to stable API error responses. | `spring:mvc` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:errors) |
+| `spring:service` | **Service layer boundaries.** Keep orchestration and domain rules away from transport. | `spring:mvc`, `spring:di` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:service) |
+| `spring:transactions` | **Transactions and proxies.** Identify when a transactional boundary is applied. | `spring:service`, `db:transactions`, `hibernate:transactions` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:transactions) |
+| `spring:propagation` | **Transaction propagation.** Predict a nested call's transaction participation. | `spring:transactions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:propagation) |
+| `spring:repositories` | **Repository contracts.** Define persistence operations that reflect aggregate access. | `spring:service`, `hibernate:queries` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:repositories) |
+| `spring:pagination` | **API pagination.** Expose bounded results with stable ordering. | `spring:repositories`, `db:pagination` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:pagination) |
+| `spring:security-boundary` | **Authentication and authorization.** Trace an authenticated request through access decisions. | `spring:mvc` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-boundary) |
+| `spring:security-filters` | **Security filter chains.** Place authentication and authorization actions in request flow. | `spring:security-boundary` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-filters) |
+| `spring:cors` | **CORS and browser credentials.** Explain preflight handling and origin configuration. | `spring:security-boundary`, `net:url` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:cors) |
+| `spring:csrf` | **CSRF with cookie sessions.** Choose request protections for a browser session. | `spring:security-boundary` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:csrf) |
+| `spring:testing` | **Service and slice testing.** Choose a test boundary for validation and persistence behavior. | `spring:service` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:testing) |
+| `spring:integration-tests` | **Integration tests with disposable services.** Verify wiring using isolated infrastructure and repeatable fixtures. | `spring:testing` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:integration-tests) |
+| `spring:actuator` | **Actuator and health signals.** Expose only operational endpoints needed by deploy tooling. | `spring:boot` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:actuator) |
+| `spring:metrics` | **Metrics traces and logs.** Correlate request outcomes without leaking sensitive data. | `spring:actuator` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:metrics) |
+| `spring:async` | **Asynchronous service boundaries.** Choose an executor and propagate request context explicitly. | `spring:service`, `java:executors` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:async) |
+| `spring:events` | **Application events.** Separate in-process notifications from durable delivery. | `spring:transactions` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:events) |
+| `spring:cache` | **Application caching.** Choose a key scope and invalidation rule. | `spring:service` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:cache) |
+| `spring:resilience` | **Timeouts and resilience.** Contain dependency failures using bounded time and retry rules. | `net:timeouts`, `spring:service` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:resilience) |
+| `spring:idempotency` | **Idempotent API commands.** Design a replay-safe write with a stable request identifier. | `spring:transactions` | Walkthrough and experiment | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:idempotency) |
+| `spring:deployment` | **Packaging and graceful shutdown.** Stop accepting work and drain bounded requests before exit. | `spring:boot`, `spring:actuator` | Visual overview and revision | practical | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:deployment) |
+| `spring:security-testing` | **Authorization regression tests.** Verify routing and ownership with separate users. | `spring:testing`, `spring:security-boundary` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:security-testing) |
+| `spring:spring-interview` | **Spring backend interview.** Defend a consistent observable booking API end to end. | `spring:idempotency`, `spring:metrics`, `spring:validation`, `spring:pagination`, `spring:integration-tests`, `hibernate:orm-interview` | Visual overview and revision | advanced | [Visual path](http://127.0.0.1:4191/#theory/spring/spring:spring-interview) |
 
 ### Low-Level Design
 

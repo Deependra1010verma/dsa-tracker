@@ -20,6 +20,10 @@ export const javaEquality = {
     ["Java SE 21 HashMap · Lookup and complexity", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"],
     ["Java SE 21 HashSet · Membership", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html"],
     ["Java SE 21 Record · Component equality and shallow immutability", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"],
+    ["Java SE 21 LinkedHashMap · Access order", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html"],
+    ["Java SE 21 TreeMap · Sorted keys", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html"],
+    ["Java SE 21 ConcurrentHashMap · Atomic claims", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"],
+    ["Java SE 21 List · Snapshot semantics", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html"],
     ["OpenJDK 21 · HashMap implementation", "https://raw.githubusercontent.com/openjdk/jdk/jdk-21-ga/src/java.base/share/classes/java/util/HashMap.java"],
   ],
   stages: [

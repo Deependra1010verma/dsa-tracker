@@ -32,7 +32,7 @@ export function AppHero({
   return (
     <header className="workspace-head">
       {heading === "Learn" ? <a href="#learn" className="course-brand">Learn</a> : <div>
-        {heading !== "Today" && <p className="overline">{workspaces.find(item => item.id === workspace)?.label}</p>}
+        {heading !== "Today" && heading !== "Practice" && <p className="overline">{workspaces.find(item => item.id === workspace)?.label}</p>}
         <h1>{heading}</h1>
       </div>}
       <div className="head-actions">

@@ -34,6 +34,17 @@ export const sequence: SubjectSource[] = [
       {"id":"java:atomicity","title":"Two threads, one counter","prereqs":["java:memory-model"],"level":"advanced","edition":"java.reserve@1","watch":"inline"},
       {"id":"java:executors","title":"Executors and futures","prereqs":["java:resources"],"level":"practical","edition":"flow.future@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
       {"id":"java:cancellation","title":"Cancellation and virtual threads","prereqs":["java:executors"],"level":"advanced","edition":"flow.cancel@1","watch":null,"application":{"lab":"cascade","relationship":"transfer"}}
+    ]},
+    {"id":"java/production","title":"Production Java","topics":[
+      {"id":"java:stores","title":"Array stores and API boundaries","prereqs":["java:generics","java:reference-copy"],"level":"advanced","edition":"java.stores@1","watch":null},
+      {"id":"java:framing","title":"Bounded log and CSV decoding","prereqs":["java:resources","java:strings"],"level":"advanced","edition":"java.framing@1","watch":null},
+      {"id":"java:filecommit","title":"Channels and safe file publication","prereqs":["java:framing"],"level":"advanced","edition":"java.filecommit@1","watch":null},
+      {"id":"java:jupiter","title":"JUnit lifecycle and boundary tests","prereqs":["java:exceptions","java:method-calls"],"level":"advanced","edition":"java.jupiter@1","watch":null},
+      {"id":"java:doubles","title":"Test doubles and flaky failures","prereqs":["java:jupiter","java:executors"],"level":"advanced","edition":"java.doubles@1","watch":null},
+      {"id":"java:incident","title":"Stack traces and blocked requests","prereqs":["java:executors","java:exceptions"],"level":"advanced","edition":"java.incident@1","watch":null},
+      {"id":"java:heaplab","title":"Heap growth and retention paths","prereqs":["java:reachability","java:incident"],"level":"advanced","edition":"java.heaplab@1","watch":null},
+      {"id":"java:capacity","title":"Virtual threads and downstream limits","prereqs":["java:cancellation","java:atomicity"],"level":"advanced","edition":"java.capacity@1","watch":null},
+      {"id":"java:receiptbatch","title":"Capstone · Receipt batch recovery","prereqs":["java:filecommit","java:doubles","java:heaplab","java:capacity","java:equality","java:stores"],"level":"advanced","edition":"java.receiptbatch@1","watch":null}
     ]}
   ]},
   {"id":"oop","title":"OOPs","entry":"oop:classes","modules":[
@@ -142,10 +153,32 @@ export const sequence: SubjectSource[] = [
       {"id":"net:net-interview","title":"Why Is the Website Not Opening?","prereqs":["net:dns","net:tls","net:http"],"level":"advanced","edition":"flow.boundaryTrace@1","watch":"inline","application":{"lab":"transport","relationship":"related"}}
     ]}
   ]},
+  {"id":"hibernate","title":"Hibernate","entry":"hibernate:entities","modules":[
+    {"id":"hibernate/mapping","title":"Mapping, ownership and lifecycle","topics":[
+      {"id":"hibernate:entities","title":"Entity mapping and identifiers","prereqs":["db:relational"],"level":"foundation","edition":"flow.generated@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:context","title":"The persistence context","prereqs":["hibernate:entities"],"level":"practical","edition":"flow.context@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:states","title":"The Journey of a Hibernate Entity","prereqs":["hibernate:context"],"level":"practical","edition":"flow.detached@1","watch":"inline","application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:flush","title":"Dirty checking and flushing","prereqs":["hibernate:states"],"level":"practical","edition":"flow.flush@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:transactions","title":"Flush, commit and rollback","prereqs":["hibernate:flush","db:transactions"],"level":"practical","edition":"flow.reversal@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:associations","title":"Association ownership","prereqs":["hibernate:entities"],"level":"practical","edition":"flow.owning@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:cascade","title":"Cascades and orphan removal","prereqs":["hibernate:associations"],"level":"advanced","edition":"flow.orphan@1","watch":null,"application":{"lab":"fetching","relationship":"related"}}
+    ]},
+    {"id":"hibernate/reads","title":"Reads, concurrency and operations","topics":[
+      {"id":"hibernate:fetch","title":"Fetch timing and query shape","prereqs":["hibernate:context","hibernate:associations"],"level":"practical","edition":"flow.lazy@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:n-plus-one","title":"One Request, 101 Queries","prereqs":["hibernate:fetch"],"level":"advanced","edition":"flow.fanout@1","watch":"inline","application":{"lab":"fetching","relationship":"direct"}},
+      {"id":"hibernate:fetch-pagination","title":"Collection fetch with paging","prereqs":["hibernate:n-plus-one"],"level":"advanced","edition":"flow.parentPage@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:queries","title":"JPQL entities and projections","prereqs":["hibernate:context"],"level":"practical","edition":"flow.tuples@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:locking","title":"Optimistic and pessimistic locking","prereqs":["hibernate:transactions"],"level":"advanced","edition":"flow.stale@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
+      {"id":"hibernate:batching","title":"Bulk writes and persistence-context size","prereqs":["hibernate:flush"],"level":"advanced","edition":"flow.chunks@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
+      {"id":"hibernate:cache","title":"First-level and second-level caches","prereqs":["hibernate:context"],"level":"advanced","edition":"flow.layers@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
+      {"id":"hibernate:pool","title":"Connection leases and saturation","prereqs":["hibernate:transactions","db:locks"],"level":"advanced","edition":"orm.pool@1","watch":null},
+      {"id":"hibernate:orm-interview","title":"Investigate a slow purchase endpoint","prereqs":["hibernate:n-plus-one","hibernate:locking"],"level":"advanced","edition":"flow.defense@1","watch":null,"application":{"lab":"fetching","relationship":"related"}}
+    ]}
+  ]},
   {"id":"spring","title":"Spring Boot","entry":"spring:boot","modules":[
     {"id":"spring/wiring","title":"Boot, wiring and configuration","topics":[
       {"id":"spring:boot","title":"From main to ApplicationContext","prereqs":["oop:classes"],"level":"foundation","edition":"flow.springBoot@1","watch":null,"application":{"lab":"wiring","relationship":"related"}},
-      {"id":"spring:di","title":"IoC and constructor injection","prereqs":["oop:composition"],"level":"foundation","edition":"flow.springDi@1","watch":null,"application":{"lab":"wiring","relationship":"direct"}},
+      {"id":"spring:di","title":"IoC and constructor injection","prereqs":["spring:boot","oop:composition"],"level":"foundation","edition":"flow.springDi@1","watch":null,"application":{"lab":"wiring","relationship":"direct"}},
       {"id":"spring:beans","title":"Bean lifecycle and scopes","prereqs":["spring:di"],"level":"practical","edition":"flow.springBeans@1","watch":null,"application":{"lab":"wiring","relationship":"related"}},
       {"id":"spring:autoconfig","title":"Scanning and conditional configuration","prereqs":["spring:boot","spring:beans"],"level":"practical","edition":"flow.springAutoconfig@1","watch":null,"application":{"lab":"wiring","relationship":"related"}},
       {"id":"spring:configuration","title":"External configuration and secrets","prereqs":["spring:boot"],"level":"practical","edition":"flow.springConfiguration@1","watch":null,"application":{"lab":"wiring","relationship":"related"}},
@@ -156,9 +189,9 @@ export const sequence: SubjectSource[] = [
       {"id":"spring:validation","title":"Why Was My Request Rejected?","prereqs":["spring:mvc"],"level":"practical","edition":"flow.springValidation@1","watch":"inline","application":{"lab":"boundary","relationship":"related"}},
       {"id":"spring:errors","title":"Consistent HTTP errors","prereqs":["spring:mvc"],"level":"practical","edition":"flow.springErrors@1","watch":null,"application":{"lab":"decode","relationship":"transfer"}},
       {"id":"spring:service","title":"Controller, service and repository boundaries","prereqs":["spring:mvc","spring:di"],"level":"practical","edition":"flow.springService@1","watch":null,"application":{"lab":"ticket","relationship":"transfer"}},
-      {"id":"spring:transactions","title":"The Transaction That Did Not Roll Back","prereqs":["spring:service","db:transactions"],"level":"advanced","edition":"flow.springTransactions@1","watch":"inline","application":{"lab":"rollback","relationship":"related"}},
+      {"id":"spring:transactions","title":"The Transaction That Did Not Roll Back","prereqs":["spring:service","db:transactions","hibernate:transactions"],"level":"advanced","edition":"flow.springTransactions@1","watch":"inline","application":{"lab":"rollback","relationship":"related"}},
       {"id":"spring:propagation","title":"Transaction propagation","prereqs":["spring:transactions"],"level":"advanced","edition":"flow.springPropagation@1","watch":null,"application":{"lab":"rollback","relationship":"related"}},
-      {"id":"spring:repositories","title":"Spring Data JPA and migrations","prereqs":["spring:service"],"level":"practical","edition":"flow.springRepositories@1","watch":null,"application":{"lab":"fetching","relationship":"transfer"}},
+      {"id":"spring:repositories","title":"Spring Data JPA and migrations","prereqs":["spring:service","hibernate:queries"],"level":"practical","edition":"flow.springRepositories@1","watch":null,"application":{"lab":"fetching","relationship":"transfer"}},
       {"id":"spring:pagination","title":"Stable pagination and sorting","prereqs":["spring:repositories","db:pagination"],"level":"practical","edition":"flow.springPagination@1","watch":null,"application":{"lab":"report","relationship":"transfer"}}
     ]},
     {"id":"spring/security","title":"Security at the request boundary","topics":[
@@ -179,28 +212,7 @@ export const sequence: SubjectSource[] = [
       {"id":"spring:idempotency","title":"One Request, Two Orders?","prereqs":["spring:transactions"],"level":"advanced","edition":"flow.springIdempotency@1","watch":"inline","application":{"lab":"replay","relationship":"direct"}},
       {"id":"spring:deployment","title":"Packaging and graceful shutdown","prereqs":["spring:boot","spring:actuator"],"level":"practical","edition":"flow.springDeployment@1","watch":null,"application":{"lab":"dock","relationship":"transfer"}},
       {"id":"spring:security-testing","title":"Authorization regression tests","prereqs":["spring:testing","spring:security-boundary"],"level":"advanced","edition":"flow.springSecurityTesting@1","watch":null,"application":{"lab":"access","relationship":"related"}},
-      {"id":"spring:spring-interview","title":"Design an observable order API","prereqs":["spring:idempotency","spring:metrics","spring:validation"],"level":"advanced","edition":"flow.springSpringInterview@1","watch":null,"application":{"lab":"checkout","relationship":"transfer"}}
-    ]}
-  ]},
-  {"id":"hibernate","title":"Hibernate","entry":"hibernate:entities","modules":[
-    {"id":"hibernate/mapping","title":"Mapping, ownership and lifecycle","topics":[
-      {"id":"hibernate:entities","title":"Entity mapping and identifiers","prereqs":["db:relational"],"level":"foundation","edition":"flow.generated@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:context","title":"The persistence context","prereqs":["hibernate:entities"],"level":"practical","edition":"flow.context@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:states","title":"The Journey of a Hibernate Entity","prereqs":["hibernate:context"],"level":"practical","edition":"flow.detached@1","watch":"inline","application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:flush","title":"Dirty checking and flushing","prereqs":["hibernate:states"],"level":"practical","edition":"flow.flush@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:transactions","title":"Flush, commit and rollback","prereqs":["hibernate:flush","db:transactions"],"level":"practical","edition":"flow.reversal@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:associations","title":"Association ownership","prereqs":["hibernate:entities"],"level":"practical","edition":"flow.owning@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:cascade","title":"Cascades and orphan removal","prereqs":["hibernate:associations"],"level":"advanced","edition":"flow.orphan@1","watch":null,"application":{"lab":"fetching","relationship":"related"}}
-    ]},
-    {"id":"hibernate/reads","title":"Reads, concurrency and operations","topics":[
-      {"id":"hibernate:fetch","title":"Fetch timing and query shape","prereqs":["hibernate:context","hibernate:associations"],"level":"practical","edition":"flow.lazy@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:n-plus-one","title":"One Request, 101 Queries","prereqs":["hibernate:fetch"],"level":"advanced","edition":"flow.fanout@1","watch":"inline","application":{"lab":"fetching","relationship":"direct"}},
-      {"id":"hibernate:fetch-pagination","title":"Collection fetch with paging","prereqs":["hibernate:n-plus-one"],"level":"advanced","edition":"flow.parentPage@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:queries","title":"JPQL entities and projections","prereqs":["hibernate:context"],"level":"practical","edition":"flow.tuples@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:locking","title":"Optimistic and pessimistic locking","prereqs":["hibernate:transactions"],"level":"advanced","edition":"flow.stale@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
-      {"id":"hibernate:batching","title":"Bulk writes and persistence-context size","prereqs":["hibernate:flush"],"level":"advanced","edition":"flow.chunks@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
-      {"id":"hibernate:cache","title":"First-level and second-level caches","prereqs":["hibernate:context"],"level":"advanced","edition":"flow.layers@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
-      {"id":"hibernate:orm-interview","title":"Investigate a slow purchase endpoint","prereqs":["hibernate:n-plus-one","hibernate:locking"],"level":"advanced","edition":"flow.defense@1","watch":null,"application":{"lab":"fetching","relationship":"related"}}
+      {"id":"spring:spring-interview","title":"Design an observable order API","prereqs":["spring:idempotency","spring:metrics","spring:validation","spring:pagination","spring:integration-tests","hibernate:orm-interview"],"level":"advanced","edition":"flow.springSpringInterview@1","watch":null,"application":{"lab":"checkout","relationship":"transfer"}}
     ]}
   ]},
   {"id":"lld","title":"Low-Level Design","entry":"lld:requirements","modules":[

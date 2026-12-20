@@ -1,3 +1,5 @@
+import {springTeaching} from "../../api/learning/springTeaching";
+import {sqlSteps} from "../../api/learning/sql";
 import { TopicGuide } from "../TopicGuide";
 import { referenceClick, inCourse } from "../continuation";
 import { studioFor } from "../../api/theory/javaPilot";
@@ -15,6 +17,9 @@ import { SpringExperiment, SpringFilm } from "./Labs";
 import "./spring.css";
 
 const names: Record<string, readonly [string, string]> = {
+  "hibernate:transactions":["Hibernate transaction boundaries","#theory/hibernate/hibernate:transactions"],
+  "hibernate:queries":["JPQL and projections","#theory/hibernate/hibernate:queries"],
+  "hibernate:orm-interview":["Receipt repository","#theory/hibernate/hibernate:orm-interview"],
   "oop:classes": ["Java classes and instances", "#theory/java/oop:classes"],
   "oop:composition": [
     "Composition and delegation",
@@ -67,6 +72,7 @@ export default function SpringPath({
   );
   const item = springConcepts[index];
   useConceptVisit(item.id, item.title);
+  const tasks=sqlSteps(item.id).filter(s=>s.mode==="write");
   const studio = studioFor(item.id);
   const [mode, setMode] = useLessonMode<Mode>(item.lab ? "watch" : "overview", !!studio, item.id, item.title);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -140,6 +146,16 @@ export default function SpringPath({
         <article className="java-study-overview">
           <StoryDiagram diagram={item.diagram} />
           <p>{item.explanation}</p>
+          <p lang="hi-Latn">{springTeaching[tasks[0].id].bridge}</p>
+          {tasks.map((task,i)=>{
+            const guide=springTeaching[task.id];
+            return <details key={task.id}>
+              <summary>{task.title}</summary>
+              {i>0 && <p lang="hi-Latn">{guide.bridge}</p>}
+              <p>{guide.why}</p>
+              <a href={"#learn/topic/"+item.id+"/"+task.step+(location.hash.endsWith("/reference")?"/reference":"")}>Practice Spring →</a>
+            </details>;
+          })}
           <details>
             <summary>In the order service</summary>
             <p>{item.example}</p>
@@ -177,6 +193,13 @@ export default function SpringPath({
         <article className="java-study-overview">
           <h2>Explain it in English</h2>
           <p>{item.interview}</p>
+          {tasks.map(task=>{
+            const guide=springTeaching[task.id];
+            return <details key={task.id}><summary>Follow-up · {task.title}</summary>
+              <p>{guide.fault}</p><details><summary>Compare an English answer</summary>
+                <p>{guide.repair}</p><p>{guide.why}</p>
+              </details></details>;
+          })}
           <p>
             Give one example and describe how you would verify the outcome. The
             spoken response is ungraded.

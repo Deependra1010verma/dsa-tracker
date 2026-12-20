@@ -282,7 +282,7 @@ test("v5 refuses stripped investigation markers, cross-edition lead copies, inva
   )!;
   const rows = Object.fromEntries(
     tables
-      .filter((t) => t !== "career")
+      .filter((t) => t !== "career" && t !== "positions" && t !== "practice")
       .map((t) => [t, t === "theory" ? [row] : []]),
   ) as unknown as Rows;
   const file = makeBackup(rows, "memory");

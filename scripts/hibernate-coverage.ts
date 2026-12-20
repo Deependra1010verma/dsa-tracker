@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync,writeFileSync} from "node:fs";
+import {journey} from "../src/api/learning/catalog";
+import {visibleItems,canonical} from "../src/api/learning/practiceCatalog";
+import type {Item} from "../src/api/learning/hub";
+import {ormCases,sqlSteps} from "../src/api/learning/sql";
+import {sqlTeaching} from "../src/api/learning/sqlTeaching";
+import {productionChecks} from "../src/api/theory/productionFeedback";
+import {ormExamples} from "../src/api/theory/ormFeedback";
+import {probes} from "../src/api/theory/repairFeedback";
+import {flowChecks} from "../src/api/theory/flowFeedback";
+import {isStudioRef} from "../src/api/theory/javaPilot";
+import {databaseConcepts} from "../src/theory/database/content";
+
+const rows=visibleItems.filter(q=>q.topic.startsWith("hibernate:"));
+const before=rows.filter(q=>q.engine!=="orm" && q.topic!=="hibernate:pool" && !(q.engine==="transfer" && q.id.endsWith("/repair")));
+const identities=before.map(q=>[q.id,q.family,q.topic]).sort();
+assert.equal(createHash("sha256").update(JSON.stringify(identities)).digest("hex"),
+  "e92e3dd36213188b16e592138328b5439f980c0c7b9b40cd92226f85305c64cb");
+const count=(items:Item[])=>({questions:new Set(items.map(q=>q.id)).size,families:new Set(items.map(q=>q.family)).size});
+const byType=(items:Item[])=>Object.fromEntries([...new Set(items.map(q=>q.kind))].sort().map(k=>[k,count(items.filter(q=>q.kind===k))]));
+const topics=journey.subjects.find(s=>s.id==="hibernate")!.modules.flatMap(m=>m.topics);
+assert.equal(topics.length,16);
+assert.equal(ormCases.length,18);
+const seen=new Set<string>();
+const source="scripts/db-verification/src/test/java/careeros/ReceiptPersistenceTest.java";
+const excerpts=new Map(Array.from(readFileSync(source,"utf8").matchAll(/^ *\/\/ example ([\w-]+)\n([\s\S]*?)^ *\/\/ end/gm),m=>[m[1],m[2].trim().replace(/\s+/g," ")]));
+assert.equal(excerpts.size,ormCases.length);
+const coverage=topics.map(t=>{
+  const id=t.id;
+  assert.ok(t.prereqs.every(p=>seen.has(p)||p.startsWith("db:")),id);
+  seen.add(id);
+  const lesson=databaseConcepts.find(c=>c.id===id)!;
+  const questions=rows.filter(q=>q.topic===id);
+  const practice=sqlSteps(id);
+  const practical=practice.filter(s=>s.mode==="write").map(s=>{
+    const guide=sqlTeaching[s.id],fixture=ormExamples[s.id];
+    const debug=practice.find(d=>d.id===s.id && d.mode==="debug")!;
+    assert.ok(guide.bridge && guide.why && guide.fault && guide.repair && fixture.source && fixture.result);
+    assert.equal(canonical.get(s.question)?.execution?.fixtureEdition,s.id);
+    assert.equal(canonical.get(debug.question)?.kind,"debugging");
+    assert.ok(fixture.source.replace(/\s+/g," ").startsWith(excerpts.get(s.seed)!),s.id);
+    return {family:s.id,title:s.title,level:canonical.get(s.question)!.level,write:s.question,debug:debug.question,
+      seed:s.seed,verified:fixture.result,generatedSQL:!!fixture.sql};
+  });
+  const stages=["initial","repair","delayed"].map(stage=>t.edition+"/"+stage);
+  const checks=isStudioRef(t.edition)?flowChecks[t.edition]:productionChecks["orm.pool@1"];
+  const prompts=[checks.initial,probes[id],checks.delayed];
+  const gaps:string[]=[];
+  if(!lesson.diagram || !lesson.lesson || !lesson.interview || !lesson.pitfall) gaps.push("Teaching and interview");
+  if(!practical.length) gaps.push("Verified Hibernate with changed requirements and debugging");
+  if(!stages.every(stage=>canonical.get(stage)?.protected) ||
+    new Set(prompts.map(p=>p?.prompt.question)).size!==3) gaps.push("Distinct protected assessment sequence");
+  assert.deepEqual(gaps,[],id);
+  return {id,title:lesson.name,material:{diagram:lesson.diagram.labels,lesson:lesson.lesson,pitfall:lesson.pitfall,interview:lesson.interview},module:t.module,prerequisites:t.prereqs,difficulty:t.level,...count(questions),byType:byType(questions),
+    practical,assessment:stages,revision:["quick",stages[2]],gaps,status:gaps.length?"Partial":"Complete"};
+});
+const matrix={
+  scope:"Hibernate 6.6.15.Final, Jakarta Persistence 3.1, HikariCP 6.3.3 and PostgreSQL 17.12. Status covers material only.",
+  counting:"Unique Practice Hub identities. Each practical family includes an author-run implementation and a separate diagnostic brief. Saved answers are ungraded.",
+  before:{topics:15,...count(before),byType:byType(before)},
+  after:{topics:coverage.length,...count(rows),byType:byType(rows)},
+  verification:{source,excerpts:excerpts.size,additional:"DatabaseFixturesTest covers Purchase association failures, N+1, pessimistic locks and identifier strategies."},
+  limitations:["Learner execution requires 49K–49L isolation.","Shared cache enabled behavior is illustrative. No L2 provider benchmark.","Spring service and HTTP integration remain for 49H.3. Pool saturation here measures bounded checkout only."],
+  topics:coverage
+};
+const file="docs/hibernate-coverage.json";
+const json=JSON.stringify(matrix,null,2)+"\n";
+if(process.argv.includes("--check")) assert.equal(readFileSync(file,"utf8"),json);
+else writeFileSync(file,json);
+console.log("Hibernate",count(rows),coverage.length,"topics",excerpts.size,"excerpts");

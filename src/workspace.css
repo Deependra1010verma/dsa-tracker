@@ -498,3 +498,10 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
 .dsa-insights .family-placements li {min-width:0;overflow-wrap:anywhere;padding:.75rem;border:1px solid var(--line);border-radius:.5rem;}
 .dsa-insights .family-placements summary {color:var(--muted);font-size:.92rem;line-height:1.45;}
 .dsa-insights .family-placements button {min-height:42px;text-align:left;}
+
+.position-notice { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:12px 0; padding:12px; font-size:.9rem; color:var(--text); background:var(--tint); border-radius:8px }
+.position-notice button { color:var(--accent); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 12px }
+
+.java-work-focus {max-width:78ch;margin:18px auto 36px}
+.java-work-focus textarea {font-family:ui-monospace,monospace;font-size:1rem;line-height:1.5}
+.java-work-focus .java-panel {padding:0;border:0;background:none}

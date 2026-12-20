@@ -23,7 +23,7 @@ const keys = journey.topics.get(hashMap)!;
 const now = Date.parse("2026-12-01T00:00:00Z");
 test("published order, subject exits, deep links and all five prerequisite bridges", () => {
   assert.equal(journey.subjects.length, 11);
-  assert.equal(journey.topics.size, 239);
+  assert.equal(journey.topics.size, 249);
   assert.equal([...journey.topics.values()].filter(t => t.watch).length, 29);
   assert.deepEqual(journey.path([keys.id]), ["java:types", "java:generics", "java:collections", hashMap]);
   assert.equal(keys.previous, "java:collections");
@@ -81,7 +81,7 @@ test("canonical capstone reuse preserves the seed, separates variation and withh
   assert.ok(index.get(keys.edition + "/initial")?.protected);
   assert.doesNotMatch(JSON.stringify([...index.values()]), /"(prompt|answer|key|expected|rubric|solutionSource|mechanisms|outcomes)":/);
   assert.deepEqual(keys.steps.flatMap(s => s.exercise ?? []).sort(), [...lessons[javaEqualityRef].exerciseIds].sort());
-  assert.ok(!keys.steps.some(s => s.kind === "coding"));
+  assert.deepEqual(keys.steps.filter(s=>s.kind==="coding").map(s=>index.get(s.questionId!)?.execution?.runtime),["java21","java21"]);
 });
 
 test("company claims require a checked source and coding extensions carry no runtime", () => {

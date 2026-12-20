@@ -34,6 +34,7 @@ export default function App() {
           );
       });
     const expired = () => {
+      window.dispatchEvent(new Event("learning-signout"));
       endReadSession();
       setSession((prev) => prev && { ...prev, authenticated: false });
       setError("Your session expired. Sign in again to continue.");
@@ -64,6 +65,7 @@ export default function App() {
         method: "POST",
         body: session.demo ? undefined : JSON.stringify(form),
       });
+      window.dispatchEvent(new Event("learning-signout"));
       endReadSession();
       setDraftScope(login.draftScope,session.demo);
       setForm({ username: "", password: "" });
@@ -78,6 +80,7 @@ export default function App() {
     try {
       await api("/api/auth/logout", { method: "POST" });
       setError("");
+      window.dispatchEvent(new Event("learning-signout"));
       endReadSession();
       setSession((prev) => prev && { ...prev, authenticated: false });
     } catch {

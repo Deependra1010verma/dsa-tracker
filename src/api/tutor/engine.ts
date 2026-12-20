@@ -842,9 +842,9 @@ export function recommend(
     if (isPilotRef(row._id)) {
       if (row.pilot) {
         const due = new Date(
-          Date.parse(row.pilot.initial.at) + delay,
+          Date.parse(row.pilot.repair?.at??row.pilot.initial.at) + delay,
         ).toISOString();
-        for (const t of [row.pilot.initial, row.pilot.delayed])
+        for (const t of [row.pilot.initial,row.pilot.repair, row.pilot.delayed])
           if (t && today(t.at)) {
             summary.objective++;
             if (t.first.assisted) summary.assisted++;
@@ -868,7 +868,7 @@ export function recommend(
               title: "Delayed transfer · " + objectiveMap.get(concept)?.name,
               source: row._id + " / " + row.revision,
               reason:
-                "Seven days have passed since the first prediction. Open the delayed check before reviewing the example.",
+                "Seven days have passed since your last check. Open the delayed check before reviewing the example.",
               objective: "Trace a changed scenario without help.",
               produces: "A separate first response and confidence report.",
               destination: { kind: "theory", hash: "#theory/" + path },
@@ -877,7 +877,8 @@ export function recommend(
       }
       const result = caseFile(
         row._id,
-        row.pilot?.delayed ? "delayed" : "initial",
+        row.pilot?.repair && (!row.pilot.delayed || row.pilot.repair.at >= row.pilot.delayed.at)
+          ? "repair" : row.pilot?.delayed ? "delayed" : "initial",
         row,
         +now,
       );
@@ -889,7 +890,7 @@ export function recommend(
         theory(
           concept,
           "practice",
-          "Transfer check · " + result.review.revisit,
+          "Transfer check · " + (result.review.revisit || result.review.detail),
           row._id + " / " + row.revision,
           result.saved.at,
         );

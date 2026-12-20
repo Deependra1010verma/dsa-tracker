@@ -1,0 +1,90 @@
+.arch {
+  max-width: 68ch;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.arch fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 1rem 0;
+}
+.arch details {
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.arch summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.arch :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  padding: 0.55rem;
+}
+.arch label {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  margin: 0.4rem 0;
+}
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.arch-row,
+.arch-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.arch-path {
+  justify-content: center;
+  padding: 1rem;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+}
+.arch-path strong {
+  border: 1px solid currentColor;
+  padding: 0.5rem;
+  border-radius: 0.4rem;
+}
+.arch button:not(.primary-btn) {
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.55rem;
+  margin: 0.2rem;
+  min-height: 44px;
+  text-align: left;
+  max-width: 100%;
+}
+.arch button[aria-current] {
+  box-shadow: inset 3px 0 currentColor;
+  font-weight: bold;
+}
+.arch button:disabled {
+  opacity: 0.6;
+}
+.arch-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.65rem;
+}
+.arch-map > div {
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.arch-map strong {
+  display: block;
+}

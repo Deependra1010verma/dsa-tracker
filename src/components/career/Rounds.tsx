@@ -278,13 +278,15 @@ export function Rounds({
   project: string;
   native: (k: string, id?: string) => void;
 }) {
+  const [, , route, target, slot]=location.hash.split("/");
+  const selectedRound=route==="round" ? target : undefined;
   const [config, set] = useState<Values>({
       ...defaultConfig,
       ...(project ? { Mode: "Project deep dive", Subjects: "project" } : {}),
     }),
     [linked, link] = useState(project),
     [selected, setSelected] = useState(() =>
-      project ? "new" : (readLocal<string>(localKey("career-round")) ?? ""),
+      selectedRound || (project ? "new" : (readLocal<string>(localKey("career-round")) ?? "")),
     ),
     [clock, tick] = useState(Date.now());
   const now = v.serverNow+Math.max(0,clock-v.receivedAt);
@@ -303,7 +305,7 @@ export function Rounds({
     const update = () => {
       request(readPrompt());
       if (!readPrompt())
-        setSelected(readLocal<string>(localKey("career-round")) ?? "");
+        setSelected(/^#career\/interviews\/round\/([a-f0-9-]+)\//.exec(location.hash)?.[1] ?? readLocal<string>(localKey("career-round")) ?? "");
     };
     window.addEventListener("hashchange", update);
     window.addEventListener("decision-started",update);
@@ -326,7 +328,7 @@ export function Rounds({
       });
     return () => c.abort();
   }, [requested]);
-  const [idx, go] = useState(0);
+  const [idx, go] = useState(selectedRound ? Number(slot) : 0);
   const [focus, focusRound] = useState(false);
   const active =
     v.rounds.find((r) => r.id === selected) ??
@@ -349,6 +351,8 @@ export function Rounds({
     window.addEventListener("keydown", exit);
     return () => window.removeEventListener("keydown", exit);
   }, [focus]);
+  if (route==="decision" && v.defenseCases.some(c=>c.key===target)) return <DefenseSetup v={v} save={save} initial={target} project={slot}/>;
+  if (route==="external" && v.externalCases.some(c=>c.key===target)) return <ExternalSetup v={v} save={save} initial={target}/>;
   if (requested)
     return (
       <section className="career-lead">
@@ -371,7 +375,7 @@ export function Rounds({
                 })
               ) {
                 go(0);
-                setSelected(readLocal<string>(localKey("career-round")) ?? "");
+                setSelected(/^#career\/interviews\/round\/([a-f0-9-]+)\//.exec(location.hash)?.[1] ?? readLocal<string>(localKey("career-round")) ?? "");
               }
             }}
           >

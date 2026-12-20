@@ -18,8 +18,8 @@ const tracks = [
   ...javaTracks,
   databaseTracks[0],
   ...systemsTracks,
-  springTrack,
   databaseTracks[1],
+  springTrack,
   ...designTracks,
   devopsTrack,
 ] as const;
@@ -85,7 +85,7 @@ export function theoryCurriculum(verified: ReadonlySet<string>) {
   const systemsPath = new Map(systemsConcepts.map((entry) => [entry.id, entry]));
   if (systemsPath.size !== systemsConcepts.length || systemsPath.size !== 40) throw new Error("Invalid systems visual inventory");
   const databasePath = new Map(databaseConcepts.map((entry) => [entry.id, entry]));
-  if (databasePath.size !== databaseConcepts.length || databasePath.size !== 40) throw new Error("Invalid database visual inventory");
+  if (databasePath.size !== databaseConcepts.length || databasePath.size !== 41) throw new Error("Invalid database visual inventory");
   const visualPath = new Map(javaConcepts.map((concept) => [concept.id, concept]));
   const groups = tracks.map(([area, title, target, source]) => {
     const concepts = source

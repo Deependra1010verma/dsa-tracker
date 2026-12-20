@@ -229,3 +229,8 @@ export const blank = (): State => ({
   rounds: [],
 });
 export const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+export function isCapstoneRound(r:Round){
+  return r.defense?.external ? r.ids[0].startsWith("hld:") || r.ids[0].startsWith("lld:") && r.ids[0]!=="lld:reservation" :
+    !!r.defense && ["project:ownership","project:tradeoff"].includes(r.ids[0]);
+}

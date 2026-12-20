@@ -1,7 +1,8 @@
+import {sqlTeaching} from "./sqlTeaching";
 import { TopicGuide } from "../TopicGuide";
 import { referenceClick, inCourse } from "../continuation";
 import { Compare } from "../studio/Compare";
-import { studioFor } from "../../api/theory/javaPilot";
+import { productionFor, studioFor } from "../../api/theory/javaPilot";
 import { TraceLab } from "../studio/TraceLab";
 import { Transfer } from "../java/pilot/Transfer";
 import "../java/pilot/pilot.css";
@@ -80,6 +81,8 @@ export default function DatabasePath({
     rows.findIndex((concept) => concept.id === id),
   );
   const concept = rows[index];
+  const teaching=sqlTeaching[concept.id];
+  const production=productionFor(concept.id);
   const studio = studioFor(concept.id);
   useConceptVisit(concept.id, concept.name);
   const lab = databaseLabs[concept.id];
@@ -100,6 +103,7 @@ export default function DatabasePath({
           ["explore", "Explore & Experiment"],
         ] as const)
       : []),
+    ...(production?([["transfer","Try unseen case"]] as const):[]),
     ...(studio
       ? ([
           ["trace", "Trace lab"],
@@ -178,6 +182,15 @@ export default function DatabasePath({
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.diagram} />
           <p>{concept.lesson}</p>
+          {teaching && <>
+            <p lang="hi-Latn">{teaching[0].bridge}</p>
+            {teaching.map((c,i)=><details key={c.title}>
+              <summary>{c.title}</summary>
+              {i>0 && <p lang="hi-Latn">{c.bridge}</p>}
+              <p>{c.why}</p>
+              <a href={"#learn/topic/"+concept.id+"/"+c.step+(location.hash.endsWith("/reference")?"/reference":"")}>{subject==="hibernate"?"Practice Hibernate":"Write PostgreSQL"} →</a>
+            </details>)}
+          </>}
           {episode && (
             <a className="secondary-btn" onClick={referenceClick} href={episode[1]}>
               {episode[0]}
@@ -203,6 +216,7 @@ export default function DatabasePath({
           open={() => setMode("transfer")}
         />
       )}
+      {production && mode==="transfer" && <Transfer edition={production} explore={()=>setMode("overview")}/>}
       {studio && mode === "transfer" && (
         <Transfer
           key={studio}
@@ -224,6 +238,11 @@ export default function DatabasePath({
         <article className="java-study-overview">
           <h2>Explain it in English</h2>
           <p>{concept.interview}</p>
+          {teaching?.map(c=><details key={c.title}>
+            <summary>Follow-up · {c.title}</summary>
+            <p>{c.fault}</p>
+            <details><summary>Compare an English answer</summary><p>{c.repair}</p><p>{c.why}</p></details>
+          </details>)}
           <p>
             Try a spoken answer before opening the ungraded self-review guide.
           </p>

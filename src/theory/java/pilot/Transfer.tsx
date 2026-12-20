@@ -1,3 +1,5 @@
+import {productionRoutes} from "../../../api/theory/javaPilot";
+import { DraftAlternatives } from "../../../components/DraftAlternatives";
 import { continuation, remember } from "../../continuation";
 import { useState, useEffect } from "react";
 import { draftSlot, readLocal, writeLocal } from "../../../utils/drafts";
@@ -41,18 +43,22 @@ function Options({
   );
 }
 type Props = { edition: TransferRef; explore: () => void };
+function currentStage() {
+  const step=location.hash.split("/")[4];
+  return step==="repair" || step==="delayed"?step:"initial";
+}
 export function Transfer(props: Props) {
-  const [stage, set] = useState<"initial" | "delayed">(() => location.hash.split("/")[4] === "delayed" ? "delayed" : "initial");
+  const [stage, set] = useState<"initial"|"repair"|"delayed">(currentStage);
   useEffect(() => {
-    const sync = () => set(location.hash.split("/")[4] === "delayed" ? "delayed" : "initial");
+    const sync = () => set(currentStage());
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   function toggle() {
-    const next = stage === "initial" ? "delayed" : "initial";
+    const next = stage !== "delayed" ? "delayed" : "initial";
     const base = location.hash.split("/").slice(0, 4).join("/");
     const hash = base + (next === "delayed" ? "/delayed" : "") + (location.hash.endsWith("/reference") ? "/reference" : "");
-    if (base.startsWith("#learn/topic/")) { location.hash = hash; return; }
+    if (base.startsWith("#learn/topic/")) { const state=history.state; location.hash = hash; history.replaceState(state,""); return; }
     history.replaceState(history.state, "", hash);
     remember(hash, continuation()?.title ?? props.edition);
     set(next);
@@ -71,7 +77,7 @@ function CaseForm({
   explore,
   stage,
   switchCase,
-}: Props & { stage: "initial" | "delayed"; switchCase: () => void }) {
+}: Props & { stage: "initial" | "delayed" | "repair"; switchCase: () => void }) {
   const base = "/api/theory/" + edition;
   const url = base + "/transfer/" + stage;
   const [slot] = useState(() => draftSlot(url));
@@ -102,7 +108,7 @@ function CaseForm({
         }
       })
       .catch(() => {
-        if (live) fail("Could not check saved work. Reconnect and retry.");
+        if (live) fail(stage==="repair"?"This case requires a missed or assisted check. Complete any due retrieval first or reconnect to retry.":"Could not check saved work. Reconnect and retry.");
       });
     return () => {
       live = false;
@@ -171,7 +177,7 @@ function CaseForm({
   if (!file) return message || <p role="status">Opening case…</p>;
   const { prompt, due } = file;
   if (
-    edition.startsWith("flow.") &&
+    (edition.startsWith("flow.") || Object.hasOwn(productionRoutes,edition)) &&
     due &&
     Date.now() >= Date.parse(due) &&
     !reviewFirst
@@ -192,11 +198,12 @@ function CaseForm({
   return (
     <section className="pilot-lab" aria-label="Transfer case">
       <h2>
-        {stage === "initial" ? "New context" : "Seven-day follow-up"} ·{" "}
+        {stage==="repair"?"Fresh independent case":stage === "initial" ? "New context" : "Seven-day follow-up"} ·{" "}
         {saved ? "first response" : "predict before feedback"}
       </h2>
       <pre>{prompt.question}</pre>
       {message}
+      <DraftAlternatives slot={slot} field="explanation" current={draft.explanation}/>
       {saved && review ? (
         <>
           <p>
