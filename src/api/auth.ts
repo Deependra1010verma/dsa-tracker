@@ -25,7 +25,7 @@ const key = crypto
   .update(JSON.stringify(["dsa-session-v3", deployment, username, password]))
   .digest();
 
-const draftScope = crypto.createHash("sha256").update(JSON.stringify([deployment, demo ? "demo" : "private", username, config.mongoUri.replace(/.*@/, "").split("?")[0]])).digest("hex");
+export const draftScope = crypto.createHash("sha256").update(JSON.stringify([deployment, demo ? "demo" : "private", username, config.mongoUri.replace(/.*@/, "").split("?")[0]])).digest("hex");
 
 function signature(payload: string) {
   return crypto.createHmac("sha256", key).update(payload).digest("base64url");

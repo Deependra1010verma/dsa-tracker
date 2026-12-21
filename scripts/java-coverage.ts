@@ -1,3 +1,4 @@
+import {pilots} from "../src/api/execution/contract";
 import {createHash} from "node:crypto";
 import {productionFor} from "../src/api/theory/javaPilot";
 import assert from "node:assert/strict";
@@ -66,7 +67,17 @@ assert.equal(previous.length,605);
 assert.equal(createHash("sha256").update(JSON.stringify(previous)).digest("hex"),
   "3a8e2d3f87463d3379118469f750f16abce9e5d51773e56b7690fa56d270c1c0");
 assert.deepEqual(topics.filter(t=>t.status!=="Complete").map(t=>t.topic),[]);
+const runnable=java.filter(q=>q.kind==="coding"&&pilots.some(p=>p[2]===q.id));
+assert.equal(runnable.length,java.filter(q=>q.kind==="coding").length);
 const snapshot={
+  execution:{before:9,canonicalCoding:runnable.length,objectives:unique(runnable.map(q=>q.topic)),
+    byModule:rows.map(m=>({module:m.id,coding:runnable.filter(q=>journey.topics.get(q.topic)?.module===m.id).map(q=>q.id)})),
+    pathways:topics.map(t=>{
+      const node=journey.topics.get(t.topic)!;
+      const ids=runnable.filter(q=>q.topic===t.topic).map(q=>q.id);
+      assert.ok(ids.length&&node.prereqs.every(p=>journey.topics.has(p)),t.topic);
+      return {topic:t.topic,prerequisites:node.prereqs,sequence:node.steps.map(s=>s.id),coding:ids,transfer:t.independent,revision:t.revision};
+    })},
   criteria:{Complete:"Explained model, misconception, practical implementation, edge fixtures, interview, independent transfer, fresh assessed repair and delayed retrieval. Material only. Learner mastery and sandbox execution are separate.",
     Partial:"A viable sequence with a named teaching or repair gap.",Missing:"No independent pathway or dedicated sequence."},
   scope:"Exact exercise IDs and reused seeds follow their tested topic. Chapter-only records and standalone bank prompts retain the broad historical association without inferring an origin or mastery.",

@@ -1,4 +1,9 @@
 {
+  "learnerExecution": {
+    "contracts": 56,
+    "objectives": 18,
+    "inventory": "docs/spring-execution-coverage.json"
+  },
   "scope": "Spring Boot 3.5.8, Framework 6.2.14, Security 6.5.7, Hibernate 6.6.36.Final, Java 21, PostgreSQL 17.12, Redis 6.2.6 and Kafka 3.9.1. Runtime evidence concerns reference fixtures only.",
   "counting": "Canonical Practice Hub questions. Implementation includes design and test briefs. Comparison and diagnosis are ungraded. Protected checks remain server-side.",
   "evidenceRule": "A topic counts once when a named reference test exercises a relevant behavior. This does not certify every scenario, the learner, or a production deployment.",
@@ -155,7 +160,7 @@
   "verifiedExcerpts": 29,
   "limits": [
     "One runtime check per objective does not cover every variation. See topic gaps.",
-    "49K–L isolated learner execution including typed result comparisons remains mandatory."
+    "Standalone learner execution covers selected API behaviors. Advanced infrastructure and remaining variants are tracked in 49L.2.3."
   ],
   "topics": [
     {

@@ -1,0 +1,1015 @@
+{
+  "before": {
+    "questions": 73,
+    "families": 49
+  },
+  "after": {
+    "questions": 125,
+    "families": 63
+  },
+  "topics": [
+    {
+      "id": "frontend:forms",
+      "title": "Semantic HTML and forms",
+      "prerequisites": [],
+      "controls": [
+        "Control",
+        "Value"
+      ],
+      "extra": "DOM delegation",
+      "questions": [
+        {
+          "id": "frontend:forms",
+          "family": "frontend:forms",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-forms@1/write",
+          "family": "ui-forms@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-forms@1/debug",
+          "family": "ui-forms@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendForms@1/repair",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendForms@1/initial",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendForms@1/delayed",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Amount validation",
+      "reference": "scripts/frontend/examples/forms.tsx"
+    },
+    {
+      "id": "frontend:responsive",
+      "title": "Responsive Grid and intrinsic sizing",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "controls": [
+        "Minimum",
+        "Width"
+      ],
+      "questions": [
+        {
+          "id": "frontend:responsive",
+          "family": "frontend:responsive",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-responsive@1/write",
+          "family": "ui-responsive@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-responsive@1/debug",
+          "family": "ui-responsive@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendResponsive@1/repair",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendResponsive@1/initial",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendResponsive@1/delayed",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Responsive inventory",
+      "reference": "scripts/frontend/examples/responsive.tsx"
+    },
+    {
+      "id": "frontend:focus",
+      "title": "Accessible focus and status",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "controls": [
+        "Trigger",
+        "Policy"
+      ],
+      "questions": [
+        {
+          "id": "frontend:focus",
+          "family": "frontend:focus",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-focus@1/write",
+          "family": "ui-focus@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-focus@1/debug",
+          "family": "ui-focus@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendFocus@1/repair",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendFocus@1/initial",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendFocus@1/delayed",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Accessible navigation dialog",
+      "reference": "scripts/frontend/examples/focus.tsx"
+    },
+    {
+      "id": "frontend:closures",
+      "title": "JavaScript closures and references",
+      "prerequisites": [],
+      "controls": [
+        "Read",
+        "Action"
+      ],
+      "questions": [
+        {
+          "id": "frontend:closures",
+          "family": "frontend:closures",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-closures@1/write",
+          "family": "ui-closures@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-closures@1/debug",
+          "family": "ui-closures@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendClosures@1/repair",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendClosures@1/initial",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendClosures@1/delayed",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Keyboard autocomplete",
+      "reference": "scripts/frontend/examples/closures.tsx"
+    },
+    {
+      "id": "frontend:event-loop",
+      "title": "Event loop and asynchronous ordering",
+      "prerequisites": [
+        "frontend:closures"
+      ],
+      "controls": [
+        "Callback",
+        "Script log"
+      ],
+      "questions": [
+        {
+          "id": "frontend:event-loop",
+          "family": "frontend:event-loop",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendEventLoop@1/repair",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEventLoop@1/initial",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEventLoop@1/delayed",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:promises",
+      "title": "Promises and cancellation",
+      "prerequisites": [
+        "frontend:event-loop"
+      ],
+      "controls": [
+        "Policy",
+        "B"
+      ],
+      "questions": [
+        {
+          "id": "frontend:promises",
+          "family": "frontend:promises",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-promises@1/write",
+          "family": "ui-promises@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-promises@1/debug",
+          "family": "ui-promises@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendPromises@1/repair",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPromises@1/initial",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPromises@1/delayed",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Debounced directory search",
+      "reference": "scripts/frontend/examples/promises.tsx"
+    },
+    {
+      "id": "frontend:narrowing",
+      "title": "TypeScript narrowing and runtime validation",
+      "prerequisites": [],
+      "controls": [
+        "Boundary",
+        "Value"
+      ],
+      "questions": [
+        {
+          "id": "frontend:narrowing",
+          "family": "frontend:narrowing",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendNarrowing@1/repair",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNarrowing@1/initial",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNarrowing@1/delayed",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:unions",
+      "title": "TypeScript state unions and generics",
+      "prerequisites": [
+        "frontend:narrowing"
+      ],
+      "controls": [
+        "Input",
+        "UI"
+      ],
+      "questions": [
+        {
+          "id": "frontend:unions",
+          "family": "frontend:unions",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-unions@1/write",
+          "family": "ui-unions@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-unions@1/debug",
+          "family": "ui-unions@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendUnions@1/repair",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendUnions@1/initial",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendUnions@1/delayed",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "API summary dashboard",
+      "reference": "scripts/frontend/examples/unions.tsx"
+    },
+    {
+      "id": "frontend:rendering",
+      "title": "Rendering and layout dependencies",
+      "prerequisites": [
+        "frontend:event-loop"
+      ],
+      "controls": [
+        "Schedule",
+        "Read"
+      ],
+      "questions": [
+        {
+          "id": "frontend:rendering",
+          "family": "frontend:rendering",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendRendering@1/repair",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRendering@1/initial",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRendering@1/delayed",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:http-cache",
+      "title": "Browser requests and HTTP caching",
+      "prerequisites": [
+        "net:http-cache"
+      ],
+      "controls": [
+        "Age",
+        "Origin"
+      ],
+      "questions": [
+        {
+          "id": "frontend:http-cache",
+          "family": "frontend:http-cache",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-http-cache@1/write",
+          "family": "ui-http-cache@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-http-cache@1/debug",
+          "family": "ui-http-cache@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendHttpCache@1/repair",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendHttpCache@1/initial",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendHttpCache@1/delayed",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Paged activity stream",
+      "reference": "scripts/frontend/examples/http-cache.tsx"
+    },
+    {
+      "id": "frontend:storage",
+      "title": "Browser storage and ownership",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "controls": [
+        "Store",
+        "Return"
+      ],
+      "questions": [
+        {
+          "id": "frontend:storage",
+          "family": "frontend:storage",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-storage@1/write",
+          "family": "ui-storage@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-storage@1/debug",
+          "family": "ui-storage@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendStorage@1/repair",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendStorage@1/initial",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendStorage@1/delayed",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Multi-step contact form",
+      "reference": "scripts/frontend/examples/storage.tsx"
+    },
+    {
+      "id": "frontend:state",
+      "title": "React state snapshots and batching",
+      "prerequisites": [
+        "frontend:closures"
+      ],
+      "controls": [
+        "Update",
+        "Calls"
+      ],
+      "questions": [
+        {
+          "id": "frontend:state",
+          "family": "frontend:state",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-state@1/write",
+          "family": "ui-state@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-state@1/debug",
+          "family": "ui-state@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendState@1/repair",
+          "family": "flow.frontendState@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendState@1/initial",
+          "family": "flow.frontendState@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendState@1/delayed",
+          "family": "flow.frontendState@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Shopping cart",
+      "reference": "scripts/frontend/examples/state.tsx"
+    },
+    {
+      "id": "frontend:effects",
+      "title": "React effects and cleanup",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "controls": [
+        "Dependency",
+        "Cleanup"
+      ],
+      "questions": [
+        {
+          "id": "frontend:effects",
+          "family": "frontend:effects",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-effects@1/write",
+          "family": "ui-effects@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-effects@1/debug",
+          "family": "ui-effects@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendEffects@1/repair",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEffects@1/initial",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEffects@1/delayed",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Notification center",
+      "reference": "scripts/frontend/examples/effects.tsx"
+    },
+    {
+      "id": "frontend:keys",
+      "title": "React reconciliation and keys",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "controls": [
+        "Key",
+        "Change"
+      ],
+      "questions": [
+        {
+          "id": "frontend:keys",
+          "family": "frontend:keys",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-keys@1/write",
+          "family": "ui-keys@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-keys@1/debug",
+          "family": "ui-keys@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendKeys@1/repair",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendKeys@1/initial",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendKeys@1/delayed",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Nested discussion",
+      "reference": "scripts/frontend/examples/keys.tsx"
+    },
+    {
+      "id": "frontend:architecture",
+      "title": "React state ownership and URL state",
+      "prerequisites": [
+        "frontend:state",
+        "frontend:keys"
+      ],
+      "controls": [
+        "Source",
+        "Navigation"
+      ],
+      "questions": [
+        {
+          "id": "frontend:architecture",
+          "family": "frontend:architecture",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-architecture@1/write",
+          "family": "ui-architecture@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-architecture@1/debug",
+          "family": "ui-architecture@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendArchitecture@1/repair",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendArchitecture@1/initial",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendArchitecture@1/delayed",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Sortable receipt table",
+      "reference": "scripts/frontend/examples/architecture.tsx"
+    },
+    {
+      "id": "frontend:races",
+      "title": "React request races and cancellation",
+      "prerequisites": [
+        "frontend:effects",
+        "frontend:promises"
+      ],
+      "controls": [
+        "Policy",
+        "Last reply"
+      ],
+      "questions": [
+        {
+          "id": "frontend:races",
+          "family": "frontend:races",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-races@1/write",
+          "family": "ui-races@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-races@1/debug",
+          "family": "ui-races@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendRaces@1/repair",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRaces@1/initial",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRaces@1/delayed",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "decision/v1/frontend:races",
+          "family": "decision/v1/frontend:races",
+          "kind": "application"
+        }
+      ],
+      "implementation": "Optimistic review toggle",
+      "reference": "scripts/frontend/examples/races.tsx"
+    },
+    {
+      "id": "frontend:next-rendering",
+      "title": "Next.js rendering and hydration",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "controls": [
+        "Module",
+        "Page"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-rendering",
+          "family": "frontend:next-rendering",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendNextRendering@1/repair",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRendering@1/initial",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRendering@1/delayed",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:next-cache",
+      "title": "Next.js caching and revalidation",
+      "prerequisites": [
+        "frontend:next-rendering",
+        "frontend:http-cache"
+      ],
+      "controls": [
+        "Fetch",
+        "Entry"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-cache",
+          "family": "frontend:next-cache",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendNextCache@1/repair",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextCache@1/initial",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextCache@1/delayed",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:next-routing",
+      "title": "Next.js routing and loading boundaries",
+      "prerequisites": [
+        "frontend:next-rendering"
+      ],
+      "controls": [
+        "Navigation",
+        "State owner"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-routing",
+          "family": "frontend:next-routing",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendNextRouting@1/repair",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRouting@1/initial",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRouting@1/delayed",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:performance",
+      "title": "Frontend performance and interaction latency",
+      "prerequisites": [
+        "frontend:rendering"
+      ],
+      "controls": [
+        "Task length",
+        "Input"
+      ],
+      "questions": [
+        {
+          "id": "frontend:performance",
+          "family": "frontend:performance",
+          "kind": "interview"
+        },
+        {
+          "id": "ui-performance@1/write",
+          "family": "ui-performance@1",
+          "kind": "coding"
+        },
+        {
+          "id": "ui-performance@1/debug",
+          "family": "ui-performance@1",
+          "kind": "debugging"
+        },
+        {
+          "id": "flow.frontendPerformance@1/repair",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPerformance@1/initial",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPerformance@1/delayed",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": "Stop redundant row renders",
+      "reference": "scripts/frontend/examples/performance.tsx"
+    },
+    {
+      "id": "frontend:security",
+      "title": "Frontend security boundaries",
+      "prerequisites": [
+        "frontend:narrowing",
+        "spring:security-boundary"
+      ],
+      "controls": [
+        "Input",
+        "Sink"
+      ],
+      "questions": [
+        {
+          "id": "frontend:security",
+          "family": "frontend:security",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendSecurity@1/repair",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendSecurity@1/initial",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendSecurity@1/delayed",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:testing",
+      "title": "Testing frontend behavior",
+      "prerequisites": [
+        "frontend:forms",
+        "frontend:races"
+      ],
+      "controls": [
+        "Boundary",
+        "Check"
+      ],
+      "questions": [
+        {
+          "id": "frontend:testing",
+          "family": "frontend:testing",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendTesting@1/repair",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendTesting@1/initial",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendTesting@1/delayed",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:api-recovery",
+      "title": "API integration and draft recovery",
+      "prerequisites": [
+        "frontend:races",
+        "frontend:http-cache",
+        "spring:idempotency"
+      ],
+      "controls": [
+        "Receipt",
+        "Client"
+      ],
+      "extra": "Spring session and replay",
+      "questions": [
+        {
+          "id": "frontend:api-recovery",
+          "family": "frontend:api-recovery",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/repair",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/initial",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/delayed",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    },
+    {
+      "id": "frontend:debugging",
+      "title": "Frontend debugging and evidence",
+      "prerequisites": [
+        "frontend:api-recovery",
+        "frontend:performance"
+      ],
+      "controls": [
+        "Read",
+        "Trace"
+      ],
+      "questions": [
+        {
+          "id": "frontend:debugging",
+          "family": "frontend:debugging",
+          "kind": "interview"
+        },
+        {
+          "id": "flow.frontendDebugging@1/repair",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendDebugging@1/initial",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendDebugging@1/delayed",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment"
+        }
+      ],
+      "implementation": null
+    }
+  ],
+  "contract": {
+    "entry": "Solution.tsx",
+    "runtime": "React 19 + TypeScript",
+    "export": "default",
+    "authority": "author fixtures only",
+    "future": "Disposable isolated browser and build process. Deny network, application credentials and shared storage. Bound compilation, DOM, output, CPU and time. Fresh context per test."
+  },
+  "evidence": [
+    "104 illustrative configurations including eight DOM and Spring variants. No browser timing guarantee.",
+    "14 trusted React TSX examples in Chrome with synthetic dependencies. Written solutions and changed requirements are ungraded.",
+    "React 19.2 client with Spring Boot 3.5.8 and disposable PostgreSQL 17.12. Local session adapter only. No live identity provider or deployment.",
+    "Next.js 16 App Router with Cache Components disabled is conceptual. No Next.js build or production performance baseline."
+  ],
+  "sources": [
+    "https://react.dev/reference/react/useEffect",
+    "https://react.dev/learn/queueing-a-series-of-state-updates",
+    "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+    "https://nextjs.org/docs/app/guides/caching-without-cache-components",
+    "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "https://html.spec.whatwg.org/multipage/webappapis.html",
+    "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html"
+  ]
+}

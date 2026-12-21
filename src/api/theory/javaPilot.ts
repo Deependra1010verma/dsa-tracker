@@ -526,7 +526,7 @@ export type Attempt = { first: Prediction; at: string; after?: number };
 const transferRoutes={...pilotRoutes,...studioRoutes,...productionRoutes};
 export function repairTopic(ref:TransferRef) {
   const id=transferRoutes[ref][1];
-  return /^(java|oop|db|hibernate|spring|os|net|lld|hld|devops):/.test(id) && id!=="java:equality" ? id : undefined;
+  return /^(java|oop|db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(id) && id!=="java:equality" ? id : undefined;
 }
 export type Pilot = { initial: Attempt; repair?:Attempt; delayed?: Attempt };
 export const delay = 7 * 86400000;

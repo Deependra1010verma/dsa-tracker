@@ -1,3 +1,4 @@
+import {SqlLaunch} from "../../components/postgres/Launch";
 import {reportForm,completeReport} from "../../api/learning/systemsCases";
 import {lazy,Suspense,Fragment,useEffect,useState} from "react";
 import {sqlSteps,type SqlCard} from "../../api/learning/sql";
@@ -6,6 +7,7 @@ import {draftSlot,readLocal,writeLocal} from "../../utils/drafts";
 import {DraftAlternatives} from "../../components/DraftAlternatives";
 import "./sql.css";
 
+import {Coding} from "../../components/code/Launch";
 const LabGuide=lazy(()=>import("../devops/LabGuide"));
 const Canvas=lazy(()=>import("../architecture/Board"));
 function ReferenceCode({code}:{code:string}) {
@@ -15,6 +17,7 @@ function ReferenceCode({code}:{code:string}) {
 
 type Draft={answer:string;operation?:string};
 export default function SqlLab({topic,step,reference}:{topic:string;step:string;reference:boolean}) {
+  const ui=topic.startsWith("frontend:");
   const ops=topic.startsWith("devops:");
   const architecture=topic.startsWith("hld:");
   const pattern=topic.startsWith("lld:");
@@ -68,10 +71,10 @@ export default function SqlLab({topic,step,reference}:{topic:string;step:string;
   if(!card) return notice || <p role="status">Opening practice…</p>;
   if(architecture && writing)return <Suspense fallback={<p>Opening architecture…</p>}><Canvas key={card.attempts.length} topic={topic} card={card} raw={draft.answer} update={answer=>update({answer})} busy={busy} save={save} local={local}/>{notice}</Suspense>;
   return <article className="sql-lab">
-    <small>{ops?"Delivery · synthetic":architecture?"System design":pattern?"Java 21 · Design pattern":systems?"Systems · synthetic":spring?"Spring Boot 3.5 · Java 21":orm?"Hibernate 6.6 · Java 21":"PostgreSQL 17"} · {writing?ops?"Lab":pattern?"Implementation":systems?"Worked exercise":spring||orm?"Implementation":"Query writing":"Debugging"} · Self-review</small>
+    <small>{ui?"React · TypeScript":ops?"Delivery · synthetic":architecture?"System design":pattern?"Java 21 · Design pattern":systems?"Systems · synthetic":spring?"Spring Boot 3.5 · Java 21":orm?"Hibernate 6.6 · Java 21":"PostgreSQL 17"} · {writing?ui?"Implementation":ops?"Lab":pattern?"Implementation":systems?"Worked exercise":spring||orm?"Implementation":"Query writing":"Debugging"} · Self-review</small>
     <h2>{item.label}</h2>
     {ops && <><p>{card.setup}</p><Suspense fallback={null}><LabGuide topic={topic}/></Suspense></>}
-    <p>{card.prompt}</p>
+    <p>{card.prompt}</p>{(orm||spring)&&<Coding question={id}/>}{topic.startsWith("db:")&&writing&&<SqlLaunch question={id}/> }
     {item.id==="pg17-db-interview-1@1" && writing && <details>
       <summary>Receipt project · Milestones and acceptance checks</summary>
       <ol>
@@ -100,9 +103,10 @@ export default function SqlLab({topic,step,reference}:{topic:string;step:string;
         <li>For Spring, sketch the service transaction boundary and map replay and conflict to distinct API responses.</li>
       </ol>
     </details>}
-    {!ops && <details><summary>{pattern?"Implementation constraints":systems?"Scenario assumptions":spring?"Service contract":orm?"Model and fixture context":"Schema and synthetic rows"}</summary><pre>{card.setup}</pre></details>}
+    {ui && <pre>{card.setup}</pre>}
+    {!ui && !ops && <details><summary>{pattern?"Implementation constraints":systems?"Scenario assumptions":spring?"Service contract":orm?"Model and fixture context":"Schema and synthetic rows"}</summary><pre>{card.setup}</pre></details>}
     {card.expected && <details><summary>Expected rows · in order</summary><pre>{card.expected.join("\n")}</pre></details>}
-    <label>{writing?ops?"Your investigation and verification":pattern?"Your Java design and test":systems?"Your reasoning and result":spring?"Your design, code and test":orm?"Your Java and reasoning":"Your SQL":"Diagnosis, repair, trade-off and verification"}
+    <label>{writing?ui?"Your implementation and test":ops?"Your investigation and verification":pattern?"Your Java design and test":systems?"Your reasoning and result":spring?"Your design, code and test":orm?"Your Java and reasoning":"Your SQL":"Diagnosis, repair, trade-off and verification"}
       <textarea rows={7} disabled={busy} maxLength={4000} spellCheck={false} value={draft.answer||(report?reportForm:"")}
         onChange={e=>update({answer:e.target.value})}/>
     </label>
@@ -114,7 +118,7 @@ export default function SqlLab({topic,step,reference}:{topic:string;step:string;
     {current && <>
       <p role="status">Saved for self-review · {card.attempts.length} {card.attempts.length===1?"attempt":"attempts"}</p>
       <details><summary>Saved answers</summary>{[...card.attempts].reverse().map(a=><pre key={a.operation}>{a.answer}</pre>)}</details>
-      <details><summary>{writing?ops||systems||spring?"Reference approach · self-review":pattern||orm?"Reference Java · author-tested excerpt":"Reference SQL · verified on PostgreSQL 17.12":"Compare the diagnosis"}</summary>
+      <details><summary>{writing?ui?"Reference React component · browser tested":ops||systems||spring?"Reference approach · self-review":pattern||orm?"Reference Java · author-tested excerpt":"Reference SQL · verified on PostgreSQL 17.12":"Compare the diagnosis"}</summary>
         {writing&&!ops&&!spring&&!systems?pattern||orm?<ReferenceCode code={card.reference!}/>:<pre>{card.reference}</pre>:<p>{card.reference}</p>}
         {card.why && <p>{card.why}</p>}
         {card.excerpt && <><strong>Author-tested excerpt · {card.excerpt.file}</strong><ReferenceCode code={card.excerpt.code}/></>}

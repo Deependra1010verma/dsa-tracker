@@ -232,6 +232,7 @@ export function fillPlan(
     const fits = cards.filter(
       (c) =>
         !used.has(c.target) &&
+        !(c.source==="Daily plan" && c.mode==="visual" && plan.some(p=>p.source==="Daily plan" && p.mode==="visual")) &&
         !(
           c.domain === "interview" && plan.some((p) => p.domain === "interview")
         ) &&

@@ -270,6 +270,7 @@ test("private project text stays out of knowledge, general recommendations and p
     assert.ok(cards[0].key.endsWith(stage));
     assert.ok(!JSON.stringify(cards).includes("PRIVATE"));
   }
+  career.availability.zone = "UTC";
   career.availability.rules = [
     { day: 1, kind: "Study", start: "09:00", end: "11:00" },
   ];
@@ -494,6 +495,7 @@ test(
 test("direct planning quotes the requested milestone instead of a different suggested task", () => {
   const { journal, project, other } = fixture();
   const s = replay(journal);
+  s.availability.zone = "UTC";
   s.availability.rules = [
     { day: 1, kind: "Study", start: "09:00", end: "11:00" },
   ];
@@ -777,6 +779,7 @@ test("project preparation stays opt-in, ungraded and bounded in both Planner and
   assert.match(card.objective, /Rehearse/);
   assert.equal(card.minutes, 5);
   assert.doesNotMatch(JSON.stringify(card), /PRIVATE-CLAIM/);
+  career.availability.zone = "UTC";
   career.availability.rules = [
     { day: 1, kind: "Study", start: "09:00", end: "11:00" },
   ];

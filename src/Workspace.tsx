@@ -14,7 +14,7 @@ import type { StudyEvidence } from "./api/studyEvidence";
 import {draftSlot,readLocal,writeLocal,localKey} from "./utils/drafts";
 import { recoveryScopeHeader } from "./api/legacyProgress";
 import { hasUnclaimedDeviceRecovery, scopedRecoveryExport } from "./utils/legacyRecovery";
-import { BackupDialog } from "./components/BackupDialog";
+const BackupDialog = lazy(()=>import("./components/BackupDialog").then(m=>({default:m.BackupDialog})));
 import { interviewFocus } from "./utils/interviewFocus";
 import { readDraft, rebaseDraft, draftBase, rememberChanges, acknowledgeDraft } from "./utils/workspaceDraft";
 import { safeWebUrl } from "./api/webUrl";
@@ -26,7 +26,7 @@ import type { Section as JavaSection } from "./components/JavaLearningView";
 import { capstoneRef, coreCapstoneRef, dsaInterviewRef, interviewCurricula, type InterviewSuggestion } from "./api/interview/contract";
 import { coreLessonCatalog, coreLessonEntries, type CoreLessonReference } from "./api/learning/coreCatalog";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "./api/learning/identity";
-import { GeneralNoteModal } from "./components/GeneralNoteModal";
+const GeneralNoteModal = lazy(()=>import("./components/GeneralNoteModal").then(m=>({default:m.GeneralNoteModal})));
 import { deriveRevisionState, type RevisionScheduleShape, SRS_PRESETS, type SrsPresetKey } from "./revision";
 
 import type {
@@ -69,8 +69,8 @@ import {
   api,
 } from "./utils/storageUtils";
 
-import { NotesPreviewModal } from "./components/NotesPreviewModal";
-import { ActivityInsightsPanel } from "./components/ActivityInsightsPanel";
+const NotesPreviewModal = lazy(()=>import("./components/NotesPreviewModal").then(m=>({default:m.NotesPreviewModal})));
+const ActivityInsightsPanel = lazy(()=>import("./components/ActivityInsightsPanel").then(m=>({default:m.ActivityInsightsPanel})));
 import { AnalyticsDashboard } from "./components/AnalyticsDashboard";
 import { ProblemWorkspaceView } from "./components/ProblemWorkspaceView";
 import { ProblemDrawer } from "./components/ProblemDrawer";
@@ -80,7 +80,7 @@ import { AppSidebar } from "./components/AppSidebar";
 import { navigationAliases, workspaceCommands, workspaceLocation } from "./workspaceNavigation";
 import { AppHero } from "./components/AppHero";
 import { ProblemListView, type ProblemTopicGroup } from "./components/ProblemListView";
-import { RevisionDashboard } from "./components/RevisionDashboard";
+const RevisionDashboard = lazy(()=>import("./components/RevisionDashboard").then(m=>({default:m.RevisionDashboard})));
 import { useProblemKeyboardNavigation } from "./hooks/useProblemKeyboardNavigation";
 
 const coreViews = Object.fromEntries(coreLessonEntries.map(({ ref, title }) => [ref, {
@@ -119,6 +119,7 @@ function topicFromHash(hash: string) {
   if (hash.startsWith("#engineering")) return "engineering";
   if (hash.startsWith("#knowledge")) return "knowledge";
   if (hash.startsWith("#dsa/mixed")) return "mixed_practice";
+  if (hash.startsWith("#tutor?skill=")) return "tutor";
   if (hash.startsWith("#tutor/challenge/")) return "tutor_challenge";
   if (hash === "#dsa/interview") return "dsa_interview";
   if (hash==="#practice" || hash.startsWith("#practice?")) return "practice";
@@ -1727,6 +1728,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
           if(d.kind==="problem"){focusTopicList("all","all");void openDetails({_id:d.id},false);}
           if(d.kind==="mixed"){location.hash="dsa/mixed"+(d.review===undefined?"":"?review="+d.review);focusTopicList("mixed_practice","all");}
           if(d.kind==="challenge"){location.hash="tutor/challenge/"+encodeURIComponent(d.id);focusTopicList("tutor_challenge","all");}
+          if(d.kind==="theory"&&d.hash.startsWith("#learn/")){navigate(d.hash);return;}
           if(d.kind==="theory"){location.hash=key?.startsWith("bookmark/") ? continueConcept(key.slice(9)) : d.hash;focusTopicList("theory","all");}
           if(d.kind==="java"){setJavaSection(d.section);focusTopicList(javaViews[d.ref].topic,"all");}
           if(d.kind==="question"){
@@ -1855,11 +1857,11 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
       />
 
       <main className="content" id="workspace-content" tabIndex={-1}>
-        {backupOpen&&<BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{
+        {backupOpen&&<Suspense fallback={<p role="status">Opening…</p>}><BackupDialog onClose={()=>setBackupOpen(false)} onRestored={()=>{
           setPlanRestore(n=>n+1);
           setLearningRefresh((value) => value + 1);setInterviewRefresh((value) => value + 1);setTheoryRefresh((value) => value + 1);
           void studyPreferences.refresh(); if (needsList) void loadData(); if (needsNotes) void loadGeneralNotes().catch(e=>setError(e.message));
-        }}/>}
+        }}/></Suspense>}
         {deviceRecovery && selectedTopic !== "settings" && <p className="banner" role="status">
           Older device data is available. <a href="#settings">Review saved progress</a>
         </p>}
@@ -2042,7 +2044,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
                   {" · "}{a.topic.name} · {a.kind} · Original problem <code>{a.problemId}</code></li>)}</ul>
             </details>
           )}
-          <ActivityInsightsPanel
+          <Suspense fallback={<p role="status">Opening…</p>}><ActivityInsightsPanel
             insights={activityInsights}
             scopeLabel={selectedTopicData?.name ?? "All topics"}
             problemLookup={problemLookup}
@@ -2057,7 +2059,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
               }
             }}
             onFilterTopic={(topicId) => focusTopicList(topicId, "all")}
-          />
+          /></Suspense>
           </>
         ) : null}
 
@@ -2071,7 +2073,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
         ) : null}
 
         {!activeProblem && selectedTopic === "revision" && activityReady && revisitSubTab === "queue" ? (
-          <RevisionDashboard
+          <Suspense fallback={<p role="status">Opening…</p>}><RevisionDashboard
             presetName={activeSrsPreset.name}
             presetDesc={activeSrsPreset.desc}
             intervalCount={activeSrsPreset.intervals.length}
@@ -2095,7 +2097,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
             onCompleteRevision={(problem) => void completeRevision(problem)}
             onSnoozeRevision={(problem, days) => void snoozeRevision(problem, days)}
             onOpenLink={openProblemLink}
-          />
+          /></Suspense>
         ) : null}
 
         {activeProblem && !drawerOpen ? (
@@ -2237,21 +2239,21 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
       />
 
       {previewNoteProblem ? (
-        <NotesPreviewModal
+        <Suspense fallback={<p role="status">Opening…</p>}><NotesPreviewModal
           problem={previewNoteProblem}
           onClose={() => setPreviewNoteProblem(null)}
           onOpenWorkspace={(prob) => openStudyView(prob)}
           onOpenEdit={(prob) => openEditDrawer(prob)}
           onOpenLink={(prob) => openProblemLink(prob)}
-        />
+        /></Suspense>
       ) : null}
 
-      {generalNoteModalOpen && <GeneralNoteModal key={editingGeneralNote?._id ?? noteLearningItem ?? "new"}
+      {generalNoteModalOpen && <Suspense fallback={<p role="status">Opening…</p>}><GeneralNoteModal key={editingGeneralNote?._id ?? noteLearningItem ?? "new"}
         note={editingGeneralNote}
         learningItem={noteLearningItem}
         onClose={() => setGeneralNoteModalOpen(false)}
         onSaved={note => { cancelNotes(); setGeneralNotes(prev => [note, ...prev.filter(n => n._id !== note._id)]); }}
-      />}
+      /></Suspense>}
     </div>
   );
 

@@ -1,3 +1,4 @@
+import {blank as blankCareer} from "./career/contract.js";
 import {dsaInterviewRef} from "./interview/contract.js";
 import {sqlCard} from "./theory/sqlFeedback.js";
 import {HubModel,loadHub,commitHub,changeHub,memoryHub} from "./learning/hubStore.js";
@@ -47,7 +48,14 @@ import express, { type RequestHandler } from "express";
 import path from "path";
 import { hasLegacySnapshotFields, parseRecoveryCommand, progressFields, recoveryView, sameRecoveryBase,
   recoveryScopeHeader, validProgressVersion } from "./legacyProgress.js";
-import { registerAuth } from "./auth.js";
+import {allPilots as javaPilots} from "./execution/contract.js";
+import {signals as dbSignals,books as dbBooks,history as dbHistory} from "./postgres/records.js";
+import {tasks as dbTasks} from "./postgres/contract.js";
+import {postgres} from "./postgres/routes.js";
+import {execution} from "./execution/routes.js";
+import {signals,books,trusted} from "./execution/records.js";
+import {labels as codeLabels} from "./execution/contract.js";
+import { registerAuth,draftScope } from "./auth.js";
 import { workspaceApiVersion, workspaceVersionHeader, workspaceVersionMismatch } from "./workspaceProtocol.js";
 import { studyDayKey, studyDaySearchWindow, validStudyTimeZone } from "./studyCalendar.js";
 import { demoNotes, demoPractice } from "./demo.js";
@@ -2837,15 +2845,17 @@ app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
   if (!subject && req.params.area !== "all") { res.status(404).json({ message: "Unknown subject." }); return; }
   const topics = subject ? subject.modules.flatMap(m => m.topics) : [...journey.topics.values()];
   const ids = topics.map(t => t.edition);
-  const [records, written, attempts] = await Promise.all([
+  const [records, written, attempts, goals] = await Promise.all([
     storageMode === "memory" ? ids.flatMap(id => memoryTheory.get(id) ?? [])
       : TheoryProgress.find({ _id: { $in: ids } }).select("_id pilot.repair.at pilot.repair.first.prediction pilot.repair.first.mechanism pilot.repair.first.assisted pilot.initial.at pilot.initial.first.prediction pilot.initial.first.mechanism pilot.initial.first.assisted pilot.delayed.at pilot.delayed.first.prediction pilot.delayed.first.mechanism pilot.delayed.first.assisted").lean<TheoryRecord[]>(),
     subject && subject.id !== "java" ? null : storageMode === "memory" ? memoryLearning.get(javaEqualityRef) ?? null
       : LearningModel.findById(javaEqualityRef).select("_id attempts.exerciseId attempts.seed attempts.at attempts.evidence nextReviewAt keyWork.id keyWork.at keyWork.kind keyWork.verdict").lean<LearningRecord>(),
-    subject && !["db","hibernate","spring","os","net","lld"].includes(subject.id) ? null : storageMode==="memory" ? memoryHub.get("bank") :
-      HubModel.findById("bank").select("sql.id").lean<Pick<Hub,"sql">>(),
+    subject && !["db","hibernate","spring","os","net","lld","hld","devops","frontend"].includes(subject.id) ? null : storageMode==="memory" ? memoryHub.get("bank") :
+      HubModel.findById("bank").select(subject&&subject.id!=="db"?"sql.id":"sql.id postgres").lean<Pick<Hub,"sql"|"postgres">>(),
+    subject ? undefined : loadCareerState().then(s=>s?.roadmap),
   ]);
   const sqlTopics=new Set(attempts?.sql?.map(a=>inventory.get(a.id)?.topic));
+  for(const activity of dbSignals(attempts?.postgres,draftScope))if(activity.runs)sqlTopics.add(activity.topic);
   const now = Date.now();
   const byEdition = new Map(records.map(r => [r._id, r]));
   const summaries = Object.fromEntries(topics.flatMap(t => {
@@ -2853,7 +2863,7 @@ app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
     if(sqlTopics.has(t.id)) status.practiced=true;
     return subject || status.practiced || status.revisionDue ? [[t.id, status]] : [];
   }));
-  res.set("Cache-Control", "private, no-store").json({ summaries });
+  res.set("Cache-Control", "private, no-store").json({ summaries,...(goals?{focus:goals.focus,diagnostic:goals.diagnostic}:{}) });
 }));
 
 app.get("/api/learning", asyncHandler(async (_req, res) => {
@@ -2933,7 +2943,9 @@ async function loadCareerState() {
 
 async function tutorEvidence(loadedCareer?: Promise<CareerState>) {
   const since=new Date(Date.now()-8*86400000);
-  const [input, career, recent, events] = await Promise.all([workspaceEvidence(),
+  const mem=storageMode==="memory";
+ const [position,hub,input, career, recent, events] = await Promise.all([loadPosition(mem),
+    mem?memoryHub.get("bank")??null:HubModel.findById("bank").select("sql.id sql.at sql.operation marks.id marks.mistake run code postgres").lean<Hub>(),workspaceEvidence(),
     loadedCareer ?? loadCareerState(),
     storageMode==="memory"?memoryActivities.filter(a=>a.occurredAt>=since).map(a=>({problem:a.problemId,kind:a.kind,occurredAt:a.occurredAt})):
     Activity.find({ occurredAt: { $gte: since } })
@@ -2949,9 +2961,17 @@ async function tutorEvidence(loadedCareer?: Promise<CareerState>) {
     .sort((a,b) => a.at.localeCompare(b.at));
   const known=new Set(input.problems.map(p=>String(p._id)));
   const weekActivity=recent.filter(a=>a.kind!=="revisit"&&known.has(String(a.problem))).map(a=>({id:String(a.problem),kind:a.kind,at:new Date(a.occurredAt).toISOString()}));
-  return { ...input, historicalActivity, weekActivity, career };
+  return { ...input, historicalActivity, weekActivity, sqlWork:dbSignals(hub?.postgres,draftScope),implementations:signals(hub?.code,draftScope),career:career??blankCareer(),daily:{position:positionSnapshot(position).position,hub},cursorSnapshot:positionSnapshot(position) };
 }
 // A read-only projection over the source engines. Scoped history reads never include open interview packets.
+app.use("/api/postgres",postgres(()=>storageMode==="memory",draftScope,!config.hosted&&!config.demo&&(!config.mongoUri||/^mongodb:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\//.test(config.mongoUri))));
+app.use("/api/code",execution(()=>storageMode==="memory",draftScope,!config.hosted&&!config.demo&&(!config.mongoUri||/^mongodb:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\//.test(config.mongoUri)),async(id,mem)=>{
+ const [ref,exercise]=javaPilots.find(p=>p[0]===id)![2].split("/");
+ const lesson=id==="build"||id==="solo"?javaEqualityRef:ref;
+ if(!isLearningReference(lesson))return false;
+ const row=mem?memoryLearning.get(lesson):await LearningModel.findById(lesson).select("attempts.exerciseId keyWork.id keyWork.kind keyWork.help").lean<LearningRecord>();
+ return !!row?.keyWork?.some(x=>x.id===id&&(x.kind==="hint"||x.kind==="reveal"||x.kind==="report"||x.help))||!!row?.attempts.some(a=>a.exerciseId===exercise);
+},undefined,async topic=>(await loadCareerState())?.rounds.slice().reverse().find(r=>r.defense?.external&&r.ids[0]===topic)));
 function publicHub(state:Hub|null) {
   if(!state) return null;
   const {_id,marks,version,focus,run}=state;
@@ -2991,9 +3011,48 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     want("career","decision","external")?loadCareerState():undefined,
     !selected?[]:mem?[...memoryTutor.values()]:TutorSession.find({"items.key":{$in:studyKeys(selected)}})
       .select("items").lean<TutorRecord[]>(),
-    selected && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
+    selected && !javaPilots.some(p=>p[2]===selected.id.replace(/^(pattern-.+)\/debug$/,"$1/write")) && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="frontend" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
   ]);
   const {history,...summary}=practiceEvidence({java,theory,career,interviews,preferences:null,problems:[]},tutor,new Date(),selected?.id,state?.sql);
+  for(const b of dbBooks(state?.postgres)){
+    const task=dbTasks.find(t=>t.id===b.id)!;
+    if(selected&&task.question!==selected.id)continue;
+    for(const a of dbHistory(b,draftScope)){
+      const counted=a.mode==="submit"&&!["offline","cancelled"].includes(a.result.status);
+      const label="PostgreSQL · "+task.title+" · "+a.mode+(a.assisted?" · assisted":"");
+      if(selected)history.push({source:a.op,at:a.at,label,outcome:a.result.status,counted});
+      else if(counted){
+        const status=summary.status[task.question]??={count:0};status.count++;status.seen=true;
+        if(!status.last||a.at>status.last){
+          status.last=a.at;status.outcome=a.result.status;
+          if(a.result.status!=="passed")status.weak=status.incorrect=true;
+        }
+      }
+    }
+  }
+  history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
+  if(!selected) for(const book of books(state?.code)){
+    const question=javaPilots.find(p=>p[0]===book.id)![2];
+    if(!inventory.has(question))continue;
+    const status=summary.status[question]??={count:0};
+    status.seen=true;
+    for(const a of book.history){
+      if(a.mode!=="submit"||["cancelled","infrastructure"].includes(a.result.status)||!trusted(draftScope,book.id,a))continue;
+      status.count++;
+      if(!status.last||a.at>status.last){
+        status.last=a.at;
+        status.outcome=codeLabels[a.result.status];
+        if(a.result.status!=="accepted")status.weak=status.incorrect=true;
+      }
+    }
+  }
+  for(const pilot of javaPilots.filter(p=>p[2]===selected?.id.replace(/^(pattern-.+)\/debug$/,"$1/write"))){
+    const book=books(state?.code).find(b=>b.id===pilot[0]);
+    for(const a of book?.history??[]){
+      if(trusted(draftScope,pilot[0],a))history.push({source:a.op,at:a.at,label:(pilot[1].startsWith("spring:")?"Spring Boot · ":pilot[1].startsWith("hibernate:")?"Hibernate · ":"Java 21 · ")+pilot[3]+" · "+a.mode+(a.assisted?" · assisted":""),outcome:codeLabels[a.result.status],counted:a.mode==="submit"&&!["cancelled","infrastructure"].includes(a.result.status)});
+    }
+    history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
+  }
   res.json(selected?{history}:{...summary,state:publicHub(state)});
 }));
 app.post("/api/practice",asyncHandler(async(req,res)=>{

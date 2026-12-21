@@ -15,7 +15,7 @@ export function ExternalSetup({ v, save, initial }: { v: View; save: Save;initia
     <article className="decision">
       <h3>{design?"System design interview":"External coding rehearsal"}</h3>
       {design?<p>Estimate first, defend a design and adapt to a surprise. Reserve a third of the time for the change. Prior comparisons count as help.</p>:<p>
-        Lock your plan, implement and test outside CareerOS, then handle one
+        Lock your plan, implement and test {task.key.startsWith("lld:")?"in Java here or in your editor":"in your editor"}, then handle one
         change. Reserve the last third of the timer for that change. The clock
         keeps running while you are away.
       </p>}
@@ -125,8 +125,7 @@ export function Brief({
           </ul>
           <p>
             Deadline · {new Date(r.end).toLocaleString()}. Return through
-            Interview Lab → Round history. {!design && <>Keep your work in your IDE or
-            external coding environment. Use synthetic inputs only.</>}
+            Interview Lab → Round history. {!design && <>After locking your plan, open the in-platform Java workspace. Use synthetic inputs only.</>}
           </p>
         </>
       )}
@@ -147,7 +146,7 @@ export function Brief({
       </div>
       {design?changed?null:<a href={"#learn/topic/"+r.ids[0]+"/arch-"+r.ids[0].slice(4)+"-write"}>Open architecture workspace</a>:<small>
         Only the authored task goes into the text file. No work is sent to the
-        editor. Run your tests in your own environment.
+        editor. Only protected Java submissions receive execution evidence.
       </small>}
     </>
   );
@@ -204,9 +203,7 @@ export function ReportFields({
   return (
     <>
       <p>
-        Record what you actually tried, including incomplete work. Test results
-        and references are learner reports. CareerOS cannot verify your code or
-        a judge result.
+        Record what you actually tried, including incomplete work. These notes are self-reported. Only submissions in the Java workspace produce verified test results.
       </p>
       <div className="career-grid">
         <label>

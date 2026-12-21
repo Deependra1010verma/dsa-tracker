@@ -1,4 +1,1368 @@
 {
+  "execution": {
+    "before": 9,
+    "canonicalCoding": 51,
+    "objectives": 49,
+    "byModule": [
+      {
+        "module": "java/values",
+        "coding": [
+          "java-values-and-methods@1/implement-window/0",
+          "java-values-and-methods@1/implement-budget/0",
+          "java-values-and-methods@1/implement-grid/0",
+          "java-values-and-methods@1/implement-once/0",
+          "java-values-and-methods@1/implement-tier/0"
+        ]
+      },
+      {
+        "module": "java/strings",
+        "coding": [
+          "java-strings@1/implement-labels/0",
+          "java-strings@1/implement-unicode/0"
+        ]
+      },
+      {
+        "module": "java/collections",
+        "coding": [
+          "java-collections@1/implement-imports/0",
+          "java-ordering@1/implement-rank/0",
+          "java-generics@1/implement-variance/0",
+          "java-views@1/implement-freeze/0",
+          "java-iteration@1/implement-purge/0",
+          "java-streams@1/implement-payroll/0",
+          "java-collectors@1/implement-revenue/0",
+          "java-lambdas-and-optional@1/implement-fallback/0",
+          "java-lambdas-and-optional@1/implement-policy/0",
+          "request-keys@1/build/build",
+          "request-keys@1/build/solo"
+        ]
+      },
+      {
+        "module": "java/runtime",
+        "coding": [
+          "java-concurrent-collections@1/implement-stock/0",
+          "java-exceptions-and-resources@1/implement-reader/0",
+          "java-exceptions-and-resources@1/implement-load/0",
+          "java-jvm-execution-and-reachability@1/implement-evict/0",
+          "java-jvm-execution-and-reachability@1/implement-plugin/0",
+          "java-thread-visibility-and-synchronization@1/implement-publish/0",
+          "java-executors-and-cancellation@1/implement-worker/0",
+          "java-executors-and-cancellation@1/implement-abort/0"
+        ]
+      },
+      {
+        "module": "java/production",
+        "coding": [
+          "java-generics@1/implement-stores/0",
+          "java-interfaces-and-composition@1/implement-doubles/0",
+          "java-exceptions-and-resources@1/implement-framing/0",
+          "java-exceptions-and-resources@1/implement-filecommit/0",
+          "java-exceptions-and-resources@1/implement-jupiter/0",
+          "java-jvm-execution-and-reachability@1/implement-heaplab/0",
+          "java-executors-and-cancellation@1/implement-incident/0",
+          "java-executors-and-cancellation@1/implement-capacity/0",
+          "java-executors-and-cancellation@1/implement-receiptbatch/0",
+          "java-executors-and-cancellation@1/implement-claims/0"
+        ]
+      },
+      {
+        "module": "oop/objects",
+        "coding": [
+          "java-classes-and-records@1/implement-meter/0",
+          "java-classes-and-records@1/implement-digest/0",
+          "java-classes-and-records@1/implement-bounds/0",
+          "java-classes-and-records@1/implement-wallet/0"
+        ]
+      },
+      {
+        "module": "oop/contracts",
+        "coding": [
+          "java-classes-and-records@1/implement-tenant/0"
+        ]
+      },
+      {
+        "module": "oop/design",
+        "coding": [
+          "java-interfaces-and-composition@1/implement-notify/0",
+          "java-interfaces-and-composition@1/implement-template/0",
+          "java-interfaces-and-composition@1/implement-port/0",
+          "java-interfaces-and-composition@1/implement-discount/0",
+          "java-interfaces-and-composition@1/implement-shipment/0",
+          "java-interfaces-and-composition@1/implement-archive/0",
+          "java-interfaces-and-composition@1/implement-fake/0",
+          "java-interfaces-and-composition@1/implement-route/0",
+          "java-enums-and-sealed-models@1/implement-lifecycle/0",
+          "java-enums-and-sealed-models@1/implement-result/0"
+        ]
+      }
+    ],
+    "pathways": [
+      {
+        "topic": "java:types",
+        "prerequisites": [],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-window/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:scope",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-budget/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:reference-copy",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-grid/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:method-calls",
+        "prerequisites": [
+          "java:scope",
+          "java:reference-copy"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-once/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:null",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-tier/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:strings",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-strings@1/implement-unicode/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:string-building",
+        "prerequisites": [
+          "java:strings"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-strings@1/implement-labels/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:generics",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-generics@1/implement-variance/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:collections",
+        "prerequisites": [
+          "java:generics"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-collections@1/implement-imports/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:equality",
+        "prerequisites": [
+          "java:collections"
+        ],
+        "sequence": [
+          "concept",
+          "identity",
+          "worked",
+          "mutation",
+          "watch",
+          "explore",
+          "trace",
+          "compare-identity",
+          "hash-contract",
+          "collision-invoices",
+          "debug-customer",
+          "record-scenario",
+          "key-interview",
+          "key-rubric",
+          "lab-build",
+          "lab-solo",
+          "lab-missing",
+          "lab-defaults",
+          "lab-remove",
+          "lab-touch",
+          "lab-capacity",
+          "lab-bins",
+          "lab-range",
+          "lab-race",
+          "lab-objects",
+          "lab-arrays",
+          "lab-fold",
+          "lab-overload",
+          "lab-replace",
+          "lab-delete",
+          "lab-snapshot",
+          "lab-rename",
+          "lab-period",
+          "lab-migrate",
+          "lab-claim",
+          "lab-adjust",
+          "lab-recall",
+          "interview",
+          "question",
+          "bank",
+          "check",
+          "apply",
+          "quick",
+          "review",
+          "delayed"
+        ],
+        "coding": [
+          "request-keys@1/build/build",
+          "request-keys@1/build/solo"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:comparators",
+        "prerequisites": [
+          "java:collections"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-ordering@1/implement-rank/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:views",
+        "prerequisites": [
+          "java:collections"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-views@1/implement-freeze/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:iteration",
+        "prerequisites": [
+          "java:collections"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-iteration@1/implement-purge/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:lambdas",
+        "prerequisites": [
+          "java:method-calls"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-lambdas-and-optional@1/implement-policy/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:optional",
+        "prerequisites": [
+          "java:lambdas"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-lambdas-and-optional@1/implement-fallback/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:streams",
+        "prerequisites": [
+          "java:lambdas",
+          "java:collections"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-streams@1/implement-payroll/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:collectors",
+        "prerequisites": [
+          "java:streams"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-collectors@1/implement-revenue/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:exceptions",
+        "prerequisites": [
+          "java:method-calls"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-load/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:resources",
+        "prerequisites": [
+          "java:exceptions"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-reader/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:class-loading",
+        "prerequisites": [
+          "java:method-calls"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-jvm-execution-and-reachability@1/implement-plugin/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:reachability",
+        "prerequisites": [
+          "java:reference-copy"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-jvm-execution-and-reachability@1/implement-evict/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:memory-model",
+        "prerequisites": [
+          "java:reference-copy"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-thread-visibility-and-synchronization@1/implement-publish/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:atomicity",
+        "prerequisites": [
+          "java:memory-model"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-concurrent-collections@1/implement-stock/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:executors",
+        "prerequisites": [
+          "java:resources"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-executors-and-cancellation@1/implement-worker/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:cancellation",
+        "prerequisites": [
+          "java:executors"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-executors-and-cancellation@1/implement-abort/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:stores",
+        "prerequisites": [
+          "java:generics",
+          "java:reference-copy"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-generics@1/implement-stores/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:framing",
+        "prerequisites": [
+          "java:resources",
+          "java:strings"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-framing/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:filecommit",
+        "prerequisites": [
+          "java:framing"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-filecommit/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:jupiter",
+        "prerequisites": [
+          "java:exceptions",
+          "java:method-calls"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-jupiter/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:doubles",
+        "prerequisites": [
+          "java:jupiter",
+          "java:executors"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-doubles/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:incident",
+        "prerequisites": [
+          "java:executors",
+          "java:exceptions"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-executors-and-cancellation@1/implement-incident/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:heaplab",
+        "prerequisites": [
+          "java:reachability",
+          "java:incident"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-jvm-execution-and-reachability@1/implement-heaplab/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:capacity",
+        "prerequisites": [
+          "java:cancellation",
+          "java:atomicity"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-executors-and-cancellation@1/implement-capacity/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:receiptbatch",
+        "prerequisites": [
+          "java:filecommit",
+          "java:doubles",
+          "java:heaplab",
+          "java:capacity",
+          "java:equality",
+          "java:stores"
+        ],
+        "sequence": [
+          "concept",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-executors-and-cancellation@1/implement-receiptbatch/0",
+          "java-executors-and-cancellation@1/implement-claims/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:classes",
+        "prerequisites": [
+          "java:types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-meter/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:constructors",
+        "prerequisites": [
+          "oop:classes"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-bounds/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:encapsulation",
+        "prerequisites": [
+          "oop:classes"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-wallet/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:records",
+        "prerequisites": [
+          "oop:constructors"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-digest/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:object-contracts",
+        "prerequisites": [
+          "oop:classes"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-tenant/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:interfaces",
+        "prerequisites": [
+          "oop:classes"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-fake/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:composition",
+        "prerequisites": [
+          "oop:interfaces"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-notify/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:inheritance",
+        "prerequisites": [
+          "oop:interfaces"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-archive/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:dispatch",
+        "prerequisites": [
+          "oop:inheritance"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-route/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:abstract-types",
+        "prerequisites": [
+          "oop:interfaces",
+          "oop:inheritance"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-template/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:enum-models",
+        "prerequisites": [
+          "oop:constructors"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-enums-and-sealed-models@1/implement-lifecycle/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:sealed-models",
+        "prerequisites": [
+          "oop:interfaces"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-enums-and-sealed-models@1/implement-result/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:dependency-direction",
+        "prerequisites": [
+          "oop:composition"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-port/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:behavior-refactor",
+        "prerequisites": [
+          "oop:encapsulation",
+          "oop:composition"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-discount/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:model-interview",
+        "prerequisites": [
+          "oop:constructors",
+          "oop:abstract-types"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed"
+        ],
+        "coding": [
+          "java-interfaces-and-composition@1/implement-shipment/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      }
+    ]
+  },
   "criteria": {
     "Complete": "Explained model, misconception, practical implementation, edge fixtures, interview, independent transfer, fresh assessed repair and delayed retrieval. Material only. Learner mastery and sandbox execution are separate.",
     "Partial": "A viable sequence with a named teaching or repair gap.",

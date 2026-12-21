@@ -200,7 +200,13 @@ export type ScheduleChange = {
   at: string;
   scheduled?: string;
 };
+export type Roadmap = {
+  target:string; horizon:string; focus:string; weekend:number; diagnostic:boolean;
+  override?:{day:string; minutes:number};
+  deferred?:{id:string;until:string}[];
+};
 export type State = {
+  roadmap?:Roadmap;
   mocks?:import("./assessment.js").Mock[];
   studios?:Record<string,import("./studio.js").Studio>;
   items: Item[];
@@ -219,7 +225,7 @@ export type Journal = { _id: "career@1"; events: Event[] };
 export const blank = (): State => ({
   items: [],
   availability: {
-    zone: "UTC",
+    zone: "Asia/Kolkata",
     rules: [],
     blackouts: [],
     minutes: 30,

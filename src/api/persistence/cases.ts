@@ -1,0 +1,375 @@
+import { models, check, solution, schema } from "./project.js";
+import { ormPilots } from "./catalog.js";
+import { ormExamples } from "../theory/ormFeedback.js";
+import { sqlTeaching } from "../learning/sqlTeaching.js";
+import type { Spec } from "../execution/java.js";
+import { domains } from "./domains.js";
+import { scenario, type Case, type Lab } from "./scenario.js";
+const labs: Lab[] = [];
+const rec = (t: number, r: string, n: number) =>
+  "insert into receipts values(" + t + ",'" + r + "'," + n + ",0);";
+const one = (want: (n: number) => string, after?: (n: number) => string, start = 100) =>
+  [start, 231].map((n) =>
+    scenario(rec(1, "A", n) + rec(2, "A", 17), want(n), after?.(n), 1, "A", n),
+  );
+const update = (delta: number) =>
+  "update receipts set revision=1,cents=cents+" + delta + " where tenant=1 and ref='A';";
+const fill = `insert into receipts values(2,'R1',80,0),(2,'R2',60,0),(2,'R3',10,0);
+insert into dispatches(tenant,ref) values(2,'R1'),(2,'R1'),(2,'R2'),(2,'R3');`;
+const many = (a: string, b: string, post = "") => [
+  scenario(fill, a, post, 2, "R1", 80),
+  scenario(
+    fill +
+      rec(3, "R1", 80) +
+      rec(2, "R4", 42) +
+      "insert into dispatches(tenant,ref) values(2,'R2'),(3,'R1');",
+    b,
+    post,
+    2,
+    "R1",
+    80,
+  ),
+];
+const get = "var r=s.find(Receipt.class,key);";
+const tx = (text: string) => "return f.fromTransaction(s->{\n   " + text + "\n  });";
+const detach = tx(
+  get +
+    `
+   s.detach(r);
+   r.cents+=20;
+   var managed=s.merge(r);
+   r.cents=999;
+   return s.contains(r)+":"+s.contains(managed)+":"+managed.cents;`,
+);
+const lock = `try(var a=f.openSession();var b=f.openSession()){
+   var ta=a.beginTransaction();var tb=b.beginTransaction();
+   var x=a.find(Receipt.class,key);
+   var y=b.find(Receipt.class,key);
+   x.cents+=10;ta.commit();
+   y.cents+=20;
+   try{tb.commit();return "lost";}
+   catch(jakarta.persistence.OptimisticLockException e){
+    if(tb.isActive())tb.rollback();
+    return "conflict:"+x.cents;
+   }
+  }`;
+const report = `var list=s.createQuery("select new model.Summary(r.id.ref,r.cents) from Receipt r where r.id.tenant=:t order by r.id.ref",Summary.class).setParameter("t",tenant).list();
+   return list.toString();`;
+const query = `var cb=s.getCriteriaBuilder();
+   var q=cb.createQuery(Summary.class);
+   var r=q.from(Receipt.class);
+   var id=r.get("id");
+   q.select(cb.construct(Summary.class,id.get("ref"),r.get("cents")))
+    .where(cb.equal(id.get("tenant"),tenant)).orderBy(cb.asc(id.get("ref")));
+   return s.createQuery(q).list().toString();`;
+const page = `var ids=s.createQuery("select r.id.ref from Receipt r where r.id.tenant=:t order by r.id.ref",String.class)
+    .setParameter("t",tenant).setMaxResults(2).list();
+   var rows=s.createQuery("select r from Receipt r left join fetch r.jobs where r.id.tenant=:t and r.id.ref in :ids order by r.id.ref",Receipt.class)
+    .setParameter("t",tenant).setParameterList("ids",ids).list();
+   return rows.stream().map(r->r.id.ref+":"+r.jobs.size()).toList().toString();`;
+const fetch = `var r=f.fromTransaction(s->{
+   var graph=s.createEntityGraph(Receipt.class);
+   graph.addAttributeNodes("jobs");
+   return s.find(Receipt.class,key,Map.of("jakarta.persistence.fetchgraph",graph));
+  });
+  return ""+r.jobs.size();`;
+const count = `var rows=s.createQuery("select r from Receipt r left join fetch r.jobs where r.id.tenant=:t order by r.id.ref",Receipt.class).setParameter("t",tenant).list();
+   return rows.stream().map(r->r.id.ref+":"+r.jobs.size()).toList().toString();`;
+const repeat = `int total=0;
+  for(int i=0;i<2;i++){
+   total+=f.fromTransaction(s->{
+    var a=s.find(Receipt.class,key);
+    var b=s.find(Receipt.class,new Key(tenant,ref));
+    if(a!=b)throw new IllegalStateException();
+    return b.cents;
+   });
+  }
+  return ""+total;`;
+labs.push(
+  {
+    key: "entities",
+    rule: "Map model.Key and Receipt.id. Persist the given key and amount. Return equal-key equality, different-tenant equality and reloaded cents separated by colons.",
+    body: `f.inTransaction(s->s.persist(new Receipt(key,amount)));
+  var same=new Key(tenant,ref);
+  int stored=f.fromTransaction(s->s.find(Receipt.class,same).cents);
+  return key.equals(same)+":"+key.equals(new Key(tenant+1,ref))+":"+stored;`,
+    fault: 'return "false:false:0";',
+    cases: [100, 207].map((n) =>
+      scenario(rec(2, "A", 9), "true:false:" + n, rec(1, "A", n), 1, "A", n),
+    ),
+    writes: "insert",
+  },
+  {
+    key: "context",
+    rule: "Return same-before-clear:same-after-clear:cents. Expect two receipt SELECTs.",
+    body: tx(
+      get +
+        'var same=s.find(Receipt.class,new Key(tenant,ref));s.clear();var after=s.find(Receipt.class,key);return (r==same)+":"+(r==after)+":"+after.cents;',
+    ),
+    fault: tx(get + 'return "true:"+(r==s.find(Receipt.class,key))+":"+r.cents;'),
+    cases: one((n) => "true:false:" + n),
+    reads: [2, 2],
+  },
+  {
+    key: "states",
+    rule: "Increase by 20 after detach. Return detached-managed:copy-managed:committed-cents.",
+    body: detach,
+    fault: detach.replace("s.merge(r)", "r"),
+    cases: one(
+      (n) => "false:true:" + (n + 20),
+      () => update(20),
+    ),
+    writes: "update",
+  },
+  {
+    key: "flush",
+    rule: "Increase by 20. Return Hibernate entity-update counts immediately before and after flush, then cents, separated by colons. Commit.",
+    body: tx(
+      get +
+        'r.cents+=20;var stats=f.getStatistics();long pending=stats.getEntityUpdateCount();s.flush();return pending+":"+stats.getEntityUpdateCount()+":"+r.cents;',
+    ),
+    fault: tx(get + 'r.cents+=20;return "0:0:"+r.cents;'),
+    cases: one(
+      (n) => "0:1:" + (n + 20),
+      () => update(20),
+      120,
+    ),
+    writes: "update",
+  },
+  {
+    key: "transactions",
+    rule: "Flush a 20-cent increase. Read cents in another session before rollback and after it. Return both values separated by a colon.",
+    body: `try(var s=f.openSession()){
+   var tx=s.beginTransaction();var row=s.find(Receipt.class,key);
+   row.cents+=20;s.flush();
+   int during=f.fromTransaction(other->other.find(Receipt.class,key).cents);
+   tx.rollback();
+   int after=f.fromTransaction(other->other.find(Receipt.class,key).cents);
+   return during+":"+after;
+  }`,
+    fault: tx(get + 'r.cents+=20;s.flush();return r.cents+":"+r.cents;'),
+    cases: one((n) => n + ":" + n, undefined, 120),
+    rollback: true,
+    writes: "update",
+  },
+  {
+    key: "associations",
+    rule: "Complete the owning-side helper. Append a pending job and flush. Return whether its generated ID is positive.",
+    body: tx(
+      get + 'var job=new Dispatch();r.queue(job);s.flush();return ""+(job.id!=null&&job.id>0);',
+    ),
+    fault: tx(get + 'r.jobs.add(new Dispatch());s.flush();return "true";'),
+    cases: one(
+      () => "true",
+      () => "insert into dispatches(tenant,ref) values(1,'A');",
+    ),
+    writes: "insert",
+  },
+  {
+    key: "cascade",
+    rule: "Remove only the lowest-ID job of the given receipt, detach the inverse link and return the remaining count.",
+    body: tx(
+      get + 'var first=r.jobs.removeFirst();first.receipt=null;s.flush();return ""+r.jobs.size();',
+    ),
+    fault: tx(get + 'r.jobs.clear();return "0";'),
+    cases: many("1", "1", "delete from dispatches where id=1;"),
+    writes: "delete",
+  },
+  {
+    key: "fetch",
+    rule: "Return the job count after closing the session. At most two application reads.",
+    body: fetch,
+    fault: 'var r=f.fromTransaction(s->s.find(Receipt.class,key));return ""+r.jobs.size();',
+    cases: [scenario(fill, "2", "", 2, "R1", 80), scenario(fill, "1", "", 2, "R2", 60)],
+    reads: [1, 2],
+  },
+  {
+    key: "n-plus-one",
+    rule: "Replace the baseline with one bounded fetch. Return [ref:jobCount, …] in ref order for every receipt of tenant, including empty collections. Maximum two reads.",
+    body: tx(count),
+    fault: tx(count.replace(" left join fetch r.jobs", "")),
+    cases: many("[R1:2, R2:1, R3:1]", "[R1:2, R2:2, R3:1, R4:0]"),
+    reads: [1, 2],
+  },
+  {
+    key: "fetch-pagination",
+    rule: "Return [ref:count, …] for the first two keys in ascending order. No collection pagination in memory. At most two reads.",
+    body: tx(page),
+    fault: tx(
+      page
+        .replace("r.id.tenant=:t and r.id.ref in", "r.id.ref in")
+        .replace('.setParameter("t",tenant).setParameterList', ".setParameterList")
+        .replace("setMaxResults(2)", "setMaxResults(1)"),
+    ),
+    cases: many("[R1:2, R2:1]", "[R1:2, R2:2]"),
+    reads: [1, 2],
+  },
+  {
+    key: "queries",
+    rule: "Return the typed list rendered as [ref:cents, …] in key order. One SELECT.",
+    body: tx(query),
+    fault: tx(report.replace("tenant=:t", "tenant<>:t")),
+    cases: many("[R1:80, R2:60, R3:10]", "[R1:80, R2:60, R3:10, R4:42]"),
+    reads: [1, 1],
+  },
+  {
+    key: "bulk",
+    rule: "Add five with a bulk update. Return affected:stale:refreshed cents. Leave revision unchanged.",
+    body: tx(
+      get +
+        `
+   int rows=s.createMutationQuery("update Receipt set cents=cents+5 where id=:key").setParameter("key",key).executeUpdate();
+   int old=r.cents;s.refresh(r);
+   return rows+":"+old+":"+r.cents;`,
+    ),
+    fault: tx(
+      get +
+        's.createMutationQuery("update Receipt set cents=cents+5").executeUpdate();return "1:"+r.cents+":"+r.cents;',
+    ),
+    cases: one(
+      (n) => "1:" + n + ":" + (n + 5),
+      () => "update receipts set cents=cents+5 where tenant=1",
+      120,
+    ),
+    writes: "update",
+  },
+  {
+    key: "locking",
+    rule: "Return conflict:winner-cents after a stale write is rejected. Both sessions must load before either commit. No sleeps.",
+    body: lock,
+    fault: lock
+      .replace("var y=b.find(Receipt.class,key);", "")
+      .replace("y.cents+=20", "var y=b.find(Receipt.class,key);y.cents+=20"),
+    cases: one(
+      (n) => "conflict:" + (n + 10),
+      () => update(10),
+    ),
+    writes: "update",
+    reads: [2, 4],
+  },
+  {
+    key: "batching",
+    rule: "Insert amount records for the given tenant, keys B0 through B(amount-1), cents 1..amount. Return inserted count. Use bounded flush windows.",
+    body: tx(`for(int i=0;i<amount;i++){
+    s.persist(new Receipt(new Key(tenant,"B"+i),i+1));
+    if((i+1)%4==0){s.flush();s.clear();}
+   }
+   s.flush();return ""+amount;`),
+    fault: tx('for(int i=0;i<amount;i++)s.persist(new Receipt(key,i+1));return ""+amount;'),
+    cases: [10, 13].map((n) =>
+      scenario(
+        rec(1, "A", 1),
+        "" + n,
+        "insert into receipts select 1,'B'||i,i+1,0 from generate_series(0," + (n - 1) + ") i",
+        1,
+        "B",
+        n,
+      ),
+    ),
+    writes: "insert",
+  },
+  {
+    key: "cache",
+    rule: "Return total cents from two separate transactions, one record per transaction. Two database reads with shared caching disabled.",
+    body: repeat,
+    fault: repeat
+      .replace("var b=s.find", "s.clear();var b=s.find")
+      .replace("if(a!=b)", "if(b==null)"),
+    cases: one((n) => "" + 2 * n),
+    reads: [2, 2],
+  },
+  {
+    key: "pool",
+    rule: "Occupy two connections. Catch the bounded third-checkout failure, then return timeout:recovered with the sum of receipt cents for tenant after recovery.",
+    body: `boolean expired=false;
+  try(var a=pool.getConnection();var b=pool.getConnection()){
+   try(var third=pool.getConnection()){throw new AssertionError();}
+   catch(java.sql.SQLTransientConnectionException expected){expired=true;}
+  }
+  try(var c=pool.getConnection();var s=c.createStatement();var r=s.executeQuery("select sum(cents) from receipts where tenant="+tenant)){
+   r.next();return (expired?"timeout":"unexpected")+":"+r.getInt(1);
+  }`,
+    fault:
+      'try(var a=pool.getConnection();var b=pool.getConnection();var c=pool.getConnection()){return "ok";}',
+    cases: one((n) => "timeout:" + n),
+    reads: [1, 1],
+  },
+  {
+    key: "shared",
+    rule: "Run the same cacheable HQL lookup twice, across sessions. Return total cents. Use at most one receipt SELECT with JCache and L2 enabled.",
+    body: repeat.replace(
+      /var a=s.find[\s\S]*?return b.cents;/,
+      `return s.createQuery("from Receipt where id=:key",Receipt.class)
+     .setParameter("key",key).setCacheable(true).getSingleResult().cents;`,
+    ),
+    fault: repeat.replace("var a=s.find", "var a=s.find"),
+    cases: one((n) => "" + 2 * n),
+    reads: [1, 1],
+    hint: "Pehle query result cache aur entity cache ka difference samjho.",
+    why: "Explain stale reads after native writes and the invalidation cost across replicas.",
+  },
+);
+export const cases = new Map<string, Lab>();
+export const programs = new Map<string, Spec>();
+for (const l of [...labs, ...domains()]) {
+  cases.set(l.key, l);
+  for (const [id, , question] of ormPilots.filter(([id]) => id.slice(4) === l.key)) {
+    const debug = id.startsWith("fix-"),
+      base = question.split("/")[0],
+      teaching = sqlTeaching[base];
+    const seed = l.cases[0];
+    const visible = check.replace(
+      "class Checks {",
+      "class Checks {\n @Test void sample() throws Exception {\n   assertEquals(" +
+        JSON.stringify(seed.want) +
+        ", Main.solve(Judge.factory,Judge.pool," +
+        seed.t +
+        "," +
+        JSON.stringify(seed.r) +
+        "," +
+        seed.n +
+        "));\n }",
+    );
+    const files = (body: string) => ({
+      ...models,
+      ...l.types,
+      "Checks.java": visible,
+      "Main.java": solution(body, body === l.body ? l.helpers : ""),
+    });
+    const starter: Record<string, string> = files(debug ? l.fault : 'return "TODO";');
+    if (l.key === "entities") {
+      starter["model/Key.java"] = models["model/Key.java"].replace("k.tenant==tenant && ", "");
+      if (!debug)
+        starter["model/Receipt.java"] = models["model/Receipt.java"].replace(
+          "@EmbeddedId",
+          "// add identifier mapping\n ",
+        );
+      else starter["Main.java"] = solution(l.body);
+    }
+    if (l.key === "associations")
+      starter["model/Receipt.java"] = models["model/Receipt.java"].replace("job.receipt=this;", "");
+    const pair = (s: Case): [string, string] => [s.t + " " + s.r + " " + s.n, s.want];
+    programs.set(id, {
+      brief:
+        (debug ? "Repair the failing project. " : "") +
+        (l.hint ? "" : ormExamples[base].request + " ") +
+        l.rule,
+      format:
+        "Implement Main.solve(f,pool,tenant,ref,amount). Sample input is tenant, ref, amount. Keep other rows unchanged. Use Checks.java for your own tests.",
+      sample: pair(seed),
+      starter: { files: starter, input: pair(seed)[0] },
+      reference: files(l.body),
+      checks: l.cases.map(pair),
+      driver: "",
+      hints: [l.hint ?? teaching.bridge, l.why ?? teaching.why],
+      review: { why: l.why ?? teaching.why, change: l.why ?? teaching.fault },
+      persistence: {
+        schema: schema + (l.ddl ?? "") + seed.setup,
+        diagram:
+          l.diagram ??
+          "Receipt (tenant, ref) 1 → many Dispatch (id). Dispatch owns the foreign key.",
+        rule: l.rule,
+      },
+    });
+  }
+}

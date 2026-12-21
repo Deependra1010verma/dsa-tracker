@@ -1,0 +1,3275 @@
+{
+  "before": 0,
+  "after": 56,
+  "distinctFoundationPairs": 24,
+  "additionalRepairs": 4,
+  "counting": "Paired submissions share behavior. Topic and question IDs link related practical variants. Original written briefs remain separate.",
+  "objectives": [
+    {
+      "id": "spring:boot",
+      "prerequisites": [
+        "oop:classes"
+      ],
+      "demonstrations": [
+        "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-boot",
+        "bug-boot"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:di",
+      "prerequisites": [
+        "spring:boot",
+        "oop:composition"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.missingDependency"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-di",
+        "bug-di"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:beans",
+      "prerequisites": [
+        "spring:di"
+      ],
+      "demonstrations": [
+        "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-beans",
+        "bug-beans"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:autoconfig",
+      "prerequisites": [
+        "spring:boot",
+        "spring:beans"
+      ],
+      "demonstrations": [
+        "TheorySpringTest.backoff"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-autoconfig",
+        "bug-autoconfig",
+        "web-fallback",
+        "bug-fallback"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:configuration",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "demonstrations": [
+        "TheorySpringTest.cliWinsAndReadinessFollowsRunner",
+        "TheorySpringTest.invalidLimit"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-configuration",
+        "bug-configuration",
+        "web-budget",
+        "bug-budget"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:profiles",
+      "prerequisites": [
+        "spring:configuration"
+      ],
+      "demonstrations": [
+        "RolloutTest.profiles"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-profiles",
+        "bug-profiles",
+        "web-ports",
+        "bug-ports"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:mvc",
+      "prerequisites": [
+        "spring:boot",
+        "net:http"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "contracts": [
+        "bug-recursion",
+        "web-mvc",
+        "bug-mvc"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:validation",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "demonstrations": [
+        "OrderMvcSliceTest.rejectReceipt"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-validation",
+        "bug-validation"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:errors",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "contracts": [
+        "bug-unique",
+        "web-errors",
+        "bug-errors"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:service",
+      "prerequisites": [
+        "spring:mvc",
+        "spring:di"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-service",
+        "bug-service"
+      ],
+      "advanced": [
+        "boot35-ops-saga@1"
+      ]
+    },
+    {
+      "id": "spring:transactions",
+      "prerequisites": [
+        "spring:service",
+        "db:transactions",
+        "hibernate:transactions"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.deferredFailure"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-transactions",
+        "bug-transactions",
+        "web-proxy",
+        "bug-proxy"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:propagation",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "demonstrations": [
+        "OrderFixtureTest.transactionalResultsMatchLearnerFixture"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-propagation",
+        "bug-propagation"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:repositories",
+      "prerequisites": [
+        "spring:service",
+        "hibernate:queries"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.staleWrite"
+      ],
+      "incident": false,
+      "contracts": [
+        "bug-detached",
+        "web-repositories",
+        "bug-repositories",
+        "web-version",
+        "bug-version"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:pagination",
+      "prerequisites": [
+        "spring:repositories",
+        "db:pagination"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.contract"
+      ],
+      "incident": false,
+      "contracts": [
+        "bug-fanout",
+        "web-pagination",
+        "bug-pagination",
+        "web-products",
+        "web-library"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:security-boundary",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.bearerAccess"
+      ],
+      "incident": false,
+      "contracts": [],
+      "advanced": [
+        "boot35-security-boundary@1",
+        "boot35-ops-identity@1"
+      ]
+    },
+    {
+      "id": "spring:security-filters",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "demonstrations": [
+        "OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
+        "OperationsTest.bearerAccess"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-security-filters@1",
+        "boot35-ops-jwt@1"
+      ]
+    },
+    {
+      "id": "spring:cors",
+      "prerequisites": [
+        "spring:security-boundary",
+        "net:url"
+      ],
+      "demonstrations": [
+        "OperationsTest.browserPolicy"
+      ],
+      "incident": false,
+      "contracts": [],
+      "advanced": [
+        "boot35-cors@1",
+        "boot35-ops-preflight@1"
+      ]
+    },
+    {
+      "id": "spring:csrf",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "demonstrations": [
+        "OperationsTest.browserPolicy",
+        "OperationsTest.sessionEnds"
+      ],
+      "incident": false,
+      "contracts": [],
+      "advanced": [
+        "boot35-csrf@1",
+        "boot35-ops-desk@1"
+      ]
+    },
+    {
+      "id": "spring:testing",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "demonstrations": [
+        "OrderMvcSliceTest.conversionAndValidationRejectBeforeTheService"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-testing",
+        "bug-testing"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:integration-tests",
+      "prerequisites": [
+        "spring:testing"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.race"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-integration-tests",
+        "bug-integration-tests"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:actuator",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "demonstrations": [
+        "OperationsTest.probes"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-actuator@1",
+        "boot35-ops-health@1"
+      ]
+    },
+    {
+      "id": "spring:metrics",
+      "prerequisites": [
+        "spring:actuator"
+      ],
+      "demonstrations": [
+        "OperationsTest.telemetry",
+        "OperationsTest.downstream",
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-metrics@1",
+        "boot35-ops-latency@1",
+        "boot35-ops-pool@1"
+      ]
+    },
+    {
+      "id": "spring:async",
+      "prerequisites": [
+        "spring:service",
+        "java:executors"
+      ],
+      "demonstrations": [
+        "OperationsTest.saturation"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-async@1",
+        "boot35-ops-queue@1"
+      ]
+    },
+    {
+      "id": "spring:events",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "demonstrations": [
+        "OperationsTest.relay"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-events@1",
+        "boot35-ops-kafka@1",
+        "boot35-ops-poison@1"
+      ]
+    },
+    {
+      "id": "spring:cache",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "demonstrations": [
+        "TheorySpringTest.lateFillAndExceptionalCompletion",
+        "OperationsTest.versionAndCache",
+        "OperationsTest.rolledBackReview",
+        "OperationsTest.competingEdits",
+        "RedisReceiptTest.invalidation"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-cache@1",
+        "boot35-ops-edits@1",
+        "boot35-ops-redis@1"
+      ]
+    },
+    {
+      "id": "spring:resilience",
+      "prerequisites": [
+        "net:timeouts",
+        "spring:service"
+      ],
+      "demonstrations": [
+        "OperationsTest.downstream"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-resilience@1",
+        "boot35-ops-client@1"
+      ]
+    },
+    {
+      "id": "spring:idempotency",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.race"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-idempotency",
+        "bug-idempotency"
+      ],
+      "advanced": []
+    },
+    {
+      "id": "spring:deployment",
+      "prerequisites": [
+        "spring:boot",
+        "spring:actuator"
+      ],
+      "demonstrations": [
+        "RolloutTest.drain"
+      ],
+      "incident": true,
+      "contracts": [],
+      "advanced": [
+        "boot35-deployment@1",
+        "boot35-ops-drain@1"
+      ]
+    },
+    {
+      "id": "spring:security-testing",
+      "prerequisites": [
+        "spring:testing",
+        "spring:security-boundary"
+      ],
+      "demonstrations": [
+        "OrderFixtureTest.ownedResourceValidationAndKeyScope",
+        "OperationsTest.bearerAccess",
+        "OperationsTest.browserPolicy"
+      ],
+      "incident": false,
+      "contracts": [],
+      "advanced": [
+        "boot35-security-testing@1",
+        "boot35-ops-owner@1"
+      ]
+    },
+    {
+      "id": "spring:spring-interview",
+      "prerequisites": [
+        "spring:idempotency",
+        "spring:metrics",
+        "spring:validation",
+        "spring:pagination",
+        "spring:integration-tests",
+        "hibernate:orm-interview"
+      ],
+      "demonstrations": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.relay",
+        "RolloutTest.drain",
+        "OperationsTest.competingEdits"
+      ],
+      "incident": false,
+      "contracts": [
+        "web-spring-interview",
+        "bug-spring-interview",
+        "web-audit",
+        "bug-audit",
+        "web-reserve",
+        "web-subscription"
+      ],
+      "advanced": [
+        "boot35-ops-handoff@1"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "spring:boot",
+      "topic": "spring:boot",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-boot@1/write",
+      "topic": "spring:boot",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-boot"
+      ]
+    },
+    {
+      "id": "boot35-boot@1/debug",
+      "topic": "spring:boot",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-boot"
+      ]
+    },
+    {
+      "id": "flow.springBoot@1/repair",
+      "topic": "spring:boot",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springBoot@1/initial",
+      "topic": "spring:boot",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springBoot@1/delayed",
+      "topic": "spring:boot",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:di",
+      "topic": "spring:di",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-di@1/write",
+      "topic": "spring:di",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-di"
+      ]
+    },
+    {
+      "id": "boot35-di@1/debug",
+      "topic": "spring:di",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-di"
+      ]
+    },
+    {
+      "id": "flow.springDi@1/repair",
+      "topic": "spring:di",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springDi@1/initial",
+      "topic": "spring:di",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springDi@1/delayed",
+      "topic": "spring:di",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:beans",
+      "topic": "spring:beans",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-beans@1/write",
+      "topic": "spring:beans",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-beans"
+      ]
+    },
+    {
+      "id": "boot35-beans@1/debug",
+      "topic": "spring:beans",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-beans"
+      ]
+    },
+    {
+      "id": "flow.springBeans@1/repair",
+      "topic": "spring:beans",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springBeans@1/initial",
+      "topic": "spring:beans",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springBeans@1/delayed",
+      "topic": "spring:beans",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:autoconfig",
+      "topic": "spring:autoconfig",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-autoconfig@1/write",
+      "topic": "spring:autoconfig",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-autoconfig"
+      ]
+    },
+    {
+      "id": "boot35-autoconfig@1/debug",
+      "topic": "spring:autoconfig",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-autoconfig"
+      ]
+    },
+    {
+      "id": "boot35-ops-fallback@1/write",
+      "topic": "spring:autoconfig",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-fallback"
+      ]
+    },
+    {
+      "id": "boot35-ops-fallback@1/debug",
+      "topic": "spring:autoconfig",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-fallback"
+      ]
+    },
+    {
+      "id": "flow.springAutoconfig@1/repair",
+      "topic": "spring:autoconfig",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springAutoconfig@1/initial",
+      "topic": "spring:autoconfig",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springAutoconfig@1/delayed",
+      "topic": "spring:autoconfig",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:configuration",
+      "topic": "spring:configuration",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-configuration@1/write",
+      "topic": "spring:configuration",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-configuration"
+      ]
+    },
+    {
+      "id": "boot35-configuration@1/debug",
+      "topic": "spring:configuration",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-configuration"
+      ]
+    },
+    {
+      "id": "boot35-ops-budget@1/write",
+      "topic": "spring:configuration",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-budget"
+      ]
+    },
+    {
+      "id": "boot35-ops-budget@1/debug",
+      "topic": "spring:configuration",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-budget"
+      ]
+    },
+    {
+      "id": "flow.springConfiguration@1/repair",
+      "topic": "spring:configuration",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springConfiguration@1/initial",
+      "topic": "spring:configuration",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springConfiguration@1/delayed",
+      "topic": "spring:configuration",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:profiles",
+      "topic": "spring:profiles",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-profiles@1/write",
+      "topic": "spring:profiles",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-profiles"
+      ]
+    },
+    {
+      "id": "boot35-profiles@1/debug",
+      "topic": "spring:profiles",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-profiles"
+      ]
+    },
+    {
+      "id": "boot35-ops-ports@1/write",
+      "topic": "spring:profiles",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-ports"
+      ]
+    },
+    {
+      "id": "boot35-ops-ports@1/debug",
+      "topic": "spring:profiles",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-ports"
+      ]
+    },
+    {
+      "id": "flow.springProfiles@1/repair",
+      "topic": "spring:profiles",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springProfiles@1/initial",
+      "topic": "spring:profiles",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springProfiles@1/delayed",
+      "topic": "spring:profiles",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:mvc",
+      "topic": "spring:mvc",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-mvc@1/write",
+      "topic": "spring:mvc",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-mvc"
+      ]
+    },
+    {
+      "id": "boot35-mvc@1/debug",
+      "topic": "spring:mvc",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-recursion",
+        "bug-mvc"
+      ]
+    },
+    {
+      "id": "flow.springMvc@1/repair",
+      "topic": "spring:mvc",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springMvc@1/initial",
+      "topic": "spring:mvc",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springMvc@1/delayed",
+      "topic": "spring:mvc",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:validation",
+      "topic": "spring:validation",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-validation@1/write",
+      "topic": "spring:validation",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-validation"
+      ]
+    },
+    {
+      "id": "boot35-validation@1/debug",
+      "topic": "spring:validation",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-validation"
+      ]
+    },
+    {
+      "id": "flow.springValidation@1/repair",
+      "topic": "spring:validation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springValidation@1/initial",
+      "topic": "spring:validation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springValidation@1/delayed",
+      "topic": "spring:validation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:errors",
+      "topic": "spring:errors",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-errors@1/write",
+      "topic": "spring:errors",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-errors"
+      ]
+    },
+    {
+      "id": "boot35-errors@1/debug",
+      "topic": "spring:errors",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-unique",
+        "bug-errors"
+      ]
+    },
+    {
+      "id": "flow.springErrors@1/repair",
+      "topic": "spring:errors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springErrors@1/initial",
+      "topic": "spring:errors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springErrors@1/delayed",
+      "topic": "spring:errors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:service",
+      "topic": "spring:service",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-service@1/write",
+      "topic": "spring:service",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-service"
+      ]
+    },
+    {
+      "id": "boot35-service@1/debug",
+      "topic": "spring:service",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-service"
+      ]
+    },
+    {
+      "id": "boot35-ops-saga@1/write",
+      "topic": "spring:service",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-saga@1/debug",
+      "topic": "spring:service",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springService@1/repair",
+      "topic": "spring:service",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springService@1/initial",
+      "topic": "spring:service",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springService@1/delayed",
+      "topic": "spring:service",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:transactions",
+      "topic": "spring:transactions",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-transactions@1/write",
+      "topic": "spring:transactions",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-transactions"
+      ]
+    },
+    {
+      "id": "boot35-transactions@1/debug",
+      "topic": "spring:transactions",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-transactions"
+      ]
+    },
+    {
+      "id": "boot35-transactions-proxy@1/write",
+      "topic": "spring:transactions",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-proxy"
+      ]
+    },
+    {
+      "id": "boot35-transactions-proxy@1/debug",
+      "topic": "spring:transactions",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-proxy"
+      ]
+    },
+    {
+      "id": "flow.springTransactions@1/repair",
+      "topic": "spring:transactions",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springTransactions@1/initial",
+      "topic": "spring:transactions",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springTransactions@1/delayed",
+      "topic": "spring:transactions",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:propagation",
+      "topic": "spring:propagation",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-propagation@1/write",
+      "topic": "spring:propagation",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-propagation"
+      ]
+    },
+    {
+      "id": "boot35-propagation@1/debug",
+      "topic": "spring:propagation",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-propagation"
+      ]
+    },
+    {
+      "id": "flow.springPropagation@1/repair",
+      "topic": "spring:propagation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springPropagation@1/initial",
+      "topic": "spring:propagation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springPropagation@1/delayed",
+      "topic": "spring:propagation",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:repositories",
+      "topic": "spring:repositories",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-repositories@1/write",
+      "topic": "spring:repositories",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-repositories"
+      ]
+    },
+    {
+      "id": "boot35-repositories@1/debug",
+      "topic": "spring:repositories",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-detached",
+        "bug-repositories"
+      ]
+    },
+    {
+      "id": "boot35-repositories-version@1/write",
+      "topic": "spring:repositories",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-version"
+      ]
+    },
+    {
+      "id": "boot35-repositories-version@1/debug",
+      "topic": "spring:repositories",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-version"
+      ]
+    },
+    {
+      "id": "flow.springRepositories@1/repair",
+      "topic": "spring:repositories",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springRepositories@1/initial",
+      "topic": "spring:repositories",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springRepositories@1/delayed",
+      "topic": "spring:repositories",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:pagination",
+      "topic": "spring:pagination",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-pagination@1/write",
+      "topic": "spring:pagination",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-pagination",
+        "web-products",
+        "web-library"
+      ]
+    },
+    {
+      "id": "boot35-pagination@1/debug",
+      "topic": "spring:pagination",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-fanout",
+        "bug-pagination"
+      ]
+    },
+    {
+      "id": "flow.springPagination@1/repair",
+      "topic": "spring:pagination",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springPagination@1/initial",
+      "topic": "spring:pagination",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springPagination@1/delayed",
+      "topic": "spring:pagination",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:security-boundary",
+      "topic": "spring:security-boundary",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-boundary@1/write",
+      "topic": "spring:security-boundary",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-boundary@1/debug",
+      "topic": "spring:security-boundary",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-identity@1/write",
+      "topic": "spring:security-boundary",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-identity@1/debug",
+      "topic": "spring:security-boundary",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityBoundary@1/repair",
+      "topic": "spring:security-boundary",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityBoundary@1/initial",
+      "topic": "spring:security-boundary",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityBoundary@1/delayed",
+      "topic": "spring:security-boundary",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:security-filters",
+      "topic": "spring:security-filters",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-filters@1/write",
+      "topic": "spring:security-filters",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-filters@1/debug",
+      "topic": "spring:security-filters",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-jwt@1/write",
+      "topic": "spring:security-filters",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-jwt@1/debug",
+      "topic": "spring:security-filters",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityFilters@1/repair",
+      "topic": "spring:security-filters",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityFilters@1/initial",
+      "topic": "spring:security-filters",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityFilters@1/delayed",
+      "topic": "spring:security-filters",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:cors",
+      "topic": "spring:cors",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-cors@1/write",
+      "topic": "spring:cors",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-cors@1/debug",
+      "topic": "spring:cors",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-preflight@1/write",
+      "topic": "spring:cors",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-preflight@1/debug",
+      "topic": "spring:cors",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCors@1/repair",
+      "topic": "spring:cors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCors@1/initial",
+      "topic": "spring:cors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCors@1/delayed",
+      "topic": "spring:cors",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:csrf",
+      "topic": "spring:csrf",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-csrf@1/write",
+      "topic": "spring:csrf",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-csrf@1/debug",
+      "topic": "spring:csrf",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-desk@1/write",
+      "topic": "spring:csrf",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-desk@1/debug",
+      "topic": "spring:csrf",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCsrf@1/repair",
+      "topic": "spring:csrf",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCsrf@1/initial",
+      "topic": "spring:csrf",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCsrf@1/delayed",
+      "topic": "spring:csrf",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:testing",
+      "topic": "spring:testing",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-testing@1/write",
+      "topic": "spring:testing",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-testing"
+      ]
+    },
+    {
+      "id": "boot35-testing@1/debug",
+      "topic": "spring:testing",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-testing"
+      ]
+    },
+    {
+      "id": "flow.springTesting@1/repair",
+      "topic": "spring:testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springTesting@1/initial",
+      "topic": "spring:testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springTesting@1/delayed",
+      "topic": "spring:testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:integration-tests",
+      "topic": "spring:integration-tests",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-integration-tests@1/write",
+      "topic": "spring:integration-tests",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-integration-tests"
+      ]
+    },
+    {
+      "id": "boot35-integration-tests@1/debug",
+      "topic": "spring:integration-tests",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-integration-tests"
+      ]
+    },
+    {
+      "id": "flow.springIntegrationTests@1/repair",
+      "topic": "spring:integration-tests",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springIntegrationTests@1/initial",
+      "topic": "spring:integration-tests",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springIntegrationTests@1/delayed",
+      "topic": "spring:integration-tests",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:actuator",
+      "topic": "spring:actuator",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-actuator@1/write",
+      "topic": "spring:actuator",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-actuator@1/debug",
+      "topic": "spring:actuator",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-health@1/write",
+      "topic": "spring:actuator",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-health@1/debug",
+      "topic": "spring:actuator",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springActuator@1/repair",
+      "topic": "spring:actuator",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springActuator@1/initial",
+      "topic": "spring:actuator",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springActuator@1/delayed",
+      "topic": "spring:actuator",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:metrics",
+      "topic": "spring:metrics",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-metrics@1/write",
+      "topic": "spring:metrics",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-metrics@1/debug",
+      "topic": "spring:metrics",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-latency@1/write",
+      "topic": "spring:metrics",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-latency@1/debug",
+      "topic": "spring:metrics",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-pool@1/write",
+      "topic": "spring:metrics",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-pool@1/debug",
+      "topic": "spring:metrics",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springMetrics@1/repair",
+      "topic": "spring:metrics",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springMetrics@1/initial",
+      "topic": "spring:metrics",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springMetrics@1/delayed",
+      "topic": "spring:metrics",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:async",
+      "topic": "spring:async",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-async@1/write",
+      "topic": "spring:async",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-async@1/debug",
+      "topic": "spring:async",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-queue@1/write",
+      "topic": "spring:async",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-queue@1/debug",
+      "topic": "spring:async",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springAsync@1/repair",
+      "topic": "spring:async",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springAsync@1/initial",
+      "topic": "spring:async",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springAsync@1/delayed",
+      "topic": "spring:async",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:events",
+      "topic": "spring:events",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-events@1/write",
+      "topic": "spring:events",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-events@1/debug",
+      "topic": "spring:events",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-kafka@1/write",
+      "topic": "spring:events",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-kafka@1/debug",
+      "topic": "spring:events",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-poison@1/write",
+      "topic": "spring:events",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-poison@1/debug",
+      "topic": "spring:events",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springEvents@1/repair",
+      "topic": "spring:events",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springEvents@1/initial",
+      "topic": "spring:events",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springEvents@1/delayed",
+      "topic": "spring:events",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:cache",
+      "topic": "spring:cache",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-cache@1/write",
+      "topic": "spring:cache",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-cache@1/debug",
+      "topic": "spring:cache",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-edits@1/write",
+      "topic": "spring:cache",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-edits@1/debug",
+      "topic": "spring:cache",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-redis@1/write",
+      "topic": "spring:cache",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-redis@1/debug",
+      "topic": "spring:cache",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCache@1/repair",
+      "topic": "spring:cache",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCache@1/initial",
+      "topic": "spring:cache",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springCache@1/delayed",
+      "topic": "spring:cache",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:resilience",
+      "topic": "spring:resilience",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-resilience@1/write",
+      "topic": "spring:resilience",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-resilience@1/debug",
+      "topic": "spring:resilience",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-client@1/write",
+      "topic": "spring:resilience",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-client@1/debug",
+      "topic": "spring:resilience",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springResilience@1/repair",
+      "topic": "spring:resilience",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springResilience@1/initial",
+      "topic": "spring:resilience",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springResilience@1/delayed",
+      "topic": "spring:resilience",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:idempotency",
+      "topic": "spring:idempotency",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-idempotency@1/write",
+      "topic": "spring:idempotency",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-idempotency"
+      ]
+    },
+    {
+      "id": "boot35-idempotency@1/debug",
+      "topic": "spring:idempotency",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-idempotency"
+      ]
+    },
+    {
+      "id": "flow.springIdempotency@1/repair",
+      "topic": "spring:idempotency",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springIdempotency@1/initial",
+      "topic": "spring:idempotency",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springIdempotency@1/delayed",
+      "topic": "spring:idempotency",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:deployment",
+      "topic": "spring:deployment",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-deployment@1/write",
+      "topic": "spring:deployment",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-deployment@1/debug",
+      "topic": "spring:deployment",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-drain@1/write",
+      "topic": "spring:deployment",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-drain@1/debug",
+      "topic": "spring:deployment",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springDeployment@1/repair",
+      "topic": "spring:deployment",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springDeployment@1/initial",
+      "topic": "spring:deployment",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springDeployment@1/delayed",
+      "topic": "spring:deployment",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:security-testing",
+      "topic": "spring:security-testing",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-testing@1/write",
+      "topic": "spring:security-testing",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-security-testing@1/debug",
+      "topic": "spring:security-testing",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-owner@1/write",
+      "topic": "spring:security-testing",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-owner@1/debug",
+      "topic": "spring:security-testing",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityTesting@1/repair",
+      "topic": "spring:security-testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityTesting@1/initial",
+      "topic": "spring:security-testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSecurityTesting@1/delayed",
+      "topic": "spring:security-testing",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "spring:spring-interview",
+      "topic": "spring:spring-interview",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "boot35-spring-interview@1/write",
+      "topic": "spring:spring-interview",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-spring-interview",
+        "web-reserve",
+        "web-subscription"
+      ]
+    },
+    {
+      "id": "boot35-spring-interview@1/debug",
+      "topic": "spring:spring-interview",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-spring-interview"
+      ]
+    },
+    {
+      "id": "boot35-spring-interview-audit@1/write",
+      "topic": "spring:spring-interview",
+      "kind": "coding",
+      "category": "implementation",
+      "contracts": [
+        "web-audit"
+      ]
+    },
+    {
+      "id": "boot35-spring-interview-audit@1/debug",
+      "topic": "spring:spring-interview",
+      "kind": "debugging",
+      "category": "guided repair",
+      "contracts": [
+        "bug-audit"
+      ]
+    },
+    {
+      "id": "boot35-ops-handoff@1/write",
+      "topic": "spring:spring-interview",
+      "kind": "coding",
+      "category": "49L.2.3 implementation brief",
+      "contracts": []
+    },
+    {
+      "id": "boot35-ops-handoff@1/debug",
+      "topic": "spring:spring-interview",
+      "kind": "debugging",
+      "category": "49L.2.3 incident investigation",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSpringInterview@1/repair",
+      "topic": "spring:spring-interview",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSpringInterview@1/initial",
+      "topic": "spring:spring-interview",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "flow.springSpringInterview@1/delayed",
+      "topic": "spring:spring-interview",
+      "kind": "assessment",
+      "category": "protected assessment",
+      "contracts": []
+    },
+    {
+      "id": "external/v1/spring:idempotency",
+      "topic": "spring:idempotency",
+      "kind": "coding",
+      "category": "written coding",
+      "related": "web-idempotency",
+      "contracts": []
+    },
+    {
+      "id": "engineering.rollback@1/initial",
+      "topic": "spring:testing",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.rollback@1/return",
+      "topic": "spring:transactions",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.client@1/initial",
+      "topic": "spring:idempotency",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.replay@1/initial",
+      "topic": "spring:idempotency",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.access@1/initial",
+      "topic": "spring:security-boundary",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.access@1/return",
+      "topic": "spring:security-boundary",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.reviewwork@1/initial",
+      "topic": "spring:security-boundary",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.testwork@1/initial",
+      "topic": "spring:testing",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.evolve@1/return",
+      "topic": "spring:validation",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.ticket@1/return",
+      "topic": "spring:idempotency",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.cascade@1/initial",
+      "topic": "spring:resilience",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.boundary@1/initial",
+      "topic": "spring:security-filters",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.boundary@1/return",
+      "topic": "spring:validation",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.wiring@1/initial",
+      "topic": "spring:di",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.wiring@1/return",
+      "topic": "spring:transactions",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "engineering.checkout@1/return",
+      "topic": "spring:errors",
+      "kind": "engineering",
+      "category": "engineering scenario",
+      "contracts": []
+    },
+    {
+      "id": "decision/v1/spring:transactions",
+      "topic": "spring:transactions",
+      "kind": "application",
+      "category": "written application",
+      "contracts": []
+    },
+    {
+      "id": "order-service.recall@1/diagram",
+      "topic": "spring:mvc",
+      "kind": "revision",
+      "category": "written revision",
+      "contracts": []
+    },
+    {
+      "id": "order-service.recall@1/interview",
+      "topic": "spring:transactions",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "order-service.recall@1/transfer",
+      "topic": "spring:idempotency",
+      "kind": "revision",
+      "category": "written revision",
+      "contracts": []
+    }
+  ],
+  "contracts": [
+    {
+      "id": "bug-fanout",
+      "topic": "spring:pagination",
+      "question": "boot35-pagination@1/debug",
+      "title": "Repair · Bound the N+1 report",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-detached",
+      "topic": "spring:repositories",
+      "question": "boot35-repositories@1/debug",
+      "title": "Repair · Closed session",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-recursion",
+      "topic": "spring:mvc",
+      "question": "boot35-mvc@1/debug",
+      "title": "Repair · Recursive JSON graph",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-unique",
+      "topic": "spring:errors",
+      "question": "boot35-errors@1/debug",
+      "title": "Repair · Translate a duplicate key",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-boot",
+      "topic": "spring:boot",
+      "question": "boot35-boot@1/write",
+      "title": "Start the receipt server",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-boot",
+      "topic": "spring:boot",
+      "question": "boot35-boot@1/debug",
+      "title": "Repair · Start the receipt server",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-di",
+      "topic": "spring:di",
+      "question": "boot35-di@1/write",
+      "title": "Choose a settlement adapter",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-di",
+      "topic": "spring:di",
+      "question": "boot35-di@1/debug",
+      "title": "Repair · Choose a settlement adapter",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-beans",
+      "topic": "spring:beans",
+      "question": "boot35-beans@1/write",
+      "title": "Remove shared request state",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-beans",
+      "topic": "spring:beans",
+      "question": "boot35-beans@1/debug",
+      "title": "Repair · Remove shared request state",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-autoconfig",
+      "topic": "spring:autoconfig",
+      "question": "boot35-autoconfig@1/write",
+      "title": "Back off when a custom client exists",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-autoconfig",
+      "topic": "spring:autoconfig",
+      "question": "boot35-autoconfig@1/debug",
+      "title": "Repair · Back off when a custom client exists",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-configuration",
+      "topic": "spring:configuration",
+      "question": "boot35-configuration@1/write",
+      "title": "Bind and validate page limits",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-configuration",
+      "topic": "spring:configuration",
+      "question": "boot35-configuration@1/debug",
+      "title": "Repair · Bind and validate page limits",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-profiles",
+      "topic": "spring:profiles",
+      "question": "boot35-profiles@1/write",
+      "title": "Separate demo and live adapters",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-profiles",
+      "topic": "spring:profiles",
+      "question": "boot35-profiles@1/debug",
+      "title": "Repair · Separate demo and live adapters",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-mvc",
+      "topic": "spring:mvc",
+      "question": "boot35-mvc@1/write",
+      "title": "Bind a receipt request",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-mvc",
+      "topic": "spring:mvc",
+      "question": "boot35-mvc@1/debug",
+      "title": "Repair · Bind a receipt request",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-validation",
+      "topic": "spring:validation",
+      "question": "boot35-validation@1/write",
+      "title": "Reject a bad payment before dispatch",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-validation",
+      "topic": "spring:validation",
+      "question": "boot35-validation@1/debug",
+      "title": "Repair · Reject a bad payment before dispatch",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-errors",
+      "topic": "spring:errors",
+      "question": "boot35-errors@1/write",
+      "title": "Keep error bodies stable",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-errors",
+      "topic": "spring:errors",
+      "question": "boot35-errors@1/debug",
+      "title": "Repair · Keep error bodies stable",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-service",
+      "topic": "spring:service",
+      "question": "boot35-service@1/write",
+      "title": "Keep the transaction inside the use case",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "bug-service",
+      "topic": "spring:service",
+      "question": "boot35-service@1/debug",
+      "title": "Repair · Keep the transaction inside the use case",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-transactions",
+      "topic": "spring:transactions",
+      "question": "boot35-transactions@1/write",
+      "title": "Trace a transaction proxy",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "bug-transactions",
+      "topic": "spring:transactions",
+      "question": "boot35-transactions@1/debug",
+      "title": "Repair · Trace a transaction proxy",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-propagation",
+      "topic": "spring:propagation",
+      "question": "boot35-propagation@1/write",
+      "title": "Budget independent audit writes",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "bug-propagation",
+      "topic": "spring:propagation",
+      "question": "boot35-propagation@1/debug",
+      "title": "Repair · Budget independent audit writes",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-repositories",
+      "topic": "spring:repositories",
+      "question": "boot35-repositories@1/write",
+      "title": "Project only receipt fields",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-repositories",
+      "topic": "spring:repositories",
+      "question": "boot35-repositories@1/debug",
+      "title": "Repair · Project only receipt fields",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-pagination",
+      "topic": "spring:pagination",
+      "question": "boot35-pagination@1/write",
+      "title": "Bound a filtered list",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-pagination",
+      "topic": "spring:pagination",
+      "question": "boot35-pagination@1/debug",
+      "title": "Repair · Bound a filtered list",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-testing",
+      "topic": "spring:testing",
+      "question": "boot35-testing@1/write",
+      "title": "Choose a test double",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-testing",
+      "topic": "spring:testing",
+      "question": "boot35-testing@1/debug",
+      "title": "Repair · Choose a test double",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-integration-tests",
+      "topic": "spring:integration-tests",
+      "question": "boot35-integration-tests@1/write",
+      "title": "Prove commit visibility",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-integration-tests",
+      "topic": "spring:integration-tests",
+      "question": "boot35-integration-tests@1/debug",
+      "title": "Repair · Prove commit visibility",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-idempotency",
+      "topic": "spring:idempotency",
+      "question": "boot35-idempotency@1/write",
+      "title": "Resolve a lost acknowledgement",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-idempotency",
+      "topic": "spring:idempotency",
+      "question": "boot35-idempotency@1/debug",
+      "title": "Repair · Resolve a lost acknowledgement",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-spring-interview",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Receipt REST capstone",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 13,
+      "privateRequests": 13,
+      "readBudget": true,
+      "rollbackCheck": true
+    },
+    {
+      "id": "bug-spring-interview",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/debug",
+      "title": "Repair · Receipt REST capstone",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 13,
+      "privateRequests": 13,
+      "readBudget": true,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-proxy",
+      "topic": "spring:transactions",
+      "question": "boot35-transactions-proxy@1/write",
+      "title": "Separate audit advice",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "bug-proxy",
+      "topic": "spring:transactions",
+      "question": "boot35-transactions-proxy@1/debug",
+      "title": "Repair · Separate audit advice",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-version",
+      "topic": "spring:repositories",
+      "question": "boot35-repositories-version@1/write",
+      "title": "Reject a stale edit",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-version",
+      "topic": "spring:repositories",
+      "question": "boot35-repositories-version@1/debug",
+      "title": "Repair · Reject a stale edit",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-audit",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview-audit@1/write",
+      "title": "Independent transfer · dispatch audit",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-audit",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview-audit@1/debug",
+      "title": "Repair · Independent transfer · dispatch audit",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-fallback",
+      "topic": "spring:autoconfig",
+      "question": "boot35-ops-fallback@1/write",
+      "title": "Keep a custom exporter",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-fallback",
+      "topic": "spring:autoconfig",
+      "question": "boot35-ops-fallback@1/debug",
+      "title": "Repair · Keep a custom exporter",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-budget",
+      "topic": "spring:configuration",
+      "question": "boot35-ops-budget@1/write",
+      "title": "Fail startup on unsafe limits",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-budget",
+      "topic": "spring:configuration",
+      "question": "boot35-ops-budget@1/debug",
+      "title": "Repair · Fail startup on unsafe limits",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-ports",
+      "topic": "spring:profiles",
+      "question": "boot35-ops-ports@1/write",
+      "title": "Reject mixed providers",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-ports",
+      "topic": "spring:profiles",
+      "question": "boot35-ops-ports@1/debug",
+      "title": "Repair · Reject mixed providers",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-products",
+      "topic": "spring:pagination",
+      "question": "boot35-pagination@1/write",
+      "title": "Changed search · active products",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-library",
+      "topic": "spring:pagination",
+      "question": "boot35-pagination@1/write",
+      "title": "Delayed · reservations by reader",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-reserve",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Changed service · reserve inventory",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-subscription",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Delayed · cancel subscription",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    }
+  ],
+  "chains": [
+    [
+      "web-pagination",
+      "web-products",
+      "web-library"
+    ],
+    [
+      "web-spring-interview",
+      "web-reserve",
+      "web-subscription"
+    ]
+  ],
+  "advanced": [
+    {
+      "family": "boot35-security-boundary@1",
+      "topic": "spring:security-boundary",
+      "title": "Protect receipt ownership",
+      "batch": "49L.2.3",
+      "brief": "boot35-security-boundary@1/write",
+      "investigation": "boot35-security-boundary@1/debug"
+    },
+    {
+      "family": "boot35-security-filters@1",
+      "topic": "spring:security-filters",
+      "title": "Choose a matching chain",
+      "batch": "49L.2.3",
+      "brief": "boot35-security-filters@1/write",
+      "investigation": "boot35-security-filters@1/debug"
+    },
+    {
+      "family": "boot35-cors@1",
+      "topic": "spring:cors",
+      "title": "Allow one dashboard origin",
+      "batch": "49L.2.3",
+      "brief": "boot35-cors@1/write",
+      "investigation": "boot35-cors@1/debug"
+    },
+    {
+      "family": "boot35-csrf@1",
+      "topic": "spring:csrf",
+      "title": "Check browser write intent",
+      "batch": "49L.2.3",
+      "brief": "boot35-csrf@1/write",
+      "investigation": "boot35-csrf@1/debug"
+    },
+    {
+      "family": "boot35-actuator@1",
+      "topic": "spring:actuator",
+      "title": "Design probe behavior",
+      "batch": "49L.2.3",
+      "brief": "boot35-actuator@1/write",
+      "investigation": "boot35-actuator@1/debug"
+    },
+    {
+      "family": "boot35-metrics@1",
+      "topic": "spring:metrics",
+      "title": "Measure query cost per request",
+      "batch": "49L.2.3",
+      "brief": "boot35-metrics@1/write",
+      "investigation": "boot35-metrics@1/debug"
+    },
+    {
+      "family": "boot35-async@1",
+      "topic": "spring:async",
+      "title": "Bound background work",
+      "batch": "49L.2.3",
+      "brief": "boot35-async@1/write",
+      "investigation": "boot35-async@1/debug"
+    },
+    {
+      "family": "boot35-events@1",
+      "topic": "spring:events",
+      "title": "Close the publish gap",
+      "batch": "49L.2.3",
+      "brief": "boot35-events@1/write",
+      "investigation": "boot35-events@1/debug"
+    },
+    {
+      "family": "boot35-cache@1",
+      "topic": "spring:cache",
+      "title": "Prevent stale tenant reads",
+      "batch": "49L.2.3",
+      "brief": "boot35-cache@1/write",
+      "investigation": "boot35-cache@1/debug"
+    },
+    {
+      "family": "boot35-resilience@1",
+      "topic": "spring:resilience",
+      "title": "Budget retry time",
+      "batch": "49L.2.3",
+      "brief": "boot35-resilience@1/write",
+      "investigation": "boot35-resilience@1/debug"
+    },
+    {
+      "family": "boot35-deployment@1",
+      "topic": "spring:deployment",
+      "title": "Drain an in-flight import",
+      "batch": "49L.2.3",
+      "brief": "boot35-deployment@1/write",
+      "investigation": "boot35-deployment@1/debug"
+    },
+    {
+      "family": "boot35-security-testing@1",
+      "topic": "spring:security-testing",
+      "title": "Test negative access paths",
+      "batch": "49L.2.3",
+      "brief": "boot35-security-testing@1/write",
+      "investigation": "boot35-security-testing@1/debug"
+    },
+    {
+      "family": "boot35-ops-identity@1",
+      "topic": "spring:security-boundary",
+      "title": "Separate login and API access",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-identity@1/write",
+      "investigation": "boot35-ops-identity@1/debug"
+    },
+    {
+      "family": "boot35-ops-jwt@1",
+      "topic": "spring:security-filters",
+      "title": "Expire and revoke access",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-jwt@1/write",
+      "investigation": "boot35-ops-jwt@1/debug"
+    },
+    {
+      "family": "boot35-ops-preflight@1",
+      "topic": "spring:cors",
+      "title": "Diagnose a rejected preflight",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-preflight@1/write",
+      "investigation": "boot35-ops-preflight@1/debug"
+    },
+    {
+      "family": "boot35-ops-desk@1",
+      "topic": "spring:csrf",
+      "title": "Guard the session write",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-desk@1/write",
+      "investigation": "boot35-ops-desk@1/debug"
+    },
+    {
+      "family": "boot35-ops-owner@1",
+      "topic": "spring:security-testing",
+      "title": "Authorize before a cache hit",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-owner@1/write",
+      "investigation": "boot35-ops-owner@1/debug"
+    },
+    {
+      "family": "boot35-ops-edits@1",
+      "topic": "spring:cache",
+      "title": "Protect concurrent review edits",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-edits@1/write",
+      "investigation": "boot35-ops-edits@1/debug"
+    },
+    {
+      "family": "boot35-ops-redis@1",
+      "topic": "spring:cache",
+      "title": "Measure three cache layers",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-redis@1/write",
+      "investigation": "boot35-ops-redis@1/debug"
+    },
+    {
+      "family": "boot35-ops-queue@1",
+      "topic": "spring:async",
+      "title": "Bound the dispatch queue",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-queue@1/write",
+      "investigation": "boot35-ops-queue@1/debug"
+    },
+    {
+      "family": "boot35-ops-kafka@1",
+      "topic": "spring:events",
+      "title": "Recover a duplicated notification",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-kafka@1/write",
+      "investigation": "boot35-ops-kafka@1/debug"
+    },
+    {
+      "family": "boot35-ops-poison@1",
+      "topic": "spring:events",
+      "title": "Quarantine a failed delivery",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-poison@1/write",
+      "investigation": "boot35-ops-poison@1/debug"
+    },
+    {
+      "family": "boot35-ops-client@1",
+      "topic": "spring:resilience",
+      "title": "Contain an unavailable dependency",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-client@1/write",
+      "investigation": "boot35-ops-client@1/debug"
+    },
+    {
+      "family": "boot35-ops-saga@1",
+      "topic": "spring:service",
+      "title": "Recover a partially completed workflow",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-saga@1/write",
+      "investigation": "boot35-ops-saga@1/debug"
+    },
+    {
+      "family": "boot35-ops-health@1",
+      "topic": "spring:actuator",
+      "title": "Separate health from admission",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-health@1/write",
+      "investigation": "boot35-ops-health@1/debug"
+    },
+    {
+      "family": "boot35-ops-latency@1",
+      "topic": "spring:metrics",
+      "title": "Investigate the slow percentile",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-latency@1/write",
+      "investigation": "boot35-ops-latency@1/debug"
+    },
+    {
+      "family": "boot35-ops-pool@1",
+      "topic": "spring:metrics",
+      "title": "Locate checkout starvation",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-pool@1/write",
+      "investigation": "boot35-ops-pool@1/debug"
+    },
+    {
+      "family": "boot35-ops-drain@1",
+      "topic": "spring:deployment",
+      "title": "Rehearse a compatible rollback",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-drain@1/write",
+      "investigation": "boot35-ops-drain@1/debug"
+    },
+    {
+      "family": "boot35-ops-handoff@1",
+      "topic": "spring:spring-interview",
+      "title": "Defend the production receipt path",
+      "batch": "49L.2.3",
+      "brief": "boot35-ops-handoff@1/write",
+      "investigation": "boot35-ops-handoff@1/debug"
+    }
+  ]
+}

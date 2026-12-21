@@ -6,7 +6,7 @@ import { api } from "../utils/storageUtils";
 import { stepLink } from "./courseModel";
 import { continuation, referenceClick } from "./continuation";
 
-export type Summary = { summaries: Record<string, TopicProgress> };
+export type Summary = { focus?:string;diagnostic?:boolean;summaries: Record<string, TopicProgress> };
 export function useProgress(area: string, active: boolean, version = 0) {
   const [revision, refresh] = useState(0);
   const [state, set] = useState<Summary | "unavailable">();
@@ -55,7 +55,7 @@ export function TopicGuide({ id }: { id: string }) {
   const detour = location.hash.endsWith("/reference");
   // Written labs and simulations render in Learn, outside the legacy concept player.
   const activityLink=(step:typeof topic.steps[number])=>
-    /^(sql-|orm-|spring-|systems-|pattern-|arch-|ops-|simulate$|design$|request$|incident$|repair$)/.test(step.id)
+    /^(sql-|orm-|spring-|systems-|pattern-|arch-|ops-|ui-|simulate$|design$|request$|incident$|repair$)/.test(step.id)
       ? stepLink(topic,step):step.route;
   const preparation = journey.path(topic.prereqs);
   return <details className="topic-guide" onToggle={e => setOpen(e.currentTarget.open)}>

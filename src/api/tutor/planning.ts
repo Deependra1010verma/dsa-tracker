@@ -1,7 +1,7 @@
 import {upcoming} from "../career/center.js";
 import type { State } from "../career/contract.js";
 import { roles } from "../career/contract.js";
-import { dayOffset, localDate, windows, validDay } from "../career/calendar.js";
+import { dayOffset, localDate, windows, validDay, limit } from "../career/calendar.js";
 import { studyDayKey } from "../studyCalendar.js";
 import { subjects, type Settings, type Card } from "./contract.js";
 import type { Evidence } from "./engine.js";
@@ -358,7 +358,7 @@ function calendarWeek(s: State | undefined, now: Date) {
         b.state === "planned" && localDate(new Date(b.start), a.zone) === date,
     );
     const reserved = booked.reduce((t, b) => t + b.minutes, 0);
-    const budget = Math.max(0, a.minutes - reserved);
+    const budget = Math.max(0, limit(s,date) - reserved);
     let open = 0;
     for (const w of free.filter((x) => x.day === date)) {
       let cursor = w.start;

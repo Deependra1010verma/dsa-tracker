@@ -39,8 +39,8 @@ export type Subject = Omit<SubjectSource, "modules"> & {
   nextSubject?: string;
 };
 export const hashMap = "java:equality";
-export const conceptRoute = (id: string) =>
-  "#theory/" + (id.startsWith("oop:") ? "java" : id.split(":")[0]) + "/" + id;
+import {conceptRoute} from "./conceptRoute.js";
+export {conceptRoute};
 
 export function classifyApplication(id: string, assessed: string, foundations: readonly string[]): Relationship {
   if (id === assessed) return "direct";
@@ -73,7 +73,7 @@ function sequence(t: TopicSource) {
     add("explore", "experiment", "Try a different input", player + (t.watch === "episode" ? "" : "/explore"));
   }
   if (designTopics.includes(t.id)) add("design","experiment","Inspect Java calls",base+"/design");
-  if (simulations[t.id]) add("simulate","experiment","Run a simulation",base+"/simulate");
+  if (simulations[t.id] || t.id.startsWith("frontend:")) add("simulate","experiment","Run a simulation",base+"/simulate");
   if (incidentTopics.includes(t.id)) add("incident","experiment","Investigate an incident",base+"/incident");
   if (t.id==="spring:mvc" || t.id==="spring:spring-interview") add("request","experiment","Follow a receipt request",base+"/request");
   if (t.edition.startsWith("flow.")) add("trace", "experiment", "Trace a prediction", base + "/trace");
@@ -87,14 +87,14 @@ function sequence(t: TopicSource) {
     exercise("key-rubric", "revision", "Self-assess your design", false);
     for (const [id,title,,kind] of keyTasks) steps.push({id:"lab-"+id,title,kind,route:labPath+id,criterion:"optional",questionId:labQuestion(id)});
   }
-  if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id)) for(const item of sqlSteps(t.id))
+  if(/^(db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(t.id)) for(const item of sqlSteps(t.id))
     steps.push({id:item.step,title:item.label,kind:item.mode==="write"?("type" in item?item.type:"coding"):"debugging",
       route:base+"/"+item.step,criterion:"optional",questionId:item.question});
   add("interview", "interview", "Rehearse aloud", base + "/interview");
   add("question", "theory", "Write an interview answer", "#career/interviews/practice/" + t.id);
   if (t.id === hashMap) add("bank", "interview", "Open the timed Collections bank", "#learn/interview/" + capstoneRef);
   add("check", "assessment", "Take the independent check", base + "/transfer", "independent");
-  if(/^(java|oop|db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id) && t.id!==hashMap) add("repair","assessment","Fresh independent case",base+"/transfer/repair");
+  if(/^(java|oop|db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(t.id) && t.id!==hashMap) add("repair","assessment","Fresh independent case",base+"/transfer/repair");
   if (t.application) add("apply", "application", "Investigate a service case", "#engineering/" + t.application.lab);
   add("quick", "revision", "Recall the rule", base + "/quick");
   if (t.id === hashMap) add("review", "revision", "Review a saved attempt", native + "/Review");

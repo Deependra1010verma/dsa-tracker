@@ -14,8 +14,8 @@ import {makeBackup,decodeBackup,type Rows} from "../src/api/backup";
 
 const start=Date.UTC(2026,9,1);
 const scenarios=Object.keys(probes);
-test("all 224 independent repair tracks require a first miss or help, a new unaided pair and full delayed interval",()=>{
-  assert.equal(scenarios.length,224);
+test("all 248 independent repair tracks require a first miss or help, a new unaided pair and full delayed interval",()=>{
+  assert.equal(scenarios.length,248);
   for(const id of scenarios) {
     const t=journey.topics.get(id)!,ref=t.edition;
     const attempt=(row:Progress|null,stage:"initial"|"delayed"|"repair",pair:number[],at:number,assisted=false)=>

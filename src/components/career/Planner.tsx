@@ -1,3 +1,4 @@
+import SharedPlan from "../AdaptivePlan";
 import {title,upcoming,workItems} from "../../api/career/center";
 import {windows} from "../../api/career/calendar";
 import { readLocal, localKey, writeLocal } from "../../utils/drafts";
@@ -285,6 +286,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
   const zone = v.availability.zone;
   return (
     <>
+      <SharedPlan mode="planner" version={v.revision} onSaved={refresh}/>
       <section className="career-lead">
         <small>
           {zone} · {v.today}
@@ -297,7 +299,7 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
                 ? " weekly window configured."
                 : " weekly windows configured.")
             : "Start with a study window and your work or rest commitments."}{" "}
-          {v.due} due review suggestions.
+          Confirmed bookings take priority over suggestions.
         </p>
         <button onClick={() => setEdit(!edit)}>Edit availability</button>
       </section>

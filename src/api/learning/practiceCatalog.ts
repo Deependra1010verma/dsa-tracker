@@ -37,9 +37,9 @@ for(const q of new Set(canonical.values())) {
   const key=keyIds.get(id);
   const lab=labOf(family);
   const [ref]=family.split("/");
-  if(/^(pg17|orm66|boot35|systems|pattern|arch|ops)-/.test(family)) {
+  if(/^(pg17|orm66|boot35|systems|pattern|arch|ops|ui)-/.test(family)) {
     const task=sqlSteps(topic).find(s=>s.question===id)!;
-    add({...item,engine:family.startsWith("ops-")?"delivery":family.startsWith("arch-")?"architecture":family.startsWith("pattern-")?"pattern":family.startsWith("systems-")?"systems":family.startsWith("boot35-")?"spring":family.startsWith("orm66-")?"orm":"sql",title:task.label,route:"#learn/topic/"+topic+"/"+task.step+"/reference"});
+    add({...item,engine:family.startsWith("ui-")?"frontend":family.startsWith("ops-")?"delivery":family.startsWith("arch-")?"architecture":family.startsWith("pattern-")?"pattern":family.startsWith("systems-")?"systems":family.startsWith("boot35-")?"spring":family.startsWith("orm66-")?"orm":"sql",title:task.label,route:"#learn/topic/"+topic+"/"+task.step+"/reference"});
   } else if (key) add({...item,engine:"key",title:key[1],route:labPath+key[0]+"/reference"});
   else if (isLearningReference(ref)) {
     const activity=id.split("/")[1];

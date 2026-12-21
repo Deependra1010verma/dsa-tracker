@@ -1,7 +1,7 @@
 import {designTopics} from "../api/learning/designTrace";
 import {simulations} from "../api/learning/simulation";
 import {incidentTopics} from "../api/learning/incidents";
-import {sqlSteps} from "../api/learning/sql";
+import {writtenRoutes} from "./writtenRoutes";
 import { keyTask, labPath } from "../api/learning/keyLab";
 import { coreLessonCatalog } from "../api/learning/coreCatalog";
 import { javaEqualityRef, isLearningReference, type LearningReference } from "../api/learning/identity";
@@ -33,16 +33,20 @@ export function lessonPosition(hash: string) {
   if (activity && !(section === "Learn" && /^\d+$/.test(activity) && !seed || section === "Practice" && seed)) return;
   return { ref: ref as LearningReference, section: section as Section, activity, seed: Number(seed ?? 0) };
 }
+function writtenPosition(hash:string,id:string){
+  return hash.startsWith(courseTopic(id)+"/") && /-(write|debug)$/.test(hash) &&
+    writtenRoutes.includes(hash.slice("#learn/topic/".length).replace(/-(write|debug)$/,""));
+}
 function valid(hash: string) {
   if (hash.startsWith(labPath)) return !!keyTask(hash.slice(labPath.length));
   if (lessonPosition(hash) || interviewPosition(hash)) return true;
   const id = hash.split("/")[2];
   const base = hash.startsWith("#learn/topic/") ? courseTopic(id) : conceptRoute(id ?? "");
   if(hash===courseTopic(id)+"/design") return designTopics.includes(id);
-  if(hash===courseTopic(id)+"/simulate") return !!simulations[id];
+  if(hash===courseTopic(id)+"/simulate") return !!simulations[id]||id.startsWith("frontend:");
   if(hash.endsWith("/incident")) return incidentTopics.includes(id) && hash===courseTopic(id)+"/incident";
   if(hash.endsWith("/request")) return (id==="spring:mvc" || id==="spring:spring-interview") && hash===courseTopic(id)+"/request";
-  if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(id) && /^(sql|orm|spring|systems|pattern|arch|ops)-/.test(hash.split("/")[3])) return sqlSteps(id).some(s=>hash===courseTopic(id)+"/"+s.step);
+  if(/^(db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(id) && /^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(hash.split("/")[3])) return writtenPosition(hash,id);
   return !!id && /^[a-z]+:[a-z0-9-]+$/.test(id) && hash.startsWith(base) &&
     /^(?:\/(?:overview|watch|explore|trace|quick|interview|transfer(?:\/(?:delayed|repair))?))?$/.test(hash.slice(base.length));
 }
@@ -51,7 +55,7 @@ export function continuation() {
   return cursor && typeof cursor.title === "string" && typeof cursor.hash === "string" && valid(cursor.hash)
     ? cursor : undefined;
 }
-const activity = (hash:string) => /\/(Practice|Review|transfer|interview|quick|lab|(?:sql|orm|spring|systems|pattern|arch|ops)-[a-z0-9-]+)(?:\/|$)/.test(hash);
+const activity = (hash:string) => /\/(Practice|Review|transfer|interview|quick|lab|(?:sql|orm|spring|systems|pattern|arch|ops|ui)-[a-z0-9-]+)(?:\/|$)/.test(hash);
 const lesson = (hash:string) => hash.split("/").slice(0,3).join("/");
 // Match the original visual and written URLs to the integrated course without losing a bookmark.
 export function canonicalPlace(hash:string) {

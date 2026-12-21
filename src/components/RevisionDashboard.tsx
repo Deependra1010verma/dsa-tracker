@@ -1,3 +1,4 @@
+import {PlanLink} from "./PlanLink";
 import {MixedReminder} from "./MixedReminder";
 import type { Dispatch, SetStateAction } from "react";
 import type { Problem, RevisionState } from "../appTypes";
@@ -173,7 +174,7 @@ export function RevisionDashboard({
 }: RevisionDashboardProps) {
   return (
     <section className="revision-panel revision-dashboard">
-      <MixedReminder/>
+      <MixedReminder/><PlanLink/>
       <div className="revision-dashboard-head">
         <div>
           <p className="panel-label">Spaced repetition ({presetName})</p>

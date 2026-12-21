@@ -1,0 +1,152 @@
+{
+  "total": {
+    "subjects": 11,
+    "topics": 249,
+    "questions": 2057,
+    "families": 1088
+  },
+  "hub": {
+    "questions": 2067,
+    "families": 1098
+  },
+  "outsideCurriculum": {
+    "questions": 10,
+    "families": 10
+  },
+  "method": "Unique visible canonical IDs and families across the listed topic sets. Shared links add no credit. Assessment columns count topics with protected transfer variants. Authored coverage gives no evidence of individual completion or retention.",
+  "delayDays": 7,
+  "subjects": [
+    {
+      "subject": "java",
+      "matrix": "java-coverage.json",
+      "topics": 34,
+      "questions": 521,
+      "families": 283,
+      "initial": 34,
+      "fresh": 33,
+      "delayed": 34,
+      "runtime": "Java author fixtures",
+      "gap": "Isolated learner JDK and independent code tests. HashMap has its own lab instead of the standard repair probe."
+    },
+    {
+      "subject": "oop",
+      "matrix": "java-coverage.json",
+      "topics": 15,
+      "questions": 150,
+      "families": 72,
+      "initial": 15,
+      "fresh": 15,
+      "delayed": 15,
+      "runtime": "Java design examples and tests",
+      "gap": "Independent refactoring and executable design evaluation"
+    },
+    {
+      "subject": "db",
+      "matrix": "sql-dbms-coverage.json",
+      "topics": 25,
+      "questions": 188,
+      "families": 103,
+      "initial": 25,
+      "fresh": 25,
+      "delayed": 25,
+      "runtime": "PostgreSQL author fixtures",
+      "gap": "Disposable learner SQL and plan review"
+    },
+    {
+      "subject": "os",
+      "matrix": "systems-coverage.md",
+      "topics": 20,
+      "questions": 126,
+      "families": 66,
+      "initial": 20,
+      "fresh": 20,
+      "delayed": 20,
+      "runtime": "Local systems experiments and scheduling models",
+      "gap": "Controlled learner processes and OS-specific measurements"
+    },
+    {
+      "subject": "net",
+      "matrix": "systems-coverage.md",
+      "topics": 20,
+      "questions": 141,
+      "families": 78,
+      "initial": 20,
+      "fresh": 20,
+      "delayed": 20,
+      "runtime": "Local network fixtures and protocol models",
+      "gap": "Multi-host faults and real network latency"
+    },
+    {
+      "subject": "hibernate",
+      "matrix": "hibernate-coverage.json",
+      "topics": 16,
+      "questions": 104,
+      "families": 52,
+      "initial": 16,
+      "fresh": 16,
+      "delayed": 16,
+      "runtime": "Hibernate and PostgreSQL fixtures",
+      "gap": "Independent mapping and query-count verification"
+    },
+    {
+      "subject": "spring",
+      "matrix": "spring-coverage.json",
+      "topics": 30,
+      "questions": 247,
+      "families": 130,
+      "initial": 30,
+      "fresh": 30,
+      "delayed": 30,
+      "runtime": "Boot integration fixtures and synthetic incidents",
+      "gap": "Isolated learner services, external OIDC, distributed cache coherence, Kafka cluster failover and fleet-wide rate limits"
+    },
+    {
+      "subject": "lld",
+      "matrix": "lld-coverage.json",
+      "topics": 20,
+      "questions": 149,
+      "families": 85,
+      "initial": 20,
+      "fresh": 20,
+      "delayed": 20,
+      "runtime": "Java reference tests and modeled traces",
+      "gap": "Learner machine coding with hidden tests"
+    },
+    {
+      "subject": "hld",
+      "matrix": "hld-coverage.json",
+      "topics": 25,
+      "questions": 171,
+      "families": 101,
+      "initial": 25,
+      "fresh": 25,
+      "delayed": 25,
+      "runtime": "Capacity models and written designs",
+      "gap": "Multi-node execution and independent design defense"
+    },
+    {
+      "subject": "devops",
+      "matrix": "devops-coverage.json",
+      "topics": 20,
+      "questions": 135,
+      "families": 71,
+      "initial": 20,
+      "fresh": 20,
+      "delayed": 20,
+      "runtime": "Local delivery checks and simulated orchestration",
+      "gap": "Real cluster operations and multi-version deployment recovery"
+    },
+    {
+      "subject": "frontend",
+      "matrix": "frontend-coverage.json",
+      "topics": 24,
+      "questions": 125,
+      "families": 63,
+      "initial": 24,
+      "fresh": 24,
+      "delayed": 24,
+      "runtime": "Chrome author components and local receipt integration",
+      "gap": "Isolated learner browser execution, deployed hydration, cross-browser and assistive technology checks"
+    }
+  ]
+}

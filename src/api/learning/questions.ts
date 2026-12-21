@@ -65,9 +65,9 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
   }
   for (const t of topics.values()) {
     add(t.id, t.id, "public", "interview", ["explanation", "follow-ups"], false, [], t.id);
-    if(/^(db|hibernate|spring|os|net|lld|hld|devops):/.test(t.id)) for(const item of sqlSteps(t.id)) {
+    if(/^(db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(t.id)) for(const item of sqlSteps(t.id)) {
       const write=item.mode==="write";
-      add(t.id,item.id,item.mode,write?("type" in item?item.type:"coding"):"debugging",["solution","explanation"],/^(pattern|arch|ops)-/.test(item.id),[],item.question);
+      add(t.id,item.id,item.mode,write?("type" in item?item.type:"coding"):"debugging",["solution","explanation"],/^(pattern|arch|ops|ui)-/.test(item.id),[],item.question);
       const q=items.get(item.question)!;
       if(write && item.id.startsWith("orm66-")) q.execution={runtime:"Hibernate ORM 6.6",fixtureEdition:item.id,tests:["ReceiptPersistenceTest"]};
       else if(write && item.id.startsWith("pg17-")) q.execution={runtime:"PostgreSQL 17",fixtureEdition:item.id,tests:["published seed","edge dataset"]};

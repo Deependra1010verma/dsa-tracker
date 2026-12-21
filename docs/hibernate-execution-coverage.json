@@ -1,0 +1,1483 @@
+{
+  "before": 0,
+  "after": 47,
+  "objectives": 16,
+  "authorDemonstrations": 18,
+  "chains": [
+    [
+      "orm-import",
+      "orm-claim",
+      "orm-audit"
+    ],
+    [
+      "orm-reconcile",
+      "orm-gap",
+      "orm-missing"
+    ]
+  ],
+  "questions": [
+    {
+      "id": "hibernate:entities",
+      "topic": "hibernate:entities",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-entities@1/write",
+      "topic": "hibernate:entities",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-entities",
+        "orm-staff"
+      ]
+    },
+    {
+      "id": "orm66-entities@1/debug",
+      "topic": "hibernate:entities",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-entities"
+      ]
+    },
+    {
+      "id": "flow.generated@1/repair",
+      "topic": "hibernate:entities",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.generated@1/initial",
+      "topic": "hibernate:entities",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.generated@1/delayed",
+      "topic": "hibernate:entities",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:context",
+      "topic": "hibernate:context",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-context@1/write",
+      "topic": "hibernate:context",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-context"
+      ]
+    },
+    {
+      "id": "orm66-context@1/debug",
+      "topic": "hibernate:context",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-context"
+      ]
+    },
+    {
+      "id": "flow.context@1/repair",
+      "topic": "hibernate:context",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.context@1/initial",
+      "topic": "hibernate:context",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.context@1/delayed",
+      "topic": "hibernate:context",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:states",
+      "topic": "hibernate:states",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-states@1/write",
+      "topic": "hibernate:states",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-states",
+        "orm-plan"
+      ]
+    },
+    {
+      "id": "orm66-states@1/debug",
+      "topic": "hibernate:states",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-states"
+      ]
+    },
+    {
+      "id": "flow.detached@1/repair",
+      "topic": "hibernate:states",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.detached@1/initial",
+      "topic": "hibernate:states",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.detached@1/delayed",
+      "topic": "hibernate:states",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:flush",
+      "topic": "hibernate:flush",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-flush@1/write",
+      "topic": "hibernate:flush",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-flush"
+      ]
+    },
+    {
+      "id": "orm66-flush@1/debug",
+      "topic": "hibernate:flush",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-flush"
+      ]
+    },
+    {
+      "id": "flow.flush@1/repair",
+      "topic": "hibernate:flush",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.flush@1/initial",
+      "topic": "hibernate:flush",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.flush@1/delayed",
+      "topic": "hibernate:flush",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:transactions",
+      "topic": "hibernate:transactions",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-transactions@1/write",
+      "topic": "hibernate:transactions",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-transactions",
+        "orm-bank"
+      ]
+    },
+    {
+      "id": "orm66-transactions@1/debug",
+      "topic": "hibernate:transactions",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-transactions"
+      ]
+    },
+    {
+      "id": "flow.reversal@1/repair",
+      "topic": "hibernate:transactions",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.reversal@1/initial",
+      "topic": "hibernate:transactions",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.reversal@1/delayed",
+      "topic": "hibernate:transactions",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:associations",
+      "topic": "hibernate:associations",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-associations@1/write",
+      "topic": "hibernate:associations",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-associations",
+        "orm-library"
+      ]
+    },
+    {
+      "id": "orm66-associations@1/debug",
+      "topic": "hibernate:associations",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-associations"
+      ]
+    },
+    {
+      "id": "flow.owning@1/repair",
+      "topic": "hibernate:associations",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.owning@1/initial",
+      "topic": "hibernate:associations",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.owning@1/delayed",
+      "topic": "hibernate:associations",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:cascade",
+      "topic": "hibernate:cascade",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-cascade@1/write",
+      "topic": "hibernate:cascade",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-cascade"
+      ]
+    },
+    {
+      "id": "orm66-cascade@1/debug",
+      "topic": "hibernate:cascade",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-cascade"
+      ]
+    },
+    {
+      "id": "flow.orphan@1/repair",
+      "topic": "hibernate:cascade",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.orphan@1/initial",
+      "topic": "hibernate:cascade",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.orphan@1/delayed",
+      "topic": "hibernate:cascade",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:fetch",
+      "topic": "hibernate:fetch",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-fetch@1/write",
+      "topic": "hibernate:fetch",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-fetch"
+      ]
+    },
+    {
+      "id": "orm66-fetch@1/debug",
+      "topic": "hibernate:fetch",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-fetch"
+      ]
+    },
+    {
+      "id": "flow.lazy@1/repair",
+      "topic": "hibernate:fetch",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.lazy@1/initial",
+      "topic": "hibernate:fetch",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.lazy@1/delayed",
+      "topic": "hibernate:fetch",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:n-plus-one",
+      "topic": "hibernate:n-plus-one",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-n-plus-one@1/write",
+      "topic": "hibernate:n-plus-one",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-n-plus-one"
+      ]
+    },
+    {
+      "id": "orm66-n-plus-one@1/debug",
+      "topic": "hibernate:n-plus-one",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-n-plus-one"
+      ]
+    },
+    {
+      "id": "flow.fanout@1/repair",
+      "topic": "hibernate:n-plus-one",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.fanout@1/initial",
+      "topic": "hibernate:n-plus-one",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.fanout@1/delayed",
+      "topic": "hibernate:n-plus-one",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:fetch-pagination",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-fetch-pagination@1/write",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-fetch-pagination",
+        "orm-cart"
+      ]
+    },
+    {
+      "id": "orm66-fetch-pagination@1/debug",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-fetch-pagination"
+      ]
+    },
+    {
+      "id": "flow.parentPage@1/repair",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.parentPage@1/initial",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.parentPage@1/delayed",
+      "topic": "hibernate:fetch-pagination",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:queries",
+      "topic": "hibernate:queries",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-queries@1/write",
+      "topic": "hibernate:queries",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-queries"
+      ]
+    },
+    {
+      "id": "orm66-queries@1/debug",
+      "topic": "hibernate:queries",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-queries"
+      ]
+    },
+    {
+      "id": "orm66-bulk@1/write",
+      "topic": "hibernate:queries",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-bulk"
+      ]
+    },
+    {
+      "id": "orm66-bulk@1/debug",
+      "topic": "hibernate:queries",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-bulk"
+      ]
+    },
+    {
+      "id": "flow.tuples@1/repair",
+      "topic": "hibernate:queries",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.tuples@1/initial",
+      "topic": "hibernate:queries",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.tuples@1/delayed",
+      "topic": "hibernate:queries",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:locking",
+      "topic": "hibernate:locking",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-locking@1/write",
+      "topic": "hibernate:locking",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-locking",
+        "orm-stock"
+      ]
+    },
+    {
+      "id": "orm66-locking@1/debug",
+      "topic": "hibernate:locking",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-locking"
+      ]
+    },
+    {
+      "id": "flow.stale@1/repair",
+      "topic": "hibernate:locking",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.stale@1/initial",
+      "topic": "hibernate:locking",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.stale@1/delayed",
+      "topic": "hibernate:locking",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:batching",
+      "topic": "hibernate:batching",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-batching@1/write",
+      "topic": "hibernate:batching",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-batching"
+      ]
+    },
+    {
+      "id": "orm66-batching@1/debug",
+      "topic": "hibernate:batching",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-batching"
+      ]
+    },
+    {
+      "id": "flow.chunks@1/repair",
+      "topic": "hibernate:batching",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.chunks@1/initial",
+      "topic": "hibernate:batching",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.chunks@1/delayed",
+      "topic": "hibernate:batching",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:cache",
+      "topic": "hibernate:cache",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-cache@1/write",
+      "topic": "hibernate:cache",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-cache",
+        "orm-shared"
+      ]
+    },
+    {
+      "id": "orm66-cache@1/debug",
+      "topic": "hibernate:cache",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-cache"
+      ]
+    },
+    {
+      "id": "flow.layers@1/repair",
+      "topic": "hibernate:cache",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.layers@1/initial",
+      "topic": "hibernate:cache",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.layers@1/delayed",
+      "topic": "hibernate:cache",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:pool",
+      "topic": "hibernate:pool",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-pool@1/write",
+      "topic": "hibernate:pool",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-pool"
+      ]
+    },
+    {
+      "id": "orm66-pool@1/debug",
+      "topic": "hibernate:pool",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-pool"
+      ]
+    },
+    {
+      "id": "orm.pool@1/repair",
+      "topic": "hibernate:pool",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "orm.pool@1/initial",
+      "topic": "hibernate:pool",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "orm.pool@1/delayed",
+      "topic": "hibernate:pool",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "hibernate:orm-interview",
+      "topic": "hibernate:orm-interview",
+      "kind": "interview",
+      "category": "interview reasoning",
+      "contracts": []
+    },
+    {
+      "id": "orm66-import@1/write",
+      "topic": "hibernate:orm-interview",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-import",
+        "orm-claim",
+        "orm-audit"
+      ]
+    },
+    {
+      "id": "orm66-import@1/debug",
+      "topic": "hibernate:orm-interview",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-import"
+      ]
+    },
+    {
+      "id": "orm66-reconcile@1/write",
+      "topic": "hibernate:orm-interview",
+      "kind": "coding",
+      "category": "executable implementation",
+      "contracts": [
+        "orm-reconcile",
+        "orm-gap",
+        "orm-missing"
+      ]
+    },
+    {
+      "id": "orm66-reconcile@1/debug",
+      "topic": "hibernate:orm-interview",
+      "kind": "debugging",
+      "category": "paired executable repair",
+      "contracts": [
+        "fix-reconcile"
+      ]
+    },
+    {
+      "id": "flow.defense@1/repair",
+      "topic": "hibernate:orm-interview",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.defense@1/initial",
+      "topic": "hibernate:orm-interview",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "flow.defense@1/delayed",
+      "topic": "hibernate:orm-interview",
+      "kind": "assessment",
+      "category": "protected concept check",
+      "contracts": []
+    },
+    {
+      "id": "engineering.report@1/initial",
+      "topic": "hibernate:fetch",
+      "kind": "engineering",
+      "category": "engineering reasoning",
+      "contracts": []
+    },
+    {
+      "id": "engineering.report@1/return",
+      "topic": "hibernate:fetch",
+      "kind": "engineering",
+      "category": "engineering reasoning",
+      "contracts": []
+    },
+    {
+      "id": "engineering.fetching@1/initial",
+      "topic": "hibernate:n-plus-one",
+      "kind": "engineering",
+      "category": "engineering reasoning",
+      "contracts": []
+    },
+    {
+      "id": "engineering.fetching@1/return",
+      "topic": "hibernate:states",
+      "kind": "engineering",
+      "category": "engineering reasoning",
+      "contracts": []
+    }
+  ],
+  "assignments": [
+    {
+      "id": "orm-entities",
+      "title": "Map a tenant receipt key",
+      "topic": "hibernate:entities",
+      "question": "orm66-entities@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "db:relational"
+      ]
+    },
+    {
+      "id": "fix-entities",
+      "title": "Repair · Map a tenant receipt key",
+      "topic": "hibernate:entities",
+      "question": "orm66-entities@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "db:relational"
+      ]
+    },
+    {
+      "id": "orm-context",
+      "title": "Count identity lookups",
+      "topic": "hibernate:context",
+      "question": "orm66-context@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        2,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:entities"
+      ]
+    },
+    {
+      "id": "fix-context",
+      "title": "Repair · Count identity lookups",
+      "topic": "hibernate:context",
+      "question": "orm66-context@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        2,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:entities"
+      ]
+    },
+    {
+      "id": "orm-states",
+      "title": "Merge an offline correction",
+      "topic": "hibernate:states",
+      "question": "orm66-states@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "fix-states",
+      "title": "Repair · Merge an offline correction",
+      "topic": "hibernate:states",
+      "question": "orm66-states@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-flush",
+      "title": "Catch an unintended write",
+      "topic": "hibernate:flush",
+      "question": "orm66-flush@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:states"
+      ]
+    },
+    {
+      "id": "fix-flush",
+      "title": "Repair · Catch an unintended write",
+      "topic": "hibernate:flush",
+      "question": "orm66-flush@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:states"
+      ]
+    },
+    {
+      "id": "orm-transactions",
+      "title": "Verify rollback outside the session",
+      "topic": "hibernate:transactions",
+      "question": "orm66-transactions@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "rollback": true,
+      "prerequisites": [
+        "hibernate:flush",
+        "db:transactions"
+      ]
+    },
+    {
+      "id": "fix-transactions",
+      "title": "Repair · Verify rollback outside the session",
+      "topic": "hibernate:transactions",
+      "question": "orm66-transactions@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "rollback": true,
+      "prerequisites": [
+        "hibernate:flush",
+        "db:transactions"
+      ]
+    },
+    {
+      "id": "orm-associations",
+      "title": "Repair the dispatch foreign key",
+      "topic": "hibernate:associations",
+      "question": "orm66-associations@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:entities"
+      ]
+    },
+    {
+      "id": "fix-associations",
+      "title": "Repair · Repair the dispatch foreign key",
+      "topic": "hibernate:associations",
+      "question": "orm66-associations@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:entities"
+      ]
+    },
+    {
+      "id": "orm-cascade",
+      "title": "Remove one private dispatch",
+      "topic": "hibernate:cascade",
+      "question": "orm66-cascade@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "delete",
+      "prerequisites": [
+        "hibernate:associations"
+      ]
+    },
+    {
+      "id": "fix-cascade",
+      "title": "Repair · Remove one private dispatch",
+      "topic": "hibernate:cascade",
+      "question": "orm66-cascade@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "delete",
+      "prerequisites": [
+        "hibernate:associations"
+      ]
+    },
+    {
+      "id": "orm-fetch",
+      "title": "Load a dispatch graph",
+      "topic": "hibernate:fetch",
+      "question": "orm66-fetch@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:context",
+        "hibernate:associations"
+      ]
+    },
+    {
+      "id": "fix-fetch",
+      "title": "Repair · Load a dispatch graph",
+      "topic": "hibernate:fetch",
+      "question": "orm66-fetch@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:context",
+        "hibernate:associations"
+      ]
+    },
+    {
+      "id": "orm-n-plus-one",
+      "title": "Budget collection queries",
+      "topic": "hibernate:n-plus-one",
+      "question": "orm66-n-plus-one@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:fetch"
+      ]
+    },
+    {
+      "id": "fix-n-plus-one",
+      "title": "Repair · Budget collection queries",
+      "topic": "hibernate:n-plus-one",
+      "question": "orm66-n-plus-one@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:fetch"
+      ]
+    },
+    {
+      "id": "orm-fetch-pagination",
+      "title": "Page roots before jobs",
+      "topic": "hibernate:fetch-pagination",
+      "question": "orm66-fetch-pagination@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one"
+      ]
+    },
+    {
+      "id": "fix-fetch-pagination",
+      "title": "Repair · Page roots before jobs",
+      "topic": "hibernate:fetch-pagination",
+      "question": "orm66-fetch-pagination@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one"
+      ]
+    },
+    {
+      "id": "orm-queries",
+      "title": "Project a tenant report",
+      "topic": "hibernate:queries",
+      "question": "orm66-queries@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "fix-queries",
+      "title": "Repair · Project a tenant report",
+      "topic": "hibernate:queries",
+      "question": "orm66-queries@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-bulk",
+      "title": "Invalidate stale bulk state",
+      "topic": "hibernate:queries",
+      "question": "orm66-bulk@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "fix-bulk",
+      "title": "Repair · Invalidate stale bulk state",
+      "topic": "hibernate:queries",
+      "question": "orm66-bulk@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-locking",
+      "title": "Reject a stale correction",
+      "topic": "hibernate:locking",
+      "question": "orm66-locking@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        2,
+        4
+      ],
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:transactions"
+      ]
+    },
+    {
+      "id": "fix-locking",
+      "title": "Repair · Reject a stale correction",
+      "topic": "hibernate:locking",
+      "question": "orm66-locking@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        2,
+        4
+      ],
+      "requiredStatement": "update",
+      "prerequisites": [
+        "hibernate:transactions"
+      ]
+    },
+    {
+      "id": "orm-batching",
+      "title": "Bound a ten-row import",
+      "topic": "hibernate:batching",
+      "question": "orm66-batching@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:flush"
+      ]
+    },
+    {
+      "id": "fix-batching",
+      "title": "Repair · Bound a ten-row import",
+      "topic": "hibernate:batching",
+      "question": "orm66-batching@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:flush"
+      ]
+    },
+    {
+      "id": "orm-cache",
+      "title": "Compare two sessions",
+      "topic": "hibernate:cache",
+      "question": "orm66-cache@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        2,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "fix-cache",
+      "title": "Repair · Compare two sessions",
+      "topic": "hibernate:cache",
+      "question": "orm66-cache@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        2,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-pool",
+      "title": "Recover a saturated connection pool",
+      "topic": "hibernate:pool",
+      "question": "orm66-pool@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:transactions",
+        "db:locks"
+      ]
+    },
+    {
+      "id": "fix-pool",
+      "title": "Repair · Recover a saturated connection pool",
+      "topic": "hibernate:pool",
+      "question": "orm66-pool@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:transactions",
+        "db:locks"
+      ]
+    },
+    {
+      "id": "orm-import",
+      "title": "Receipt repository capstone",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-import@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "fix-import",
+      "title": "Repair · Receipt repository capstone",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-import@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "requiredStatement": "insert",
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "orm-reconcile",
+      "title": "Independent extension · Lost dispatch audit",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-reconcile@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "fix-reconcile",
+      "title": "Repair · Independent extension · Lost dispatch audit",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-reconcile@1/debug",
+      "stage": "guided repair",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "orm-staff",
+      "title": "Department payroll",
+      "topic": "hibernate:entities",
+      "question": "orm66-entities@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "db:relational"
+      ]
+    },
+    {
+      "id": "orm-cart",
+      "title": "Customer orders with line totals",
+      "topic": "hibernate:fetch-pagination",
+      "question": "orm66-fetch-pagination@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one"
+      ]
+    },
+    {
+      "id": "orm-stock",
+      "title": "Concurrent stock reservation",
+      "topic": "hibernate:locking",
+      "question": "orm66-locking@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        2,
+        2
+      ],
+      "prerequisites": [
+        "hibernate:transactions"
+      ]
+    },
+    {
+      "id": "orm-bank",
+      "title": "Transfer or roll back",
+      "topic": "hibernate:transactions",
+      "question": "orm66-transactions@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "prerequisites": [
+        "hibernate:flush",
+        "db:transactions"
+      ]
+    },
+    {
+      "id": "orm-plan",
+      "title": "Cancel a subscription with an audit record",
+      "topic": "hibernate:states",
+      "question": "orm66-states@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-library",
+      "title": "Library reservations",
+      "topic": "hibernate:associations",
+      "question": "orm66-associations@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "prerequisites": [
+        "hibernate:entities"
+      ]
+    },
+    {
+      "id": "orm-shared",
+      "title": "Second-level and query cache",
+      "topic": "hibernate:cache",
+      "question": "orm66-cache@1/write",
+      "stage": "implementation",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:context"
+      ]
+    },
+    {
+      "id": "orm-claim",
+      "title": "Changed import · retries after restart",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-import@1/write",
+      "stage": "transfer",
+      "datasets": 3,
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "orm-gap",
+      "title": "Changed report · outstanding balance",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-reconcile@1/write",
+      "stage": "transfer",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "orm-audit",
+      "title": "Delayed · append-only payment events",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-import@1/write",
+      "stage": "seven-day",
+      "datasets": 3,
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    },
+    {
+      "id": "orm-missing",
+      "title": "Delayed · unfulfilled receipts",
+      "topic": "hibernate:orm-interview",
+      "question": "orm66-reconcile@1/write",
+      "stage": "seven-day",
+      "datasets": 2,
+      "readRange": [
+        1,
+        1
+      ],
+      "prerequisites": [
+        "hibernate:n-plus-one",
+        "hibernate:locking"
+      ]
+    }
+  ]
+}

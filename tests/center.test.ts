@@ -245,6 +245,8 @@ test("referral and application actions respect booked minutes and never carry pe
       "Contact reference": "PRIVATE",
     });
   const s = f.state();
+  // This fixture starts at 07:00 UTC, two hours before its first study window.
+  s.availability.zone = "UTC";
   s.availability.rules = [
     { day: 2, kind: "Study", start: "09:00", end: "11:00" },
   ];

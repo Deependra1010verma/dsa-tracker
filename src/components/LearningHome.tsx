@@ -1,3 +1,4 @@
+import {Guide,type DailyDecision} from "./AdaptivePlan";
 import { type Snapshot, syncState, usePositionChanges } from "../theory/positionSync";
 import { continuation } from "../theory/continuation";
 import { useEffect, useState } from "react";
@@ -11,8 +12,8 @@ import { LegacyRecovery } from "./LegacyRecovery";
 import "./learning-home.css";
 
 type Daily = {
+  decision:DailyDecision;
   continuation?:Snapshot;
-  next?: Card;
   session: null | {
     phase: string;
     title?: string;
@@ -22,8 +23,6 @@ type Daily = {
   recent: { title: string; hash: string } | null;
   blocks: { start: string; titles: string[]; phase: string }[];
   zone: string;
-  due: number;
-  reviews: Card[];
   date?: { date: string; kind: string; title: string };
 };
 export function Setup({ backup }: { backup: () => void }) {
@@ -86,7 +85,7 @@ export default function LearningHome({
     const controller = new AbortController();
     fail("");
     const generation=syncState()?.generation;
-    api<Daily>("/api/career/home", { signal: controller.signal })
+    Promise.resolve(syncState()?.flush()).then(()=>api<Daily>("/api/career/home", { signal: controller.signal }))
       .then((daily) => {
         if (controller.signal.aborted) return;
         if (daily.continuation && generation===syncState()?.generation) syncState()?.receive(daily.continuation);
@@ -104,8 +103,7 @@ export default function LearningHome({
     <Setup backup={backup} />
     <LegacyRecovery key={draftScope} scope={draftScope} onChanged={onDeviceRecoveryChange} onRecovered={onProgressRecovered} />
   </>;
-  const c = data?.next,
-    visits = readConceptVisits();
+  const visits = readConceptVisits();
   const cursor = continuation();
   return (
     <div className="learning-home">
@@ -116,61 +114,7 @@ export default function LearningHome({
       ) : !data ? (
         <p role="status">Finding your next study activity…</p>
       ) : (
-        <section className="home-feature">
-          <div>
-            <p className="home-eyebrow">
-              {data.session ? "Current study session" : "Recommended for you"}
-            </p>
-            <h2>
-              {data.session?.title ??
-                c?.title ??
-                (data.session
-                  ? "Review your session"
-                  : "Choose your first study session")}
-            </h2>
-            <p>
-              {c?.reason ??
-                "Choose your time budget and a subject in the study tutor."}
-            </p>
-            {c && (
-              <small>
-                {c.minutes} min estimate · {c.mode}
-              </small>
-            )}
-            <div>
-              {c ? (
-                <button onClick={() => open(c)}>
-                  Open activity <span aria-hidden="true">→</span>
-                </button>
-              ) : (
-                <a href="#tutor">Open tutor</a>
-              )}{" "}
-              <a href="#tutor">
-                {data.session ? "Resume study session" : "Adjust study session"}
-              </a>
-            </div>
-          </div>
-          <aside>
-            <p className="home-eyebrow">Today’s plan</p>
-            {data.blocks.length ? (
-              data.blocks.map((b) => (
-                <p key={b.start}>
-                  <b>
-                    {new Date(b.start).toLocaleTimeString([], {
-                      timeZone: data.zone,
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </b>{" "}
-                  · {b.titles[0]} <small>{b.phase}</small>
-                </p>
-              ))
-            ) : (
-              <p>No study block confirmed for today.</p>
-            )}
-            <a href="#career/planner">Open planner →</a>
-          </aside>
-        </section>
+        <Guide key={data.decision.day+data.decision.revision} mode="home" d={data.decision} open={open} refresh={()=>attempt(n=>n+1)}/>
       )}
       {practice}
       <div className="home-strip">
@@ -223,21 +167,8 @@ export default function LearningHome({
         </section>
         <section>
           <h2>Preparation notes</h2>
-          {data &&
-            (data.due ? (
-              <details>
-                <summary>{data.due} due review suggestions</summary>
-                {data.reviews.map((card) => (
-                  <p key={card.key}>
-                    <button onClick={() => open(card)}>{card.title}</button> ·{" "}
-                    {card.minutes} min
-                  </p>
-                ))}
-                <a href="#tutor">See review options in tutor</a>
-              </details>
-            ) : (
-              <p>No reviews due within this session budget.</p>
-            ))}
+          {data?.blocks.map(b=><p key={b.start}>{new Date(b.start).toLocaleTimeString([], {timeZone:data.zone,hour:"2-digit",minute:"2-digit"})} · {b.titles[0]} · {b.phase}</p>)}
+          <a href="#career/mission">Career priorities</a>
           {data?.date && (
             <p>
               <a href="#career/mission">

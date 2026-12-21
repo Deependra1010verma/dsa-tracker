@@ -1,3 +1,6 @@
+import {SqlLaunch} from "./postgres/Launch";
+import {Coding} from "./code/Launch";
+import {PlanLink} from "./PlanLink";
 import { useEffect, useState } from "react";
 import { api } from "../utils/storageUtils";
 import type { MapView } from "../api/knowledge/map";
@@ -76,7 +79,7 @@ export default function KnowledgeMap({
     <section className="kmap" aria-label="Knowledge map">
       <nav aria-label="Knowledge navigation">
         <a href="#knowledge">Browse skills</a>
-        <a href="#tutor">Study tutor</a>
+        <a href={detail&&id?"#tutor?skill="+encodeURIComponent(id):"#tutor"}>Study tutor</a>
         <a href="#revision">Revision</a>
       </nav>
       {error ? (
@@ -97,7 +100,7 @@ export default function KnowledgeMap({
       ) : (
         <>
           <header>
-            <h2>Explore a skill</h2>
+            <h2>Explore a skill</h2><PlanLink/>
             <p>
               Trace what a skill depends on, check your evidence and choose one
               next step.
@@ -231,7 +234,11 @@ function Detail({
     <>
       <header>
         <small>{d.area}</small>
-        <h2>{d.name}</h2>
+        <h2>{d.name}</h2><SqlLaunch topic={d.id}/><Coding topic={d.id}/>
+        {!!d.implementations?.length&&/^(spring|hibernate):/.test(d.id)&&<details><summary>Persistence evidence</summary>{d.implementations.map(x=><p key={x.id}>{x.title} · {x.passed} protected passes{x.designRetained?" · delayed pass":x.changed?" · transfer":x.independent?" · unassisted":x.passed?" · assisted":""}</p>)}</details>}
+        {(d.sqlWork?.length??0)>0&&<details><summary>SQL practice evidence</summary>
+          {d.sqlWork?.map(item=><p key={item.id}>{item.title} · {item.runs} runs · {item.passed} protected passes{item.retained?" · delayed pass":item.transfer?" · independent change":item.independent?" · no recorded help":item.assisted?" · assisted":""}</p>)}
+        </details>}
         <p>{d.objective}</p>
         <div className="km-actions">
           {d.route && (

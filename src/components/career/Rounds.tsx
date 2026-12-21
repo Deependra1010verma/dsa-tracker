@@ -1,3 +1,5 @@
+import {SqlLaunch} from "../postgres/Launch";
+import {Coding} from "../code/Launch";
 import {ExternalSetup} from "./External";
 import {DefenseSetup,DefenseRound} from "./Defense";
 import { api } from "../../utils/storageUtils";
@@ -59,7 +61,7 @@ function Question({
     <article>
       <small>{q.kind === "public-practice" ? "Public lesson practice" : "Protected interview case"}
         {r.prior.includes(q.id) || r.reveals.includes(q.id) ? " · Previously exposed" : q.previouslyPracticed && !a ? " · Previously practiced" : ""}</small>
-      <h3>{q.prompt}</h3>
+      <h3>{q.prompt}</h3>{r.finished&&<><SqlLaunch topic={q.id}/><Coding topic={q.id}/></>}
       {r.finished&&<p><a style={{color:"var(--accent)"}} href={"#knowledge/"+q.id}>Explore related concepts and review</a></p>}
       {a ? (
         <>

@@ -311,11 +311,19 @@ export const problems:Record<string,{request:string;sql:string;expected:string[]
     ]
   }
 };
+import {uiFeedback} from "./uiFeedback.js";
+import {uiSources} from "./uiSources.js";
 export function sqlCard(id:string,state:Hub|null):SqlCard|undefined {
   const [key,mode]=id.split("/");
   const entry=writtenCases.find(c=>c.id===key);
   if(!entry || (mode!=="write" && mode!=="debug") || id!==key+"/"+mode) return;
   const p={...problems[key],...sqlTeaching[key]},attempts=state?.sql?.filter(a=>a.id===id)??[];
+  if(key.startsWith("ui-")){
+    const c=uiFeedback[key],write=mode==="write";
+    return {version:state?.version??null,attempts,setup:c.signature+"\nAcceptance · "+c.test,
+      prompt:write?c.task:c.change+" Diagnose the failure, propose a correction and design a regression test.",
+      ...(attempts.length?{reference:write?uiSources[key]:c.repair}:{})};
+  }
   if(key.startsWith("ops-")){
    const c=deliveryFeedback[key],write=mode==="write";
    return {version:state?.version??null,attempts,setup:c.setup,

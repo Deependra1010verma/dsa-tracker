@@ -56,7 +56,11 @@ import {
   type Today,
 } from "./contract.js";
 
+import {align} from "../career/alignment.js";
 export type Evidence = {
+  sqlWork?:ReturnType<typeof import("../postgres/records.js").signals>;
+  implementations?:ReturnType<typeof import("../execution/records.js").signals>;
+  daily?:{position:import("../learning/position.js").Position|null;hub:import("../learning/hub.js").Hub|null};
   noteIds?: ReadonlySet<string>;
   problems: InsightSource[];
   career?: State;
@@ -1321,6 +1325,23 @@ export function recommend(
       cards.push({key:row.key,target:row.key,title:row.title,domain:"theory",mode:"practice",minutes:Math.min(10,budgetFor(row.key)),category:"continue",source:"Private career record",objective:row.objective,reason:"Career Center selected. Use this short block for one recorded next step.",produces:"A private review. Nothing is submitted or sent.",destination:{kind:"career",id:row.item.id}});
     }
   }
+  for(const item of input.implementations??[]){
+    if(!/^(hibernate|spring):/.test(item.topic))continue;
+    const due=item.designDue&&item.designDue<=+now;
+    if(!due&&!item.failure)continue;
+    cards.push({key:item.topic.split(":")[0]+"/"+item.id,target:"concept/"+item.topic,knowledge:item.topic,domain:"theory",mode:due?"recall":"practice",minutes:15,category:due?"due":"continue",
+      source:item.topic.startsWith("spring:")?"Spring submission":"Hibernate submission",title:item.title,objective:due?"Solve the delayed task without help.":item.failure==="compile"?"Repair the first compiler diagnostic.":"Compare committed rows and query counts with your prediction.",
+      reason:due?"Seven days since independent transfer.":"Last execution ended with "+item.failure+".",
+      produces:"A protected persistence result.",destination:{kind:"theory",hash:"#practice?id="+encodeURIComponent(item.question)}});
+  }
+  for(const item of input.sqlWork??[]){
+    const due=item.due&&item.due<=+now;
+    if(!due&&!item.failed)continue;
+    cards.push({key:"postgres/"+item.id,target:"concept/"+item.topic,knowledge:item.topic,domain:"theory",mode:due?"recall":"practice",minutes:12,category:due?"due":"continue",
+      source:"PostgreSQL submission",title:item.title,objective:due?"Solve the delayed task without help.":"Trace one example and test a correction.",
+      reason:due?"A fresh implementation is due.":"The most recent submission did not pass all checks.",
+      produces:"A separate protected result.",destination:{kind:"theory",hash:"#practice?id="+encodeURIComponent(item.question)}});
+  }
   const subjectMatch = (c: Card) =>
     c.knowledge?.startsWith(target + ":") ||
     c.domain === target ||
@@ -1534,7 +1555,7 @@ export function recommend(
         0,
       ),
     },
-    cards: recommendations,
+    cards: align(recommendations,input,settings,now,history,bookmarkKeys),
     upcoming: future
       .sort(
         (a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title),

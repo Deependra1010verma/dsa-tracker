@@ -124,16 +124,14 @@ try {
       .filter({ hasText: "Concept" })
       .first()
       .click();
-    await p.getByRole("button", { name: "Visual overview" }).click();
+    await p.locator(".course-activities").getByRole("link",{name:"Explanation"}).click();
     await p.getByRole("button", { name: "Trace the result" }).click();
     await p.getByText("0 rows updated", { exact: true }).waitFor();
     if (shots) {
       await p.locator(".concept-case").scrollIntoViewIfNeeded();
       await p.screenshot({ path: shots + "/case-" + view + ".png" });
     }
-    await p
-      .getByRole("button", { name: "Quick Revision", exact: true })
-      .click();
+    await p.locator(".course-sections").getByRole("link",{name:"Revision",exact:true}).click();
     await p.locator(".film-sheet").waitFor();
     await p.getByRole("button", { name: "Search workspace" }).focus();
     await p.keyboard.press("Control+k");
@@ -144,8 +142,8 @@ try {
       .filter({ hasText: "Interview prompt" })
       .click();
     await p
-      .locator(".film-modes [aria-current=page]")
-      .filter({ hasText: "Interview Mode" })
+      .locator(".course-activities [aria-current=step]")
+      .filter({ hasText: "Interview" })
       .waitFor();
     await p.keyboard.press("Control+k");
     await search.fill("knapsack");
@@ -156,7 +154,8 @@ try {
     await p.locator(".finder-results button").first().click();
     await p.locator(".workspace-finder").waitFor({ state: "detached" });
     await p.goto(base + "/#home");
-    await p.locator(".home-strip a[href*=conditional-update]").waitFor();
+    // Finder opens a reference while Learn retains the original daily step.
+    await p.locator(".home-strip a[href*=types]").first().waitFor();
     await p.keyboard.press("Control+k");
     await p
       .locator(".workspace-finder [role=status]")
@@ -195,9 +194,8 @@ try {
         await p.goto(
           base + "/#theory/" + (area === "oop" ? "java" : area) + "/" + id,
         );
-        await p
-          .getByRole("button", { name: "Visual overview", exact: true })
-          .click();
+        await p.getByRole("button", { name: "Visual overview", exact: true })
+          .or(p.locator(".course-activities").getByRole("link",{name:"Explanation"})).first().click();
         const experiment = p.locator(".concept-case");
         await experiment
           .getByRole("button", { name: "Trace the result" })

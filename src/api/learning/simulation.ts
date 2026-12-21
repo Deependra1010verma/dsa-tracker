@@ -30,6 +30,12 @@ export function decodeSimulation(id:string,value:number){
   value%=predictionStride;
   const scenario=Math.floor(value/64)%16,index=value%64;
   const raw=String(Math.floor(value/1024)),input=raw.slice(1);
+  if(id.startsWith("frontend:")){
+    const max=/^frontend:(forms|api-recovery)$/.test(id)?7:3;
+    if(Number.isSafeInteger(value) && raw==="1" && scenario<=max && index<=3 && prediction<=4)
+      return {input,scenario,index,prediction};
+    return;
+  }
   const model=modelFor(id);
   if(!model || !Number.isSafeInteger(value) || !raw.startsWith("1") || !simulations[id][scenario])return;
   if(deliveryModes[model]){

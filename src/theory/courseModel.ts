@@ -86,6 +86,6 @@ export function recommendation(t: Topic, row?: TopicProgress) {
 
 export function sectionFor(step: Step) {
   if (step.id==="lab-recall" || step.kind === "revision" && !step.exercise) return "Revision";
-  if (/^(sql|orm|spring|systems|pattern|arch|ops)-/.test(step.id) || step.id.startsWith("lab-") || step.exercise || ["check","repair","question","bank","interview","apply"].includes(step.id)) return "Practice";
+  if (/^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(step.id) || step.id.startsWith("lab-") || step.exercise || ["check","repair","question","bank","interview","apply"].includes(step.id)) return "Practice";
   return "Learn";
 }

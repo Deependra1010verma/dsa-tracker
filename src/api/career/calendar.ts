@@ -76,3 +76,11 @@ export function windows(
   }
   return result;
 }
+
+import type {Roadmap,State} from "./contract.js";
+type Schedule=Pick<State,"roadmap"|"availability">;
+export function road(s:Schedule):Roadmap{return s.roadmap??{target:"2027-12-31",horizon:"2030-12-31",focus:"backend",weekend:s.availability.minutes,diagnostic:false}}
+export function limit(s:Schedule,date:string){
+ const p=road(s);
+ return p.override?.day===date?p.override.minutes:[0,6].includes(new Date(date).getUTCDay())?p.weekend:s.availability.minutes;
+}

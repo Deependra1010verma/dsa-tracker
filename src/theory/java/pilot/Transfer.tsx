@@ -146,7 +146,11 @@ function CaseForm({
       window.dispatchEvent(new Event("learning-progress"));
       if (next.revision === request.operation) {
         writeLocal(requestSlot);
-        if (transfer?.first) writeLocal(slot);
+        if (transfer?.first) {
+          writeLocal(slot);
+          if(!next.saved?.first.assisted && next.review?.outcome && next.review.reason && location.hash.endsWith("/reference"))
+            window.dispatchEvent(new Event("recovery-matched"));
+        }
       }
     } catch {
       try {

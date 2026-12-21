@@ -1,3 +1,5 @@
+import {SqlLaunch} from "../postgres/Launch";
+import {Coding} from "../code/Launch";
 import { useState, useEffect } from "react";
 import { Editor, Field, Skills, type Update } from "./StudioEditor";
 import {
@@ -612,6 +614,10 @@ function Stage({
           · <a href="#tutor">Study Tutor</a>
         </div>
         {milestone && <div className="ps-links">
+          {index===12&&<details><summary>Build the receipt REST service</summary><p>Connect owner-scoped search, idempotent creation and versioned updates. Verify failure rollback in the service lab. Defend the transaction boundary and explain how a client retries after losing a response.</p><Coding only="web-transactions"/><Coding only="web-spring-interview"/></details>}
+          {index===12&&<details><summary>Persist receipts and reserve stock · Hibernate</summary><p>After SQL, implement the repository and service boundary. Race retries and check that only one dispatch commits. Then explain how an HTTP client can retry safely and what changes under inventory contention.</p><Coding only="orm-import"/><Coding only="orm-stock"/><Coding only="orm-reconcile"/></details>}
+          {index===12&&<details><summary>Receipt and inventory persistence · PostgreSQL</summary><p>Check the tenant key, import and dispatch evidence before moving to the Hibernate mapping. Use the session lab to test a race for stock.</p>{["ledger","pg17-db-interview-1@1","pg17-db-interview-2@1","reserve","pg17-query-plan-1@1"].map(id=><SqlLaunch key={id} only={id}/>)}</details>}{index===12 && <details><summary>Test receipt and inventory decisions in Java</summary><p>Use an in-memory ledger. Identify the transaction and repository constraints needed for durable retries. Explain the customer impact of a double debit.</p><Coding only="desk-pay"/><Coding only="desk-kit"/></details>}
+          {index===12 && <a href="#learn/topic/frontend:api-recovery/overview">Connect the React client</a>}
           {index===12 && <a href="#learn/topic/devops:devops-interview/ops-devops-interview-write">Defend the delivery plan</a>}
           {index>=7 && <a href="#learn/topic/hld:multi-region/arch-multi-region-write">Evolve the architecture</a>}
           <a href={"#learn/topic/"+milestone[6]+"/"+milestone[7]+"/reference"}>Open related lesson or lab</a>

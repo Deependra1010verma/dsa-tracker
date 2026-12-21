@@ -1,3 +1,6 @@
+import {SqlLaunch} from "./postgres/Launch";
+import {Coding} from "./code/Launch";
+import {PlanLink} from "./PlanLink";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {api} from "../utils/storageUtils";
 import {draftSlot,localKey,readLocal,writeLocal} from "../utils/drafts";
@@ -11,7 +14,7 @@ type Query=Record<string,string>;
 type Save=(cmd:Command)=>Promise<boolean>;
 const views=[["all","All questions"],["due","Due for revision"],["weak","Mistakes and weak areas"],["stars","Bookmarked"],["history","Practice history"],["custom","Custom practice"]];
 const types:Query={interview:"Interview",coding:"Coding",theory:"Theory",prediction:"Output prediction",debugging:"Debugging",assessment:"Assessment",application:"Scenario",revision:"Revision",engineering:"Engineering lab"};
-const engines:Query={delivery:"Delivery labs",architecture:"Architecture",pattern:"Java design",systems:"Systems practice",spring:"Spring Boot",orm:"Hibernate",sql:"PostgreSQL",lesson:"Java exercise",career:"Interview Lab",engineering:"Engineering Lab",key:"Key lab",transfer:"Transfer",decision:"Decision round",external:"Timed rehearsals",visual:"Visual recall",episode:"Interactive episode",interview:"Timed bank"};
+const engines:Query={frontend:"Machine coding",delivery:"Delivery labs",architecture:"Architecture",pattern:"Java design",systems:"Systems practice",spring:"Spring Boot",orm:"Hibernate",sql:"PostgreSQL",lesson:"Java exercise",career:"Interview Lab",engineering:"Engineering Lab",key:"Key lab",transfer:"Transfer",decision:"Decision round",external:"Timed rehearsals",visual:"Visual recall",episode:"Interactive episode",interview:"Timed bank"};
 const subjects=journey.subjects;
 const modules=subjects.flatMap(s=>s.modules);
 const pageSize=20;
@@ -92,7 +95,7 @@ function Notes({id,mark,save,busy}:{id:string;mark:Mark;save:Save;busy:boolean})
     <DraftAlternatives slot={slot} field="mistake" current={value.mistake}/>
   </details>;
 }
-function Question({item,status,mark,save,busy,select,active}:{item:Item;status?:Status;mark:Mark;save:Save;busy:boolean;select:(id:string)=>void;active:boolean}) {
+function Question({item,status,mark,save,busy,select,active,reload,refresh}:{reload:number;refresh:()=>void;item:Item;status?:Status;mark:Mark;save:Save;busy:boolean;select:(id:string)=>void;active:boolean}) {
   const topic=journey.topics.get(item.topic);
   const requires=item.prerequisites??topic?.prereqs??[];
   const timed=item.engine==="interview";
@@ -125,7 +128,7 @@ function Question({item,status,mark,save,busy,select,active}:{item:Item;status?:
       <div className="hub-actions">{[["quick","Quick revision"],["interview","Interview rehearsal"]].map(([mode,name])=>
         <a key={mode} href={"#learn/topic/"+topic.id+"/"+mode+"/reference"} onClick={e=>{e.preventDefault();openSource(e.currentTarget.hash);}}>{name}</a>)}</div>
     </details>}
-    <History id={item.id}/>
+    <SqlLaunch question={item.id} onReturn={refresh}/><Coding question={item.id} onReturn={refresh}/><History key={reload} id={item.id}/>
     <Notes id={item.id} mark={mark} save={save} busy={busy}/>
     <details><summary>Question identity</summary><p>{item.id}</p><p>Family · {item.family}</p>{item.aliases?.map(a=><p key={a}>Exact reuse · {a}</p>)}</details>
   </div>;
@@ -255,7 +258,7 @@ export default function PracticeHub() {
         <button className="hub-star" disabled={busy} aria-pressed={mark.star} aria-label={"Bookmark "+title+(item.engine==="transfer"?" · "+topicName(item):"")}
           onClick={()=>void save({action:"mark",mark:{...mark,star:!mark.star}})}>{mark.star?"★":"☆"}</button>
       </div>
-      {open && <Question item={item} active={state?.focus===id} status={s} mark={mark} save={save} busy={busy} select={select}/>}
+      {open && <Question reload={reload} refresh={()=>refresh(x=>x+1)} item={item} active={state?.focus===id} status={s} mark={mark} save={save} busy={busy} select={select}/>}
     </li>;
   }
   const start=async()=>{
@@ -265,7 +268,7 @@ export default function PracticeHub() {
     if(await save({action})) change({view:"custom"});
   };
   const advanced=!!(f.attempt||f.time||f.role||f.company||f.proof||f.confidence||f.done);
-  return <section className="hub" aria-label="Practice Hub">
+  return <section className="hub" aria-label="Practice Hub"><PlanLink/>
     <div className="hub-links">
       {from && <a href={from}>← Return to topic</a>}
       <a href="#dsa/revision">DSA revision</a>

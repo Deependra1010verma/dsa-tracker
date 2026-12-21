@@ -1,7 +1,7 @@
 import {sqlCases} from "../learning/sql.js";
 import {schemas,problems} from "./sqlFeedback.js";
 
-// Author fixtures only. 49L must provision a fresh isolated database per variant.
+// Private fixtures. Each submission and reference variant runs in its own disposable database.
 // Never send reference text to the runner as part of a learner submission.
 type Variant=[edge:string,mutation:string,expected:string[]];
 const variants:Record<string,Variant>={

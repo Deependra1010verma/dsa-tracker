@@ -1,6 +1,6 @@
 export const curriculumPort = 4191;
 
-export { conceptRoute } from "../api/learning/journey";
+export { conceptRoute } from "../api/learning/conceptRoute";
 
 export const learningPaths = [
   { name: "Frontend Engineering", description: "Deliver a loan form and diagnose its behavior from input to API confirmation.",

@@ -48,7 +48,7 @@ export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selecte
     if(e.outcome==="Delayed match") s.held=true;
   }
   for(const attempt of sql) log(attempt.id,{source:"sql/"+attempt.operation,at:attempt.at,
-    outcome:"Ungraded",label:(attempt.id.startsWith("ops-")?"Delivery":attempt.id.startsWith("arch-")?"Architecture":attempt.id.startsWith("pattern-")?"Java design":attempt.id.startsWith("systems-")?"Systems":attempt.id.startsWith("boot35-")?"Spring":attempt.id.startsWith("orm66-")?"Hibernate":"PostgreSQL")+" · saved for self-review",counted:true,
+    outcome:"Ungraded",label:(attempt.id.startsWith("ui-")?"Frontend":attempt.id.startsWith("ops-")?"Delivery":attempt.id.startsWith("arch-")?"Architecture":attempt.id.startsWith("pattern-")?"Java design":attempt.id.startsWith("systems-")?"Systems":attempt.id.startsWith("boot35-")?"Spring":attempt.id.startsWith("orm66-")?"Hibernate":"PostgreSQL")+" · saved for self-review",counted:true,
     ...(selected===attempt.id?{response:attempt.id.startsWith("arch-") && attempt.id.endsWith("/write")?describeBoard(readBoard(attempt.answer)!):attempt.answer}:{})});
   function schedule(id:string,date:string|undefined,review?:string) {
     if(!date || !inventory.has(id)) return;

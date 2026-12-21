@@ -1,4 +1,4 @@
-import { loadPosition, snapshot } from "../learning/position.js";
+import {adaptive} from "./adaptive.js";
 import {checkMockSources,availableSections,mockHistory} from "./assessment.js";
 import {externalCases} from "./external.js";
 import {defenseView,defenseCases} from "./defense.js";
@@ -9,7 +9,7 @@ import {validPreferenceVersion as uuid} from "../studyPreferences.js";
 import { Router } from "express";
 import { bank, check, replay } from "./domain.js";
 import { Career, memoryCareer } from "./model.js";
-import { localDate, dayOffset, windows } from "./calendar.js";
+import { localDate, dayOffset, windows, limit } from "./calendar.js";
 import {
   areas,
   plannerContexts,
@@ -85,7 +85,7 @@ export function propose(
         b.state === "planned" && localDate(new Date(b.start), a.zone) === day,
     );
     let budget =
-      Math.min(override || 240, ctx === "light" ? a.light : a.minutes) -
+      Math.min(override || 240, ctx === "light" ? Math.min(a.light,limit(s,day)) : limit(s,day)) -
       booked.reduce((n, b) => n + b.minutes, 0);
     const gaps: { start: number; minutes: number }[] = [];
     for (const w of free.filter((w) => w.day === day)) {
@@ -293,7 +293,7 @@ function scheduleHistory(journal: Journal) {
 }
 export function careerRoutes(
   mem: () => boolean,
-  evidence: (state: Promise<State>) => Promise<Evidence>,
+  evidence: (state: Promise<State>) => Promise<Evidence & {cursorSnapshot?:ReturnType<typeof import("../learning/position.js").snapshot>}>,
 ) {
   const router = Router();
   const load = async (): Promise<Journal> =>
@@ -314,28 +314,24 @@ export function careerRoutes(
     next();
   });
   router.get("/home", async (_req, res) => {
-    const [[, s, input, history],position] = await Promise.all([studyInputs(),loadPosition(mem())]);
+    const [journal,s,input,history]=await studyInputs();
+    const position=input.cursorSnapshot,hub=input.daily?.hub??null;
     const now = new Date(), day = localDate(now, s.availability.zone);
     const active = history.find((r) => r.active);
-    const last = history.reduce<Session | undefined>(
-      (latest, row) => !latest || row.updatedAt.localeCompare(latest.updatedAt) > 0 ? row : latest,
-      undefined,
-    );
-    const settings = active?.settings ?? last?.settings ?? {
-      ...defaults, minutes:input.preferences?.sessionSize==="short"?10:20,
-    };
+    const settings=active?.settings??{...defaults,minutes:Math.min(input.preferences?.sessionSize==="short"?10:120,Math.max(5,limit(s,day)-5))};
     const { cards } = recommend(
-      {...input,career:s},
+      {...input,career:s,daily:active?input.daily:undefined},
       settings,
       now,
-      res.locals.studyTimeZone,
+      active?res.locals.studyTimeZone:s.availability.zone,
       history,
       active?.items.map((i) => i.key),
       active,
     );
     const item = active?.items.find((i) => i.state === "pending");
     const phaseByBlock = new Map(history.map(row => [row._id, row.phase]));
-    const next = active ? cards.find((c) => c.key === item?.key) : fillPlan(cards,settings.minutes,settings.context==="mixed")[0];
+    const next = active ? cards.find(c=>c.key===item?.key) : undefined;
+    const decision=adaptive(s,input,history,now,position?.position??null,hub,cards,next);
     const dates = s.items
       .filter((i) => !i.archived && (i.kind!=="application"||upcoming(i.values)))
       .flatMap((i) =>
@@ -365,8 +361,9 @@ export function careerRoutes(
       .filter((t) => t.position)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
     res.json({
-      continuation:snapshot(position),
-      next,
+      decision:{...decision,revision:journal.events.length},
+      continuation:position,
+      next:decision.plan[0]?.card,
       session: active
         ? {
             phase: active.phase,
@@ -690,17 +687,17 @@ export function careerRoutes(
               )
               .reduce((n, x) => n + x.minutes, 0) <=
               (b.settings.context === "light"
-                ? s.availability.light
-                : s.availability.minutes),
+                ? Math.min(s.availability.light,limit(s,localDate(new Date(b.start),s.availability.zone)))
+                : limit(s,localDate(new Date(b.start),s.availability.zone))),
             "Daily budget exceeded.",
           );
           const candidates = recommend(
-            {...e,career:s,scheduledDay:localDate(new Date(b.start),s.availability.zone)},
+            {...e,career:{...s,blocks:s.blocks.slice(0,-added.length)},scheduledDay:localDate(new Date(b.start),s.availability.zone)},
             b.settings,
             new Date(),
             s.availability.zone,
             [],
-            [...keys,...((b.settings.context==="projects"||b.settings.context==="career"||b.settings.context==="interview")?b.keys:[])],
+            [...keys,...((b.keys.some(k=>k.startsWith("learn/"))||b.settings.context==="projects"||b.settings.context==="career"||b.settings.context==="interview")?b.keys:[])],
           ).cards;
           for (const c of candidates)
             if (keys.has(c.key)) targets.add(c.target);

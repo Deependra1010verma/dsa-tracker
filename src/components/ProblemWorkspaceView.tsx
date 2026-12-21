@@ -1,3 +1,4 @@
+import {Coding} from "./code/Launch";
 import { useDialog } from "../hooks/useDialog";
 import { AttemptPanel } from "./AttemptPanel";
 import { ReviewOutcomes } from "./ReviewOutcomes";
@@ -149,7 +150,7 @@ export function ProblemWorkspaceView({
           <p className="panel-label">
             <SectionBadge icon="🧩" label={notesOpen?"Problem notes":"Problem workspace"} tone="sky" />
           </p>
-          <h3>{activeProblem.title}</h3>
+          <h3>{activeProblem.title}</h3>{activeProblem.title==="Two Sum"&&activeProblem.platformUrl?.includes("/problems/two-sum")&&<Coding topic="dsa"/>}
           <p className="section-note">
             {activeProblem.topic.name} · {activeProblem.platformName} · {activeProblem.difficulty}
           </p>

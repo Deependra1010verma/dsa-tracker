@@ -1,3 +1,5 @@
+import {validDb} from "../postgres/records.js";
+import {validStoredBooks} from "../execution/records.js";
 import {completeBoard} from "./board.js";
 import {completeReport} from "./systemsCases.js";
 import mongoose from "mongoose";
@@ -7,7 +9,7 @@ import {inventory} from "./practiceCatalog.js";
 import {sessionLimit,type Hub,type Mark,type Run,type Command} from "./hub.js";
 
 export const HubModel=mongoose.model<Hub>("PracticeHub",new mongoose.Schema<Hub>({
-  _id:String,version:String,focus:String,sql:{type:[mongoose.Schema.Types.Mixed],default:undefined},marks:[mongoose.Schema.Types.Mixed],run:mongoose.Schema.Types.Mixed,
+  _id:String,version:String,focus:String,postgres:{type:[mongoose.Schema.Types.Mixed],default:undefined},code:{type:[mongoose.Schema.Types.Mixed],default:undefined},sql:{type:[mongoose.Schema.Types.Mixed],default:undefined},marks:[mongoose.Schema.Types.Mixed],run:mongoose.Schema.Types.Mixed,
 },{versionKey:false,strict:"throw"}));
 export const memoryHub=new Map<string,Hub>();
 const only=(obj:unknown,keys:string[])=>!!obj && typeof obj==="object" && !Array.isArray(obj) &&
@@ -26,13 +28,13 @@ function validRun(run:Run) {
 }
 function validSql(rows:Hub["sql"]) {
   return rows===undefined || (Array.isArray(rows) && rows.length>0 && rows.length<=500 &&
-    rows.every(r=>only(r,["id","operation","at","answer"]) && ["sql","orm","spring","systems","pattern","architecture","delivery"].includes(inventory.get(r.id)?.engine??"") &&
+    rows.every(r=>only(r,["id","operation","at","answer"]) && ["sql","orm","spring","systems","pattern","architecture","frontend","delivery"].includes(inventory.get(r.id)?.engine??"") &&
       uuid(r.operation) && typeof r.answer==="string" && !!r.answer.trim() && r.answer.length<=4000 && (!r.id.startsWith("arch-") || !r.id.endsWith("/write") || completeBoard(r.answer)) &&
       typeof r.at==="string" && Number.isFinite(Date.parse(r.at)) && new Date(r.at).toISOString()===r.at) &&
     new Set(rows.map(r=>r.operation)).size===rows.length);
 }
 export function validHub(row:Hub) {
-  return only(row,["_id","version","focus","marks","run","sql"]) && validSql(row.sql) && row._id==="bank" && uuid(row.version) &&
+  return only(row,["_id","version","focus","marks","run","sql","code","postgres"]) && validDb(row.postgres) && validStoredBooks(row.code) && validSql(row.sql) && row._id==="bank" && uuid(row.version) &&
     (row.focus===undefined || inventory.has(row.focus)) && Array.isArray(row.marks) && row.marks.every(validMark) &&
     new Set(row.marks.map(m=>m.id)).size===row.marks.length && (row.run===undefined || validRun(row.run));
 }

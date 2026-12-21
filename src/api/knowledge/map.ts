@@ -80,6 +80,8 @@ export function mapView(
     const start = Number(query.offset || 0);
     return {
       ...summary(id),
+      implementations:input.implementations?.filter(item=>item.topic===id),
+      sqlWork: input.sqlWork?.filter(item=>item.topic===id),
       practical: inventory(input.theory)
         .filter((l) => l.skill === id)
         .map((l) => ({ id: l.id, title: l.title })),

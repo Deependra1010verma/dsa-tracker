@@ -47,7 +47,7 @@ async function clickSaved(p, name) {
     ),
     button(p, name).first().click(),
   ]);
-  assert.equal(response.status(), 200);
+  assert.equal(response.status(), 200, await response.text());
   await p.waitForFunction(
     () =>
       !document.querySelector(".career-hub [role=status]") &&

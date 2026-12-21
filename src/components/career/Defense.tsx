@@ -1,3 +1,5 @@
+import {SqlLaunch} from "../postgres/Launch";
+import {Coding} from "../code/Launch";
 import { isCapstoneRound } from "../../api/career/contract";
 import { Brief, ReportFields, WorkSummary, emptyWork } from "./External";
 import { lazy,Suspense,useState, useRef, useEffect } from "react";
@@ -304,7 +306,7 @@ function Writer({
               ? "Explain one failure or remaining uncertainty aloud. Record what you would change and how to check it."
               : step === "first"
                 ? "Clarify one assumption, choose a design and predict a boundary result. Lock your plan before coding."
-                : "Run your checks externally. Summarize what changed, the test command or method, expected and actual results, and any untested behavior."}
+                : "Run your checks. Summarize what changed, the test command or method, expected and actual results, and any untested behavior."}
           </p>
         )}
         {step === "first" &&
@@ -453,6 +455,7 @@ export function DefenseRound({
       {r.project && <p>Private project · {v.items.find(i => i.id === r.project)?.values.Name}.
         Identify one relevant artifact and distinguish your contribution from the hypothetical scenario.</p>}
       {d.external && <Brief r={r} />}
+      {r.finished&&<SqlLaunch topic={key}/>}{d.external&&a&&key.startsWith("lld:")&&<Coding only={key==="lld:requirements"?"desk-kit":key==="lld:reservation"?"desk-hold":"desk-"+key.slice(4)}/>}
       {d.external && a && key.startsWith("hld:") && <Suspense fallback={null}><InterviewEstimate topic={key}/></Suspense>}
       {d.external && r.ids[0].startsWith("hld:")?<details><summary>Design rubric · self-review</summary>Mark each as justified, partial or missing. Cite an assumption with units, API and storage invariant, request path, bottleneck, failure drill, simpler alternative and customer impact. No design score.</details>:d.external && isCapstoneRound(r) && <details>
         <summary>Engineering rubric · self-review</summary>
@@ -474,7 +477,7 @@ export function DefenseRound({
       )}
       {step === "run" && !r.finished && (
         <h3 tabIndex={-1} ref={heading}>
-          Implement and test outside CareerOS
+          {key.startsWith("lld:")?"Implement and test your design":"Implement and test outside CareerOS"}
         </h3>
       )}
       {run && <Locked v={v} r={r} step="run" a={run} />}

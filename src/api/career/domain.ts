@@ -27,7 +27,7 @@ import {
   type Round,
 } from "./contract.js";
 import { object, subjects, validSettings } from "../tutor/contract.js";
-import { validDay, localDate, windows } from "./calendar.js";
+import { validDay, localDate, windows, limit } from "./calendar.js";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
 import { safeWebUrl } from "../webUrl.js";
 export function check(ok: unknown, message: string): asserts ok {
@@ -299,6 +299,7 @@ export function allowedBlock(
   a: Availability,
   others: Block[],
   now: string,
+  roadmap?: State["roadmap"],
 ) {
   const start = Date.parse(b.start),
     end = start + b.minutes * 60000;
@@ -313,7 +314,7 @@ export function allowedBlock(
     .reduce((n, x) => n + x.minutes, 0);
   return (
     start % 60000 === 0 &&
-    used + b.minutes <= a.minutes &&
+    used + b.minutes <= limit({availability:a,roadmap},day) &&
     (b.settings.context !== "light" || b.minutes <= a.light) &&
     start >= Date.parse(now) &&
     windows(a, localDate(new Date(start), a.zone), 1, start, end).some(
@@ -336,6 +337,19 @@ export function apply(s: State, e: Event) {
   );
   const at = e.at;
   check(object(d), "Invalid command.");
+  if(action==="roadmap"){
+    const o=d.override;
+    check(exact(d,["target","horizon","focus","weekend","diagnostic","override","deferred"]) &&
+      validDay(d.target) && validDay(d.horizon) && d.horizon>=d.target &&
+      typeof d.focus==="string" && ["backend","java","oop","db","hibernate","spring","os","net","lld","hld","devops","frontend"].includes(d.focus) &&
+      integer(d.weekend,0,240) && typeof d.diagnostic==="boolean" &&
+      (o===undefined || object(o)&&exact(o,["day","minutes"])&&validDay(o.day)&&integer(o.minutes,0,240)) &&
+      (d.deferred===undefined || Array.isArray(d.deferred)&&d.deferred.length<=64&&d.deferred.every(x=>
+        object(x)&&exact(x,["id","until"])&&text(x.id,180)&&validDay(x.until))),
+      "Check roadmap priorities, time limits and target dates.");
+    s.roadmap=structuredClone(d) as unknown as State["roadmap"];
+    return;
+  }
   if(action==="expand-capacity"){
     check(exact(d,["edition","confirmed"]) && d.edition===2 && d.confirmed===true,
       "Confirm the second storage edition before continuing.");
@@ -396,7 +410,7 @@ export function apply(s: State, e: Event) {
       (b) => b.state === "planned" && b.start > at,
     ))
       check(
-        allowedBlock(b, d, s.blocks, at),
+        allowedBlock(b, d, s.blocks, at, s.roadmap),
         "A confirmed future block conflicts. Move or skip it before saving availability.",
       );
     s.availability = structuredClone(d);
@@ -440,7 +454,7 @@ export function apply(s: State, e: Event) {
       );
       const block = structuredClone(b) as unknown as Block;
       check(
-        allowedBlock(block, s.availability, s.blocks, at),
+        allowedBlock(block, s.availability, s.blocks, at, s.roadmap),
         "Block overlaps a commitment or confirmed session.",
       );
       s.blocks.push(block);
@@ -490,7 +504,7 @@ export function apply(s: State, e: Event) {
     }
     check(
       iso(d.start) &&
-        allowedBlock({ ...b, start: d.start }, s.availability, s.blocks, at),
+        allowedBlock({ ...b, start: d.start }, s.availability, s.blocks, at, s.roadmap),
       "New time overlaps or falls outside availability.",
     );
     b.start = d.start;

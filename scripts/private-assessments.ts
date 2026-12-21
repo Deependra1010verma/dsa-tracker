@@ -2,8 +2,11 @@ import type { Plugin } from "vite";
 
 // Checked on the resolved graph, before tree shaking or bundling.
 export const privateModules = [
+  "boot/incidents","boot/cases","boot/services","boot/project","boot/scenario","boot/engine","boot/gateway",
+  "persistence/scenario","persistence/business","persistence/cases","persistence/domains","persistence/project","persistence/worker","persistence/provider","persistence/engine",
+  "postgres/engine","postgres/worker","postgres/routes","postgres/cases","postgres/container","postgres/sessions","postgres/provider","postgres/records","execution/design","execution/desks","execution/patternLab","execution/extensions","execution/provider","execution/practice","execution/java","execution/worker","execution/sandbox","execution/records","execution/routes",
   "learning/practiceCatalog", "learning/practiceEvidence", "learning/hubStore", "learning/keyWork", "learning/keyFeedback", "learning/keyBuild", "learning/questions", "learning/progress",
-  "career/assessment", "career/external", "career/defenses", "career/defense", "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
+  "career/machineCases","career/machineContract","theory/patternFeedback","career/assessment", "career/external", "career/defenses", "career/defense", "career/domain", "career/questions", "career/rubrics", "career/legacyTeaching", "career/routes",
   "interview/banks", "interview/javaCollections", "interview/coreJava", "interview/dsa", "interview/record",
   "dsaChallenge/rotationFeedback", "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
   "engineering/judgment","engineering/work","engineering/operations","engineering/backend","engineering/investigations","engineering/production","engineering/cases","engineering/service","engineering/routes","engineering/projection",

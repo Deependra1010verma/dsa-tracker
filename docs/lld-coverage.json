@@ -1,4 +1,1231 @@
 {
+  "execution": [
+    {
+      "id": "lld:requirements",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRequirements@1/repair",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRequirements@1/initial",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRequirements@1/delayed",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:responsibilities",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-mediator@1/write",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "adapter": "mediator",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-mediator@1/debug",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "adapter": "mediator",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldResponsibilities@1/repair",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldResponsibilities@1/initial",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldResponsibilities@1/delayed",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:value-objects",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-flyweight@1/write",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "adapter": "flyweight",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-flyweight@1/debug",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "adapter": "flyweight",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldValueObjects@1/repair",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldValueObjects@1/initial",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldValueObjects@1/delayed",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:boundaries",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-proxy@1/write",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "adapter": "proxy",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-proxy@1/debug",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "adapter": "proxy",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldBoundaries@1/repair",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldBoundaries@1/initial",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldBoundaries@1/delayed",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:uml",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-composite@1/write",
+      "topic": "lld:uml",
+      "aliases": [],
+      "adapter": "composite",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-composite@1/debug",
+      "topic": "lld:uml",
+      "aliases": [],
+      "adapter": "composite",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-visitor@1/write",
+      "topic": "lld:uml",
+      "aliases": [],
+      "adapter": "visitor",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-visitor@1/debug",
+      "topic": "lld:uml",
+      "aliases": [],
+      "adapter": "visitor",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldUml@1/repair",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldUml@1/initial",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldUml@1/delayed",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:strategy",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-strategy@1/write",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "adapter": "strategy",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-strategy@1/debug",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "adapter": "strategy",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldStrategy@1/repair",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldStrategy@1/initial",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldStrategy@1/delayed",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:factory",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-singleton@1/write",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "singleton",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-singleton@1/debug",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "singleton",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-factory-method@1/write",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "factory-method",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-factory-method@1/debug",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "factory-method",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-abstract-factory@1/write",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "abstract-factory",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-abstract-factory@1/debug",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "abstract-factory",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-builder@1/write",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "builder",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-builder@1/debug",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "builder",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-prototype@1/write",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "prototype",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-prototype@1/debug",
+      "topic": "lld:factory",
+      "aliases": [],
+      "adapter": "prototype",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldFactory@1/repair",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldFactory@1/initial",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldFactory@1/delayed",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:adapter",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-adapter@1/write",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "adapter",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-adapter@1/debug",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "adapter",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-bridge@1/write",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "bridge",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-bridge@1/debug",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "bridge",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-facade@1/write",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "facade",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-facade@1/debug",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "adapter": "facade",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldAdapter@1/repair",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldAdapter@1/initial",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldAdapter@1/delayed",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:decorator",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-decorator@1/write",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "adapter": "decorator",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-decorator@1/debug",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "adapter": "decorator",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldDecorator@1/repair",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldDecorator@1/initial",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldDecorator@1/delayed",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:observer",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-observer@1/write",
+      "topic": "lld:observer",
+      "aliases": [],
+      "adapter": "observer",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-observer@1/debug",
+      "topic": "lld:observer",
+      "aliases": [],
+      "adapter": "observer",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldObserver@1/repair",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldObserver@1/initial",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldObserver@1/delayed",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:state",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-state@1/write",
+      "topic": "lld:state",
+      "aliases": [],
+      "adapter": "state",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-state@1/debug",
+      "topic": "lld:state",
+      "aliases": [],
+      "adapter": "state",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldState@1/repair",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldState@1/initial",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldState@1/delayed",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:commands",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-command@1/write",
+      "topic": "lld:commands",
+      "aliases": [],
+      "adapter": "command",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-command@1/debug",
+      "topic": "lld:commands",
+      "aliases": [],
+      "adapter": "command",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "pattern-interpreter@1/write",
+      "topic": "lld:commands",
+      "aliases": [],
+      "adapter": "interpreter",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-interpreter@1/debug",
+      "topic": "lld:commands",
+      "aliases": [],
+      "adapter": "interpreter",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldCommands@1/repair",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldCommands@1/initial",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldCommands@1/delayed",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:repository",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-iterator@1/write",
+      "topic": "lld:repository",
+      "aliases": [],
+      "adapter": "iterator",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-iterator@1/debug",
+      "topic": "lld:repository",
+      "aliases": [],
+      "adapter": "iterator",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldRepository@1/repair",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRepository@1/initial",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRepository@1/delayed",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:errors",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-chain-of-responsibility@1/write",
+      "topic": "lld:errors",
+      "aliases": [],
+      "adapter": "chain-of-responsibility",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-chain-of-responsibility@1/debug",
+      "topic": "lld:errors",
+      "aliases": [],
+      "adapter": "chain-of-responsibility",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldErrors@1/repair",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldErrors@1/initial",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldErrors@1/delayed",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:concurrency",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldConcurrency@1/repair",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldConcurrency@1/initial",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldConcurrency@1/delayed",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:testing",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-memento@1/write",
+      "topic": "lld:testing",
+      "aliases": [],
+      "adapter": "memento",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-memento@1/debug",
+      "topic": "lld:testing",
+      "aliases": [],
+      "adapter": "memento",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldTesting@1/repair",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldTesting@1/initial",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldTesting@1/delayed",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:reservation",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldReservation@1/repair",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldReservation@1/initial",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldReservation@1/delayed",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:scheduler",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldScheduler@1/repair",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldScheduler@1/initial",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldScheduler@1/delayed",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:refactoring",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "pattern-template-method@1/write",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "adapter": "template-method",
+      "classification": "executable learner implementation"
+    },
+    {
+      "id": "pattern-template-method@1/debug",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "adapter": "template-method",
+      "classification": "executable debugging/refactoring"
+    },
+    {
+      "id": "flow.lldRefactoring@1/repair",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRefactoring@1/initial",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRefactoring@1/delayed",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:lld-interview",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldLldInterview@1/repair",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldLldInterview@1/initial",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldLldInterview@1/delayed",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "lld:case-lending",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "external/v1/lld:reservation",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "adapter": "desk-hold",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:requirements",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "adapter": "desk-kit",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:responsibilities",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "adapter": "desk-responsibilities",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:decorator",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "adapter": "desk-decorator",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:value-objects",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "adapter": "desk-value-objects",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:state",
+      "topic": "lld:state",
+      "aliases": [],
+      "adapter": "desk-state",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:uml",
+      "topic": "lld:uml",
+      "aliases": [],
+      "adapter": "desk-uml",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:errors",
+      "topic": "lld:errors",
+      "aliases": [],
+      "adapter": "desk-errors",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:commands",
+      "topic": "lld:commands",
+      "aliases": [],
+      "adapter": "desk-commands",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:strategy",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "adapter": "desk-strategy",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:observer",
+      "topic": "lld:observer",
+      "aliases": [],
+      "adapter": "desk-observer",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:repository",
+      "topic": "lld:repository",
+      "aliases": [],
+      "adapter": "desk-repository",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:testing",
+      "topic": "lld:testing",
+      "aliases": [],
+      "adapter": "desk-testing",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:scheduler",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "adapter": "desk-scheduler",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:concurrency",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "adapter": "desk-concurrency",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:boundaries",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "adapter": "desk-boundaries",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:refactoring",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "adapter": "desk-refactoring",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "external/v1/lld:lld-interview",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "adapter": "desk-lld-interview",
+      "classification": "independent machine-coding assessment"
+    },
+    {
+      "id": "decision/v1/lld:reservation",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "design.lending.recall@1/diagram",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "design.lending.recall@1/interview",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "design.lending.recall@1/transfer",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "subjective design review",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    }
+  ],
+  "additional": [
+    [
+      "desk-pay",
+      "lld:repository",
+      "external/v1/lld:repository",
+      "Receipt refunds"
+    ],
+    [
+      "desk-meeting",
+      "lld:scheduler",
+      "external/v1/lld:scheduler",
+      "Meeting rooms"
+    ],
+    [
+      "desk-game",
+      "lld:state",
+      "external/v1/lld:state",
+      "Three in a row"
+    ],
+    [
+      "desk-jobs",
+      "lld:scheduler",
+      "external/v1/lld:scheduler",
+      "Dependency scheduler"
+    ]
+  ],
+  "changed": [
+    [
+      "change-desk-responsibilities",
+      "lld:responsibilities",
+      "external/v1/lld:responsibilities",
+      "Library desk · change"
+    ],
+    [
+      "change-desk-decorator",
+      "lld:decorator",
+      "external/v1/lld:decorator",
+      "Audit logger · change"
+    ],
+    [
+      "change-desk-value-objects",
+      "lld:value-objects",
+      "external/v1/lld:value-objects",
+      "Shopping cart · change"
+    ],
+    [
+      "change-desk-state",
+      "lld:state",
+      "external/v1/lld:state",
+      "Task board · change"
+    ],
+    [
+      "change-desk-uml",
+      "lld:uml",
+      "external/v1/lld:uml",
+      "Accessible parking · change"
+    ],
+    [
+      "change-desk-errors",
+      "lld:errors",
+      "external/v1/lld:errors",
+      "Vending machine · change"
+    ],
+    [
+      "change-desk-commands",
+      "lld:commands",
+      "external/v1/lld:commands",
+      "ATM cash drawer · change"
+    ],
+    [
+      "change-desk-strategy",
+      "lld:strategy",
+      "external/v1/lld:strategy",
+      "Expense sharing · change"
+    ],
+    [
+      "change-desk-observer",
+      "lld:observer",
+      "external/v1/lld:observer",
+      "Notification dispatch · change"
+    ],
+    [
+      "change-desk-repository",
+      "lld:repository",
+      "external/v1/lld:repository",
+      "In-memory file system · change"
+    ],
+    [
+      "change-desk-testing",
+      "lld:testing",
+      "external/v1/lld:testing",
+      "Two-level LRU cache · change"
+    ],
+    [
+      "change-desk-scheduler",
+      "lld:scheduler",
+      "external/v1/lld:scheduler",
+      "Elevator dispatch · change"
+    ],
+    [
+      "change-desk-concurrency",
+      "lld:concurrency",
+      "external/v1/lld:concurrency",
+      "Group ticket booking · change"
+    ],
+    [
+      "change-desk-boundaries",
+      "lld:boundaries",
+      "external/v1/lld:boundaries",
+      "Ride allocation · change"
+    ],
+    [
+      "change-desk-refactoring",
+      "lld:refactoring",
+      "external/v1/lld:refactoring",
+      "Kitchen order workflow · change"
+    ],
+    [
+      "change-desk-lld-interview",
+      "lld:lld-interview",
+      "external/v1/lld:lld-interview",
+      "Per-client rate limiter · change"
+    ],
+    [
+      "change-desk-kit",
+      "lld:requirements",
+      "external/v1/lld:requirements",
+      "Field kit stock · change"
+    ],
+    [
+      "change-desk-hold",
+      "lld:reservation",
+      "external/v1/lld:reservation",
+      "Equipment holds · change"
+    ],
+    [
+      "change-desk-pay",
+      "lld:repository",
+      "external/v1/lld:repository",
+      "Receipt refunds · change"
+    ],
+    [
+      "change-desk-meeting",
+      "lld:scheduler",
+      "external/v1/lld:scheduler",
+      "Meeting rooms · change"
+    ],
+    [
+      "change-desk-game",
+      "lld:state",
+      "external/v1/lld:state",
+      "Three in a row · change"
+    ],
+    [
+      "change-desk-jobs",
+      "lld:scheduler",
+      "external/v1/lld:scheduler",
+      "Dependency scheduler · change"
+    ]
+  ],
+  "delayed": [
+    [
+      "review-library",
+      "lld:responsibilities",
+      "external/v1/lld:responsibilities",
+      "Archive desk · delayed"
+    ],
+    [
+      "review-stock",
+      "lld:requirements",
+      "external/v1/lld:requirements",
+      "Returns ledger · delayed"
+    ]
+  ],
+  "distinct": {
+    "patterns": 23,
+    "interviewProjects": 18,
+    "additional": 4,
+    "legacySeats": 1,
+    "changes": 22,
+    "delayed": 2
+  },
   "before": {
     "questions": 67,
     "families": 46
@@ -410,7 +1637,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-factory-method@1",
@@ -420,7 +1648,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-abstract-factory@1",
@@ -430,7 +1659,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-builder@1",
@@ -440,7 +1670,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-prototype@1",
@@ -450,7 +1681,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-adapter@1",
@@ -460,7 +1692,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-bridge@1",
@@ -470,7 +1703,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-composite@1",
@@ -480,7 +1714,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-decorator@1",
@@ -490,7 +1725,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-facade@1",
@@ -500,7 +1736,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-flyweight@1",
@@ -510,7 +1747,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-proxy@1",
@@ -520,7 +1758,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-strategy@1",
@@ -530,7 +1769,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-observer@1",
@@ -540,7 +1780,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-state@1",
@@ -550,7 +1791,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-command@1",
@@ -560,7 +1802,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-template-method@1",
@@ -570,7 +1813,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-chain-of-responsibility@1",
@@ -580,7 +1824,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-iterator@1",
@@ -590,7 +1835,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-mediator@1",
@@ -600,7 +1846,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-memento@1",
@@ -610,7 +1857,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-visitor@1",
@@ -620,7 +1868,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     },
     {
       "id": "pattern-interpreter@1",
@@ -630,7 +1879,8 @@
       "exercises": [
         "write",
         "debug"
-      ]
+      ],
+      "reference": "Runnable reference demonstration after submission. Both prompts share one guided contract."
     }
   ],
   "machines": [
@@ -783,14 +2033,14 @@
       "title": "Field kit reservations",
       "minutes": 120,
       "family": "external/v1",
-      "reference": "Inventory transfer · KitApiTest in 49H.5"
+      "reference": "Field kit Java slice and separate KitApiTest in 49H.5"
     },
     {
       "key": "lld:reservation",
       "title": "Equipment holds",
       "minutes": 90,
       "family": "external/v1",
-      "reference": "Legacy equipment comparison with voluntary reveal, no Java solution"
+      "reference": "Equipment holds Java project and preserved seat exercise"
     }
   ],
   "byKind": {
@@ -820,12 +2070,12 @@
     }
   },
   "java21": {
-    "authorOnly": true,
+    "authorOnly": false,
     "verifier": "scripts/verify-lld.ts",
     "patternDemos": 23,
     "newCaseSuites": 16,
     "reused": "scripts/verify-design.ts · parking and payment fixtures",
-    "planned49K": {
+    "authorHarness": {
       "language": "Java 21",
       "learnerFiles": [
         "Solution.java",
@@ -842,7 +2092,7 @@
     }
   },
   "gaps": [
-    "Learner code runs externally. Isolated multi-file execution and independent hidden tests remain mandatory in 49K.",
+    "Field kit Java behavior is in memory. PostgreSQL, restart durability and Spring execution remain mandatory in 49L.",
     "Design defense and run reports are ungraded. A changed task is not proof of retention.",
     "Traces model two local Java workflows. No general UML editor, distributed race proof or production load tests."
   ]

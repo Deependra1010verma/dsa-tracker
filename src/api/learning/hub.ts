@@ -4,7 +4,7 @@ import type { Level } from "./journey.js";
 export type Item = {
   id:string; family:string; topic:string; title:string; kind:string; level:Level;
   variation:string; minutes:number; route:string; roles:string[];
-  engine:"delivery"|"architecture"|"pattern"|"systems"|"spring"|"orm"|"sql"|"lesson"|"career"|"interview"|"key"|"transfer"|"engineering"|"decision"|"external"|"visual"|"episode";
+  engine:"frontend"|"delivery"|"architecture"|"pattern"|"systems"|"spring"|"orm"|"sql"|"lesson"|"career"|"interview"|"key"|"transfer"|"engineering"|"decision"|"external"|"visual"|"episode";
   aliases?:string[]; prerequisites?:string[]; company?:import("./questions.js").CompanySource;
 };
 export type Entry = {source:string; at?:string; outcome:string; label:string; confidence?:string; response?:string; explanation?:string; counted:boolean};
@@ -14,7 +14,7 @@ export type Status = {
 };
 export type Mark = {id:string; star:boolean; note:string; mistake:string};
 export type Run = {ids:string[]; index:number; skipped:string[]; paused:boolean; start:string};
-export type Hub = {_id:"bank";version:string; focus?:string; marks:Mark[]; sql?:SqlAttempt[]; run?:Run};
+export type Hub = {postgres?:string[];code?:string[];_id:"bank";version:string; focus?:string; marks:Mark[]; sql?:SqlAttempt[]; run?:Run};
 export type Summary = {
   state:Hub|null; status:Record<string,Status>; complete:string[]; unmapped:number; now:number;
 };

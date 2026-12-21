@@ -10,6 +10,7 @@ import {lldTeaching} from "../src/theory/design/lldTeaching";
 import {patternExample} from "../src/api/theory/patternFeedback";
 import {machineIndex} from "../src/api/career/machineIndex";
 import {machineBriefs,machineFiles} from "../src/api/career/machineCases";
+import {designPilots,followUps,delayedDesign} from "../src/api/execution/contract";
 import {machineRuntime} from "../src/api/career/machineContract";
 
 const items=visibleItems.filter(q=>q.topic.startsWith("lld:"));
@@ -31,23 +32,32 @@ const patternCases=patterns.map(({id,title,group,topic})=>{
  const e=patternExample(id);
  assert.ok(e.fault && e.repair && /assert |throw new AssertionError/.test(e.java) && patternTeaching[id]?.hi);
  assert.equal(items.filter(q=>q.family===id).length,2);
- return {id,title,group,topic,exercises:["write","debug"]};
+ return {id,title,group,topic,exercises:["write","debug"],reference:"Runnable reference demonstration after submission. Both prompts share one guided contract."};
 });
 const machines=machineIndex.map(({key,title,minutes})=>{
  const q=items.find(i=>i.id==="external/v1/"+key)!;
  const b=machineBriefs[key];
  if(!b)return {key,title,minutes,family:q.family,reference:key==="lld:requirements"?
- "Inventory transfer · KitApiTest in 49H.5":"Legacy equipment comparison with voluntary reveal, no Java solution"};
+ "Field kit Java slice and separate KitApiTest in 49H.5":"Equipment holds Java project and preserved seat exercise"};
  const checks=machineFiles(key)["Checks.java"];
  assert.ok(b.reference.includes(checks) && b.discussion && b.change && checks.includes("assert "));
  return {key,title,minutes,family:q.family,acceptance:b.acceptance[1],coordinatedRace:checks.includes("race("),reference:"Solution.java + Checks.java after both reports and finish"};
 });
 assert.equal(machines.length,18);
-const data={before,after,previousExternalRounds:2,topics,patterns:patternCases,machines,
+const execution=items.map(q=>{
+ const canonical=q.id.replace(/\/debug$/,"/write");
+ const adapter=designPilots.find(p=>p[2]===canonical)?.[0];
+ return {id:q.id,topic:q.topic,aliases:q.aliases??[],adapter,classification:adapter?(q.engine==="external"?"independent machine-coding assessment":q.id.endsWith("/debug")?"executable debugging/refactoring":"executable learner implementation"):q.engine==="transfer"?"unsupported for execution":"subjective design review",reason:adapter?undefined:"Existing reasoning, interview or assessment prompt has no source contract."};
+});
+assert.equal(execution.filter(x=>x.adapter).length,64);
+assert.ok(machines.every(x=>execution.some(y=>y.id==="external/v1/"+x.key&&y.adapter)));
+const data={execution,additional:designPilots.slice(-4),changed:followUps,delayed:delayedDesign,
+ distinct:{patterns:23,interviewProjects:18,additional:4,legacySeats:1,changes:22,delayed:2},
+ before,after,previousExternalRounds:2,topics,patterns:patternCases,machines,
  byKind:Object.fromEntries([...new Set(items.map(i=>i.kind))].sort().map(kind=>[kind,count(items.filter(i=>i.kind===kind))])),
- java21:{authorOnly:true,verifier:"scripts/verify-lld.ts",patternDemos:patternCases.length,newCaseSuites:Object.keys(machineBriefs).length,
- reused:"scripts/verify-design.ts · parking and payment fixtures",planned49K:machineRuntime},
- gaps:["Learner code runs externally. Isolated multi-file execution and independent hidden tests remain mandatory in 49K.",
+ java21:{authorOnly:false,verifier:"scripts/verify-lld.ts",patternDemos:patternCases.length,newCaseSuites:Object.keys(machineBriefs).length,
+ reused:"scripts/verify-design.ts · parking and payment fixtures",authorHarness:machineRuntime},
+ gaps:["Field kit Java behavior is in memory. PostgreSQL, restart durability and Spring execution remain mandatory in 49L.",
  "Design defense and run reports are ungraded. A changed task is not proof of retention.",
  "Traces model two local Java workflows. No general UML editor, distributed race proof or production load tests."]};
 const file="docs/lld-coverage.json",json=JSON.stringify(data,null,2)+"\n";

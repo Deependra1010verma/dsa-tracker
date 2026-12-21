@@ -1,10 +1,22 @@
 import { assessmentBoundary, privateFiles } from "./scripts/private-assessments";
+import { writtenRoutes } from "./src/theory/writtenRoutes";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import {
   workspaceApiVersion, workspaceVersionHeader, workspaceVersionMismatch, workspaceApiUnavailable,
 } from "./src/api/workspaceProtocol";
 
+// Keep case titles and task definitions out of startup. The Node tests and
+// the production loader use the same route generator.
+function packedRoutes(){
+  return {
+    name:"public-written-routes",
+    load(id:string){
+      if(id.endsWith("/src/theory/writtenRoutes.ts"))
+        return "export const writtenRoutes="+JSON.stringify(writtenRoutes);
+    }
+  }
+}
 const target = `http://127.0.0.1:${process.env.PORT || 4000}`;
 const workspaceDev = process.env.CAREEROS_WORKSPACE_DEV === "1";
 
@@ -41,7 +53,7 @@ export default defineConfig({
   publicDir: false,
   envDir: false,
   envPrefix: [],
-  plugins: [react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
+  plugins: [packedRoutes(),react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
   define: { "import.meta.env.CAREEROS_WORKSPACE_DEV": JSON.stringify(workspaceDev) },
   build: {
     outDir: "dist/web",

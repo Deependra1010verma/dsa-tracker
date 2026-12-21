@@ -1,3 +1,4 @@
+import SharedPlan from "./AdaptivePlan";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../utils/storageUtils";
 import { draftSlot, localKey, readLocal, writeLocal } from "../utils/drafts";
@@ -71,7 +72,7 @@ export default function StudyTutor({
     const query = new URLSearchParams(
       settings ? { ...settings, minutes: String(settings.minutes) } : {},
     );
-    const recent = readConceptVisits()?.recent;
+    const recent = new URLSearchParams(location.hash.split("?")[1]).get("skill") || readConceptVisits()?.recent;
     if (recent && /^[a-z]+:[a-z0-9-]{1,100}$/.test(recent))
       query.set("bookmark", recent);
     void api<TutorView>("/api/tutor" + (query.size ? "?" + query : ""), {
@@ -267,9 +268,10 @@ export default function StudyTutor({
           </>
         )}
       </nav>
+      {view && !session && <SharedPlan mode="tutor" open={onOpen} version={refreshVersion}/>}
       {view && !session && (
         <fieldset className="tutor-controls" disabled={busy || !!pending}>
-          <legend>Plan this session</legend>
+          <legend>Plan a custom session</legend>
           <label>
             Available time
             <select
@@ -452,7 +454,7 @@ export default function StudyTutor({
                   setHidden([]);
                 }}
               >
-                <option value="next">What should I study next?</option>
+                <option value="next">Choose for this custom session</option>
                 <option value="review">Help me revise</option>
                 <option value="practice">Show recorded difficulties</option>
                 <option value="continue">Continue previous learning</option>

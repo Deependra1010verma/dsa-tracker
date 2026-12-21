@@ -108,7 +108,13 @@ class PositionSync {
     if (this.issue==="conflict" || this.sending || !this.ready) return;
     this.timer=setTimeout(()=>void this.flush(),350);
   }
-  async flush() {
+  private inFlight?:Promise<void>;
+  flush() {
+    if(this.inFlight)return this.inFlight;
+    this.inFlight=this.send().finally(()=>{this.inFlight=undefined});
+    return this.inFlight;
+  }
+  private async send() {
     const work=this.pending;
     if (!work || !this.ready || this.sending || this.reading || this.issue==="conflict" || this.controller.signal.aborted) return;
     this.sending=true;

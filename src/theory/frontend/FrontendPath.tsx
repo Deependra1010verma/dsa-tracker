@@ -1,3 +1,4 @@
+import {Guide} from "./Guide";
 import VisualConceptPath from "../VisualConceptPath";
 import { conceptRoute } from "../curriculumRoutes";
 import { frontendConcepts } from "./content";
@@ -20,7 +21,7 @@ export default function FrontendPath({
   back: () => void;
 }) {
   return (
-    <VisualConceptPath
+    <VisualConceptPath supplementary={topic=><Guide topic={topic}/>}
       id={id}
       choose={choose}
       back={back}

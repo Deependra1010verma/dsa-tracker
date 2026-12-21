@@ -1,6 +1,10 @@
 {
+  "execution": {
+    "contracts": 47,
+    "detail": "docs/hibernate-execution-coverage.json"
+  },
   "scope": "Hibernate 6.6.15.Final, Jakarta Persistence 3.1, HikariCP 6.3.3 and PostgreSQL 17.12. Status covers material only.",
-  "counting": "Unique Practice Hub identities. Each practical family includes an author-run implementation and a separate diagnostic brief. Saved answers are ungraded.",
+  "counting": "Unique Practice Hub identities. Each practical family has a fixture, executable implementation and paired repair. Free-text answers remain self-reported.",
   "before": {
     "topics": 15,
     "questions": 49,
@@ -53,9 +57,9 @@
     "additional": "DatabaseFixturesTest covers Purchase association failures, N+1, pessimistic locks and identifier strategies."
   },
   "limitations": [
-    "Learner execution requires 49K–49L isolation.",
-    "Shared cache enabled behavior is illustrative. No L2 provider benchmark.",
-    "Spring service and HTTP integration remain for 49H.3. Pool saturation here measures bounded checkout only."
+    "Single JVM JCache exercise only. No distributed coherence evidence.",
+    "HTTP execution remains for 49L.2.2. Pool saturation measures bounded checkout only.",
+    "State and SQL checks cannot certify internal design or prove scheduling."
   ],
   "topics": [
     {

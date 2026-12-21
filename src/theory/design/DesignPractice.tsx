@@ -7,7 +7,7 @@ import {patternTeaching} from "./patternTeaching";
 export function DesignLibrary(){
  return <details className="course-plan">
    <summary>Machine coding · 18 rounds and 23 patterns</summary>
-   <p>Choose a time budget in Interview Lab. Submit your design before coding in your own Java environment. Reports and discussions are ungraded.</p>
+   <p>Choose a time budget in Interview Lab. Lock your design and open the Java workspace to test it. Reports and discussions are ungraded.</p>
    <details><summary>How to finish a round</summary>
      <p>Clarify the refusal case and lock your plan. Implement it, run a normal and a failing example, then submit your observations. Adapt to the new requirement, rerun both examples and defend your trade-off before comparing solutions.</p>
      <p>Topic completion uses the independent concept check. Written designs, traces and round reports do not prove coding correctness.</p>

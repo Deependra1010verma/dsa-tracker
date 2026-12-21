@@ -1,0 +1,232 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { chromium } from "playwright-core";
+
+const password = randomUUID();
+const port = process.env.DSA_TEST_MONGO_PORT;
+if (port) assert.match(port, /^[1-9]\d{0,4}$/);
+Object.assign(process.env, {
+  DSA_RESTORE_EMPTY: process.send && process.argv[2] === "restore-fixture" ? "1" : "",
+  NODE_ENV: "test",
+  USERNAME: "",
+  PASSWORD: "",
+  JWT_SECRET: "",
+  SESSION_SECRET: "",
+  VERCEL: "",
+  VERCEL_ENV: "",
+  VERCEL_TARGET_ENV: "",
+  RAILWAY_ENVIRONMENT: "",
+  DSA_DEMO: "",
+  PREVIEW_MONGODB_URI: "",
+  MONGODB_URI: port
+    ? "mongodb://127.0.0.1:" + port + "/batch49l_" + randomUUID().replaceAll("-", "")
+    : "",
+  DOTENV_CONFIG_PATH: "/dev/null",
+  LOGIN_USERNAME: "journey-browser",
+  LOGIN_PASSWORD: password,
+});
+
+import { randomBytes } from "node:crypto";
+const secret = () => randomBytes(32).toString("hex");
+process.env.CAREER_WORKER_TOKEN = secret();
+process.env.CAREER_RECEIPT_KEY = secret();
+assert.ok(port && process.env.CAREER_PG_IMAGE);
+const { default: app } = await import("../dist/api/index.js");
+const server = app.listen(0, "127.0.0.1");
+await once(server, "listening");
+const base = "http://127.0.0.1:" + server.address().port + "/";
+
+import { fork } from "node:child_process";
+let browser;
+const errors = [];
+
+const buttons = (p, name) => p.getByRole("button", { name, exact: true });
+async function open(width, hash) {
+  const p = await browser.newPage({
+    viewport: { width, height: width === 390 ? 844 : 960 },
+    isMobile: width === 390,
+    hasTouch: width === 390,
+  });
+  p.setDefaultTimeout(9000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("response", (r) => {
+    if (r.status() >= 500) console.log(r.status(), new URL(r.url()).pathname);
+  });
+  await p.goto(base + hash);
+  await p.getByLabel("Username").fill("journey-browser");
+  await p.getByLabel("Password", { exact: true }).fill(password);
+  await p.locator(".auth-form button").click();
+  return p;
+}
+const spring = !!process.env.BOOT_TEST;
+const { programs } = await import(
+  spring ? "../dist/api/boot/cases.js" : "../dist/api/persistence/cases.js"
+);
+const { books, signals, pack, sign } = await import("../dist/api/execution/records.js");
+const { loadHub, commitHub } = await import("../dist/api/learning/hubStore.js");
+const { draftScope } = await import("../dist/api/auth.js");
+const endpoint = base + "api/code/";
+async function age(id) {
+  const hub = await loadHub(false),
+    rows = books(hub.code);
+  for (const b of rows.filter((b) => id.includes(b.id)))
+    for (const a of b.history) {
+      a.at = new Date(Date.parse(a.at) - 8 * 86400000).toISOString();
+      a.signature = sign(draftScope, b.id, a);
+    }
+  assert.ok(
+    await commitHub(false, hub.version, {
+      ...hub,
+      version: randomUUID(),
+      code: rows.map(pack),
+    }),
+  );
+}
+if (process.send && process.argv[2] === "restore-fixture") {
+  process.send({ base, password });
+  process.once("disconnect", () =>
+    server.close(async () => {
+      await (await import("mongoose")).default.disconnect();
+    }),
+  );
+} else
+  try {
+    browser = await chromium.launch({ channel: "chrome" });
+    const p = await open(1366, "#learn/topic/db:joins/sql-pg17-joins-1-write");
+    await p.locator(".auth-form").waitFor({ state: "hidden" });
+    async function view(id) {
+      const r = await p.request.get(endpoint + id);
+      assert.ok(r.ok(), id + " " + (await r.text()).slice(0, 130));
+      return r.json();
+    }
+    async function post(id, data) {
+      const r = await p.request.post(endpoint + id, {
+        data: { op: randomUUID(), ...data },
+        timeout: 50000,
+      });
+      assert.ok(r.ok(), id + " " + (await r.text()).slice(0, 130));
+      return r.json();
+    }
+    async function execute(id, source, mode = "submit") {
+      const v = await view(id);
+      assert.ok(v.ready);
+      const op = randomUUID(),
+        start = Date.now();
+      const { version } = await post(id, { action: "save", source, expected: v.version });
+      await post(id, { op, action: "start", mode, source, assisted: false, expected: version });
+      for (let i = 0; i < 350; i++) {
+        await new Promise((r) => setTimeout(r, 250));
+        const a = (await view(id)).history.find((x) => x.op === op);
+        if (a) return { ...a.result, time: Date.now() - start };
+      }
+      throw Error("Timeout " + id);
+    }
+    if (spring && process.env.BOOT_REPLAY) {
+      const task = programs.get("web-spring-interview");
+      const get = task.requests.findIndex((r) => r.method === "GET");
+      assert.ok(get > 0);
+      const result = await execute(
+        "web-spring-interview",
+        { files: task.reference, input: JSON.stringify({ ...task.requests[get], setup: get }) },
+        "run",
+      );
+      console.log(
+        "replay",
+        result.status,
+        result.stdout?.slice(0, 150),
+        result.trace?.slice(0, 280),
+      );
+      assert.equal(result.status, "ran");
+      assert.match(result.stdout, /HTTP 200/);
+      assert.ok(result.stdout.includes('"id": "R"'));
+      assert.ok(result.trace.includes("pending"));
+    } else if (process.env.H_RECOVERY) {
+      const id = spring ? "web-mvc" : "orm-context",
+        task = programs.get(id);
+      const data = { ...task.starter, files: task.reference };
+      assert.equal((await execute(id, data)).status, "accepted");
+      const original = await view(id);
+      const raw = await p.request.get(base + "api/backup");
+      assert.equal(raw.status(), 200);
+      const backup = await raw.json();
+      const replica = fork(new URL(import.meta.url), ["restore-fixture"]);
+      try {
+        const [other] = await once(replica, "message");
+        const page = await browser.newPage();
+        await page.goto(other.base + "#home");
+        await page.getByLabel("Username").fill("journey-browser");
+        await page.getByLabel("Password", { exact: true }).fill(other.password);
+        await page.locator(".auth-form button").click();
+        await page.locator(".home-feature").waitFor();
+        const restored = async () => (await page.request.get(other.base + "api/code/" + id)).json();
+        assert.equal((await restored()).version, null);
+        const preview = await page.request.post(other.base + "api/backup/preview", {
+          data: { backup },
+        });
+        const { token } = await preview.json();
+        const applied = await page.request.post(other.base + "api/backup/apply", {
+          data: { token, backup },
+        });
+        assert.equal(applied.status(), 200, await applied.text());
+        assert.deepEqual((await restored()).source, original.source);
+        assert.equal((await restored()).history.length, 0);
+        console.log("separate workspace restored files, foreign signature rejected");
+      } finally {
+        replica.disconnect();
+        await once(replica, "exit");
+      }
+    } else if (process.env.H_UI) {
+      await (
+        await import(spring ? "./spring-api-ui.mjs" : "./hibernate-ui.mjs")
+      ).journey({ open, view, execute, p, post, base, programs, endpoint, buttons });
+    } else {
+      let failed = 0;
+      const order = [...programs.keys()].sort(
+        (a, b) =>
+          Number(["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(a)) -
+          Number(["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(b)),
+      );
+      for (const id of order) {
+        if (process.env.H_ONLY && !new RegExp(process.env.H_ONLY).test(id)) continue;
+        try {
+          if (["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(id)) {
+            assert.equal((await p.request.get(endpoint + id)).status(), 403);
+            await age([
+              id === "web-library"
+                ? "web-products"
+                : id === "web-subscription"
+                  ? "web-reserve"
+                  : id === "orm-audit"
+                    ? "orm-claim"
+                    : "orm-gap",
+            ]);
+          }
+          const task = programs.get(id);
+          assert.ok(!(await view(id)).reference);
+          const bad = await execute(id, task.starter);
+          const good = await execute(id, { ...task.starter, files: task.reference });
+          console.log(id, bad.status, bad.group, bad.time, good.status, good.time);
+          if (!["wrong", "runtime", "compile"].includes(bad.status) || good.status !== "accepted") {
+            failed++;
+            console.log({ bad, good });
+          }
+          if (id.includes("n-plus-one")) console.log(bad.trace, good.trace);
+        } catch (e) {
+          failed++;
+          console.log(id, e.message);
+        }
+      }
+      assert.equal(failed, 0);
+      if (!process.env.H_ONLY||process.env.BOOT_GATES)
+        assert.equal(
+          signals((await loadHub(false)).code, draftScope).filter((x) => x.designRetained).length,
+          2,
+        );
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    await new Promise((r) => server.close(r));
+    await (await import("mongoose")).default.disconnect();
+  }

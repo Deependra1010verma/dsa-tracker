@@ -1,0 +1,88 @@
+.adaptive {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.adaptive > details,
+.adaptive-lead {
+  border-bottom: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.adaptive summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.adaptive > details p,
+.adaptive-lead p {
+  max-width: 70ch;
+  margin: 0.6rem 0;
+}
+.adaptive > details small {
+  display: block;
+}
+.adaptive > details :is(button, select, input),
+.adaptive-lead button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.45rem;
+  min-height: 42px;
+  max-width: 100%;
+  margin: 0.2rem;
+}
+.adaptive fieldset,
+.adaptive nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0.85rem 0;
+  padding: 0;
+  border: none;
+}
+.adaptive label {
+  max-width: 100%;
+}
+.adaptive label input:not([type="checkbox"]),
+.adaptive label select {
+  display: block;
+}
+.adaptive input[type="checkbox"] {
+  vertical-align: middle;
+}
+.adaptive > details a,
+.adaptive-lead a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.adaptive .home-feature {
+  overflow-wrap: normal;
+}
+.adaptive .home-feature h2 {
+  overflow-wrap: anywhere;
+}
+.adaptive button {
+  cursor: pointer;
+}
+.adaptive pre,
+.teaching code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.adaptive .teaching details {
+  padding: 0.45rem 0;
+}
+.adaptive .teaching ol {
+  padding-inline-start: 1.4rem;
+}
+.adaptive .teaching code {
+  display: block;
+  padding: 0.65rem;
+  background: var(--panel);
+}
+.adaptive .teaching summary {
+  font-size: 0.96rem;
+}

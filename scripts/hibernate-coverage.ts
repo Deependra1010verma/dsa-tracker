@@ -56,13 +56,33 @@ const coverage=topics.map(t=>{
   return {id,title:lesson.name,material:{diagram:lesson.diagram.labels,lesson:lesson.lesson,pitfall:lesson.pitfall,interview:lesson.interview},module:t.module,prerequisites:t.prereqs,difficulty:t.level,...count(questions),byType:byType(questions),
     practical,assessment:stages,revision:["quick",stages[2]],gaps,status:gaps.length?"Partial":"Complete"};
 });
+import {ormPilots,chains} from "../src/api/persistence/catalog";
+import {programs,cases} from "../src/api/persistence/cases";
+import {validSource} from "../src/api/execution/contract";
+const assignments=ormPilots.map(([id,topic,question,title])=>{
+ const lab=cases.get(id.slice(4))!,task=programs.get(id)!;
+ assert.ok(validSource(task.starter)&&validSource({...task.starter,files:task.reference}),id);
+ assert.ok(task.checks.length>=2&&canonical.has(question)&&seen.has(topic),id);
+ const family=chains.find(c=>c.some(x=>x===id));
+ return {id,title,topic,question,stage:id.startsWith("fix-")?"guided repair":family?.[2]===id?"seven-day":family?.[1]===id?"transfer":"implementation",datasets:task.checks.length,readRange:lab.reads,requiredStatement:lab.writes,rollback:lab.rollback,prerequisites:topics.find(t=>t.id===topic)!.prereqs};
+});
+const questions=rows.map(q=>({id:q.id,topic:q.topic,kind:q.kind,category:({assessment:"protected concept check",engineering:"engineering reasoning",interview:"interview reasoning",coding:"executable implementation",debugging:"paired executable repair"} as Record<string,string>)[q.kind],contracts:assignments.filter(a=>a.question===q.id).map(a=>a.id)}));
+assert.equal(questions.length,104);
+assert.equal(questions.filter(q=>q.contracts.length).length,36);
+assert.equal(new Set(assignments.map(a=>a.id)).size,47);
+assert.equal(programs.size,47);
+const executionFile="docs/hibernate-execution-coverage.json";
+const report=JSON.stringify({before:0,after:assignments.length,objectives:coverage.length,authorDemonstrations:excerpts.size,chains,questions,assignments},null,2)+"\n";
+if(process.argv.includes("--check"))assert.equal(readFileSync(executionFile,"utf8"),report);
+else writeFileSync(executionFile,report);
 const matrix={
+  execution:{contracts:assignments.length,detail:executionFile},
   scope:"Hibernate 6.6.15.Final, Jakarta Persistence 3.1, HikariCP 6.3.3 and PostgreSQL 17.12. Status covers material only.",
-  counting:"Unique Practice Hub identities. Each practical family includes an author-run implementation and a separate diagnostic brief. Saved answers are ungraded.",
+  counting:"Unique Practice Hub identities. Each practical family has a fixture, executable implementation and paired repair. Free-text answers remain self-reported.",
   before:{topics:15,...count(before),byType:byType(before)},
   after:{topics:coverage.length,...count(rows),byType:byType(rows)},
   verification:{source,excerpts:excerpts.size,additional:"DatabaseFixturesTest covers Purchase association failures, N+1, pessimistic locks and identifier strategies."},
-  limitations:["Learner execution requires 49K–49L isolation.","Shared cache enabled behavior is illustrative. No L2 provider benchmark.","Spring service and HTTP integration remain for 49H.3. Pool saturation here measures bounded checkout only."],
+  limitations:["Single JVM JCache exercise only. No distributed coherence evidence.","HTTP execution remains for 49L.2.2. Pool saturation measures bounded checkout only.","State and SQL checks cannot certify internal design or prove scheduling."],
   topics:coverage
 };
 const file="docs/hibernate-coverage.json";

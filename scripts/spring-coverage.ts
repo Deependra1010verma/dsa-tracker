@@ -114,7 +114,37 @@ const coverage=topics.map(t=>{
     exercises,assessment:stages,verification,advancedScope:advanced[slug],incident:t.steps.some(s=>s.id==="incident"),
     gaps:limits[slug]?[limits[slug]]:[]};
 });
+import {bootPilots,foundations,bootChains,repairs} from "../src/api/boot/catalog";
+import {programs,labs} from "../src/api/boot/cases";
+import {validSource} from "../src/api/execution/contract";
+const contracts=bootPilots.map(([id,topic,question,title])=>{
+ const task=programs.get(id)!,lab=labs.get(id.slice(4))!;
+ assert.ok(canonical.has(question)&&validSource(task.starter)&&validSource({...task.starter,files:task.reference}),id);
+ const chain=bootChains.find(c=>c.some(key=>key===id));
+ return {id,topic,question,title,stage:id.startsWith("bug-")?"guided repair":chain?.[2]===id?"seven-day retention":chain?.[1]===id?"independent change":"implementation",
+ datasets:2,publicRequests:lab.steps(false).length,privateRequests:lab.steps(true).length,readBudget:lab.steps(false).some(s=>s.max),rollbackCheck:lab.steps(false).some(s=>s.rollback)};
+});
+const future=springCases.filter(t=>!foundations.includes(t.seed)).map(t=>({family:t.id,topic:t.topic,title:t.title,batch:"49L.2.3",brief:t.id+"/write",investigation:t.id+"/debug"}));
+const questions=rows.map(q=>{
+ const linked=contracts.filter(c=>c.question===q.id);
+ const deferred=future.find(t=>t.brief===q.id||t.investigation===q.id);
+ const category=linked.length?linked[0].stage:deferred?"49L.2.3 "+(q.kind==="debugging"?"incident investigation":"implementation brief"):q.kind==="assessment"?"protected assessment":q.kind==="interview"?"interview reasoning":q.kind==="engineering"?"engineering scenario":q.kind==="coding"?"written coding":"written "+q.kind;
+ return {id:q.id,topic:q.topic,kind:q.kind,category,related:q.id==="external/v1/spring:idempotency"?"web-idempotency":undefined,contracts:linked.map(c=>c.id)};
+});
+assert.equal(questions.length,247);
+assert.equal(contracts.length,56);
+assert.equal(new Set(contracts.map(c=>c.id)).size,programs.size);
+assert.equal(future.length,29);
+assert.equal(questions.filter(q=>q.contracts.length).length,48);
+const executionFile="docs/spring-execution-coverage.json";
+const execution={before:0,after:contracts.length,distinctFoundationPairs:foundations.length,additionalRepairs:repairs.length,
+ counting:"Paired submissions share behavior. Topic and question IDs link related practical variants. Original written briefs remain separate.",
+ objectives:coverage.map(t=>({id:t.id,prerequisites:t.prerequisites,demonstrations:t.verification,incident:t.incident,contracts:contracts.filter(c=>c.topic===t.id).map(c=>c.id),advanced:future.filter(f=>f.topic===t.id).map(f=>f.family)})),
+ questions,contracts,chains:bootChains,advanced:future};
+const serialized=JSON.stringify(execution,null,2)+"\n";
+if(process.argv.includes("--check"))assert.equal(readFileSync(executionFile,"utf8"),serialized);else writeFileSync(executionFile,serialized);
 const matrix={
+  learnerExecution:{contracts:contracts.length,objectives:new Set(contracts.map(c=>c.topic)).size,inventory:executionFile},
   scope:"Spring Boot 3.5.8, Framework 6.2.14, Security 6.5.7, Hibernate 6.6.36.Final, Java 21, PostgreSQL 17.12, Redis 6.2.6 and Kafka 3.9.1. Runtime evidence concerns reference fixtures only.",
   counting:"Canonical Practice Hub questions. Implementation includes design and test briefs. Comparison and diagnosis are ungraded. Protected checks remain server-side.",
   evidenceRule:"A topic counts once when a named reference test exercises a relevant behavior. This does not certify every scenario, the learner, or a production deployment.",
@@ -126,7 +156,7 @@ const matrix={
     return {id:m.id,before:count(before.filter(q=>ids.has(q.topic))),after:count(rows.filter(q=>ids.has(q.topic)))};
   }),
   source,verifiedExcerpts:Object.keys(excerpts).length,
-  limits:["One runtime check per objective does not cover every variation. See topic gaps.","49K–L isolated learner execution including typed result comparisons remains mandatory."],
+  limits:["One runtime check per objective does not cover every variation. See topic gaps.","Standalone learner execution covers selected API behaviors. Advanced infrastructure and remaining variants are tracked in 49L.2.3."],
   topics:coverage
 };
 const file="docs/spring-coverage.json";

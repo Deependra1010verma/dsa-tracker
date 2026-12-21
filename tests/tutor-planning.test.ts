@@ -502,6 +502,7 @@ test("saved written round links only to the assigned round, elapsed rounds are e
 test("weekly calendar subtracts confirmed work and protected time, deduplicates local goal events and leaves history immutable", () => {
   const career = blank(),
     a = career.availability;
+  a.zone = "UTC"; // The existing confirmed block and office windows use the same clock.
   a.minutes = 100;
   a.rules = [
     { kind: "Study", day: 0, start: "10:00", end: "11:00" },

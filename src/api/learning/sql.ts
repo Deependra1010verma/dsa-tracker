@@ -469,10 +469,11 @@ import {patterns} from "./patterns.js";
 import {systemsCases} from "./systemsCases.js";
 import {architectureIndex} from "./architectureIndex.js";
 import {delivery} from "./delivery.js";
-export const writtenCases=[...delivery,...architectureIndex,...patterns,...systemsCases,...sqlCases,...ormCases,...springCases];
+import {uiTasks} from "./uiTasks.js";
+export const writtenCases=[...uiTasks,...delivery,...architectureIndex,...patterns,...systemsCases,...sqlCases,...ormCases,...springCases];
 export const sqlSteps = (topic:string)=>writtenCases.filter(c=>c.topic===topic).flatMap(c=>
   (["write","debug"] as const).map(mode=>({
-    ...c,mode,step:(/^(systems|pattern|arch|ops)-/.test(c.id)?"":topic.startsWith("spring:")?"spring-":topic.startsWith("hibernate:")?"orm-":"sql-")+c.id.replace(/@1$/,"").replace("@","-v")+"-"+mode,question:c.id+"/"+mode,
+    ...c,mode,step:(/^(systems|pattern|arch|ops|ui)-/.test(c.id)?"":topic.startsWith("spring:")?"spring-":topic.startsWith("hibernate:")?"orm-":"sql-")+c.id.replace(/@1$/,"").replace("@","-v")+"-"+mode,question:c.id+"/"+mode,
     label:mode==="write"?c.title:"Diagnose · "+c.title
   })));
 export type SqlStep=ReturnType<typeof sqlSteps>[number];
