@@ -7,9 +7,17 @@ export type Probe = {
   post?: string;
   max?: number;
   rollback?: boolean;
+  cache?: string | null;
+  broker?: string;
+  parallel?: number;
+  session?: "login" | "reuse" | "csrf" | "logout";
+  origin?: "desk" | "other";
+  expired?: boolean;
 };
 export type Lab = {
   seed: string;
+  flow?: string;
+  change?: string;
   rule: string;
   solution: string;
   broken: string;

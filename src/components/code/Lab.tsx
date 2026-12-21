@@ -11,7 +11,7 @@ import {
 import { api, ApiError } from "../../utils/storageUtils";
 import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import { ApiClient } from "./ApiClient";
-import { isBoot } from "../../api/boot/catalog";
+import { advancedTask, operationsChains, isBoot } from "../../api/boot/catalog";
 import Editor from "./Editor";
 import "./lab.css";
 type Local = { expected: string | null; source: Source; pending?: string; undo?: Source };
@@ -249,7 +249,8 @@ export default function Lab({
       )}
       {view && !view.ready && (
         <p role="status">
-          Execution unavailable. Start Docker Desktop and check the local Java setup in
+          {advancedTask(id) && "Check the extended Spring image. "}Execution unavailable. Start
+          Docker Desktop and check the local Java setup in
           {view?.requests
             ? "docs/spring-execution.md"
             : view?.persistence
@@ -285,6 +286,24 @@ export default function Lab({
                 requires review.
               </small>
             </details>
+            {advancedTask(id) && (
+              <details>
+                <summary>Investigate a failure</summary>
+                <p>
+                  Describe the symptom. Compare the first unexpected response with the committed
+                  rows and any peer observations. Record a hypothesis before changing code.
+                </p>
+                <p>
+                  Change one condition, replay the same input and identify the root cause. Run the
+                  repair against protected cases. Add a regression test in Checks.java and explain
+                  how the team would detect recurrence.
+                </p>
+                <small>
+                  Response data and application logs come from your code. The gateway measures
+                  elapsed time and reads database and peer state separately.
+                </small>
+              </details>
+            )}
             {view.persistence && (
               <details>
                 <summary>Relationships and seed data</summary>
@@ -666,6 +685,7 @@ export default function Lab({
                     : view.next === "testkit"
                       ? "Test a defective budget"
                       : view.next.startsWith("review-") ||
+                          operationsChains.some((c) => c[2] === view.next) ||
                           ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(
                             view.next,
                           )

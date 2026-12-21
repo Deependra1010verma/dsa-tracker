@@ -1,5 +1,9 @@
 # Hibernate workspace · 49L.2.1
 
+## Cross-layer verification · 49L.2.3
+
+[Spring operations](spring-execution.md) adds HTTP contention tests that wait for two PostgreSQL backends and then compare response pairs and committed state. These are JDBC variants. Separate Hibernate lifecycle, prepared-batch, second-level cache and strategy measurements remain mandatory. The [execution inventory](hibernate-execution-coverage.json) preserves the original 47 contracts and links these tests separately.
+
 ## Start locally
 
 Use the [private Java setup](java-execution.md#start-a-private-local-session) and [PostgreSQL image](sql-execution.md#local-setup). Keep MongoDB on loopback and keep the signing key private and stable. Start Docker Desktop yourself. Build the extension once from the checkout.

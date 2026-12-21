@@ -1,4 +1,4 @@
-# Spring Boot workspace · 49L.2.2
+# Spring Boot workspace · 49L.2.2–49L.2.3
 
 ## Local setup
 
@@ -48,9 +48,56 @@ Across the sweep and targeted reruns, 56 correct submissions passed and 56 fault
 
 One edited test run measured 2.063 s for compilation and 4.887 s for MockMvc. Database initialization took 1.912 s cold and 2.684 s on repeat under load. Including disposal, those cycles took 2.06 s and 3.413 s. Both began with four rows despite a deletion in the first. Editor arrival took 1.31–1.83 s initially and 0.81–1.84 s in subsequent contexts. Importing the Boot registry after the common execution contract took 9.88 ms in a clean Node process. This measures incremental module loading only. A whole-app startup comparison remains open. After the browser runs and all 228 earlier contracts, Docker listed zero matching Java or PostgreSQL exercise containers.
 
-## Required follow-up
+## Advanced practice · 49L.2.3
 
-The [29 advanced families](spring-execution-coverage.json) retain 58 implementation and investigation identities for 49L.2.3. Cover authorization and filter chains, OIDC and token lifecycle, CORS and CSRF, owner isolation, secured edits, security tests, readiness and admission, metrics and traces, pool starvation, executor saturation, caches and Redis, event publication, Kafka replay and quarantine, downstream failures, resilience, compensation, draining, rollout compatibility and production handoff. Preserve external OIDC, distributed coherence, cluster failover, fleet-wide throttling and multi-version rollout limitations until measured.
+After building the base Boot image above, export its verified ID as `CAREER_BOOT_IMAGE`. Run `node scripts/java-worker/operations-image.mjs` once. An optional first argument points to a Maven repository containing the reference fixture dependencies. The builder verifies [122 additional artifacts](../scripts/java-worker/operations-dependencies.json), compiles the trusted broker fixture and selects the Linux Redis binary for the image architecture. Set `CAREER_BOOT_IMAGE` in your private launcher settings to the **new** full ID. Keep the existing Java, PostgreSQL and Hibernate settings. Rebuild CareerOS and restart the same launcher. The earlier image still supports the original Boot workspaces. Operations labs check for the extension and leave the editor available when it is absent.
+
+The [execution inventory](spring-execution-coverage.json) maps all 29 advanced families, prerequisites, implementation and repair questions, reference tests, measured behavior, follow-ups and limitations. The 12 previously uncovered objectives each have learner code. The 56 original contracts plus 58 paired assignments and 10 transfer or recall tasks give 124 Spring contracts across 30 objectives and 352 total. Titles preserve the original written question. Each runnable assignment specifies the narrower behavior it measures.
+
+### Investigate a production symptom
+
+Open Spring → Cache → Prevent stale tenant reads → Repair. Predict the amount after a write. Submit the starter and compare the cold read, warm read, write and final response. Open **Investigate a failure**. State why the database and HTTP result disagree, repair the invalidation boundary and repeat. Use **Interview and revision** to defend the remaining race. For the Redis version, inspect the independently read value and remaining milliseconds. `$-1` indicates a missing key and `-2` indicates no remaining TTL because the key is absent.
+
+In Project Studio open the final receipt milestone. First authorize receipt dispatch and retry it, then race two edits against one revision. Publish a receipt event and consume duplicate deliveries. Explain the crash window between the durable business effect and the offset commit. Each lab starts from a fresh synthetic store. The ownership and dispatch exercise connects real Spring Security, MVC, a transactional service path and PostgreSQL. Kafka publication and duplicate processing use separate services with their own databases.
+
+| Exercise | Runtime evidence | Limits |
+| --- | --- | --- |
+| Access | Spring Security 6.5.7, Basic test accounts, BCrypt, role and method checks, session cookies, logout, CSRF, synthetic origins and signed local JWTs. The gateway varies credentials and checks status, headers, bodies and state. | No external OIDC, provider key rotation or revocation service. Basic identities and generated signing material are classroom fixtures. JWT MockMvc tests inject a synthetic principal. |
+| Cache | Spring caching and Redis cache-aside. Database read budgets distinguish first, repeated and post-write reads. A trusted peer inspects the team-a key and TTL. | No proof of a particular eviction callback, multi-node coherence, Hibernate L2 hits or stampede prevention. |
+| Delivery | Kafka 3.9.1 KRaft with two partitions per topic. A separate consumer inspects partition zero on dispatch and dead. Duplicate records have distinct offsets. PostgreSQL reveals duplicate business effects. | Record observation does not prove the consumer group committed an offset or that a crash is recoverable. The starter outbox models a successful send and replay without relay recovery. |
+| Contention | The grader holds a table lock, issues two requests, requires distinct waiting PostgreSQL backends, releases the lock and checks both outcomes and committed rows. | Observable overlap cannot prove an exact locking implementation. The JDBC variants supplement the Hibernate labs. |
+| Operations | Isolated HTTP fixture counts calls, delays replies and returns controlled 503s. ThreadPoolTaskExecutor, futures, Hikari, Actuator and Micrometer run in the app. | Circuit reset uses an explicit probe. Admission, counter values, logs and pool counts are application reports. Imports, latency samples and deployment versions are controlled scenarios. |
+
+The five new independent chains start with method access, Redis, duplicate delivery, competing edits and retry budgeting. Each separate changed pass must be unassisted to unlock its delayed task after seven days. Guided repairs, authored tests and subjective interview defense remain distinct. Backdating synthetic evidence verifies scheduling only.
+
+### Provider and isolation
+
+The extended image adds a fixed classpath per exercise. A peer starts only for Redis, Kafka or downstream tasks and shares the disposable PostgreSQL network namespace. No service is published. The observer reads files inside the trusted peer or uses fixed Redis commands. The cache ACL restricts commands and keys. Each peer has one CPU, read-only root, no host mounts, bounded temporary storage, a 29-second outer deadline and cleanup on completion or interruption. Container caps are 64 MiB for Redis, 192 MiB for downstream and 512 MiB for Kafka, in addition to the Boot and database limits. Multiple independent API processes can still contend. Run the test groups sequentially on a development machine. A remote provider needs an equivalent private network, test identities, controlled failures, observer and cancellation semantics.
+
+Run `node tests/spring-execution.mjs` with the existing test environment. The additional groups are `access`, `services`, `contention`, `operations` and `incidentReview`.
+
+### Verification and measurements
+
+Across authenticated synthetic runs and targeted retries, all 68 new contracts accepted the working submission and rejected the starter through an observed mismatch. All 56 earlier Spring contracts, 47 Hibernate, 59 Java, 69 design and 53 PostgreSQL cases passed after reruns. Parallel suites caused deadlines and blocked follow-ups. Fresh runs staggered by suite retained the original time limits. The totals combine multiple runs. Representative alternatives include a different response map implementation in the cache repair and explicit rollback configuration in the existing suite. Exhaustive alternative implementations remain open.
+
+- Kafka recorded dispatch offsets 0 and 1 for A. Two insertion attempts created one event. PostgreSQL recorded one update from 30 to 31. The Redis refill returned 31 with 59,941 ms left. Competing writes returned 204 and 409 with two observed waits.
+- Across the 68 contracts the median correct submission took 14.02 s (9.06–29.33 s) and the median faulty one 6.68 s, including polling. In a separate warm Docker measurement the Redis peer was ready in 131 ms and Kafka in 1.511 s. A cold broker under load took 3.633 s. A Kafka container sample showed 163.5 MiB, alongside 54.76 MiB for PostgreSQL. Peak memory remains unmeasured. The extended image reported 1,062,318,126 bytes including shared layers. No matching disposable containers remained after the sweep.
+- Both desktop and mobile opened the lesson, ran the API, identified stale reads, submitted an alternative repair and opened revision. The mobile browser restored the desktop version and recovered a conflicting offline edit. Tablet accessibility checks, cancellation, oversized output, restricted destinations, protected failures, missing runtime and isolated restore passed. Real learner retention and provider-wide crash recovery remain unverified.
+
+[Desktop client](images/batch-49l23/desktop-client.png) · [Stale read](images/batch-49l23/desktop-failure.png) · [Desktop repair](images/batch-49l23/desktop-passed.png) · [Tablet](images/batch-49l23/tablet-client.png) · [Mobile client](images/batch-49l23/mobile-client.png) · [Mobile failure](images/batch-49l23/mobile-failure.png) · [Mobile repair](images/batch-49l23/mobile-passed.png)
+
+### Mandatory 49L.2.4 acceptance
+
+- Verify provider-backed login, revocation, browser session rotation and secured state changes with distinct owner and role policies. Add fresh independent repairs beyond the five transfer chains.
+- Measure concurrent cold fills, transaction rollback plus eviction, Redis loss and recovery, Hibernate lifecycle callbacks, L2 hits, prepared JDBC batches and matched query strategies. Add controlled editable resources and invalid profile tests.
+- Verify atomic deduplication plus business writes under interruption, relay crash recovery, bounded retries before quarantine, committed offsets, rebalances and partition order. Integrate the receipt and inventory services across cache, outbox, broker and reconciliation with a shared scenario.
+- Independently measure pool saturation, last-mile latency, retry intervals, bulkheads, rate limits, JVM evidence, correlated traces and in-flight shutdown. Retain fleet throttling, cluster failover, distributed coherence and mixed-version rollout as separate requirements.
+- Retain the earlier execution and assessment gaps below. Frontend content is available. The browser execution provider and full-stack submission checks still require implementation.
+
+
+## Prior follow-up inventory · 49L.2.2
+
+The [29 advanced families](spring-execution-coverage.json) originally reserved 58 implementation and investigation identities for 49L.2.3. Cover authorization and filter chains, OIDC and token lifecycle, CORS and CSRF, owner isolation, secured edits, security tests, readiness and admission, metrics and traces, pool starvation, executor saturation, caches and Redis, event publication, Kafka replay and quarantine, downstream failures, resilience, compensation, draining, rollout compatibility and production handoff. Preserve external OIDC, distributed coherence, cluster failover, fleet-wide throttling and multi-version rollout limitations until measured.
 
 Carry forward full profile and invalid-configuration matrices, concurrent stale-write interleavings, richer domain-specific changes and assessments, arbitrary multi-request sessions, editable resource-file policies, stronger test mutation checks, lifecycle instrumentation and full tenant-scoped schema parity. The current client replays bounded public examples, and resources use fixed properties. The shared notebook quota and local Docker dependency remain. Prior Java, LLD, SQL and Hibernate depth gaps and postponed DSA execution stay open.
 

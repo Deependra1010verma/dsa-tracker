@@ -89,6 +89,7 @@ incidents.push({
   defense: "Why is checking existence before insertion insufficient?",
 });
 export function data(key: string, hidden: boolean) {
+  if (key === "allocation" && hidden) return "update entries set amount=40 where id='D';";
   if (key === "spring-interview")
     return "alter table events add constraint dispatch_failure check(id<>'FAIL');";
   if (key === "audit")

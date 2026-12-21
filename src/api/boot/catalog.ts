@@ -25,11 +25,54 @@ export const foundations = [
   "budget",
   "ports",
 ];
+export const operations = springCases.filter((t) => !foundations.includes(t.seed));
+export const security = [
+  "security-boundary",
+  "security-filters",
+  "security-testing",
+  "identity",
+  "jwt",
+  "csrf",
+  "cors",
+  "desk",
+  "preflight",
+  "owner",
+  "handoff",
+  "delegation",
+  "revocation",
+];
+export const streams = ["kafka", "events", "poison", "redelivery", "refund"];
+export const monitoring = ["actuator", "health", "metrics", "latency"];
+export function advancedTask(id: string) {
+  const seed = id.slice(4);
+  return (
+    operations.some((t) => t.seed === seed) || operationsChains.some((c) => c.some((k) => k === id))
+  );
+}
+export const operationsChains = [
+  ["web-security-testing", "web-delegation", "web-revocation"],
+  ["web-redis", "web-invalidate", "web-catalogue"],
+  ["web-kafka", "web-redelivery", "web-refund"],
+  ["web-edits", "web-allocation", "web-payment"],
+  ["web-resilience", "web-breaker", "web-recovery"],
+] as const;
 export const bootChains = [
+  ...operationsChains,
   ["web-pagination", "web-products", "web-library"],
   ["web-spring-interview", "web-reserve", "web-subscription"],
 ] as const;
 const additions = [
+  ["delegation", "security-testing", "Changed policy · read-only reviewers"],
+  ["revocation", "security-testing", "Delayed · method access after role removal"],
+  ["invalidate", "redis", "Changed prices · invalidate a surcharge"],
+  ["catalogue", "redis", "Delayed · cache a computed price"],
+  ["redelivery", "kafka", "Changed delivery · receipt credits"],
+  ["refund", "kafka", "Delayed · duplicate refund events"],
+  ["allocation", "edits", "Changed contention · last inventory units"],
+  ["payment", "edits", "Delayed · racing payment attempts"],
+  ["breaker", "resilience", "Changed outage · open a circuit"],
+  ["recovery", "resilience", "Delayed · half-open probe"],
+
   ["products", "pagination", "Changed search · active products"],
   ["library", "pagination", "Delayed · reservations by reader"],
   ["reserve", "spring-interview", "Changed service · reserve inventory"],
@@ -51,17 +94,15 @@ export const bootPilots = [
       "Repair · " + title,
     ] as const;
   }),
-  ...springCases
-    .filter((t) => foundations.includes(t.seed))
-    .flatMap((t) => [
-      [("web-" + t.seed) as `web-${string}`, t.topic, t.id + "/write", t.title] as const,
-      [
-        ("bug-" + t.seed) as `bug-${string}`,
-        t.topic,
-        t.id + "/debug",
-        "Repair · " + t.title,
-      ] as const,
-    ]),
+  ...springCases.flatMap((t) => [
+    [("web-" + t.seed) as `web-${string}`, t.topic, t.id + "/write", t.title] as const,
+    [
+      ("bug-" + t.seed) as `bug-${string}`,
+      t.topic,
+      t.id + "/debug",
+      "Repair · " + t.title,
+    ] as const,
+  ]),
   ...additions.map(([id, base, title]) => {
     const t = springCases.find((x) => x.seed === base)!;
     return [("web-" + id) as `web-${string}`, t.topic, t.id + "/write", title] as const;
@@ -89,7 +130,7 @@ export function safeRequest(r: RequestSpec) {
         r.setup! >= 0 &&
         r.setup! <= 12)) &&
     Object.entries(r).every(([k, x]) => k === "setup" || typeof x === "string") &&
-    ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(r.method) &&
+    ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"].includes(r.method) &&
     /^\/api(?:\/[A-Za-z0-9_-]+)*(?:\?[A-Za-z0-9_=&.-]+)?$/.test(r.path) &&
     r.path.length <= 160 &&
     r.body.length <= 1400 &&

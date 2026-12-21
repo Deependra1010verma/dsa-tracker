@@ -1,3 +1,7 @@
+import { outages } from "./outage.js";
+import { operationsLabs } from "./operations.js";
+import { delivery } from "./delivery.js";
+import { advanced } from "./advanced.js";
 import { bootPilots } from "./catalog.js";
 import { schema, imports, app, identity, main, repo, entry, checks } from "./project.js";
 import { probe, seed, type Lab } from "./scenario.js";
@@ -174,7 +178,17 @@ for (const key of ["validation", "errors"])
     hint: "JSON parsing aur validation alag failures hain.",
     defense: "Why do malformed JSON and constraint violations need distinct handlers?",
   });
-export const labs = new Map([...items, ...services(), ...incidents].map((x) => [x.seed, x]));
+export const labs = new Map(
+  [
+    ...items,
+    ...advanced,
+    ...delivery,
+    ...operationsLabs,
+    ...outages,
+    ...services(),
+    ...incidents,
+  ].map((x) => [x.seed, x]),
+);
 export const programs = new Map<string, Spec>();
 for (const [id, , , title] of bootPilots) {
   const lab = labs.get(id.slice(4));
@@ -199,7 +213,7 @@ for (const [id, , , title] of bootPilots) {
       : entry,
     "api/Entries.java": repo(broken ? (lab.wrongRepo ?? lab.repository) : lab.repository),
     "api/Api.java": imports + code,
-    "api/Checks.java": checks(r.method, r.path, r.body, step.status, r.owner, r.match),
+    "api/Checks.java": checks(r.method, r.path, r.body, step.status, r.owner, r.match, lab.seed),
   });
   const starter = files(
     debug
@@ -227,14 +241,32 @@ for (const [id, , , title] of bootPilots) {
     hints: [lab.hint, lab.defense],
     review: {
       why: lab.defense,
-      change: "Explain which observable failure a regression test would catch.",
+      change: lab.change ?? "Explain which observable failure a regression test would catch.",
     },
     persistence: {
       schema: schema + seed(false) + extra,
       diagram:
+        lab.flow ??
         "HTTP → MVC → service → repository → PostgreSQL. This path is illustrative. Inspect SQL for measured activity.",
       rule: lab.rule,
     },
     requests: lab.steps(false).map((p) => p.request),
+    requestLabels: lab
+      .steps(false)
+      .map((p) =>
+        p.expired
+          ? "Expired token"
+          : p.origin
+            ? "Origin " + p.origin
+            : p.session === "reuse"
+              ? "Cookie only"
+              : p.session === "csrf"
+                ? "Cookie + CSRF"
+                : p.session === "logout"
+                  ? "Logout + CSRF"
+                  : p.parallel
+                    ? "Two simultaneous requests"
+                    : p.request.owner || "Guest",
+      ),
   });
 }

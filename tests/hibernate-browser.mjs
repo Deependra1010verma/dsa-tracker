@@ -182,30 +182,55 @@ if (process.send && process.argv[2] === "restore-fixture") {
       ).journey({ open, view, execute, p, post, base, programs, endpoint, buttons });
     } else {
       let failed = 0;
+      const { operationsChains } = await import("../dist/api/boot/catalog.js");
+      const previous = (id) => operationsChains.find((c) => c[2] === id)?.[1];
       const order = [...programs.keys()].sort(
         (a, b) =>
-          Number(["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(a)) -
-          Number(["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(b)),
+          Number(
+            !!previous(a) ||
+              ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(a),
+          ) -
+          Number(
+            !!previous(b) ||
+              ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(b),
+          ),
       );
       for (const id of order) {
         if (process.env.H_ONLY && !new RegExp(process.env.H_ONLY).test(id)) continue;
         try {
-          if (["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(id)) {
+          if (
+            previous(id) ||
+            ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(id)
+          ) {
             assert.equal((await p.request.get(endpoint + id)).status(), 403);
             await age([
-              id === "web-library"
-                ? "web-products"
-                : id === "web-subscription"
-                  ? "web-reserve"
-                  : id === "orm-audit"
-                    ? "orm-claim"
-                    : "orm-gap",
+              previous(id) ??
+                (id === "web-library"
+                  ? "web-products"
+                  : id === "web-subscription"
+                    ? "web-reserve"
+                    : id === "orm-audit"
+                      ? "orm-claim"
+                      : "orm-gap"),
             ]);
           }
           const task = programs.get(id);
           assert.ok(!(await view(id)).reference);
           const bad = await execute(id, task.starter);
           const good = await execute(id, { ...task.starter, files: task.reference });
+          if (
+            spring &&
+            [
+              "web-edits",
+              "web-redis",
+              "web-kafka",
+              "web-resilience",
+              "web-events",
+              "web-pool",
+              "web-security-boundary",
+            ].includes(id)
+          )
+            console.log("Evidence", id, good.trace?.slice(0, 390));
           console.log(id, bad.status, bad.group, bad.time, good.status, good.time);
           if (!["wrong", "runtime", "compile"].includes(bad.status) || good.status !== "accepted") {
             failed++;
@@ -218,7 +243,16 @@ if (process.send && process.argv[2] === "restore-fixture") {
         }
       }
       assert.equal(failed, 0);
-      if (!process.env.H_ONLY||process.env.BOOT_GATES)
+      if (spring && process.env.H_ONLY) {
+        const expected = operationsChains.filter((c) => new RegExp(process.env.H_ONLY).test(c[2]));
+        const evidence = signals((await loadHub(false)).code, draftScope);
+        for (const c of expected)
+          assert.ok(
+            evidence.some((x) => x.id === c[2] && x.designRetained),
+            c[2],
+          );
+      }
+      if (!process.env.H_ONLY || process.env.BOOT_GATES)
         assert.equal(
           signals((await loadHub(false)).code, draftScope).filter((x) => x.designRetained).length,
           2,

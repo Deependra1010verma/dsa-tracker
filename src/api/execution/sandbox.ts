@@ -1,3 +1,4 @@
+import { security, streams, monitoring } from "../boot/catalog.js";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -66,7 +67,7 @@ export class JavaContainer implements Adapter {
       return false;
     }
   }
-  async probe(boot = false) {
+  async probe(boot = false, advanced = false) {
     const context = await command("context", "inspect", "--format", "{{.Endpoints.docker.Host}}");
     if (!context.stdout.startsWith("unix://") || process.env.DOCKER_HOST)
       throw Error("Use a local Unix socket context");
@@ -81,7 +82,10 @@ export class JavaContainer implements Adapter {
       "-c",
       'test "$(id -u)" = 65532 && java -version 2>&1 | grep -q 21[.] && test -f /opt/test/junit-jupiter-engine-5.12.2.jar' +
         (boot
-          ? " && test -f /opt/boot/spring-boot-3.5.8.jar && test -f /opt/boot/hibernate-core-6.6.36.Final.jar"
+          ? " && test -f /opt/boot/spring-boot-3.5.8.jar && test -f /opt/boot/hibernate-core-6.6.36.Final.jar" +
+            (advanced
+              ? " && test -f /opt/advanced/Broker.class && test -x /opt/advanced/redis && test -f /opt/advanced/security/spring-security-web-6.5.7.jar"
+              : "")
           : ""),
     );
   }
@@ -185,13 +189,28 @@ export class JavaContainer implements Adapter {
               : arg,
         )
       : limits;
+    const seed = job.id.slice(4);
+    const group = security.includes(seed)
+      ? "security"
+      : streams.includes(seed)
+        ? "stream"
+        : monitoring.includes(seed)
+          ? "metrics"
+          : "";
     const program = spring
       ? script
           .replace(
             "export CLASSPATH",
             "printf '%s\\n' 'spring.jpa.open-in-view=false' 'spring.main.banner-mode=off' 'server.tomcat.threads.max=6' > application.properties\nmkdir -p mockito-extensions\necho mock-maker-subclass > mockito-extensions/org.mockito.plugins.MockMaker\nexport CLASSPATH",
           )
-          .replace("CLASSPATH=.:/opt/test/*", "CLASSPATH=.:/opt/test/*:/opt/boot/*")
+          .replace(
+            "CLASSPATH=.:/opt/test/*",
+            "CLASSPATH=.:/opt/test/*:/opt/boot/*" +
+              (group ? ":/opt/advanced/" + group + "/*" : "") +
+              (["jwt", "handoff"].includes(seed)
+                ? ":/opt/advanced/broker/nimbus-jose-jwt-9.37.4.jar"
+                : ""),
+          )
           .replace("-Xmx128m", "-Xmx256m -XX:TieredStopAtLevel=1")
           .replace("6 javac -proc:none", "7 javac -parameters -proc:none")
           .replace(

@@ -51,6 +51,7 @@ export function ApiClient({
               {list.map((r, j) => (
                 <option key={j} value={JSON.stringify(i ? r : { ...r, setup: j })}>
                   {j + 1} · {r.method} {r.path}
+                  {!i && view.requestLabels?.[j] ? " · " + view.requestLabels[j] : ""}
                   {r.body ? " · " + r.body.slice(0, 45) : ""}
                 </option>
               ))}
@@ -68,7 +69,7 @@ export function ApiClient({
         <label>
           Method
           <select value={value.method} onChange={(e) => update({ method: e.target.value })}>
-            {["GET", "POST", "PUT", "PATCH", "DELETE"].map((x) => (
+            {["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"].map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>

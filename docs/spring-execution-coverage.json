@@ -1,6 +1,6 @@
 {
-  "before": 0,
-  "after": 56,
+  "before": 56,
+  "after": 124,
   "distinctFoundationPairs": 24,
   "additionalRepairs": 4,
   "counting": "Paired submissions share behavior. Topic and question IDs link related practical variants. Original written briefs remain separate.",
@@ -164,7 +164,9 @@
       "incident": false,
       "contracts": [
         "web-service",
-        "bug-service"
+        "bug-service",
+        "web-saga",
+        "bug-saga"
       ],
       "advanced": [
         "boot35-ops-saga@1"
@@ -252,7 +254,12 @@
         "OperationsTest.bearerAccess"
       ],
       "incident": false,
-      "contracts": [],
+      "contracts": [
+        "web-security-boundary",
+        "bug-security-boundary",
+        "web-identity",
+        "bug-identity"
+      ],
       "advanced": [
         "boot35-security-boundary@1",
         "boot35-ops-identity@1"
@@ -268,7 +275,12 @@
         "OperationsTest.bearerAccess"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-security-filters",
+        "bug-security-filters",
+        "web-jwt",
+        "bug-jwt"
+      ],
       "advanced": [
         "boot35-security-filters@1",
         "boot35-ops-jwt@1"
@@ -284,7 +296,12 @@
         "OperationsTest.browserPolicy"
       ],
       "incident": false,
-      "contracts": [],
+      "contracts": [
+        "web-cors",
+        "bug-cors",
+        "web-preflight",
+        "bug-preflight"
+      ],
       "advanced": [
         "boot35-cors@1",
         "boot35-ops-preflight@1"
@@ -300,7 +317,12 @@
         "OperationsTest.sessionEnds"
       ],
       "incident": false,
-      "contracts": [],
+      "contracts": [
+        "web-csrf",
+        "bug-csrf",
+        "web-desk",
+        "bug-desk"
+      ],
       "advanced": [
         "boot35-csrf@1",
         "boot35-ops-desk@1"
@@ -345,7 +367,12 @@
         "OperationsTest.probes"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-actuator",
+        "bug-actuator",
+        "web-health",
+        "bug-health"
+      ],
       "advanced": [
         "boot35-actuator@1",
         "boot35-ops-health@1"
@@ -362,7 +389,14 @@
         "ReceiptApiTest.rollbackAndCapacity"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-metrics",
+        "bug-metrics",
+        "web-latency",
+        "bug-latency",
+        "web-pool",
+        "bug-pool"
+      ],
       "advanced": [
         "boot35-metrics@1",
         "boot35-ops-latency@1",
@@ -379,7 +413,12 @@
         "OperationsTest.saturation"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-async",
+        "bug-async",
+        "web-queue",
+        "bug-queue"
+      ],
       "advanced": [
         "boot35-async@1",
         "boot35-ops-queue@1"
@@ -394,7 +433,16 @@
         "OperationsTest.relay"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-events",
+        "bug-events",
+        "web-kafka",
+        "bug-kafka",
+        "web-poison",
+        "bug-poison",
+        "web-redelivery",
+        "web-refund"
+      ],
       "advanced": [
         "boot35-events@1",
         "boot35-ops-kafka@1",
@@ -414,7 +462,18 @@
         "RedisReceiptTest.invalidation"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-cache",
+        "bug-cache",
+        "web-edits",
+        "bug-edits",
+        "web-redis",
+        "bug-redis",
+        "web-invalidate",
+        "web-catalogue",
+        "web-allocation",
+        "web-payment"
+      ],
       "advanced": [
         "boot35-cache@1",
         "boot35-ops-edits@1",
@@ -431,7 +490,14 @@
         "OperationsTest.downstream"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-resilience",
+        "bug-resilience",
+        "web-client",
+        "bug-client",
+        "web-breaker",
+        "web-recovery"
+      ],
       "advanced": [
         "boot35-resilience@1",
         "boot35-ops-client@1"
@@ -462,7 +528,12 @@
         "RolloutTest.drain"
       ],
       "incident": true,
-      "contracts": [],
+      "contracts": [
+        "web-deployment",
+        "bug-deployment",
+        "web-drain",
+        "bug-drain"
+      ],
       "advanced": [
         "boot35-deployment@1",
         "boot35-ops-drain@1"
@@ -480,7 +551,14 @@
         "OperationsTest.browserPolicy"
       ],
       "incident": false,
-      "contracts": [],
+      "contracts": [
+        "web-security-testing",
+        "bug-security-testing",
+        "web-owner",
+        "bug-owner",
+        "web-delegation",
+        "web-revocation"
+      ],
       "advanced": [
         "boot35-security-testing@1",
         "boot35-ops-owner@1"
@@ -508,6 +586,8 @@
         "bug-spring-interview",
         "web-audit",
         "bug-audit",
+        "web-handoff",
+        "bug-handoff",
         "web-reserve",
         "web-subscription"
       ],
@@ -1016,15 +1096,19 @@
       "id": "boot35-ops-saga@1/write",
       "topic": "spring:service",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-saga"
+      ]
     },
     {
       "id": "boot35-ops-saga@1/debug",
       "topic": "spring:service",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-saga"
+      ]
     },
     {
       "id": "flow.springService@1/repair",
@@ -1282,29 +1366,37 @@
       "id": "boot35-security-boundary@1/write",
       "topic": "spring:security-boundary",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-security-boundary"
+      ]
     },
     {
       "id": "boot35-security-boundary@1/debug",
       "topic": "spring:security-boundary",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-security-boundary"
+      ]
     },
     {
       "id": "boot35-ops-identity@1/write",
       "topic": "spring:security-boundary",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-identity"
+      ]
     },
     {
       "id": "boot35-ops-identity@1/debug",
       "topic": "spring:security-boundary",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-identity"
+      ]
     },
     {
       "id": "flow.springSecurityBoundary@1/repair",
@@ -1338,29 +1430,37 @@
       "id": "boot35-security-filters@1/write",
       "topic": "spring:security-filters",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-security-filters"
+      ]
     },
     {
       "id": "boot35-security-filters@1/debug",
       "topic": "spring:security-filters",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-security-filters"
+      ]
     },
     {
       "id": "boot35-ops-jwt@1/write",
       "topic": "spring:security-filters",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-jwt"
+      ]
     },
     {
       "id": "boot35-ops-jwt@1/debug",
       "topic": "spring:security-filters",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-jwt"
+      ]
     },
     {
       "id": "flow.springSecurityFilters@1/repair",
@@ -1394,29 +1494,37 @@
       "id": "boot35-cors@1/write",
       "topic": "spring:cors",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-cors"
+      ]
     },
     {
       "id": "boot35-cors@1/debug",
       "topic": "spring:cors",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-cors"
+      ]
     },
     {
       "id": "boot35-ops-preflight@1/write",
       "topic": "spring:cors",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-preflight"
+      ]
     },
     {
       "id": "boot35-ops-preflight@1/debug",
       "topic": "spring:cors",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-preflight"
+      ]
     },
     {
       "id": "flow.springCors@1/repair",
@@ -1450,29 +1558,37 @@
       "id": "boot35-csrf@1/write",
       "topic": "spring:csrf",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-csrf"
+      ]
     },
     {
       "id": "boot35-csrf@1/debug",
       "topic": "spring:csrf",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-csrf"
+      ]
     },
     {
       "id": "boot35-ops-desk@1/write",
       "topic": "spring:csrf",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-desk"
+      ]
     },
     {
       "id": "boot35-ops-desk@1/debug",
       "topic": "spring:csrf",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-desk"
+      ]
     },
     {
       "id": "flow.springCsrf@1/repair",
@@ -1598,29 +1714,37 @@
       "id": "boot35-actuator@1/write",
       "topic": "spring:actuator",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-actuator"
+      ]
     },
     {
       "id": "boot35-actuator@1/debug",
       "topic": "spring:actuator",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-actuator"
+      ]
     },
     {
       "id": "boot35-ops-health@1/write",
       "topic": "spring:actuator",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-health"
+      ]
     },
     {
       "id": "boot35-ops-health@1/debug",
       "topic": "spring:actuator",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-health"
+      ]
     },
     {
       "id": "flow.springActuator@1/repair",
@@ -1654,43 +1778,55 @@
       "id": "boot35-metrics@1/write",
       "topic": "spring:metrics",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-metrics"
+      ]
     },
     {
       "id": "boot35-metrics@1/debug",
       "topic": "spring:metrics",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-metrics"
+      ]
     },
     {
       "id": "boot35-ops-latency@1/write",
       "topic": "spring:metrics",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-latency"
+      ]
     },
     {
       "id": "boot35-ops-latency@1/debug",
       "topic": "spring:metrics",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-latency"
+      ]
     },
     {
       "id": "boot35-ops-pool@1/write",
       "topic": "spring:metrics",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-pool"
+      ]
     },
     {
       "id": "boot35-ops-pool@1/debug",
       "topic": "spring:metrics",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-pool"
+      ]
     },
     {
       "id": "flow.springMetrics@1/repair",
@@ -1724,29 +1860,37 @@
       "id": "boot35-async@1/write",
       "topic": "spring:async",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-async"
+      ]
     },
     {
       "id": "boot35-async@1/debug",
       "topic": "spring:async",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-async"
+      ]
     },
     {
       "id": "boot35-ops-queue@1/write",
       "topic": "spring:async",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-queue"
+      ]
     },
     {
       "id": "boot35-ops-queue@1/debug",
       "topic": "spring:async",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-queue"
+      ]
     },
     {
       "id": "flow.springAsync@1/repair",
@@ -1780,43 +1924,57 @@
       "id": "boot35-events@1/write",
       "topic": "spring:events",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-events"
+      ]
     },
     {
       "id": "boot35-events@1/debug",
       "topic": "spring:events",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-events"
+      ]
     },
     {
       "id": "boot35-ops-kafka@1/write",
       "topic": "spring:events",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-kafka",
+        "web-redelivery",
+        "web-refund"
+      ]
     },
     {
       "id": "boot35-ops-kafka@1/debug",
       "topic": "spring:events",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-kafka"
+      ]
     },
     {
       "id": "boot35-ops-poison@1/write",
       "topic": "spring:events",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-poison"
+      ]
     },
     {
       "id": "boot35-ops-poison@1/debug",
       "topic": "spring:events",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-poison"
+      ]
     },
     {
       "id": "flow.springEvents@1/repair",
@@ -1850,43 +2008,59 @@
       "id": "boot35-cache@1/write",
       "topic": "spring:cache",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-cache"
+      ]
     },
     {
       "id": "boot35-cache@1/debug",
       "topic": "spring:cache",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-cache"
+      ]
     },
     {
       "id": "boot35-ops-edits@1/write",
       "topic": "spring:cache",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-edits",
+        "web-allocation",
+        "web-payment"
+      ]
     },
     {
       "id": "boot35-ops-edits@1/debug",
       "topic": "spring:cache",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-edits"
+      ]
     },
     {
       "id": "boot35-ops-redis@1/write",
       "topic": "spring:cache",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-redis",
+        "web-invalidate",
+        "web-catalogue"
+      ]
     },
     {
       "id": "boot35-ops-redis@1/debug",
       "topic": "spring:cache",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-redis"
+      ]
     },
     {
       "id": "flow.springCache@1/repair",
@@ -1920,29 +2094,39 @@
       "id": "boot35-resilience@1/write",
       "topic": "spring:resilience",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-resilience",
+        "web-breaker",
+        "web-recovery"
+      ]
     },
     {
       "id": "boot35-resilience@1/debug",
       "topic": "spring:resilience",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-resilience"
+      ]
     },
     {
       "id": "boot35-ops-client@1/write",
       "topic": "spring:resilience",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-client"
+      ]
     },
     {
       "id": "boot35-ops-client@1/debug",
       "topic": "spring:resilience",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-client"
+      ]
     },
     {
       "id": "flow.springResilience@1/repair",
@@ -2022,29 +2206,37 @@
       "id": "boot35-deployment@1/write",
       "topic": "spring:deployment",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-deployment"
+      ]
     },
     {
       "id": "boot35-deployment@1/debug",
       "topic": "spring:deployment",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-deployment"
+      ]
     },
     {
       "id": "boot35-ops-drain@1/write",
       "topic": "spring:deployment",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-drain"
+      ]
     },
     {
       "id": "boot35-ops-drain@1/debug",
       "topic": "spring:deployment",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-drain"
+      ]
     },
     {
       "id": "flow.springDeployment@1/repair",
@@ -2078,29 +2270,39 @@
       "id": "boot35-security-testing@1/write",
       "topic": "spring:security-testing",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-security-testing",
+        "web-delegation",
+        "web-revocation"
+      ]
     },
     {
       "id": "boot35-security-testing@1/debug",
       "topic": "spring:security-testing",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-security-testing"
+      ]
     },
     {
       "id": "boot35-ops-owner@1/write",
       "topic": "spring:security-testing",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-owner"
+      ]
     },
     {
       "id": "boot35-ops-owner@1/debug",
       "topic": "spring:security-testing",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-owner"
+      ]
     },
     {
       "id": "flow.springSecurityTesting@1/repair",
@@ -2172,15 +2374,19 @@
       "id": "boot35-ops-handoff@1/write",
       "topic": "spring:spring-interview",
       "kind": "coding",
-      "category": "49L.2.3 implementation brief",
-      "contracts": []
+      "category": "implementation",
+      "contracts": [
+        "web-handoff"
+      ]
     },
     {
       "id": "boot35-ops-handoff@1/debug",
       "topic": "spring:spring-interview",
       "kind": "debugging",
-      "category": "49L.2.3 incident investigation",
-      "contracts": []
+      "category": "guided repair",
+      "contracts": [
+        "bug-handoff"
+      ]
     },
     {
       "id": "flow.springSpringInterview@1/repair",
@@ -2738,6 +2944,102 @@
       "rollbackCheck": false
     },
     {
+      "id": "web-security-boundary",
+      "topic": "spring:security-boundary",
+      "question": "boot35-security-boundary@1/write",
+      "title": "Protect receipt ownership",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 5,
+      "privateRequests": 5,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-security-boundary",
+      "topic": "spring:security-boundary",
+      "question": "boot35-security-boundary@1/debug",
+      "title": "Repair · Protect receipt ownership",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 5,
+      "privateRequests": 5,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-security-filters",
+      "topic": "spring:security-filters",
+      "question": "boot35-security-filters@1/write",
+      "title": "Choose a matching chain",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-security-filters",
+      "topic": "spring:security-filters",
+      "question": "boot35-security-filters@1/debug",
+      "title": "Repair · Choose a matching chain",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-cors",
+      "topic": "spring:cors",
+      "question": "boot35-cors@1/write",
+      "title": "Allow one dashboard origin",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-cors",
+      "topic": "spring:cors",
+      "question": "boot35-cors@1/debug",
+      "title": "Repair · Allow one dashboard origin",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-csrf",
+      "topic": "spring:csrf",
+      "question": "boot35-csrf@1/write",
+      "title": "Check browser write intent",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-csrf",
+      "topic": "spring:csrf",
+      "question": "boot35-csrf@1/debug",
+      "title": "Repair · Check browser write intent",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
       "id": "web-testing",
       "topic": "spring:testing",
       "question": "boot35-testing@1/write",
@@ -2786,6 +3088,150 @@
       "rollbackCheck": false
     },
     {
+      "id": "web-actuator",
+      "topic": "spring:actuator",
+      "question": "boot35-actuator@1/write",
+      "title": "Design probe behavior",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-actuator",
+      "topic": "spring:actuator",
+      "question": "boot35-actuator@1/debug",
+      "title": "Repair · Design probe behavior",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-metrics",
+      "topic": "spring:metrics",
+      "question": "boot35-metrics@1/write",
+      "title": "Measure query cost per request",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-metrics",
+      "topic": "spring:metrics",
+      "question": "boot35-metrics@1/debug",
+      "title": "Repair · Measure query cost per request",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-async",
+      "topic": "spring:async",
+      "question": "boot35-async@1/write",
+      "title": "Bound background work",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-async",
+      "topic": "spring:async",
+      "question": "boot35-async@1/debug",
+      "title": "Repair · Bound background work",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-events",
+      "topic": "spring:events",
+      "question": "boot35-events@1/write",
+      "title": "Close the publish gap",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-events",
+      "topic": "spring:events",
+      "question": "boot35-events@1/debug",
+      "title": "Repair · Close the publish gap",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-cache",
+      "topic": "spring:cache",
+      "question": "boot35-cache@1/write",
+      "title": "Prevent stale tenant reads",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-cache",
+      "topic": "spring:cache",
+      "question": "boot35-cache@1/debug",
+      "title": "Repair · Prevent stale tenant reads",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-resilience",
+      "topic": "spring:resilience",
+      "question": "boot35-resilience@1/write",
+      "title": "Budget retry time",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-resilience",
+      "topic": "spring:resilience",
+      "question": "boot35-resilience@1/debug",
+      "title": "Repair · Budget retry time",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
       "id": "web-idempotency",
       "topic": "spring:idempotency",
       "question": "boot35-idempotency@1/write",
@@ -2806,6 +3252,54 @@
       "datasets": 2,
       "publicRequests": 4,
       "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-deployment",
+      "topic": "spring:deployment",
+      "question": "boot35-deployment@1/write",
+      "title": "Drain an in-flight import",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-deployment",
+      "topic": "spring:deployment",
+      "question": "boot35-deployment@1/debug",
+      "title": "Repair · Drain an in-flight import",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-security-testing",
+      "topic": "spring:security-testing",
+      "question": "boot35-security-testing@1/write",
+      "title": "Test negative access paths",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-security-testing",
+      "topic": "spring:security-testing",
+      "question": "boot35-security-testing@1/debug",
+      "title": "Repair · Test negative access paths",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
       "readBudget": false,
       "rollbackCheck": false
     },
@@ -2978,6 +3472,534 @@
       "rollbackCheck": false
     },
     {
+      "id": "web-identity",
+      "topic": "spring:security-boundary",
+      "question": "boot35-ops-identity@1/write",
+      "title": "Separate login and API access",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-identity",
+      "topic": "spring:security-boundary",
+      "question": "boot35-ops-identity@1/debug",
+      "title": "Repair · Separate login and API access",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-jwt",
+      "topic": "spring:security-filters",
+      "question": "boot35-ops-jwt@1/write",
+      "title": "Expire and revoke access",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-jwt",
+      "topic": "spring:security-filters",
+      "question": "boot35-ops-jwt@1/debug",
+      "title": "Repair · Expire and revoke access",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-preflight",
+      "topic": "spring:cors",
+      "question": "boot35-ops-preflight@1/write",
+      "title": "Diagnose a rejected preflight",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-preflight",
+      "topic": "spring:cors",
+      "question": "boot35-ops-preflight@1/debug",
+      "title": "Repair · Diagnose a rejected preflight",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-desk",
+      "topic": "spring:csrf",
+      "question": "boot35-ops-desk@1/write",
+      "title": "Guard the session write",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-desk",
+      "topic": "spring:csrf",
+      "question": "boot35-ops-desk@1/debug",
+      "title": "Repair · Guard the session write",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-owner",
+      "topic": "spring:security-testing",
+      "question": "boot35-ops-owner@1/write",
+      "title": "Authorize before a cache hit",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 5,
+      "privateRequests": 5,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-owner",
+      "topic": "spring:security-testing",
+      "question": "boot35-ops-owner@1/debug",
+      "title": "Repair · Authorize before a cache hit",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 5,
+      "privateRequests": 5,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-edits",
+      "topic": "spring:cache",
+      "question": "boot35-ops-edits@1/write",
+      "title": "Protect concurrent review edits",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-edits",
+      "topic": "spring:cache",
+      "question": "boot35-ops-edits@1/debug",
+      "title": "Repair · Protect concurrent review edits",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-redis",
+      "topic": "spring:cache",
+      "question": "boot35-ops-redis@1/write",
+      "title": "Measure three cache layers",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-redis",
+      "topic": "spring:cache",
+      "question": "boot35-ops-redis@1/debug",
+      "title": "Repair · Measure three cache layers",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-queue",
+      "topic": "spring:async",
+      "question": "boot35-ops-queue@1/write",
+      "title": "Bound the dispatch queue",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-queue",
+      "topic": "spring:async",
+      "question": "boot35-ops-queue@1/debug",
+      "title": "Repair · Bound the dispatch queue",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-kafka",
+      "topic": "spring:events",
+      "question": "boot35-ops-kafka@1/write",
+      "title": "Recover a duplicated notification",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-kafka",
+      "topic": "spring:events",
+      "question": "boot35-ops-kafka@1/debug",
+      "title": "Repair · Recover a duplicated notification",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-poison",
+      "topic": "spring:events",
+      "question": "boot35-ops-poison@1/write",
+      "title": "Quarantine a failed delivery",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-poison",
+      "topic": "spring:events",
+      "question": "boot35-ops-poison@1/debug",
+      "title": "Repair · Quarantine a failed delivery",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-client",
+      "topic": "spring:resilience",
+      "question": "boot35-ops-client@1/write",
+      "title": "Contain an unavailable dependency",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-client",
+      "topic": "spring:resilience",
+      "question": "boot35-ops-client@1/debug",
+      "title": "Repair · Contain an unavailable dependency",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-saga",
+      "topic": "spring:service",
+      "question": "boot35-ops-saga@1/write",
+      "title": "Recover a partially completed workflow",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-saga",
+      "topic": "spring:service",
+      "question": "boot35-ops-saga@1/debug",
+      "title": "Repair · Recover a partially completed workflow",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-health",
+      "topic": "spring:actuator",
+      "question": "boot35-ops-health@1/write",
+      "title": "Separate health from admission",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-health",
+      "topic": "spring:actuator",
+      "question": "boot35-ops-health@1/debug",
+      "title": "Repair · Separate health from admission",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-latency",
+      "topic": "spring:metrics",
+      "question": "boot35-ops-latency@1/write",
+      "title": "Investigate the slow percentile",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-latency",
+      "topic": "spring:metrics",
+      "question": "boot35-ops-latency@1/debug",
+      "title": "Repair · Investigate the slow percentile",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-pool",
+      "topic": "spring:metrics",
+      "question": "boot35-ops-pool@1/write",
+      "title": "Locate checkout starvation",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-pool",
+      "topic": "spring:metrics",
+      "question": "boot35-ops-pool@1/debug",
+      "title": "Repair · Locate checkout starvation",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-drain",
+      "topic": "spring:deployment",
+      "question": "boot35-ops-drain@1/write",
+      "title": "Rehearse a compatible rollback",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-drain",
+      "topic": "spring:deployment",
+      "question": "boot35-ops-drain@1/debug",
+      "title": "Repair · Rehearse a compatible rollback",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-handoff",
+      "topic": "spring:spring-interview",
+      "question": "boot35-ops-handoff@1/write",
+      "title": "Defend the production receipt path",
+      "stage": "implementation",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "bug-handoff",
+      "topic": "spring:spring-interview",
+      "question": "boot35-ops-handoff@1/debug",
+      "title": "Repair · Defend the production receipt path",
+      "stage": "guided repair",
+      "datasets": 2,
+      "publicRequests": 6,
+      "privateRequests": 6,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-delegation",
+      "topic": "spring:security-testing",
+      "question": "boot35-security-testing@1/write",
+      "title": "Changed policy · read-only reviewers",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-revocation",
+      "topic": "spring:security-testing",
+      "question": "boot35-security-testing@1/write",
+      "title": "Delayed · method access after role removal",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-invalidate",
+      "topic": "spring:cache",
+      "question": "boot35-ops-redis@1/write",
+      "title": "Changed prices · invalidate a surcharge",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-catalogue",
+      "topic": "spring:cache",
+      "question": "boot35-ops-redis@1/write",
+      "title": "Delayed · cache a computed price",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 4,
+      "privateRequests": 4,
+      "readBudget": true,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-redelivery",
+      "topic": "spring:events",
+      "question": "boot35-ops-kafka@1/write",
+      "title": "Changed delivery · receipt credits",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-refund",
+      "topic": "spring:events",
+      "question": "boot35-ops-kafka@1/write",
+      "title": "Delayed · duplicate refund events",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 1,
+      "privateRequests": 1,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-allocation",
+      "topic": "spring:cache",
+      "question": "boot35-ops-edits@1/write",
+      "title": "Changed contention · last inventory units",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-payment",
+      "topic": "spring:cache",
+      "question": "boot35-ops-edits@1/write",
+      "title": "Delayed · racing payment attempts",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 2,
+      "privateRequests": 2,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-breaker",
+      "topic": "spring:resilience",
+      "question": "boot35-resilience@1/write",
+      "title": "Changed outage · open a circuit",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 3,
+      "privateRequests": 3,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
+      "id": "web-recovery",
+      "topic": "spring:resilience",
+      "question": "boot35-resilience@1/write",
+      "title": "Delayed · half-open probe",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 5,
+      "privateRequests": 5,
+      "readBudget": false,
+      "rollbackCheck": false
+    },
+    {
       "id": "web-products",
       "topic": "spring:pagination",
       "question": "boot35-pagination@1/write",
@@ -3028,6 +4050,31 @@
   ],
   "chains": [
     [
+      "web-security-testing",
+      "web-delegation",
+      "web-revocation"
+    ],
+    [
+      "web-redis",
+      "web-invalidate",
+      "web-catalogue"
+    ],
+    [
+      "web-kafka",
+      "web-redelivery",
+      "web-refund"
+    ],
+    [
+      "web-edits",
+      "web-allocation",
+      "web-payment"
+    ],
+    [
+      "web-resilience",
+      "web-breaker",
+      "web-recovery"
+    ],
+    [
       "web-pagination",
       "web-products",
       "web-library"
@@ -3045,7 +4092,20 @@
       "title": "Protect receipt ownership",
       "batch": "49L.2.3",
       "brief": "boot35-security-boundary@1/write",
-      "investigation": "boot35-security-boundary@1/debug"
+      "investigation": "boot35-security-boundary@1/debug",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "referenceTests": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.bearerAccess"
+      ],
+      "implementation": "web-security-boundary",
+      "repair": "bug-security-boundary",
+      "scope": "GET /api/receipts/{id}  Return {amount} only for its owner. Hide other records with empty 404. Guest gets empty 401.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Two classroom users, no external identity provider",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-security-filters@1",
@@ -3053,7 +4113,20 @@
       "title": "Choose a matching chain",
       "batch": "49L.2.3",
       "brief": "boot35-security-filters@1/write",
-      "investigation": "boot35-security-filters@1/debug"
+      "investigation": "boot35-security-filters@1/debug",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
+        "OperationsTest.bearerAccess"
+      ],
+      "implementation": "web-security-filters",
+      "repair": "bug-security-filters",
+      "scope": "GET /api/reviews returns {user:principalName} only for EDITOR. Use a matching SecurityFilterChain. Return empty 401 to guests and empty 403 to the other role. Test both denials.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Matching chain only",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-cors@1",
@@ -3061,7 +4134,20 @@
       "title": "Allow one dashboard origin",
       "batch": "49L.2.3",
       "brief": "boot35-cors@1/write",
-      "investigation": "boot35-cors@1/debug"
+      "investigation": "boot35-cors@1/debug",
+      "prerequisites": [
+        "spring:security-boundary",
+        "net:url"
+      ],
+      "referenceTests": [
+        "OperationsTest.browserPolicy"
+      ],
+      "implementation": "web-cors",
+      "repair": "bug-cors",
+      "scope": "Use Spring CORS for GET /api/reviews. Permit only https://desk.example. Return {user:principalName} for an authenticated read. Echo the allowed origin. Reject other origins with Spring’s 403 Invalid CORS request.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Fixed origins",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-csrf@1",
@@ -3069,7 +4155,20 @@
       "title": "Check browser write intent",
       "batch": "49L.2.3",
       "brief": "boot35-csrf@1/write",
-      "investigation": "boot35-csrf@1/debug"
+      "investigation": "boot35-csrf@1/debug",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OperationsTest.browserPolicy",
+        "OperationsTest.sessionEnds"
+      ],
+      "implementation": "web-csrf",
+      "repair": "bug-csrf",
+      "scope": "Start a session with Basic GET /api/reviews. Return {user:principalName} and X-CSRF-TOKEN from CsrfToken. POST /api/review using the cookie requires X-CSRF-TOKEN. Return {user:principalName} or empty 403 without intent.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Synthetic session writes",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-actuator@1",
@@ -3077,7 +4176,19 @@
       "title": "Design probe behavior",
       "batch": "49L.2.3",
       "brief": "boot35-actuator@1/write",
-      "investigation": "boot35-actuator@1/debug"
+      "investigation": "boot35-actuator@1/debug",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "referenceTests": [
+        "OperationsTest.probes"
+      ],
+      "implementation": "web-actuator",
+      "repair": "bug-actuator",
+      "scope": "Use an Actuator HealthIndicator. GET /api/ready returns {ready:true}. POST /api/drain (204) turns readiness to 503 {ready:false}. GET /api/live stays 200 {alive:true}. ",
+      "observations": "Actuator or Micrometer application responses",
+      "limit": "Application readiness API, no management endpoint inspection",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-metrics@1",
@@ -3085,7 +4196,21 @@
       "title": "Measure query cost per request",
       "batch": "49L.2.3",
       "brief": "boot35-metrics@1/write",
-      "investigation": "boot35-metrics@1/debug"
+      "investigation": "boot35-metrics@1/debug",
+      "prerequisites": [
+        "spring:actuator"
+      ],
+      "referenceTests": [
+        "OperationsTest.telemetry",
+        "OperationsTest.downstream",
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "implementation": "web-metrics",
+      "repair": "bug-metrics",
+      "scope": "GET /api/report/{id}?ms=N returns {amount,count}. Echo id as X-Trace and use a Micrometer counter for all samples. Read exactly once. Log trace and sampleMs as JSON.",
+      "observations": "Actuator or Micrometer application responses",
+      "limit": "Reported counter with measured query budget",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-async@1",
@@ -3093,7 +4218,20 @@
       "title": "Bound background work",
       "batch": "49L.2.3",
       "brief": "boot35-async@1/write",
-      "investigation": "boot35-async@1/debug"
+      "investigation": "boot35-async@1/debug",
+      "prerequisites": [
+        "spring:service",
+        "java:executors"
+      ],
+      "referenceTests": [
+        "OperationsTest.saturation"
+      ],
+      "implementation": "web-async",
+      "repair": "bug-async",
+      "scope": "POST /api/load?n=N returns {accepted:count}. Use a ThreadPoolTaskExecutor with one worker and 1 queue slot(s). Block completion until admissions finish. Reject overflow, then join futures. A second batch must succeed.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Reported executor admissions",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-events@1",
@@ -3101,7 +4239,19 @@
       "title": "Close the publish gap",
       "batch": "49L.2.3",
       "brief": "boot35-events@1/write",
-      "investigation": "boot35-events@1/debug"
+      "investigation": "boot35-events@1/debug",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "referenceTests": [
+        "OperationsTest.relay"
+      ],
+      "implementation": "web-events",
+      "repair": "bug-events",
+      "scope": "POST /api/process/{id} returns 204. Create pending event, publish ID once to dispatch partition 0, mark sent after acknowledgement. Replay the POST without duplicating.",
+      "observations": "Single Kafka broker and committed rows",
+      "limit": "Publication and repeat, no broker crash",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-cache@1",
@@ -3109,7 +4259,23 @@
       "title": "Prevent stale tenant reads",
       "batch": "49L.2.3",
       "brief": "boot35-cache@1/write",
-      "investigation": "boot35-cache@1/debug"
+      "investigation": "boot35-cache@1/debug",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "referenceTests": [
+        "TheorySpringTest.lateFillAndExceptionalCompletion",
+        "OperationsTest.versionAndCache",
+        "OperationsTest.rolledBackReview",
+        "OperationsTest.competingEdits",
+        "RedisReceiptTest.invalidation"
+      ],
+      "implementation": "web-cache",
+      "repair": "bug-cache",
+      "scope": "GET /api/price returns {amount: A.amount × 1}. First call reads once, repeat reads zero. POST /api/raise adds 1 to A (204). Evict after commit and refill on next read. Use Spring caching with synchronized fills.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Spring cache and hot SQL budget, no fleet coherence",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-resilience@1",
@@ -3117,7 +4283,23 @@
       "title": "Budget retry time",
       "batch": "49L.2.3",
       "brief": "boot35-resilience@1/write",
-      "investigation": "boot35-resilience@1/debug"
+      "investigation": "boot35-resilience@1/debug",
+      "prerequisites": [
+        "net:timeouts",
+        "spring:service"
+      ],
+      "referenceTests": [
+        "OperationsTest.downstream"
+      ],
+      "implementation": "web-resilience",
+      "repair": "bug-resilience",
+      "scope": "GET /api/quote/{id} returns {id,source:live|backup}. The fixed upstream rejects the first request (503). Back off 30 ms and retry once. Success needs no retry. Use Pricing. The peer records one x per call.",
+      "observations": "Isolated HTTP dependency call counts",
+      "limit": "HTTP call count, exact backoff ungraded",
+      "independent": [
+        "web-breaker",
+        "web-recovery"
+      ]
     },
     {
       "family": "boot35-deployment@1",
@@ -3125,7 +4307,20 @@
       "title": "Drain an in-flight import",
       "batch": "49L.2.3",
       "brief": "boot35-deployment@1/write",
-      "investigation": "boot35-deployment@1/debug"
+      "investigation": "boot35-deployment@1/debug",
+      "prerequisites": [
+        "spring:boot",
+        "spring:actuator"
+      ],
+      "referenceTests": [
+        "RolloutTest.drain"
+      ],
+      "implementation": "web-deployment",
+      "repair": "bug-deployment",
+      "scope": "Use a bounded admission switch. GET /api/ready returns {ready:true}. POST /api/drain (204) turns readiness to 503 {ready:false}. GET /api/live stays 200 {alive:true}. POST /api/imports/{id} returns 202 {id} before draining and empty 503 after. ",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Application drain switch only",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-security-testing@1",
@@ -3133,7 +4328,25 @@
       "title": "Test negative access paths",
       "batch": "49L.2.3",
       "brief": "boot35-security-testing@1/write",
-      "investigation": "boot35-security-testing@1/debug"
+      "investigation": "boot35-security-testing@1/debug",
+      "prerequisites": [
+        "spring:testing",
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OrderFixtureTest.ownedResourceValidationAndKeyScope",
+        "OperationsTest.bearerAccess",
+        "OperationsTest.browserPolicy"
+      ],
+      "implementation": "web-security-testing",
+      "repair": "bug-security-testing",
+      "scope": "GET /api/reviews returns {user:principalName} only for EDITOR. Use method authorization. Return empty 401 to guests and empty 403 to the other role. Test both denials.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Method authorization and HTTP denials, test quality ungraded",
+      "independent": [
+        "web-delegation",
+        "web-revocation"
+      ]
     },
     {
       "family": "boot35-ops-identity@1",
@@ -3141,7 +4354,20 @@
       "title": "Separate login and API access",
       "batch": "49L.2.3",
       "brief": "boot35-ops-identity@1/write",
-      "investigation": "boot35-ops-identity@1/debug"
+      "investigation": "boot35-ops-identity@1/debug",
+      "prerequisites": [
+        "spring:mvc"
+      ],
+      "referenceTests": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.bearerAccess"
+      ],
+      "implementation": "web-identity",
+      "repair": "bug-identity",
+      "scope": "Start a session with Basic GET /api/reviews. Return {user:principalName} and X-CSRF-TOKEN from CsrfToken. Cookie-only GET must succeed until token-protected POST /api/logout (204), then return empty 401.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Single server session and logout",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-jwt@1",
@@ -3149,7 +4375,20 @@
       "title": "Expire and revoke access",
       "batch": "49L.2.3",
       "brief": "boot35-ops-jwt@1/write",
-      "investigation": "boot35-ops-jwt@1/debug"
+      "investigation": "boot35-ops-jwt@1/debug",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
+        "OperationsTest.bearerAccess"
+      ],
+      "implementation": "web-jwt",
+      "repair": "bug-jwt",
+      "scope": "Use NimbusJwtDecoder with the synthetic HS256 course.key system property, issuer course. GET /api/reviews returns {user:subject}. Expired and absent tokens return empty 401.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Local issuer and expiry, no remote key rotation or revocation",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-preflight@1",
@@ -3157,7 +4396,20 @@
       "title": "Diagnose a rejected preflight",
       "batch": "49L.2.3",
       "brief": "boot35-ops-preflight@1/write",
-      "investigation": "boot35-ops-preflight@1/debug"
+      "investigation": "boot35-ops-preflight@1/debug",
+      "prerequisites": [
+        "spring:security-boundary",
+        "net:url"
+      ],
+      "referenceTests": [
+        "OperationsTest.browserPolicy"
+      ],
+      "implementation": "web-preflight",
+      "repair": "bug-preflight",
+      "scope": "Use Spring CORS for GET /api/reviews. Permit only https://desk.example. Handle OPTIONS preflight for GET before authentication (empty 200). Echo the allowed origin. Reject other origins with Spring’s 403 Invalid CORS request.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Synthetic browser headers",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-desk@1",
@@ -3165,7 +4417,20 @@
       "title": "Guard the session write",
       "batch": "49L.2.3",
       "brief": "boot35-ops-desk@1/write",
-      "investigation": "boot35-ops-desk@1/debug"
+      "investigation": "boot35-ops-desk@1/debug",
+      "prerequisites": [
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OperationsTest.browserPolicy",
+        "OperationsTest.sessionEnds"
+      ],
+      "implementation": "web-desk",
+      "repair": "bug-desk",
+      "scope": "Start a session with Basic GET /api/reviews. Return {user:principalName} and X-CSRF-TOKEN from CsrfToken. POST /api/approve using the cookie requires X-CSRF-TOKEN. Return {user:principalName} or empty 403 without intent.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "One browser session",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-owner@1",
@@ -3173,7 +4438,22 @@
       "title": "Authorize before a cache hit",
       "batch": "49L.2.3",
       "brief": "boot35-ops-owner@1/write",
-      "investigation": "boot35-ops-owner@1/debug"
+      "investigation": "boot35-ops-owner@1/debug",
+      "prerequisites": [
+        "spring:testing",
+        "spring:security-boundary"
+      ],
+      "referenceTests": [
+        "OrderFixtureTest.ownedResourceValidationAndKeyScope",
+        "OperationsTest.bearerAccess",
+        "OperationsTest.browserPolicy"
+      ],
+      "implementation": "web-owner",
+      "repair": "bug-owner",
+      "scope": "GET /api/receipts/{id} must serve a repeated owner read without another database query. Return {amount} only for its owner. Hide other records with empty 404. Guest gets empty 401.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Local map, no distributed coherence",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-edits@1",
@@ -3181,7 +4461,26 @@
       "title": "Protect concurrent review edits",
       "batch": "49L.2.3",
       "brief": "boot35-ops-edits@1/write",
-      "investigation": "boot35-ops-edits@1/debug"
+      "investigation": "boot35-ops-edits@1/debug",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "referenceTests": [
+        "TheorySpringTest.lateFillAndExceptionalCompletion",
+        "OperationsTest.versionAndCache",
+        "OperationsTest.rolledBackReview",
+        "OperationsTest.competingEdits",
+        "RedisReceiptTest.invalidation"
+      ],
+      "implementation": "web-edits",
+      "repair": "bug-edits",
+      "scope": "GET /api/stock/{id} returns {amount,revision}. POST the same path twice concurrently. Apply If-Match only once, incrementing revision. One empty 204, one empty 409. Both must reach PostgreSQL together.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Two database waiters and one revision",
+      "independent": [
+        "web-allocation",
+        "web-payment"
+      ]
     },
     {
       "family": "boot35-ops-redis@1",
@@ -3189,7 +4488,26 @@
       "title": "Measure three cache layers",
       "batch": "49L.2.3",
       "brief": "boot35-ops-redis@1/write",
-      "investigation": "boot35-ops-redis@1/debug"
+      "investigation": "boot35-ops-redis@1/debug",
+      "prerequisites": [
+        "spring:service"
+      ],
+      "referenceTests": [
+        "TheorySpringTest.lateFillAndExceptionalCompletion",
+        "OperationsTest.versionAndCache",
+        "OperationsTest.rolledBackReview",
+        "OperationsTest.competingEdits",
+        "RedisReceiptTest.invalidation"
+      ],
+      "implementation": "web-redis",
+      "repair": "bug-redis",
+      "scope": "GET /api/price returns {amount: A.amount × 1}. First call reads once, repeat reads zero. POST /api/raise adds 1 to A (204). Evict after commit and refill on next read. Store the decimal result in Redis r:team-a:A for at most 60 s. LocalCache supports inline commands on fixed keys.",
+      "observations": "Redis value, TTL and SQL",
+      "limit": "Redis value and TTL, no Hibernate L2 hit proof",
+      "independent": [
+        "web-invalidate",
+        "web-catalogue"
+      ]
     },
     {
       "family": "boot35-ops-queue@1",
@@ -3197,7 +4515,20 @@
       "title": "Bound the dispatch queue",
       "batch": "49L.2.3",
       "brief": "boot35-ops-queue@1/write",
-      "investigation": "boot35-ops-queue@1/debug"
+      "investigation": "boot35-ops-queue@1/debug",
+      "prerequisites": [
+        "spring:service",
+        "java:executors"
+      ],
+      "referenceTests": [
+        "OperationsTest.saturation"
+      ],
+      "implementation": "web-queue",
+      "repair": "bug-queue",
+      "scope": "POST /api/load?n=N returns {accepted:count}. Use a ThreadPoolTaskExecutor with one worker and 2 queue slot(s). Block completion until admissions finish. Reject overflow, then join futures. A second batch must succeed.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Reported queue capacity",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-kafka@1",
@@ -3205,7 +4536,22 @@
       "title": "Recover a duplicated notification",
       "batch": "49L.2.3",
       "brief": "boot35-ops-kafka@1/write",
-      "investigation": "boot35-ops-kafka@1/debug"
+      "investigation": "boot35-ops-kafka@1/debug",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "referenceTests": [
+        "OperationsTest.relay"
+      ],
+      "implementation": "web-kafka",
+      "repair": "bug-kafka",
+      "scope": "POST /api/process/{id} returns 204. Poll dispatch partition 0 as notify. Two records carry the same ID. Insert one events row (kind sent), increase that entry by 1 exactly once and commit offsets after processing.",
+      "observations": "Single Kafka broker and committed rows",
+      "limit": "Duplicate offsets and durable effect, restart window open",
+      "independent": [
+        "web-redelivery",
+        "web-refund"
+      ]
     },
     {
       "family": "boot35-ops-poison@1",
@@ -3213,7 +4559,19 @@
       "title": "Quarantine a failed delivery",
       "batch": "49L.2.3",
       "brief": "boot35-ops-poison@1/write",
-      "investigation": "boot35-ops-poison@1/debug"
+      "investigation": "boot35-ops-poison@1/debug",
+      "prerequisites": [
+        "spring:transactions"
+      ],
+      "referenceTests": [
+        "OperationsTest.relay"
+      ],
+      "implementation": "web-poison",
+      "repair": "bug-poison",
+      "scope": "POST /api/process/{id} returns 204. Poll the malformed dispatch record. Send REJECT to dead partition 0 then commit the notify offset. No database changes.",
+      "observations": "Single Kafka broker and committed rows",
+      "limit": "Single invalid record, no retry tiers",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-client@1",
@@ -3221,7 +4579,20 @@
       "title": "Contain an unavailable dependency",
       "batch": "49L.2.3",
       "brief": "boot35-ops-client@1/write",
-      "investigation": "boot35-ops-client@1/debug"
+      "investigation": "boot35-ops-client@1/debug",
+      "prerequisites": [
+        "net:timeouts",
+        "spring:service"
+      ],
+      "referenceTests": [
+        "OperationsTest.downstream"
+      ],
+      "implementation": "web-client",
+      "repair": "bug-client",
+      "scope": "GET /api/quote/{id} returns {id,source:live|backup}. The upstream stalls 550 ms. Fall back on read timeout without retry. Use Pricing. The peer records one x per call.",
+      "observations": "Isolated HTTP dependency call counts",
+      "limit": "Real delayed HTTP response",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-saga@1",
@@ -3229,7 +4600,20 @@
       "title": "Recover a partially completed workflow",
       "batch": "49L.2.3",
       "brief": "boot35-ops-saga@1/write",
-      "investigation": "boot35-ops-saga@1/debug"
+      "investigation": "boot35-ops-saga@1/debug",
+      "prerequisites": [
+        "spring:mvc",
+        "spring:di"
+      ],
+      "referenceTests": [
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "implementation": "web-saga",
+      "repair": "bug-saga",
+      "scope": "After a simulated delivery rejection, POST /api/refunds/{id} returns 204. Credit 10 exactly once, recording one refunded event in the same transaction.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Simulated rejection, real refund and replay",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-health@1",
@@ -3237,7 +4621,19 @@
       "title": "Separate health from admission",
       "batch": "49L.2.3",
       "brief": "boot35-ops-health@1/write",
-      "investigation": "boot35-ops-health@1/debug"
+      "investigation": "boot35-ops-health@1/debug",
+      "prerequisites": [
+        "spring:boot"
+      ],
+      "referenceTests": [
+        "OperationsTest.probes"
+      ],
+      "implementation": "web-health",
+      "repair": "bug-health",
+      "scope": "Use an Actuator HealthIndicator. GET /api/ready returns {ready:true}. POST /api/drain (204) turns readiness to 503 {ready:false}. GET /api/live stays 200 {alive:true}. POST /api/imports/{id} returns 202 {id} before draining and empty 503 after. ",
+      "observations": "Actuator or Micrometer application responses",
+      "limit": "Local probe and admission",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-latency@1",
@@ -3245,7 +4641,21 @@
       "title": "Investigate the slow percentile",
       "batch": "49L.2.3",
       "brief": "boot35-ops-latency@1/write",
-      "investigation": "boot35-ops-latency@1/debug"
+      "investigation": "boot35-ops-latency@1/debug",
+      "prerequisites": [
+        "spring:actuator"
+      ],
+      "referenceTests": [
+        "OperationsTest.telemetry",
+        "OperationsTest.downstream",
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "implementation": "web-latency",
+      "repair": "bug-latency",
+      "scope": "GET /api/report/{id}?ms=N returns {amount,count}. Echo id as X-Trace and use a Micrometer counter for samples ≥200 ms. Read exactly once. Log trace and sampleMs as JSON.",
+      "observations": "Actuator or Micrometer application responses",
+      "limit": "Synthetic latency inputs",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-pool@1",
@@ -3253,7 +4663,21 @@
       "title": "Locate checkout starvation",
       "batch": "49L.2.3",
       "brief": "boot35-ops-pool@1/write",
-      "investigation": "boot35-ops-pool@1/debug"
+      "investigation": "boot35-ops-pool@1/debug",
+      "prerequisites": [
+        "spring:actuator"
+      ],
+      "referenceTests": [
+        "OperationsTest.telemetry",
+        "OperationsTest.downstream",
+        "ReceiptApiTest.rollbackAndCapacity"
+      ],
+      "implementation": "web-pool",
+      "repair": "bug-pool",
+      "scope": "POST /api/load?n=N returns {accepted:count}. Hold simultaneous Hikari leases up to 3, handle the checkout timeout (300 ms), release every lease. A second batch must succeed.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Reported checkout count",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-drain@1",
@@ -3261,7 +4685,20 @@
       "title": "Rehearse a compatible rollback",
       "batch": "49L.2.3",
       "brief": "boot35-ops-drain@1/write",
-      "investigation": "boot35-ops-drain@1/debug"
+      "investigation": "boot35-ops-drain@1/debug",
+      "prerequisites": [
+        "spring:boot",
+        "spring:actuator"
+      ],
+      "referenceTests": [
+        "RolloutTest.drain"
+      ],
+      "implementation": "web-drain",
+      "repair": "bug-drain",
+      "scope": "Use a bounded admission switch. GET /api/ready returns {ready:true}. POST /api/drain (204) turns readiness to 503 {ready:false}. GET /api/live stays 200 {alive:true}. POST /api/imports/{id} returns 202 {id} before draining and empty 503 after. Preserve both v1 and v2 clients.",
+      "observations": "HTTP and PostgreSQL",
+      "limit": "Synthetic client IDs, no mixed-version rollout",
+      "independent": "No separate executable assessment for this family"
     },
     {
       "family": "boot35-ops-handoff@1",
@@ -3269,7 +4706,27 @@
       "title": "Defend the production receipt path",
       "batch": "49L.2.3",
       "brief": "boot35-ops-handoff@1/write",
-      "investigation": "boot35-ops-handoff@1/debug"
+      "investigation": "boot35-ops-handoff@1/debug",
+      "prerequisites": [
+        "spring:idempotency",
+        "spring:metrics",
+        "spring:validation",
+        "spring:pagination",
+        "spring:integration-tests",
+        "hibernate:orm-interview"
+      ],
+      "referenceTests": [
+        "ReceiptApiTest.contract",
+        "OperationsTest.relay",
+        "RolloutTest.drain",
+        "OperationsTest.competingEdits"
+      ],
+      "implementation": "web-handoff",
+      "repair": "bug-handoff",
+      "scope": "POST /api/dispatch/{id} queues one pending events row keyed by receipt ID even on replay. Accept bearer JWT only (issuer course, HS256 course.key). Use the subject as owner. Return {amount} only for its owner. Hide other records with empty 404. Guest gets empty 401.",
+      "observations": "Synthetic identity and real HTTP decisions",
+      "limit": "Authorized outbox enqueue and replay only",
+      "independent": "No separate executable assessment for this family"
     }
   ]
 }

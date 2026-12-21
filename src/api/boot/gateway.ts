@@ -1,3 +1,6 @@
+import { createHmac } from "node:crypto";
+import type { Probe } from "./scenario.js";
+import { security } from "./catalog.js";
 import { spawn } from "node:child_process";
 import { safeRequest, type RequestSpec } from "./catalog.js";
 export type Reply = {
@@ -12,6 +15,9 @@ export function send(
   r: RequestSpec,
   signal: AbortSignal,
   ready = false,
+  seed = "",
+  context: { cookie?: string; csrf?: string; key?: string } = {},
+  step?: Probe,
 ): Promise<Reply> {
   if (!safeRequest(r) || !/^career-pg-[0-9a-f-]{36}$/.test(name))
     throw Error("Invalid local request");
@@ -24,7 +30,32 @@ export function send(
     "Content-Type: application/json",
     "Content-Length: " + Buffer.byteLength(r.body),
   ];
-  if (r.owner) lines.push("X-Owner: " + r.owner, "Authorization: Bearer practice-" + r.owner);
+  if (r.method === "OPTIONS") lines.push("Access-Control-Request-Method: GET");
+  if (step?.origin) lines.push("Origin: https://" + step.origin + ".example");
+  if (step?.session && context.cookie) {
+    lines.push("Cookie: " + context.cookie);
+    if (step.session === "csrf" || step.session === "logout")
+      if (context.csrf) lines.push("X-CSRF-TOKEN: " + context.csrf);
+  } else if (r.owner && ["jwt", "handoff"].includes(seed) && context.key) {
+    const encode = (x: object) => Buffer.from(JSON.stringify(x)).toString("base64url");
+    const token =
+      encode({ alg: "HS256" }) +
+      "." +
+      encode({
+        sub: r.owner,
+        iss: "course",
+        exp: Math.floor(Date.now() / 1000) + (step?.expired ? -300 : 300),
+      });
+    lines.push(
+      "Authorization: Bearer " +
+        token +
+        "." +
+        createHmac("sha256", context.key).update(token).digest("base64url"),
+    );
+  } else if (r.owner && security.includes(seed)) {
+    lines.push("Authorization: Basic " + Buffer.from(r.owner + ":practice").toString("base64"));
+  } else if (r.owner)
+    lines.push("X-Owner: " + r.owner, "Authorization: Bearer practice-" + r.owner);
   if (r.match) lines.push("If-Match: " + r.match);
   return new Promise((resolve, reject) => {
     const wait = ready ? 230 : 1;
@@ -63,7 +94,14 @@ export function send(
         return reject(Error("Service unavailable or response too large"));
       const headers: Record<string, string> = {};
       for (const line of raw.slice(0, end).split("\r\n")) {
-        const m = /^(content-type|location|etag|x-region|x-provider|x-trace):\s*(.*)$/i.exec(line);
+        const cookie = /^set-cookie:\s*(JSESSIONID=[a-zA-Z0-9.-]{1,128});/i.exec(line);
+        if (cookie) context.cookie = cookie[1];
+        const token = /^x-csrf-token:\s*([a-zA-Z0-9_=-]{1,256})$/i.exec(line);
+        if (token) context.csrf = token[1];
+        const m =
+          /^(access-control-allow-origin|content-type|location|etag|x-region|x-provider|x-trace):\s*(.*)$/i.exec(
+            line,
+          );
         if (m) headers[m[1].toLowerCase()] = m[2].slice(0, 180);
       }
       const text = raw.slice(end + 4);

@@ -16,7 +16,7 @@ import {
 } from "./contract.js";
 import { work } from "../learning/javaWork.js";
 import { books, pack, progress, hash, modes, sign, trusted, validStoredBooks } from "./records.js";
-import { bootChains, isBoot } from "../boot/catalog.js";
+import { advancedTask, bootChains, isBoot } from "../boot/catalog.js";
 import { programs as webPrograms } from "../boot/cases.js";
 
 import { chains as ormChains, isOrm } from "../persistence/catalog.js";
@@ -67,7 +67,9 @@ export function execution(
       task = boot ? webPrograms.get(id)! : orm ? programs.get(id)! : spec(id);
     if (!task) return void res.sendStatus(404);
     const image =
-      req.method === "GET" || req.body?.action === "start" ? await runner.available(enabled) : "";
+      req.method === "GET" || req.body?.action === "start"
+        ? await (boot ? bootRunner.available(enabled, advancedTask(id)) : runner.available(enabled))
+        : "";
     const row = await loadHub(mem);
     const notebooks = books(row?.code);
     const stage = progress(notebooks, owner);
@@ -171,6 +173,7 @@ export function execution(
         until: active?.end,
         rubric: isDesign,
         requests: task.requests,
+        requestLabels: task.requestLabels,
         persistence: task.persistence,
         base: orm ? undefined : prior?.source,
         restricted: timed,

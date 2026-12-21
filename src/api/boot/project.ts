@@ -1,3 +1,4 @@
+import { security } from "./catalog.js";
 export const schema = `create table entries(id varchar(64) primary key, owner varchar(32) not null, amount int not null check(amount>=0), revision int not null default 0, active boolean not null default true);
 create table events(id varchar(64) primary key, kind varchar(32) not null);
 `;
@@ -80,6 +81,11 @@ export function driver(tests: boolean, limit: number, task: string, hidden: bool
   System.setProperty("spring.datasource.username","learner");
   System.setProperty("spring.datasource.password",password);
   System.setProperty("spring.datasource.hikari.maximum-pool-size","3");
+  ` +
+    (task === "pool"
+      ? 'System.setProperty("spring.datasource.hikari.connection-timeout","300");'
+      : "") +
+    `
   System.setProperty("spring.datasource.hikari.minimum-idle","0");
   System.setProperty("server.address","127.0.0.1");
   System.setProperty("server.port","8080");
@@ -124,7 +130,28 @@ export function checks(
   status: number,
   owner: string,
   match: string,
+  exercise: string,
 ) {
+  const synthetic = security.includes(exercise);
+  const auth = ["jwt", "handoff"].includes(exercise)
+    ? '.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt().jwt(j->j.subject("' +
+      owner +
+      '")))'
+    : synthetic
+      ? '.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic("' +
+        owner +
+        '","practice"))'
+      : '.header("X-Owner","' +
+        owner +
+        '").header("Authorization","Bearer practice-' +
+        owner +
+        '")';
+  const browser =
+    exercise === "cors" || exercise === "preflight"
+      ? '.header("Origin","https://desk.example")' +
+        (method === "OPTIONS" ? '.header("Access-Control-Request-Method","GET")' : "")
+      : "";
+
   return (
     `package api;
 import org.junit.jupiter.api.Test;
@@ -143,9 +170,8 @@ public class Checks {
     "(" +
     JSON.stringify(path) +
     ")" +
-    (owner
-      ? '.header("X-Owner","' + owner + '").header("Authorization","Bearer practice-' + owner + '")'
-      : "") +
+    (owner ? auth : "") +
+    browser +
     (match ? '.header("If-Match","' + match + '")' : "") +
     '.contentType("application/json").content(' +
     JSON.stringify(body) +

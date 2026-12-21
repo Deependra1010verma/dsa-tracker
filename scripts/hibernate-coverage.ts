@@ -72,7 +72,7 @@ assert.equal(questions.filter(q=>q.contracts.length).length,36);
 assert.equal(new Set(assignments.map(a=>a.id)).size,47);
 assert.equal(programs.size,47);
 const executionFile="docs/hibernate-execution-coverage.json";
-const report=JSON.stringify({before:0,after:assignments.length,objectives:coverage.length,authorDemonstrations:excerpts.size,chains,questions,assignments},null,2)+"\n";
+const report=JSON.stringify({crossLayer:{matrix:"spring-execution-coverage.json",contention:["web-edits","web-allocation","web-payment"],evidence:"Two HTTP requests and PostgreSQL lock waits. The Spring JDBC variants do not establish Hibernate proxy or entity lifecycle behavior.",pending:["Lifecycle transitions","Prepared JDBC batch counts","Second-level cache hit instrumentation","Matched loading strategy measurements"]},before:0,after:assignments.length,objectives:coverage.length,authorDemonstrations:excerpts.size,chains,questions,assignments},null,2)+"\n";
 if(process.argv.includes("--check"))assert.equal(readFileSync(executionFile,"utf8"),report);
 else writeFileSync(executionFile,report);
 const matrix={

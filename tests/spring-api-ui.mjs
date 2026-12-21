@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 export async function journey({ open, view, execute, post, programs, buttons }) {
-  const id = "bug-transactions",
-    route = "#learn/topic/spring:transactions/spring-boot35-transactions-debug";
+  const ops = !!process.env.BOOT_OPS_UI;
+  const id = ops ? "bug-cache" : "bug-transactions",
+    route = ops
+      ? "#learn/topic/spring:cache/spring-boot35-cache-debug"
+      : "#learn/topic/spring:transactions/spring-boot35-transactions-debug";
   for (const [width, label] of process.env.API_ONLY
     ? []
     : [
@@ -31,7 +34,14 @@ export async function journey({ open, view, execute, post, programs, buttons }) 
     const summary = (text) => dlg.locator("summary").filter({ hasText: text }).first();
     const shot = async (name) => {
       assert.ok(await dlg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
-      await p.screenshot({ path: "docs/images/batch-49l22/" + label + "-" + name + ".png" });
+      await p.screenshot({
+        path:
+          (ops ? "docs/images/batch-49l23/" : "docs/images/batch-49l22/") +
+          label +
+          "-" +
+          name +
+          ".png",
+      });
     };
     const replace = async (source) => {
       await code.click();
@@ -54,31 +64,59 @@ export async function journey({ open, view, execute, post, programs, buttons }) 
     }
     const task = programs.get(id);
     if (width === 390) {
-      assert.ok((await code.innerText()).includes("rollbackFor"));
+      if (ops) {
+        const expected = task.reference["api/Api.java"].replace(
+          'Map.of("amount",p.price())',
+          'Collections.singletonMap("amount",p.price())',
+        );
+        assert.equal((await view(id)).source.files["api/Api.java"], expected);
+        // CodeMirror renders only a viewport on small screens.
+        await code.click();
+        await dlg
+          .getByLabel("Scrollable Java editor")
+          .evaluate((e) => (e.scrollTop = e.scrollHeight));
+        await code
+          .getByText(/singletonMap/)
+          .first()
+          .waitFor({ state: "attached" });
+      } else assert.ok((await code.innerText()).includes("rollbackFor"));
       await replace(task.starter.files["api/Api.java"]);
     }
-    await path.fill("/api/orders/A?n=13");
+    if (ops) {
+      await summary("Investigate a failure").click();
+      await path.fill("/api/price");
+    } else await path.fill("/api/orders/A?n=13");
     await path.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("client");
     await buttons(p, "Send request").click();
     await summary("Run complete").waitFor();
-    assert.ok((await view(id)).history[0].result.stdout.includes("HTTP 409"));
+    assert.ok((await view(id)).history[0].result.stdout.includes(ops ? "HTTP 200" : "HTTP 409"));
     await buttons(p, "Submit").click();
     await summary("Wrong answer").waitFor();
-    assert.equal((await view(id)).history[0].result.group, "Committed rows");
+    assert.equal(
+      (await view(id)).history[0].result.group,
+      ops ? "Response body" : "Committed rows",
+    );
     await summary("Inspect SQL").click();
     await summary("Inspect SQL").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("failure");
     await replace(
-      task.reference["api/Api.java"].replace(
-        "@Transactional public",
-        "@Transactional(rollbackFor=RuntimeException.class) public",
-      ),
+      ops
+        ? task.reference["api/Api.java"].replace(
+            'Map.of("amount",p.price())',
+            'Collections.singletonMap("amount",p.price())',
+          )
+        : task.reference["api/Api.java"].replace(
+            "@Transactional public",
+            "@Transactional(rollbackFor=RuntimeException.class) public",
+          ),
     );
     await buttons(p, "Submit").click();
     await summary("Protected tests passed").waitFor();
     const submitted = (await view(id)).history[0];
-    assert.ok(submitted.assisted && submitted.result.trace.includes("rollbacks 1"));
+    assert.ok(
+      submitted.assisted && submitted.result.trace.includes(ops ? "1 read" : "rollbacks 1"),
+    );
     console.log(label, submitted.result.trace.slice(0, 210));
     if (!(await summary("Inspect SQL").evaluate((e) => e.parentElement.open)))
       await summary("Inspect SQL").click();

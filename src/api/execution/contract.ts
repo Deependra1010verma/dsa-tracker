@@ -382,6 +382,11 @@ export type Result = {
 };
 export type Mode = "compile" | "run" | "custom" | "submit";
 export const reviews: Partial<Record<Code, Code>> = {
+  "web-delegation": "web-revocation",
+  "web-invalidate": "web-catalogue",
+  "web-redelivery": "web-refund",
+  "web-allocation": "web-payment",
+  "web-breaker": "web-recovery",
   "web-products": "web-library",
   "web-reserve": "web-subscription",
   "change-desk-responsibilities": "review-library",
@@ -416,6 +421,7 @@ export type View = {
   example?: string;
   id: Code;
   title: string;
+  requestLabels?: string[];
   requests?: import("../boot/catalog.js").RequestSpec[];
   persistence?: { schema: string; diagram: string; rule: string };
   brief: string;

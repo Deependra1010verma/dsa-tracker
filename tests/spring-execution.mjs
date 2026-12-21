@@ -14,6 +14,20 @@ const groups = {
     BOOT_GATES: "1",
   },
   incidents: { H_ONLY: "^bug-(fanout|detached|recursion|unique)$" },
+  access: {
+    H_ONLY:
+      "^(web|bug)-(security-boundary|security-filters|security-testing|identity|jwt|csrf|cors|desk|preflight|owner|handoff|delegation|revocation)$",
+  },
+  services: {
+    H_ONLY: "^(web|bug)-(cache|events|redis|kafka|poison|invalidate|catalogue|redelivery|refund)$",
+  },
+  contention: {
+    H_ONLY: "^(web|bug)-(edits|allocation|payment|resilience|breaker|recovery|client)$",
+  },
+  operations: {
+    H_ONLY: "^(web|bug)-(actuator|health|metrics|latency|async|queue|pool|deployment|drain|saga)$",
+  },
+  incidentReview: { H_UI: "1", BOOT_OPS_UI: "1" },
   browser: { H_UI: "1" },
   restore: { H_RECOVERY: "1" },
   replay: { BOOT_REPLAY: "1" },

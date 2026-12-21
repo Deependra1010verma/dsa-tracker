@@ -1,3 +1,4 @@
+import { advancedTask } from "../boot/catalog.js";
 import { JavaContainer } from "../execution/sandbox.js";
 import type { ExecutionProvider } from "../execution/provider.js";
 import { createHash } from "node:crypto";
@@ -8,23 +9,28 @@ export class LocalPersistence implements ExecutionProvider {
   constructor(private readonly boot = false) {}
   private tail: Promise<void> = Promise.resolve();
   private cached?: { image: string; expires: number };
-  private checking?: Promise<boolean>;
-  async available(enabled: boolean) {
+  private checking = new Map<string, Promise<boolean>>();
+  async available(enabled: boolean, advanced = false) {
     const pg = process.env.CAREER_PG_IMAGE,
       java = this.boot ? process.env.CAREER_BOOT_IMAGE : process.env.CAREER_ORM_IMAGE;
     if (!pg || !java || ![pg, java].every((i) => /^sha256:[0-9a-f]{64}$/.test(i))) return "";
     const image =
       "sha256:" +
       createHash("sha256")
-        .update(pg + java)
+        .update(pg + java + (advanced ? "-operations" : ""))
         .digest("hex");
     if (!enabled || !/^[0-9a-f]{64}$/i.test(process.env.CAREER_RECEIPT_KEY ?? "")) return "";
     if (this.cached?.image === image && Date.now() < this.cached.expires) return image;
-    this.checking ??= Promise.all([probe(pg), new JavaContainer(java).probe(this.boot)])
-      .then(([ok]) => ok)
-      .catch(() => false)
-      .finally(() => (this.checking = undefined));
-    if (!(await this.checking)) return "";
+    const checking =
+      this.checking.get(image) ??
+      Promise.all([probe(pg), new JavaContainer(java).probe(this.boot, advanced)])
+        .then(([ok]) => ok)
+        .catch(() => false)
+        .finally(() => {
+          this.checking.delete(image);
+        });
+    this.checking.set(image, checking);
+    if (!(await checking)) return "";
     this.cached = { image, expires: Date.now() + 15000 };
     return image;
   }
@@ -32,7 +38,8 @@ export class LocalPersistence implements ExecutionProvider {
     const task = this.tail
       .then(async (): Promise<Result> => {
         if (signal.aborted) return { status: "cancelled" };
-        if ((await this.available(true)) !== image) return { status: "infrastructure" };
+        if ((await this.available(true, this.boot && advancedTask(job.id))) !== image)
+          return { status: "infrastructure" };
         if (signal.aborted) return { status: "cancelled" };
         return this.run(job, signal, started);
       })

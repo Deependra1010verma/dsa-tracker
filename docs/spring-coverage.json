@@ -1,7 +1,7 @@
 {
   "learnerExecution": {
-    "contracts": 56,
-    "objectives": 18,
+    "contracts": 124,
+    "objectives": 30,
     "inventory": "docs/spring-execution-coverage.json"
   },
   "scope": "Spring Boot 3.5.8, Framework 6.2.14, Security 6.5.7, Hibernate 6.6.36.Final, Java 21, PostgreSQL 17.12, Redis 6.2.6 and Kafka 3.9.1. Runtime evidence concerns reference fixtures only.",
@@ -160,7 +160,7 @@
   "verifiedExcerpts": 29,
   "limits": [
     "One runtime check per objective does not cover every variation. See topic gaps.",
-    "Standalone learner execution covers selected API behaviors. Advanced infrastructure and remaining variants are tracked in 49L.2.3."
+    "Standalone learner execution covers selected API behaviors. Detailed limitations and remaining 49L.2.4 criteria are in the execution inventory and spring-execution.md."
   ],
   "topics": [
     {

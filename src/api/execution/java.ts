@@ -5,6 +5,7 @@ type Pair = [string, string];
 export type Spec = {
   example?:string;
   review?:{why:string;change:string};
+  requestLabels?: string[];
   requests?:import("../boot/catalog.js").RequestSpec[];
   persistence?:{schema:string;diagram:string;rule:string};
   brief: string;

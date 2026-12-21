@@ -466,8 +466,21 @@ Java/OOP rose from 9 to 51 executable coding items across 49 objectives and 355 
 | Evidence | Two changed tasks and two delayed tasks. Verified signed eligibility with synthetic dates, isolation on restore and edited MockMvc checks on working and faulty code. Desktop and mobile repair journeys include database inspection and revision. | Authored tests are practice signals. Actual seven-day retention and broader independent transfer remain unproven. |
 | Regression | All 228 earlier contracts (59 Java, 69 LLD, 53 SQL, 47 Hibernate), 885 tests, 249 routes, 68 Spring fixture tests, 28 database tests, DSA compatibility, accessibility, content, lint, types and production builds. | Keep all earlier Java, LLD, SQL and Hibernate assessment and instrumentation gaps open. |
 
+## 49L.2.3 · Advanced Spring learner execution
+
+[Runtime and limitations](spring-execution.md) · [29 family mappings](spring-execution-coverage.json) · [Hibernate boundary](hibernate-execution-coverage.json)
+
+| Area | Scope | Open criteria |
+| --- | --- | --- |
+| Inventory | 56 → 124 Spring contracts across 30/30 objectives, 284 → 352 total. All 53 practical families have paired variants. The 247 canonical questions retain their IDs. | Behavior coverage varies by family. Keep original briefs and prior acceptance requirements. |
+| Access and service delivery | Local Security filters, role and method access, expiry, CORS, CSRF, logout, ownership, secured enqueue, cache-aside, Kafka publication and duplicate processing. | External OIDC, distributed coherence, atomic relay recovery, cluster failover, integrated receipt and inventory workflow. |
+| Runtime and operations | Database barrier for overlapping requests, controlled slow HTTP peer and counted retries, bounded queue and pool exercises, readiness and drain switches. | Independent lifecycle, JDBC batches, pool, L2, JVM and trace measurements, verified overload, fleet rate limiting and multi-version deployment. |
+| Evidence | Five new signed change and delayed pairs. Guided repairs and test runs remain practice. | Observe actual delayed retention. Expand independent diagnosis and domain-specific changes. |
+
+[Verification and screenshots](spring-execution.md#verification-and-measurements) cover 68/68 new authenticated passes and 68 observed starter failures, all 284 earlier contracts across runs and retries, 885 regressions, 249 curriculum routes, DSA recovery, tablet accessibility, 68 Spring and 28 database fixture tests, content validation, lint, types and builds. Independent schedule checks used synthetic dates. No deployment.
+
 ## Boundaries and next work
 
 The existing private workspace has one authenticated owner per database. Sync happens at supported navigation boundaries and on reconnect. A device must reconnect and authenticate to reopen the app. Offline typing requires an already loaded activity. The pointer does not include playback seconds, unsaved answers or arbitrary widget state. Separate engineering labs and episode players keep their own checkpoints. Retest the final release build under M02 and complete the owner walkthrough.
 
-Next recommended is **49L.2.3**, advanced Spring engineering. Implement the [remaining execution criteria](spring-execution.md#required-follow-up) for security, operations, caching, delivery, resilience and rollout. Keep frontend execution, integrated FDE work, broader independent verification and the 720 postponed DSA addresses visible through closure. Estimate 3–6 focused integration batches excluding full exercise authoring, delayed observations and postponed DSA work.
+Next recommended is **49L.2.4**, [backend verification and integration](spring-execution.md#mandatory-49l24-acceptance). Retain Java, LLD and SQL depth, Hibernate instrumentation, frontend and full-stack execution, integrated FDE practice, independent verification and all 720 postponed DSA addresses. Estimate 3–6 focused integration batches excluding exhaustive exercise authoring, delayed observations and postponed DSA work.

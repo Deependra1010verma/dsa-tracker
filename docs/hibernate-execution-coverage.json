@@ -1,4 +1,19 @@
 {
+  "crossLayer": {
+    "matrix": "spring-execution-coverage.json",
+    "contention": [
+      "web-edits",
+      "web-allocation",
+      "web-payment"
+    ],
+    "evidence": "Two HTTP requests and PostgreSQL lock waits. The Spring JDBC variants do not establish Hibernate proxy or entity lifecycle behavior.",
+    "pending": [
+      "Lifecycle transitions",
+      "Prepared JDBC batch counts",
+      "Second-level cache hit instrumentation",
+      "Matched loading strategy measurements"
+    ]
+  },
   "before": 0,
   "after": 47,
   "objectives": 16,
