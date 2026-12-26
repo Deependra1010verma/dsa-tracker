@@ -1,3 +1,4 @@
+import { observeSessions, interpretation } from "./observe.js";
 import { randomUUID } from "node:crypto";
 import { isolated } from "../postgres/container.js";
 import { JavaContainer, compare } from "../execution/sandbox.js";
@@ -52,13 +53,16 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
           "rollback;select setval(pg_get_serial_sequence('dispatches','id'),coalesce(max(id),1),count(*)>0) from dispatches",
         );
         const extra = Object.keys(lab.types ?? {}).map((p) => p.slice(6, -5));
-        const result = await new JavaContainer(process.env.CAREER_ORM_IMAGE!).persistence(
-          job,
-          password + "\n" + [row.t, row.r, row.n].join(" "),
-          signal,
-          name,
-          driver(extra, lab.key === "shared", job.mode === "custom"),
-        );
+        const monitor = observeSessions(c, lab.key === "pool" || lab.key === "locking");
+        const result = await new JavaContainer(process.env.CAREER_ORM_IMAGE!)
+          .persistence(
+            job,
+            password + "\n" + [row.t, row.r, row.n].join(" "),
+            signal,
+            name,
+            driver(extra, lab.key === "shared", job.mode === "custom"),
+          )
+          .finally(monitor.stop);
         if (signal.aborted) return { status: "cancelled" };
         for (const key of ["stdout", "stderr"] as const)
           if (result[key])
@@ -104,6 +108,7 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
             (counts.commit ?? 0) +
             " · rollbacks " +
             (counts.rollback ?? 0),
+          ...[monitor.report(), interpretation[lab.key]].filter(Boolean),
           ...lines.slice(0, 5),
           "Before · first three rows per table",
           show(before),
@@ -147,7 +152,11 @@ export async function execute(job: Job, signal: AbortSignal): Promise<Result> {
         if (hidden.status !== "sample")
           return {
             ...sample,
-            status: hidden.status === "infrastructure" ? "infrastructure" : "wrong",
+            status: ["infrastructure", "cancelled", "memory", "timeout", "output"].includes(
+              hidden.status,
+            )
+              ? hidden.status
+              : "wrong",
             group: "Protected behavior",
             ms: Date.now() - start,
           };

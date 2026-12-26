@@ -3,6 +3,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { journey } from "../src/api/learning/catalog";
 import { visibleItems } from "../src/api/learning/practiceCatalog";
 import { uiTasks, browserContract } from "../src/api/learning/uiTasks";
+import {
+  browserPilots,
+  browserChains,
+  connected,
+  isGuidedBrowser,
+} from "../src/api/browser/catalog";
+import { programs } from "../src/api/browser/tasks";
+import { validSource } from "../src/api/execution/contract";
 import { uiFeedback } from "../src/api/theory/uiFeedback";
 import { probes } from "../src/api/theory/repairFeedback";
 import { studioFor, delay } from "../src/api/theory/javaPilot";
@@ -33,7 +41,18 @@ const all = [...journey.topics.values()],
   front = all.filter((t) => t.subject === "frontend");
 const scoped = visibleItems.filter((i) => journey.topics.has(i.topic));
 const items = scoped.filter((i) => i.topic.startsWith("frontend:"));
-const before = count(items.filter((i) => i.engine !== "frontend" && !i.id.endsWith("/repair")));
+const originalItems = items.filter(
+  (i) =>
+    ![
+      "decision/v1/frontend:focus",
+      "decision/v1/frontend:testing",
+      "decision/v1/frontend:performance",
+    ].includes(i.id),
+);
+assert.deepEqual(count(originalItems), { questions: 125, families: 63 });
+const before = count(
+  originalItems.filter((i) => i.engine !== "frontend" && !i.id.endsWith("/repair")),
+);
 assert.deepEqual(before, { questions: 73, families: 49 });
 const topics = front.map((t) => {
   const ref = studioFor(t.id)!,
@@ -56,6 +75,7 @@ const topics = front.map((t) => {
       .filter((i) => i.topic === t.id)
       .map(({ id, family, kind }) => ({ id, family, kind })),
     implementation: task?.title ?? null,
+    executable: browserPilots.filter(([, topic]) => topic === t.id).map(([id]) => id),
     reference: task ? "scripts/frontend/examples/" + task.seed + ".tsx" : undefined,
   };
 });
@@ -66,9 +86,10 @@ const report = {
   contract: browserContract,
   evidence: [
     "104 illustrative configurations including eight DOM and Spring variants. No browser timing guarantee.",
-    "14 trusted React TSX examples in Chrome with synthetic dependencies. Written solutions and changed requirements are ungraded.",
+    "All 14 existing components have authenticated Chromium exercises. Written work and simulations remain separate.",
+    "See frontend-execution-coverage.json for linked submissions, full-stack assignments and evidence boundaries.",
     "React 19.2 client with Spring Boot 3.5.8 and disposable PostgreSQL 17.12. Local session adapter only. No live identity provider or deployment.",
-    "Next.js 16 App Router with Cache Components disabled is conceptual. No Next.js build or production performance baseline.",
+    "Pinned Next.js App Router exports static product routes. Learners implement client fetching and refresh. Server cache revalidation and streaming remain conceptual.",
   ],
   sources: [
     "https://react.dev/reference/react/useEffect",
@@ -83,6 +104,106 @@ const report = {
   ],
 };
 emit("docs/frontend-coverage.json", JSON.stringify(report, null, 2) + "\n");
+const contracts = browserPilots.map(([id, topic, question, title]) => {
+  const lab = programs.get(id)!;
+  assert.ok(
+    items.some((i) => i.id === question && i.topic === topic),
+    question,
+  );
+  assert.ok(
+    validSource(lab.starter, true) && validSource({ ...lab.starter, files: lab.reference }, true),
+    id,
+  );
+  assert.notDeepEqual(lab.starter.files, lab.reference, id);
+  const chain = browserChains.find((c) => c.some((x) => x === id));
+  return {
+    id,
+    title,
+    topic,
+    question,
+    stage:
+      chain?.[2] === id
+        ? "seven-day transfer"
+        : chain?.[1] === id
+          ? "independent change"
+          : isGuidedBrowser(id)
+            ? "implementation or assisted repair"
+            : "implementation",
+    runtime: id.endsWith("-checks")
+      ? "Playwright test plan against controlled React fixtures"
+      : ["ui-product", "ui-revalidate"].includes(id)
+        ? "Next.js static export + learner React client"
+        : connected(id)
+          ? "Chromium + Spring Boot + PostgreSQL"
+          : "Chromium",
+    publicTask: lab.brief,
+    evidence: id.endsWith("-checks")
+      ? "Detect faulty components while passing the healthy version"
+      : id === "ui-profile"
+        ? "Observed list render calls and public interaction timings"
+        : connected(id)
+          ? "Browser behavior, HTTP and committed state"
+          : "Rendered browser behavior",
+  };
+});
+assert.equal(contracts.length, 52);
+assert.equal(new Set(contracts.map((c) => c.id)).size, contracts.length);
+const original = uiTasks.map((t) => ({
+  family: t.id,
+  write: t.id + "/write",
+  debug: t.id + "/debug",
+  contract: "ui-" + t.seed,
+  reference: "scripts/frontend/examples/" + t.seed + ".tsx",
+}));
+assert.equal(original.length, 14);
+for (const r of original) {
+  assert.ok(programs.has(r.contract));
+  assert.ok(items.some((i) => i.id === r.write) && items.some((i) => i.id === r.debug));
+}
+const inventory = {
+  before: 0,
+  previous: 38,
+  after: contracts.length,
+  existingBackend: 355,
+  questions: items.length,
+  previousQuestions: originalItems.length,
+  counting:
+    "Each executable is counted once. Guided repairs, interviews and hub links share IDs. Eligibility does not establish mastery.",
+  original,
+  chains: browserChains,
+  contracts,
+  objectives: topics.map((t) => ({
+    id: t.id,
+    title: t.title,
+    prerequisites: t.prerequisites,
+    coverage: contracts.some((c) => c.topic === t.id)
+      ? "selected executable behavior"
+      : "concept, trace and written practice",
+    simulation: t.controls,
+    contracts: contracts.filter((c) => c.topic === t.id).map((c) => c.id),
+    questions: t.questions.map((q) => ({
+      ...q,
+      category:
+        q.kind === "assessment"
+          ? "protected reasoning"
+          : q.kind === "coding"
+            ? "coding prompt"
+            : q.kind === "debugging"
+              ? "diagnosis"
+              : q.kind,
+      links: contracts
+        .filter((c) => c.question === q.id.replace(/^(ui-.*)\/debug$/, "$1/write"))
+        .map((c) => c.id),
+    })),
+  })),
+  limits: [
+    "Next.js static export plus learner client. Server rendering on demand and distributed invalidation remain conceptual.",
+    "Instrumented list renders are diagnostic. No visual design grade.",
+    "Synthetic identities, no production traffic",
+    "Single Chromium engine",
+  ],
+};
+emit("docs/frontend-execution-coverage.json", JSON.stringify(inventory, null, 2) + "\n");
 const evidence: Record<string, string[]> = {
   java: [
     "java",
@@ -132,8 +253,8 @@ const evidence: Record<string, string[]> = {
   ],
   frontend: [
     "frontend",
-    "Chrome author components and local receipt integration",
-    "Isolated learner browser execution, deployed hydration, cross-browser and assistive technology checks",
+    "Isolated Chromium learner submissions, connected receipt exercises and separate Chrome references",
+    "Next.js server execution, deployed hydration, cross-browser and assistive technology checks",
   ],
 };
 const subjects = journey.subjects.map((s) => {

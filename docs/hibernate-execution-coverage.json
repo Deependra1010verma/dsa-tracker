@@ -7,11 +7,25 @@
       "web-payment"
     ],
     "evidence": "Two HTTP requests and PostgreSQL lock waits. The Spring JDBC variants do not establish Hibernate proxy or entity lifecycle behavior.",
+    "learner": "PostgreSQL query, transaction and row outcomes with sampled session peaks. Samples cannot establish lease timing.",
+    "referenceOnly": {
+      "ReceiptPersistenceTest": [
+        "callbackBoundaries",
+        "lifecycle",
+        "deferredCommit",
+        "boundedImport",
+        "reading",
+        "batching",
+        "capacity"
+      ],
+      "OperationsTest": [
+        "versionAndCache",
+        "crossInstanceCache"
+      ]
+    },
     "pending": [
-      "Lifecycle transitions",
-      "Prepared JDBC batch counts",
-      "Second-level cache hit instrumentation",
-      "Matched loading strategy measurements"
+      "Direct observation of learner JVM callbacks, retained heap, JDBC batch calls and cache statistics",
+      "Multi-node coherence"
     ]
   },
   "before": 0,

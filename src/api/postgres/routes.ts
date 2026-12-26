@@ -1,3 +1,4 @@
+import { localAdmission } from "../execution/admission.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
@@ -137,7 +138,12 @@ export function postgres(
           source.includes(selection)
             ? selection
             : source;
-        const out = await provider.submit({ id, source: text, mode }, image, abort.signal);
+        const out = await localAdmission.run(
+          "sql",
+          abort.signal,
+          () => provider.submit({ id, source: text, mode }, image, abort.signal),
+          { status: "cancelled" as const, ms: 0 },
+        );
         if (mode !== "inspect" && mode !== "sessions" && out.status !== "offline") {
           const attempt: Attempt = {
             op,

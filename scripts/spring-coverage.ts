@@ -67,11 +67,11 @@ const additional:Record<string,string[]>={
   "spring-interview":["OperationsTest.relay","RolloutTest.drain","OperationsTest.competingEdits"]
 };
 const limits:Record<string,string>={
-  "security-boundary":"No hosted authorization server, OIDC sign-in or distributed revocation store.",
+  "security-boundary":"Local OIDC sign-in is a separate reference. Hosted identity and distributed revocation remain open.",
   "security-filters":"Locally issued JWTs with an ephemeral key and in-process denylist.",
   cors:"MockMvc OPTIONS and response headers. No cross-origin browser automation.",
   csrf:"Server-side session and token tests using MockMvc helpers.",
-  cache:"In-process synchronized writes and Caffeine-backed L2. Standalone Redis command checks and controlled fallback. No multi-node cache coherence.",
+  cache:"In-process synchronized writes and Caffeine-backed L2. Two clients share a disposable Redis server with commit, rollback, miss, expiry and restart checks. No multi-node cache coherence.",
   async:"Future cancellation cannot establish termination of an external side effect.",
   events:"Single Kafka broker with manual partition assignment. No rebalance or failover test. Notification is a database row, no email sent.",
   metrics:"Real timers, pool gauge and trace headers. Percentile workload is illustrative. No external collector.",
@@ -121,7 +121,7 @@ const contracts=bootPilots.map(([id,topic,question,title])=>{
  const task=programs.get(id)!,lab=labs.get(id.slice(4))!;
  assert.ok(canonical.has(question)&&validSource(task.starter)&&validSource({...task.starter,files:task.reference}),id);
  const chain=bootChains.find(c=>c.some(key=>key===id));
- return {id,topic,question,title,stage:id.startsWith("bug-")?"guided repair":chain?.[2]===id?"seven-day retention":chain?.[1]===id?"independent change":"implementation",
+ return {id,topic,question,title,stage:id==="web-checkout"?"guided checkout":id.startsWith("bug-")?"guided repair":chain?.[2]===id?"seven-day retention":chain?.[1]===id?"independent change":"implementation",
  datasets:2,publicRequests:lab.steps(false).length,privateRequests:lab.steps(true).length,readBudget:lab.steps(false).some(s=>s.max),rollbackCheck:lab.steps(false).some(s=>s.rollback)};
 });
 const future=springCases.filter(t=>!foundations.includes(t.seed)).map(t=>{
@@ -146,15 +146,22 @@ const questions=rows.map(q=>{
  return {id:q.id,topic:q.topic,kind:q.kind,category,related:q.id==="external/v1/spring:idempotency"?"web-idempotency":undefined,contracts:linked.map(c=>c.id)};
 });
 assert.equal(questions.length,247);
-assert.equal(contracts.length,124);
+assert.equal(contracts.length,127);
 assert.equal(new Set(contracts.map(c=>c.id)).size,programs.size);
 assert.equal(future.length,29);
 assert.equal(questions.filter(q=>q.contracts.length).length,106);
 const executionFile="docs/spring-execution-coverage.json";
 assert.equal(new Set(contracts.map(c=>c.topic)).size,30);
-const execution={before:56,after:contracts.length,distinctFoundationPairs:foundations.length,additionalRepairs:repairs.length,
+const execution={before:124,after:contracts.length,distinctFoundationPairs:foundations.length,additionalRepairs:repairs.length,
  counting:"Paired submissions share behavior. Topic and question IDs link related practical variants. Original written briefs remain separate.",
  objectives:coverage.map(t=>({id:t.id,prerequisites:t.prerequisites,demonstrations:t.verification,incident:t.incident,contracts:contracts.filter(c=>c.topic===t.id).map(c=>c.id),advanced:future.filter(f=>f.topic===t.id).map(f=>f.family)})),
+ integrated:{
+   sequence:["web-checkout","web-backorder","web-return-stock"],
+   observed:["HTTP and readiness","PostgreSQL statements and rows","Redis value and TTL","Kafka records and committed notification offset"],
+   simulated:["payment rejection","interruption at publish and acknowledgement boundaries"],
+   referenceOnly:["local OIDC provider","retained single-broker restart","two Redis clients","Hibernate L2 hit statistics"],
+   pending:["hosted identity","partition failover","fleet coherence and throttling","mixed-version rollout"]
+ },
  questions,contracts,chains:bootChains,advanced:future};
 const serialized=JSON.stringify(execution,null,2)+"\n";
 if(process.argv.includes("--check"))assert.equal(readFileSync(executionFile,"utf8"),serialized);else writeFileSync(executionFile,serialized);
@@ -171,7 +178,7 @@ const matrix={
     return {id:m.id,before:count(before.filter(q=>ids.has(q.topic))),after:count(rows.filter(q=>ids.has(q.topic)))};
   }),
   source,verifiedExcerpts:Object.keys(excerpts).length,
-  limits:["One runtime check per objective does not cover every variation. See topic gaps.","Standalone learner execution covers selected API behaviors. Detailed limitations and remaining 49L.2.4 criteria are in the execution inventory and spring-execution.md."],
+  limits:["One runtime check per objective does not cover every variation. See topic gaps.","Standalone learner execution covers selected API behaviors. See backend-closure.md for remaining execution and reference gaps."],
   topics:coverage
 };
 const file="docs/spring-coverage.json";

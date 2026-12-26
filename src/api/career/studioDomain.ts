@@ -1,3 +1,4 @@
+import { engage } from "./engagement.js";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
 import { object } from "../tutor/contract.js";
 import curriculum from "../tutor/catalog.js";
@@ -198,6 +199,7 @@ export function applyStudio(s: State, e: Event) {
   const { id, data: d } = e.command,
     at = e.at;
   const { op, project, stage } = d;
+  if(op==="engage")return engage(s,e);
   ensure(uuid(project));
   const item = s.items.find((i) => i.id === project);
   const studio = ((s.studios ??= {})[project] ??= emptyStudio());

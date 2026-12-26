@@ -36,12 +36,12 @@ Keep IDs when work moves. Pending means open, Implemented means code exists, Tes
 | I01b | 49I.2 | Verified materials | LLD curriculum, Java traces, machine coding, independent checks and review | [Coverage and limits](#49i2-lld-verification) |
 | I01c | 49I.3 | Verified materials | HLD workspaces, capacity, failure models, system design interviews and receipt evolution | [Coverage and limits](#49i3-hld-verification) |
 | I01d | 49I.4 | Verified materials | DevOps and cloud labs, delivery simulations, receipt packaging and HLD settings | [Coverage and limits](#49i4-delivery-verification) |
-| I01e | 49I.5 | Verified materials | Browser, JS, TypeScript, React and full-stack receipt client | [Coverage and limits](#49i5-frontend-verification) |
+| I01e | 49I.5 / 49L.3.2 | Materials and local browser execution | Browser, JS, TypeScript, React and full-stack receipt client | [Materials](#49i5-frontend-verification) · [Execution and limits](frontend-execution.md) |
 | J01 | 49J | Verified core | Shared daily recommendations, roadmap, time limits, study support and review | [Decision rules and verification](#49j-adaptive-planning) |
 | J02 | 49J.2 | Implemented · verification limits below | Finish cross-surface scheduling, recovery, contextual teaching and skill evidence | [Closure matrix](#49j2-closure-matrix) |
 | K01 | 49K | 49K.3 Java/OOP and LLD verified locally · DSA expansion postponed by owner | Mandatory in-platform executable coding practice with isolated Java execution and test cases. Distinguish verified and reported results | Compile and run learner code, show test failures and rerun corrected code. Verify timeout, memory/process/output bounds, clean reset, no private files or network. Manual fallback earns no execution credit |
-| L01 | 49L | 49L.1 SQL verified locally · Hibernate and Spring pending | Mandatory hands-on SQL and Spring Boot/Hibernate environments using disposable data | Run learner SQL and application code in-platform. Verify query results, API behavior, two identical resets, faulty joins, N+1, partial commits and duplicate retries. Offline alternatives remain available |
-| M01 | 49M | Pending | Integrated FDE-oriented engineering practice in a customer-facing project from discovery to demo and handover. Assess engineering and communication separately | Clarifications, permissions, metric, API, schema, cost, assisted patch review, unaided baseline, changed requirement, incident update, mitigation and rollback |
+| L01 | 49L | SQL, Hibernate and Spring verified locally through 49L.2.4 · distributed guarantees pending | Mandatory hands-on SQL and Spring Boot/Hibernate environments using disposable data | Run learner SQL and application code in-platform. Verify query results, API behavior, two identical resets, faulty joins, N+1, partial commits and duplicate retries. Offline alternatives remain available |
+| M01 | 49M | 49M.1.3 support assessment and recovery · human acceptance open | Integrated FDE-oriented engineering practice in a customer-facing project from discovery to demo and handover. Assess engineering and communication separately | Clarifications, permissions, metric, API, schema, cost, assisted patch review, unaided baseline, changed requirement, incident update, mitigation and rollback |
 | M02 | 49C–M | Pending | Preserve Batch 48 budgets, DSA presentation, old links, private projections, backups and recovery at every release gate | Matched 48F profiles, ≤4 Today reads, phone DSA p95 ≤1 s, zero hidden polling and retention check. Owner acceptance and deployment authorization separate |
 
 ## Required scope for 49E–49M
@@ -479,8 +479,67 @@ Java/OOP rose from 9 to 51 executable coding items across 49 objectives and 355 
 
 [Verification and screenshots](spring-execution.md#verification-and-measurements) cover 68/68 new authenticated passes and 68 observed starter failures, all 284 earlier contracts across runs and retries, 885 regressions, 249 curriculum routes, DSA recovery, tablet accessibility, 68 Spring and 28 database fixture tests, content validation, lint, types and builds. Independent schedule checks used synthetic dates. No deployment.
 
+## 49L.2.4 · Integrated backend verification
+
+[Closure matrix, setup, measurements and evidence](backend-closure.md) · [Spring contracts](spring-execution-coverage.json) · [Hibernate observations](hibernate-execution-coverage.json)
+
+| Scope | Implemented | Evidence boundary |
+| --- | --- | --- |
+| Java → SQL → Hibernate → Spring | 59 Java, 69 LLD, 53 SQL, 47 Hibernate, 127 Spring contracts across existing identities | 355 executable contracts including guided work. No inference of mastery |
+| Receipt and inventory | Guided checkout, independent five-unit buffer and delayed stock return. 15 linked investigations | Real HTTP, SQL, cache, broker and committed offset checks. Synthetic payment, interruption and notification effects |
+| References | Lifecycle, batches, matched fetching, L2, two Redis clients, retained broker restart, local OIDC | Single-host fixtures. Learner JVM internals, hosted identity, distributed coherence, failover and multi-version deployment remain open |
+| Reliability | Shared admission per launcher, cancellation and isolated recovery | No multi-host scheduler. Browser execution and full-stack grading still mandatory |
+
+## 49L.3 · Isolated frontend and connected engineering
+
+[Local setup, measurements and screenshots](frontend-execution.md) · [Execution inventory](frontend-execution-coverage.json). All 14 original write/debug pairs share their existing identities. Learner execution increased from 0 to 38 contracts across 21 of 24 frontend objectives. The question bank remains 125. Testing has externally graded examples. Next.js client routing uses browser history, while rendering and caching stay conceptual.
+
+- Project Studio connects four React assignments to disposable Spring Boot and PostgreSQL. Verified synthetic session expiry, invalid input, paging, versioned edits, conflict recovery, replay and committed state. The supplied service is separate from learner-authored clients.
+- Assistance, public interactions and independent submissions remain distinct. Three changed assignments lead to gated seven-day follow-ups. Synthetic timestamp tests verify enforcement only. A passing fixture gives no evidence of actual learner retention.
+- Final synthetic verification passed all 393 contracts (59 Java, 69 design, 53 SQL, 47 ORM, 127 Spring, 38 browser), 891 regression tests with zero skips, 249 curriculum routes, desktop and mobile course journeys, tablet workspace axe, DSA offline restart, backup isolation, lint, typecheck, content validation and production builds. Interrupted groups were rerun. No matching disposable containers remained.
+- The follow-up criteria are tracked below. External infrastructure and cloud readiness remain open.
+
+## 49L.3.2 · Frontend practice and recovery
+
+[Setup, measurements, limitations and screenshots](frontend-execution.md) · [Execution matrix](frontend-execution-coverage.json). Retained all original identities. The bank now has 128 frontend questions including three new decision scenarios, 52 executable contracts and seven changed/delayed chains. Each of the 24 objectives links to at least one practical task. Existing prerequisites and learner evidence remain intact.
+
+| Requirement | Local evidence and boundary |
+|---|---|
+| Preview and resources | Isolated session, stateful input, debounced saved edits, CSS swap, keyboard and accessible text output. Admission preemption, idle reclamation, cancellation, renderer failure and clean restart tested. Protected submissions always start fresh. |
+| Learner testing and profiling | Two Playwright test plans against healthy fixtures and eight defects. Measured 600-row workload with draft edits, price revisions and a context change. Test design and component behavior are separate evidence. |
+| Full stack | Seven connected assignments including partial failure, slow delivery, lost response after commit and client abort. Read back the database separately. Suitable for 49M.1 customer diagnosis and explanation. |
+| Next.js | Real pinned export of shared layout and dynamic product routes. Learner work covers the client boundary. Request-time rendering, streaming, hydration and server invalidation still need their own environment. |
+| Continuity and assessment | Practice links open the correct result page. Interview scenarios cover focus, tests, rendering and races. Seven-day gates use synthetic aged evidence. Actual delayed learner competence remains unobserved. |
+| Accessibility | Keyboard, touch, reduced motion, dark mode, focus return, long files, axe and compact layout tested. Headless Chrome did not change native zoom. Manual 200% zoom, real screen readers and another engine remain required. |
+
+**Verification.** All 407 contracts passed in the combined runs, including 355 existing backend contracts on the isolated baseline copy and all 52 browser contracts on the final pinned worker. The 900 regression tests passed without skips, along with 249 curriculum routes, desktop/mobile course journeys, DSA offline restart, backup isolation, content checks, lint, typecheck and production builds. Alternate implementations passed for the 14 new assignments. The final cleanup check found zero matching exercise containers. Three warm interactions fell from 5.97 s to 638 ms. Connected cold preview still took 4.34–4.85 s in the benchmark.
+
+## 49M.1 · Customer engineering in Project Studio
+
+[Learning path and acceptance](fde-learning-path.md) · [Coverage by contract and topic](fde-coverage.json) · [Desktop](images/batch-49m1/discover-1366.png) · [Tablet](images/batch-49m1/discover-820.png) · [Phone](images/batch-49m1/change-390.png)
+
+| Evidence | Delivered and remaining limits |
+| --- | --- |
+| Discovery and delivery | Seven short lessons and ten synthetic engagements across eight milestones. Three link to executable assignments. Seven are guided investigations. First questions select stakeholder objections. Nine mapping branches, timed and untimed modes, private changes and a separate written transfer after seven days. |
+| Implementation | Existing signed, per-exercise evidence and original independent change and revision gates. [Desktop](images/batch-49m1/desktop-evidence.png) and [phone](images/batch-49m1/mobile-evidence.png) linked React tests checked HTTP, session isolation, stale write, replay and committed PostgreSQL state with supplied services. The learner-owned single-stack release and rollback remain open. |
+| Assessment | Asked areas and decisions stay distinct from passing code. Self-review covers impact, architecture, communication, changed scope, incident handling and technical defense. Tutor activity remains ungraded. No mastery from a template, synthetic aging, model simulation or a Python trace. |
+| Runtime sweep | 407/407 engine-qualified contracts reconciled against the current catalogs on an isolated copy of the 49L.3.2 baseline. Java 59, LLD 69, PostgreSQL 53, Hibernate 47, Spring 127 and browser 52. Two bounded lanes, no residual matching containers. The two connected FDE journeys used the updated app. |
+| Verification | 905 regressions with zero skips, 249 course routes, desktop and phone course journeys, DSA recovery after offline restart, three-width Chrome and axe, keyboard entry, dark phone, two-context draft sync, deadline and disclosure checks, v5 restore and repeat, content validation, lint, typecheck and production builds passed locally. |
+
+## 49M.1.2 · Connected delivery
+
+[Closure and limits](fde-closure.md) · [Coverage](fde-coverage.json) · [Desktop](images/batch-49m12/stack-1366.png) · [Phone](images/batch-49m12/stack-390.png)
+
+Inventory and receipts support learner Java, JPA, migration, React and runbook files in one versioned notebook. Synthetic submissions verified rejection, changed behavior, database backfill, transactional DDL rollback, failed dispatch recovery, earlier receipt API reads, replay, session expiry and an artificially aged return-credit transfer. The JPA alternative passed after cancellation. A foreign restore recovered files without credit.
+
+All 407 existing contracts passed across two bounded lanes with no missing or duplicate engine-qualified IDs and zero matching residual containers. 906 regressions, 249 routes, DSA offline recovery, Studio cross-device edits, three viewport journeys, scoped axe, lint, content checks, typecheck and application and theory builds passed. Synthetic delivery results confer no learner mastery.
+
+## 49M.1.3 · Independent support delivery
+
+[Closure evidence and screenshots](fde-closure.md) cover gated discovery, two signed connected applications, assertion grading, application rollback on the same database, five worker interruptions and release-bound handover. The original 407 contracts and two new assessments passed locally, alongside 908 regressions and 249 routes. Scoped assertion coverage and synthetic recovery establish platform behavior. Human judgment, independently observed transfer and actual seven-day retention remain open.
+
 ## Boundaries and next work
 
 The existing private workspace has one authenticated owner per database. Sync happens at supported navigation boundaries and on reconnect. A device must reconnect and authenticate to reopen the app. Offline typing requires an already loaded activity. The pointer does not include playback seconds, unsaved answers or arbitrary widget state. Separate engineering labs and episode players keep their own checkpoints. Retest the final release build under M02 and complete the owner walkthrough.
 
-Next recommended is **49L.2.4**, [backend verification and integration](spring-execution.md#mandatory-49l24-acceptance). Retain Java, LLD and SQL depth, Hibernate instrumentation, frontend and full-stack execution, integrated FDE practice, independent verification and all 720 postponed DSA addresses. Estimate 3–6 focused integration batches excluding exhaustive exercise authoring, delayed observations and postponed DSA work.
+Next recommended is the **comprehensive educational audit**. Use the [FDE closure matrix](fde-closure.md) to separate executable coverage from competence. Require observed independent delivery, operator review and an elapsed seven-day check. Carry the [frontend follow-up checks](frontend-execution.md#remaining-acceptance) into release acceptance. Complete **49M** educational depth and prerequisite checks, independent transfer and delayed observations, FDE practice and M02. Carry forward the [remaining backend requirements](backend-closure.md#remaining-requirements) and all 720 postponed DSA addresses. Estimate 2–5 focused integration batches excluding exhaustive exercise authoring, external infrastructure verification, elapsed retention windows and postponed DSA work.

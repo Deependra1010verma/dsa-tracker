@@ -1,6 +1,6 @@
 {
-  "before": 56,
-  "after": 124,
+  "before": 124,
+  "after": 127,
   "distinctFoundationPairs": 24,
   "additionalRepairs": 4,
   "counting": "Paired submissions share behavior. Topic and question IDs link related practical variants. Original written briefs remain separate.",
@@ -588,6 +588,9 @@
         "bug-audit",
         "web-handoff",
         "bug-handoff",
+        "web-checkout",
+        "web-backorder",
+        "web-return-stock",
         "web-reserve",
         "web-subscription"
       ],
@@ -596,6 +599,35 @@
       ]
     }
   ],
+  "integrated": {
+    "sequence": [
+      "web-checkout",
+      "web-backorder",
+      "web-return-stock"
+    ],
+    "observed": [
+      "HTTP and readiness",
+      "PostgreSQL statements and rows",
+      "Redis value and TTL",
+      "Kafka records and committed notification offset"
+    ],
+    "simulated": [
+      "payment rejection",
+      "interruption at publish and acknowledgement boundaries"
+    ],
+    "referenceOnly": [
+      "local OIDC provider",
+      "retained single-broker restart",
+      "two Redis clients",
+      "Hibernate L2 hit statistics"
+    ],
+    "pending": [
+      "hosted identity",
+      "partition failover",
+      "fleet coherence and throttling",
+      "mixed-version rollout"
+    ]
+  },
   "questions": [
     {
       "id": "spring:boot",
@@ -2339,6 +2371,9 @@
       "category": "implementation",
       "contracts": [
         "web-spring-interview",
+        "web-checkout",
+        "web-backorder",
+        "web-return-stock",
         "web-reserve",
         "web-subscription"
       ]
@@ -3880,6 +3915,42 @@
       "rollbackCheck": false
     },
     {
+      "id": "web-checkout",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Receipt checkout · recover a delivery",
+      "stage": "guided checkout",
+      "datasets": 2,
+      "publicRequests": 14,
+      "privateRequests": 14,
+      "readBudget": true,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-backorder",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Change · reserve a safety buffer",
+      "stage": "independent change",
+      "datasets": 2,
+      "publicRequests": 14,
+      "privateRequests": 14,
+      "readBudget": true,
+      "rollbackCheck": true
+    },
+    {
+      "id": "web-return-stock",
+      "topic": "spring:spring-interview",
+      "question": "boot35-spring-interview@1/write",
+      "title": "Delayed · reconcile returned stock",
+      "stage": "seven-day retention",
+      "datasets": 2,
+      "publicRequests": 14,
+      "privateRequests": 14,
+      "readBudget": true,
+      "rollbackCheck": true
+    },
+    {
       "id": "web-delegation",
       "topic": "spring:security-testing",
       "question": "boot35-security-testing@1/write",
@@ -4049,6 +4120,11 @@
     }
   ],
   "chains": [
+    [
+      "web-checkout",
+      "web-backorder",
+      "web-return-stock"
+    ],
     [
       "web-security-testing",
       "web-delegation",

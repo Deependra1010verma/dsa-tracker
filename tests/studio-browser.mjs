@@ -162,6 +162,10 @@ try {
   await launch(root);
   assert.equal(mongoose.connection.name, name);
   assert.ok((await career()).items.length === 0);
+  if(process.argv[3]==="fde"){
+    const {fieldJourney}=await import("./field-journey.mjs");
+    await fieldJourney({p,link,saved,shot,api,career,base,username,password,width,name});
+  }else{
   const day = new Date().getUTCDay();
   await api("career", {
     id: randomUUID(),
@@ -458,6 +462,7 @@ try {
       width,
       "K exact restored outcomes, schedule, records and repeat",
     );
+  }
   }
   assert.deepEqual(errors, []);
   console.log(

@@ -4,6 +4,28 @@ import { limits } from "../execution/sandbox.js";
 import { availability, downstream } from "./outage.js";
 import { streams } from "./catalog.js";
 const docker = promisify(execFile);
+// The observer runs in the broker container, outside the learner process.
+// Read the committed next offset without joining or advancing the group.
+const checkpoint = `cat > Offset.java <<'JAVA'
+import java.util.*;
+import java.nio.file.*;
+import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.common.*;
+import org.apache.kafka.common.serialization.*;
+class Offset {
+ public static void main(String[] args)throws Exception {
+  var tp=new TopicPartition("dispatch",0);
+  try(var consumer=new KafkaConsumer<String,String>(Map.of("bootstrap.servers",Files.readString(Path.of("ready")),"group.id","notify","enable.auto.commit",false),new StringDeserializer(),new StringDeserializer())){
+   var next=consumer.committed(Set.of(tp),java.time.Duration.ofSeconds(2)).get(tp);
+   System.out.println("CHECKPOINT="+(next==null?-1:next.offset()));
+  }
+ }
+}
+JAVA
+export CLASSPATH='.:/opt/boot/*:/opt/advanced/stream/*'
+export JAVA_TOOL_OPTIONS='-Xmx64m -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/work'
+if ! test -f Offset.class;then javac -proc:none Offset.java >observer.log 2>&1 || exit 1;fi
+java Offset >observer.log 2>&1 && grep '^CHECKPOINT=' observer.log`;
 export async function startPeer(seed: string, pg: string, hidden: boolean, signal: AbortSignal) {
   const kafka = streams.includes(seed),
     cache = ["redis", "invalidate", "catalogue"].includes(seed);
@@ -12,7 +34,7 @@ export async function startPeer(seed: string, pg: string, hidden: boolean, signa
   const image = process.env.CAREER_ORM_IMAGE!;
   if (!/^sha256:[a-f0-9]{64}$/.test(image) || !/^career-pg-[a-f0-9-]{36}$/.test(pg))
     throw Error("Invalid exercise peer");
-  const name = pg.replace("-pg-", "-peer-");
+  const name = pg.replace("-pg-", cache ? "-cache-" : "-peer-");
   const remove = () =>
     docker("docker", ["rm", "-f", name], { timeout: 4000 }).catch(() => undefined);
   const read = async (script: string) =>
@@ -112,6 +134,12 @@ export async function startPeer(seed: string, pg: string, hidden: boolean, signa
     return {
       address,
       remove,
+      async offset() {
+        if (!kafka) throw Error("Broker required");
+        const value = await read(checkpoint);
+        if (!/^CHECKPOINT=-?\d+$/.test(value)) throw Error("Checkpoint unavailable");
+        return Number(value.slice(11));
+      },
       async inspect() {
         if (kafka || http) return read("head -c 350 seen 2>/dev/null || true");
         return read(

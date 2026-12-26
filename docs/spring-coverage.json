@@ -1,6 +1,6 @@
 {
   "learnerExecution": {
-    "contracts": 124,
+    "contracts": 127,
     "objectives": 30,
     "inventory": "docs/spring-execution-coverage.json"
   },
@@ -160,7 +160,7 @@
   "verifiedExcerpts": 29,
   "limits": [
     "One runtime check per objective does not cover every variation. See topic gaps.",
-    "Standalone learner execution covers selected API behaviors. Detailed limitations and remaining 49L.2.4 criteria are in the execution inventory and spring-execution.md."
+    "Standalone learner execution covers selected API behaviors. See backend-closure.md for remaining execution and reference gaps."
   ],
   "topics": [
     {
@@ -1267,7 +1267,7 @@
       "advancedScope": "Principal and tenant policy, roles and object authorization",
       "incident": false,
       "gaps": [
-        "No hosted authorization server, OIDC sign-in or distributed revocation store."
+        "Local OIDC sign-in is a separate reference. Hosted identity and distributed revocation remain open."
       ]
     },
     {
@@ -2085,7 +2085,7 @@
       "advancedScope": "Tenant-safe keys, expiry and invalidation races including shared L2",
       "incident": true,
       "gaps": [
-        "In-process synchronized writes and Caffeine-backed L2. Standalone Redis command checks and controlled fallback. No multi-node cache coherence."
+        "In-process synchronized writes and Caffeine-backed L2. Two clients share a disposable Redis server with commit, rollback, miss, expiry and restart checks. No multi-node cache coherence."
       ]
     },
     {

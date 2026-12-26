@@ -1,3 +1,5 @@
+import { lazy,Suspense } from "react";
+const Fieldwork=lazy(()=>import("./Fieldwork"));
 import {SqlLaunch} from "../postgres/Launch";
 import {Coding} from "../code/Launch";
 import { useState, useEffect } from "react";
@@ -22,7 +24,7 @@ import {
   type DocumentValue,
   type Status,
 } from "../../api/career/studio";
-import {receiptProfile,receiptStages,receiptRoadmap,receiptIndex,investigations} from "../../api/career/receiptBlueprint";
+import {receiptProfile,receiptStages,receiptRoadmap,receiptIndex,incidentPractice,investigations} from "../../api/career/receiptBlueprint";
 import { lendingProfile, lendingStages } from "../../api/career/blueprint";
 import { Portfolio } from "./Portfolio";
 import type { View, Save } from "./shared";
@@ -282,6 +284,8 @@ function DocumentEditor({
   send: Send;
 }) {
   const last = doc?.versions.at(-1);
+  const number=investigations.findIndex(([name])=>name===incident);
+  const review=incidentPractice[number];
   return (
     <Editor
       initial={last?.value ?? (incident ? {...newDocument(),kind:"Debugging record" as const,title:incident,
@@ -327,7 +331,16 @@ function DocumentEditor({
             value={x.title}
             set={(title) => update({ title })}
           />
-          {incident ? <p>{investigations.find(([name])=>name===incident)?.[1]} Cite the observed trace or mark a check as proposed.</p> : <div className="ps-prompt">
+          {incident && review ? <>
+            <p>{investigations[number][1]} Record your hypothesis under Diagnosis. Cite an observation and a competing explanation before inspecting the case.</p>
+            {["Diagnosis","Supporting evidence and competing explanation"].every(title=>x.body.split(/^## /m).some(s=>s.startsWith(title+"\n")&&s.slice(title.length).trim()))&&
+             <details><summary>Investigate and verify</summary>
+             <p>{review[1]}</p><p>{review[4]}</p><p>Interview follow-up · {review[2]}</p>
+             <Coding only={review[0]}/>
+             <a href={"#learn/topic/"+investigations[number][2]+"/reference"}>Inspect related case</a>
+             <p>Compare the repair with the original failure. Name a prevention check and a trade-off. Explain which results are still uncertain.</p>
+             <p>Customer update example · {review[3]}</p></details>}
+           </> : <div className="ps-prompt">
             <small>Writing prompts · adapt to your project</small>
             <pre>{kinds[x.kind]}</pre>
             <button
@@ -614,23 +627,22 @@ function Stage({
           · <a href="#tutor">Study Tutor</a>
         </div>
         {milestone && <div className="ps-links">
-          {index===12&&<details><summary>Build the receipt REST service</summary><p>Connect owner-scoped search, idempotent creation and versioned updates. Verify failure rollback in the service lab. Defend the transaction boundary and explain how a client retries after losing a response.</p><Coding only="web-transactions"/><Coding only="web-spring-interview"/><details><summary>Rehearse the production handoff</summary><p>Authorize receipt dispatch, test competing changes, then follow the event through publication and duplicate delivery. Each lab resets its fixtures. Explain how you would reconcile the committed order after a consumer restart.</p><Coding only="web-handoff"/><Coding only="web-edits"/><Coding only="web-events"/><Coding only="web-kafka"/></details></details>}
+          {index===12&&<details><summary>Build the receipt REST service</summary><p>Connect owner-scoped search, idempotent creation and versioned updates. Verify failure rollback in the service lab. Defend the transaction boundary and explain how a client retries after losing a response.</p><Coding only="web-transactions"/><Coding only="web-spring-interview"/><details><summary>Rehearse the production handoff</summary><p>Authorize receipt dispatch, test competing changes, then follow the event through publication and duplicate delivery. Each lab resets its fixtures. Explain how you would reconcile the committed order after a consumer restart.</p><Coding only="web-handoff"/><Coding only="web-edits"/><Coding only="web-events"/><Coding only="web-kafka"/></details><details><summary>Recover a checkout across services</summary><p>Start with a warm stock read. Predict what should survive a rejected payment, a lost publish acknowledgement and a notification retry. Inspect Redis, Kafka and committed rows together. Repair the checkout, then implement the safety stock change.</p><Coding only="web-checkout"/></details></details>}
           {index===12&&<details><summary>Persist receipts and reserve stock · Hibernate</summary><p>After SQL, implement the repository and service boundary. Race retries and check that only one dispatch commits. Then explain how an HTTP client can retry safely and what changes under inventory contention.</p><Coding only="orm-import"/><Coding only="orm-stock"/><Coding only="orm-reconcile"/></details>}
           {index===12&&<details><summary>Receipt and inventory persistence · PostgreSQL</summary><p>Check the tenant key, import and dispatch evidence before moving to the Hibernate mapping. Use the session lab to test a race for stock.</p>{["ledger","pg17-db-interview-1@1","pg17-db-interview-2@1","reserve","pg17-query-plan-1@1"].map(id=><SqlLaunch key={id} only={id}/>)}</details>}{index===12 && <details><summary>Test receipt and inventory decisions in Java</summary><p>Use an in-memory ledger. Identify the transaction and repository constraints needed for durable retries. Explain the customer impact of a double debit.</p><Coding only="desk-pay"/><Coding only="desk-kit"/></details>}
-          {index===12 && <a href="#learn/topic/frontend:api-recovery/overview">Connect the React client</a>}
+          {index===12 && <details><summary>Connect the React client</summary><p>Start with paged receipts, then handle a lost acknowledgement. Show how cancellation differs from rollback. In the inventory lab, resolve a version conflict and prove replay leaves one receipt.</p><a href="#learn/topic/frontend:api-recovery/overview">Review API recovery</a><Coding only="ui-ledger"/><Coding only="ui-receipts"/></details>}
           {index===12 && <a href="#learn/topic/devops:devops-interview/ops-devops-interview-write">Defend the delivery plan</a>}
           {index>=7 && <a href="#learn/topic/hld:multi-region/arch-multi-region-write">Evolve the architecture</a>}
           <a href={"#learn/topic/"+milestone[6]+"/"+milestone[7]+"/reference"}>Open related lesson or lab</a>
           {following && <a href={projectRoute(route.split("/")[2],following.id)}>Next · {following.spec.name}</a>}
         </div>}
         {index===11 && <details>
-          <summary>Investigate ten incidents</summary>
+          <summary>Investigate {investigations.length} incidents</summary>
           <a href="#learn/topic/net:net-interview/simulate">Trace a request from DNS to the database →</a>
           <p>Write your own hypothesis before inspecting the related case. Cite evidence and specify the regression check.</p>
-          {investigations.map(([name,prompt,path],i)=><details key={name}>
+          {investigations.map(([name,prompt],i)=><details key={name}>
             <summary>{name}</summary><p>{prompt}</p>
-            {!locked && <a href={route+"/incident-"+i}>Write incident report</a>}{" · "}
-            <a href={"#learn/topic/"+path+"/reference"}>Inspect related case</a>
+            {!locked && <a href={route+"/incident-"+i}>Write incident report</a>}
           </details>)}
         </details>}
         <Skills ids={x.skills} />
@@ -729,7 +741,7 @@ export function ProjectStudio(props: Props) {
   const usage = props.v.studioUsage;
   return (
     <div className="ps">
-      <ProjectPage {...props} key={hash} hash={hash} />
+      {hash.split("/")[2]==="fde"?<Suspense fallback="Opening project…"><Fieldwork key={hash} v={props.v} save={props.save} client={hash.split("/")[3]}/></Suspense>:<ProjectPage {...props} key={hash} hash={hash} />}
       <details>
         <summary>Project history capacity</summary>
         <p>
@@ -777,6 +789,7 @@ function ProjectPage({ v, save, practice, hash }: Props & { hash: string }) {
             your decisions. Existing projects come from Mission control.
           </p>
           <div className="ps-links">
+            <a href="#career/projects/fde">Customer engagements · FDE</a>
             <a className="ps-main" href={root+"/receipts"}>{existing?"Receipt service roadmap":"Explore the receipt capstone"}</a>
             <a href={root + "/new/custom"}>
               Start a custom project

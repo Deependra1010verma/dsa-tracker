@@ -1,4 +1,4 @@
-import { security, streams, monitoring } from "../boot/catalog.js";
+import { checkoutSeeds,security, streams, monitoring } from "../boot/catalog.js";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -207,8 +207,8 @@ export class JavaContainer implements Adapter {
             "CLASSPATH=.:/opt/test/*",
             "CLASSPATH=.:/opt/test/*:/opt/boot/*" +
               (group ? ":/opt/advanced/" + group + "/*" : "") +
-              (["jwt", "handoff"].includes(seed)
-                ? ":/opt/advanced/broker/nimbus-jose-jwt-9.37.4.jar"
+              (["jwt", "handoff",...checkoutSeeds].includes(seed)
+                ? ":/opt/advanced/broker/nimbus-jose-jwt-9.37.4.jar"+(checkoutSeeds.includes(seed)?":/opt/advanced/security/*:/opt/advanced/stream/*":"")
                 : ""),
           )
           .replace("-Xmx128m", "-Xmx256m -XX:TieredStopAtLevel=1")
@@ -246,6 +246,7 @@ export class JavaContainer implements Adapter {
       ],
       { stdio: "pipe" },
     );
+    if(spring&&process.env.NODE_ENV==="test") (await import("node:diagnostics_channel")).channel("careeros.test.exercise").publish({name:id,phase:"spring"})
     let reason: Result["status"] | undefined;
     const stop = (why: Result["status"]) => {
       if (!reason) {

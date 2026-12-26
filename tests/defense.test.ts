@@ -46,6 +46,9 @@ const expected: Record<string, [number, RegExp[], RegExp[]]> = {
   "spring:transactions": [1, [new RegExp("What if every wo"), new RegExp("Why did a transa"), new RegExp("The callback cat")], [new RegExp("Workers can star"), new RegExp("Both joined the "), new RegExp("Mark rollback-on")]],
   "lld:reservation": [1, [new RegExp("A delayed releas"), new RegExp("Can a volatile o"), new RegExp("Two adjacent sea")], [new RegExp("Compare a unique"), new RegExp("Visibility canno"), new RegExp("Use one aggregat")]],
   "os:deadlock": [1, [new RegExp("What if two reso"), new RegExp("Would priority s"), new RegExp("Both workers ret")], [new RegExp("Use a stable uni"), new RegExp("Neither blocked "), new RegExp("This is livelock")]],
+  "frontend:focus": [1, [/The trigger di/, /Tab starts ove/, /Validation rej/], [/Move to the up/, /Record the foc/, /Keep the dialo/]],
+  "frontend:testing": [0, [/Which user act/, /How could a te/, /The first comp/], [/Reconnect and /, /Require the er/, /Assert that a /]],
+  "frontend:performance": [2, [/A currency cha/, /Each parent re/, /How would you /], [/Keep context u/, /Pass stable pr/, /Refresh the pr/]],
   "frontend:races": [1, [new RegExp("An older rejecti"), new RegExp("Would comparing "), new RegExp("The component un")], [new RegExp("Guard error and "), new RegExp("The first A can "), new RegExp("Invalidate on un")]],
   "devops:build": [1, [new RegExp("The registry del"), new RegExp("Does pinning onl"), new RegExp("The archive and ")], [new RegExp("Retain the previ"), new RegExp("Toolchain, depen"), new RegExp("Verify a signed ")]],
 };
@@ -106,12 +109,12 @@ function trial(key = "java:atomicity", guided = false) {
   return { ...f, round, write: add, r, view, input, ledger, reject };
 }
 
-test("fourteen canonical cases with different changed constraints and no discovery of references from setup", () => {
+test("seventeen canonical cases with different changed constraints and no discovery of references from setup", () => {
   assert.deepEqual(Object.keys(cases).sort(), [...Object.keys(expected),"project:tradeoff","project:ownership"].sort());
   assert.equal(
     new Set(Object.values(cases).flatMap((c) => c.branches.map((b) => b[2])))
       .size,
-    42,
+    51,
   );
   for (const key in expected) assert.ok(nodes.has(key), key);
 });

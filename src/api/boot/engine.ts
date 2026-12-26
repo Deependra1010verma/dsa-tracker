@@ -1,15 +1,16 @@
+import { observeSessions } from "../persistence/observe.js";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual, stripVTControlCharacters } from "node:util";
 import { isolated } from "../postgres/container.js";
 import { JavaContainer } from "../execution/sandbox.js";
 import { validSource, type Result, type Job } from "../execution/contract.js";
 import { startPeer } from "./peer.js";
-import { send } from "./gateway.js";
+import { send, ServiceFailure } from "./gateway.js";
 import { driver, schema } from "./project.js";
 import { seed, type Lab } from "./scenario.js";
 import { data } from "./incidents.js";
 import { labs, programs } from "./cases.js";
-import { safeRequest, type RequestSpec } from "./catalog.js";
+import { checkoutSeeds, safeRequest, type RequestSpec } from "./catalog.js";
 
 // Use only independently read rows for the change summary. Keep previews bounded.
 type Snapshot = Record<string, string | null>;
@@ -39,7 +40,13 @@ function changes(before: Snapshot, after: Snapshot) {
   }
   return notes.length ? notes.slice(0, 4).join(" · ").slice(0, 300) : "No committed row changes";
 }
-async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): Promise<Result> {
+export async function trial(
+  job: Job,
+  lab: Lab,
+  hidden: boolean,
+  signal: AbortSignal,
+  browser?: (name: string, c: import("pg").Client, inspect:()=>Promise<import("pg").Client>, original:string[],restore:()=>Promise<void>,seedRows:unknown[]) => Promise<Result>,
+): Promise<Result> {
   return isolated(
     process.env.CAREER_PG_IMAGE!,
     signal,
@@ -50,9 +57,14 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
         stop = () => local.abort();
       signal.addEventListener("abort", stop, { once: true });
       let peer: Awaited<ReturnType<typeof startPeer>>;
+      const integrated = checkoutSeeds.includes(lab.seed);
+      let cachePeer: Awaited<ReturnType<typeof startPeer>>;
       let jvm: Promise<Result> | undefined;
       try {
-        if (job.mode !== "compile") peer = await startPeer(lab.seed, name, hidden, local.signal);
+        if (job.mode !== "compile") {
+          if (integrated) cachePeer = await startPeer("redis", name, hidden, local.signal);
+          peer = await startPeer(integrated ? "events" : lab.seed, name, hidden, local.signal);
+        }
         const context = { key: randomUUID() };
         const extra = data(lab.seed, hidden);
         const withLines = extra.includes("table lines");
@@ -65,6 +77,7 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
             password +
             `';
  grant connect on database postgres to learner;` +
+            (browser && job.source.files["api/Migration.java"] ? "create schema delivery authorization learner;" : "")+
             schema +
             seed(hidden) +
             extra +
@@ -82,31 +95,59 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
             )
           ).rows[0];
 
+        const seedRows = browser && job.source.files["api/Migration.java"]
+          ? (await c.query("select id,owner,amount,revision,active from entries order by id")).rows
+          : [];
+        const original = seedRows.map(x => x.id);
         const start = Date.now();
         signal.throwIfAborted();
-        jvm = new JavaContainer(process.env.CAREER_ORM_IMAGE!).persistence(
-          job,
+        let restoring=false
+        const launch=(version:Job,abort:AbortSignal)=>new JavaContainer(
+          browser ? process.env.CAREER_BOOT_IMAGE! : process.env.CAREER_ORM_IMAGE!,
+        ).persistence(
+          version,
           password + "\n",
-          local.signal,
+          abort,
           name,
           driver(job.mode === "custom", hidden ? 7 : 3, lab.seed, hidden).replace(
             "var password=",
             `System.setProperty("course.broker","${peer?.address ?? ""}");System.setProperty("course.key","${context.key}");var password=`,
           ),
         );
+        const old=job.baseline
+        if(old){
+          const first=new AbortController()
+          const initial=launch({...job,source:old},AbortSignal.any([signal,first.signal]))
+          try{
+            const ready=await send(name,{method:"GET",path:"/api/ticket",body:"",owner:"team-a",match:""},signal,true)
+            if(ready.status!==200)return {status:"wrong",group:"Initial release health check"}
+          }finally{first.abort();await initial}
+        }
+        jvm=launch(job,local.signal)
+        const rollback=new AbortController()
+        const restore=async()=>{
+          if(!old||restoring)throw Error("Missing release")
+          restoring=true
+          // Simulate a failed release by stopping the actual changed JVM, retaining PostgreSQL.
+          stop()
+          await jvm
+          signal.throwIfAborted()
+          jvm=launch({...job,source:old},AbortSignal.any([signal,rollback.signal]))
+        }
         const exited = jvm.then((result) => {
           const clean = (s?: string) =>
             s
               ? stripVTControlCharacters(s).replaceAll(password, "[credential]").slice(0, 4000)
               : undefined;
           return {
-            status: job.mode === "compile" && result.status === "ran" ? "compiled" : result.status,
+            status: browser && result.status==="memory" ? "infrastructure" : job.mode === "compile" && result.status === "ran" ? "compiled" : result.status,
             stdout: clean(result.stdout),
             stderr: clean(result.stderr),
           } as Result;
         });
         if (["compile", "custom"].includes(job.mode)) return await exited;
         const run = async (): Promise<Result> => {
+          if (browser) return browser(name,c,()=>open("learner",password),original,restore,seedRows).finally(()=>rollback.abort());
           const grading = job.mode === "submit";
           const request: RequestSpec | undefined = grading
             ? undefined
@@ -127,7 +168,8 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
             const expected = await state();
             await c.query("rollback;select metrics.pg_stat_statements_reset()");
             const call = () => send(name, p.request, local.signal, i === 0, lab.seed, context, p);
-            const beforePeer = peer ? await peer.inspect() : "";
+            const observer = integrated && !p.broker ? cachePeer : peer;
+            const beforePeer = observer ? await observer.inspect() : "";
             let overlap = false;
             if (p.parallel) await c.query("begin;lock table entries in access exclusive mode");
             const pending = Promise.all(p.parallel ? [call(), call()] : [call()]);
@@ -145,29 +187,52 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
               }
               await c.query("rollback");
             }
-            const replies = await pending;
+            const monitor = observeSessions(c, lab.seed === "pool");
+            const replies = await pending.finally(monitor.stop);
             replies.sort((a, b) => a.status - b.status);
             const response = replies[0];
-            let seen = peer ? await peer.inspect() : "";
+            let seen = observer ? await observer.inspect() : "";
             if (p.broker && peer)
               for (let retry = 0; retry < 5 && seen !== p.broker; retry++) {
                 await new Promise((r) => setTimeout(r, 60));
                 seen = await peer.inspect();
               }
+            const offset = p.offset === undefined ? undefined : await peer?.offset();
+            const cacheLabel = (sample: string) => {
+              const [value, ttl] = sample.split(" :");
+              return value === "$-1" ? "miss" : value + " (TTL " + ttl + " ms)";
+            };
             const [cached, life] = seen.split(" :");
             const invalidCache =
               p.cache !== undefined &&
               (p.cache === null
                 ? cached !== "$-1"
                 : cached !== p.cache || !(+life > 0 && +life <= 60000));
-            const observation = peer
-              ? "Peer before → after: " + (beforePeer || "empty") + " → " + (seen || "empty")
+            let observation = observer
+              ? integrated && observer === cachePeer
+                ? "Redis " + cacheLabel(beforePeer) + " → " + cacheLabel(seen)
+                : (integrated ? "Kafka " : "Peer before → after: ") +
+                  (beforePeer || "empty") +
+                  " → " +
+                  (seen || "empty")
               : p.parallel
                 ? "Concurrent HTTP " +
                   replies.map((r) => r.status).join(" / ") +
                   " · simultaneous DB waits " +
                   (overlap ? "observed" : "unconfirmed")
                 : "";
+            if (offset !== undefined) {
+              // Fresh single partition starts at zero. Unacknowledged records can
+              // already have durable effects, as the interrupted call illustrates.
+              const records = seen
+                .split("\n")
+                .filter((line) => line.startsWith("dispatch:")).length;
+              observation +=
+                " · notify offset " +
+                (offset < 0 ? "unset" : offset) +
+                " · unacknowledged " +
+                Math.max(0, records - Math.max(0, offset));
+            }
             if (!i) startup = response.readyMs;
             const actual = await state();
             const stats = (
@@ -199,34 +264,37 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
             const show = (s: typeof previous) =>
               [s.entries, s.events, s.lines].filter(Boolean).join("\n");
             const group =
-              p.parallel &&
-              (!overlap || replies[1]!.status !== p.parallel || replies[1]!.body !== null)
-                ? "Concurrent outcome"
-                : p.broker && seen !== p.broker
-                  ? peer?.address === "ok"
-                    ? "Downstream calls"
-                    : "Broker records"
-                  : invalidCache
-                    ? "Cache value or TTL"
-                    : response.status !== p.status
-                      ? "HTTP status"
-                      : !isDeepStrictEqual(p.body, response.body)
-                        ? "Response body"
-                        : typeof p.body === "object" &&
-                            p.body !== null &&
-                            !response.headers["content-type"]?.includes("application/json")
-                          ? "JSON content type"
-                          : Object.entries(p.headers ?? {}).some(
-                                ([k, v]) => response.headers[k] !== v,
-                              )
-                            ? "Response header"
-                            : !isDeepStrictEqual(expected, actual)
-                              ? "Committed rows"
-                              : p.max !== undefined && ((p.max > 0 && reads === 0) || reads > p.max)
-                                ? "Read budget"
-                                : p.rollback && !rollback
-                                  ? "Rollback"
-                                  : undefined;
+              offset !== p.offset
+                ? "Consumer offset"
+                : p.parallel &&
+                    (!overlap || replies[1]!.status !== p.parallel || replies[1]!.body !== null)
+                  ? "Concurrent outcome"
+                  : p.broker && seen !== p.broker
+                    ? peer?.address === "ok"
+                      ? "Downstream calls"
+                      : "Broker records"
+                    : invalidCache
+                      ? "Cache value or TTL"
+                      : response.status !== p.status
+                        ? "HTTP status"
+                        : !isDeepStrictEqual(p.body, response.body)
+                          ? "Response body"
+                          : typeof p.body === "object" &&
+                              p.body !== null &&
+                              !response.headers["content-type"]?.includes("application/json")
+                            ? "JSON content type"
+                            : Object.entries(p.headers ?? {}).some(
+                                  ([k, v]) => response.headers[k] !== v,
+                                )
+                              ? "Response header"
+                              : !isDeepStrictEqual(expected, actual)
+                                ? "Committed rows"
+                                : p.max !== undefined &&
+                                    ((p.max > 0 && reads === 0) || reads > p.max)
+                                  ? "Read budget"
+                                  : p.rollback && !rollback
+                                    ? "Rollback"
+                                    : undefined;
             sequence.push(
               p.request.method +
                 " " +
@@ -261,6 +329,8 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
                   rollback,
                 p.request.method + " " + p.request.path,
                 changes(previous, actual),
+                ...(monitor.report() ? [monitor.report()] : []),
+                ...(integrated ? ["Order timeline", ...sequence] : []),
                 ...(lab.seed === "cache" && sequence.length > 1
                   ? ["Public request sequence", ...sequence]
                   : []),
@@ -277,7 +347,7 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
                 show(actual),
               ].join("\n");
             }
-            if (failed && sequence.length > 1 && lab.seed !== "cache")
+            if (failed && sequence.length > 1 && !integrated && lab.seed !== "cache")
               trace += "\n\nPublic request sequence\n" + sequence.join("\n");
             if (failed)
               return {
@@ -287,7 +357,7 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
                 trace: trace.slice(0, 4096),
               };
           }
-          if (sequence.length > 1 && lab.seed !== "cache")
+          if (sequence.length > 1 && !integrated && lab.seed !== "cache")
             trace += "\n\nPublic request sequence\n" + sequence.join("\n");
           return {
             status: grading ? "accepted" : "ran",
@@ -296,14 +366,18 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
           };
         };
         const result = await Promise.race([
-          run().catch((): Result => ({
-            status: "runtime",
-            stderr:
-              "No usable response from the local service. Check startup, request handling and response size.",
-          })),
-          exited.then((r) => (r.status === "ran" ? { ...r, status: "runtime" as const } : r)),
+          run().catch((error): Result =>
+            error instanceof ServiceFailure
+              ? {
+                  status: "runtime",
+                  stderr:
+                    "No usable response from the local service. Check startup, request handling and response size.",
+                }
+              : { status: signal.aborted ? "cancelled" : "infrastructure" },
+          ),
+          exited.then((r) => restoring?new Promise<Result>(()=>{}):(r.status === "ran" ? { ...r, status: "runtime" as const } : r)),
         ]);
-        if (result.trace && !hidden) {
+        if (!browser && result.trace && !hidden) {
           stop();
           const captured = await jvm;
           if (captured.stderr) result.stderr = captured.stderr;
@@ -315,7 +389,7 @@ async function trial(job: Job, lab: Lab, hidden: boolean, signal: AbortSignal): 
         stop();
         signal.removeEventListener("abort", stop);
         await jvm?.catch(() => {});
-        await peer?.remove();
+        await Promise.all([peer?.remove(), cachePeer?.remove()]);
         await c.end();
       }
     },

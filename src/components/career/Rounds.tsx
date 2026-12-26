@@ -394,7 +394,7 @@ export function Rounds({
         className="career-lead"
         hidden={!!active && !active.finished && focus}
       >
-        <small>Interview Lab</small>
+        <small>Interview Lab</small> {!active && <a href="#career/projects/fde">Timed customer discovery</a>}
         <h2>{active ? active.config.Mode : "Choose a round"}</h2>
         <p>
           {active

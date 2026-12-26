@@ -1,3 +1,4 @@
+import { deadline,branchAt } from "./interviewClock.js";
 import { isCapstoneRound } from "./contract.js";
 import { kitReference } from "./kitReference.js";
 import { briefs, externalCase, validWork, workReasons } from "./external.js";
@@ -66,9 +67,7 @@ export function applyDefense(s: State, e: Event) {
       project: project ?? "",
       ids: [key],
       start: at,
-      end: minutes
-        ? new Date(Date.parse(at) + minutes * 60000).toISOString()
-        : "",
+      end: deadline(at,minutes),
       finished: "",
       answers: {},
       drafts: {},
@@ -214,7 +213,7 @@ export function defenseView(r: Round) {
     key = r.ids[0],
     c = d.external ? externalCase(key) : cases[key],
     a = r.answers[key];
-  const branch = d.choice === undefined ? undefined : c.branches[d.choice];
+  const branch = branchAt(c.branches,d.choice);
   const guarded=isCapstoneRound(r);
   const compare = guarded ? !!r.finished && !!d.follow : !!r.finished || r.reveals.includes("follow");
   const showInitial =

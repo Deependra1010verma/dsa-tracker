@@ -1,3 +1,7 @@
+import {assessment,assignment} from "../browser/assessment.js";
+import { localAdmission } from "./admission.js";
+import { browserChains, isBrowser, isGuidedBrowser, connected } from "../browser/catalog.js";
+import { browserRunner, supportsDelivery, validActions } from "../browser/provider.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -29,6 +33,8 @@ import { spec } from "./java.js";
 import type { Round } from "../career/contract.js";
 import { designPasses, designDue } from "./records.js";
 import { LocalWorker, type ExecutionProvider } from "./provider.js";
+import { preview, release } from "../browser/session.js";
+const previews = new Set<string>();
 const running = new Map<
   Code,
   {
@@ -46,6 +52,7 @@ export function execution(
   priorHelp: (id: Code, mem: boolean) => Promise<boolean>,
   provider: ExecutionProvider = new LocalWorker(),
   interview: (topic: string) => Promise<Round | undefined> = async () => undefined,
+  intake:()=>Promise<number>=async()=>0,
 ) {
   const router = Router();
   router.use((_req, res, next) => {
@@ -59,17 +66,31 @@ export function execution(
       return;
     }
     const [id, topic, question, title] = pilot;
+    const blind=assessment(id)
+    if (blind && (await intake()) < (id === "ui-routing" ? 5 : 3))
+      return void res.status(403).json({
+        message: "Complete the preceding support desk milestones first.",
+      });
     const mem = memory(),
+      browser = isBrowser(id),
       boot = isBoot(id),
-      orm = isOrm(id) || boot,
-      chains = [...ormChains, ...bootChains],
-      runner = boot ? bootRunner : orm ? persistence : provider,
-      task = boot ? webPrograms.get(id)! : orm ? programs.get(id)! : spec(id);
+      orm = isOrm(id) || boot || browser,
+      chains = [...ormChains, ...bootChains, ...browserChains],
+      runner = browser ? browserRunner : boot ? bootRunner : orm ? persistence : provider,
+      task = blind?assignment(id):browser
+        ? (await import("../browser/tasks.js")).programs.get(id)!
+        : boot
+          ? webPrograms.get(id)!
+          : orm
+            ? programs.get(id)!
+            : spec(id);
     if (!task) return void res.sendStatus(404);
-    const image =
+    let image =
       req.method === "GET" || req.body?.action === "start"
         ? await (boot ? bootRunner.available(enabled, advancedTask(id)) : runner.available(enabled))
         : "";
+    if (browser && image && connected(id) && !(await bootRunner.available(enabled))) image = "";
+    if(blind&&!supportsDelivery(image))image=""
     const row = await loadHub(mem);
     const notebooks = books(row?.code);
     const stage = progress(notebooks, owner);
@@ -86,14 +107,21 @@ export function execution(
       return;
     }
     const family = chains.find((c) => c[1] === id);
-    const base = family
+    const base = id==="ui-routing"?"ui-intake":family
       ? family[0]
       : id.startsWith("change-desk-")
         ? (id.slice(7) as Code)
         : undefined;
     const desk = orm ? undefined : (base ?? (id.startsWith("desk-") ? id : undefined));
     const primary = desk && ["desk-kit", "desk-hold", "desk-" + pilot[1].slice(4)].includes(desk);
-    const round = primary ? await interview(pilot[1]) : undefined;
+    const round =
+      primary ||
+      (browser &&
+        ["frontend:races", "frontend:focus", "frontend:testing", "frontend:performance"].includes(
+          topic,
+        ))
+        ? await interview(pilot[1])
+        : undefined;
     const active = round && !round.finished ? round : undefined;
     const timed = !!active && active.config.Guidance === "Independent";
     const parent = Object.entries(reviews).find(([, child]) => child === id)?.[0] as
@@ -128,13 +156,30 @@ export function execution(
         .json({ message: "Pass the changed project independently and return seven days later." });
       return;
     }
+    const continuation=browser&&parent?designPasses(notebooks,parent,owner).find(a=>!a.assisted&&a.source.files["Api.java"]&&a.previous):undefined;
     const isDesign = !!desk || (!!parent && !orm) || designPilots.some((p) => p[0] === id);
     const changed = desk ? (("change-" + desk) as Code) : undefined;
     const due = designDue(notebooks, id, owner);
     const material = work.find((w) => w.id === id);
+    const starter =
+      id === "ui-delegation"
+        ? {
+            ...task.starter,
+            files: { ...task.starter.files, "shelf.js": "// Delegate clicks from the shelf." },
+          }
+        : isGuidedBrowser(id)
+          ? {
+              ...task.starter,
+              files: {
+                ...task.starter.files,
+                "Solution.tsx":
+                  'import {useState,useEffect} from "react";\nexport default function Solution(){\n  return <main>Start here</main>\n}',
+              },
+            }
+          : task.starter;
     let book: Notebook = notebooks.find((b) => b.id === id) ?? {
       id,
-      source: prior && !orm ? { ...prior.source, input: task.sample[0] } : task.starter,
+      source: prior && (!orm || (browser && prior.source.files["Api.java"])) ? { ...prior.source, input: task.sample[0] } : continuation ? {...continuation.source,input:task.sample[0]} : starter,
       hint: 0,
       history: [],
       version: randomUUID(),
@@ -146,7 +191,7 @@ export function execution(
     const current = flight && !attempts.some((a) => a.op === flight.op) ? flight : undefined;
     const accepted = designPasses(notebooks, id, owner)[0];
     const canReview =
-      !active &&
+      !blind && !active &&
       (!desk || !!base) &&
       attempts.some(
         (a) =>
@@ -157,11 +202,12 @@ export function execution(
       const view: View = {
         id,
         title,
-        brief: task.brief,
+        brief: task.brief+(id==="ui-return"?" Connected delivery extension only. Finance needs a credit summary after customer returns. GET /api/summary requires the same authorization as stock (401 if absent). Return JSON numbers available (current stock), credited (units returned once despite replay), receipts (event count). Explain how a duplicate affects the credit ledger.":id==="ui-uncertain"?" Connected delivery extension only. Retain the original session login, paged receipt reads and logout as you add stock. The old client must see the new balance of A after recovery and lose access on expiry.":""),
         example: task.example,
         format: task.format,
         sample: task.sample,
-        starter: task.starter,
+        starter,
+        repair: isGuidedBrowser(id) && book.hint && !timed ? task.starter : undefined,
         version,
         source: book.source,
         ready: !!image,
@@ -176,7 +222,7 @@ export function execution(
         requestLabels: task.requestLabels,
         persistence: task.persistence,
         base: orm ? undefined : prior?.source,
-        restricted: timed,
+        restricted: timed||blind,
         follow:
           !active && desk && !base
             ? "Pass the base tests to unlock a customer change and carry your files forward. The combined solution is available after attempting the change."
@@ -238,6 +284,53 @@ export function execution(
       res.json({ op });
       return;
     }
+    const scope = owner + ":" + id;
+    if (browser && action === "release") {
+      release(scope, req.body.session);
+      res.json({ op });
+      return;
+    }
+    if (browser && action === "preview") {
+      const { width, actions } = req.body;
+      if (
+        !(await browserRunner.available(enabled)) ||
+        (connected(id) && !(await bootRunner.available(enabled)))
+      )
+        return void error(503, "Browser image unavailable");
+      if (
+        current ||
+        version !== expected ||
+        !validSource(source, true) ||
+        !isDeepStrictEqual(source, book.source)
+      )
+        return void error(409, "Save before previewing");
+      if (
+        ![360, 768, 1100].includes(width) ||
+        !validActions(actions) ||
+        (req.body.session !== undefined && !uuid(req.body.session))
+      )
+        return void error(400, "Invalid preview action");
+      if (previews.has(id) || previews.size >= 2) return void error(429, "Preview busy");
+      const token = new AbortController();
+      previews.add(id);
+      res.once("close", () => token.abort());
+      try {
+        const image = await browserRunner.available(enabled);
+        const result = await preview(
+          scope,
+          { op, id, source, mode: "custom", runtime: "browser", edition: 1 },
+          image,
+          width,
+          actions,
+          req.body.session,
+          token.signal,
+        );
+        res.json(result);
+      } finally {
+        previews.delete(id);
+      }
+      return;
+    }
     if (action === "start") {
       const prior = attempts.find((a) => a.op === op);
       if (prior) {
@@ -247,7 +340,7 @@ export function execution(
         return;
       }
       if (current?.op === op) {
-        if (!validSource(source) || current.hash !== hash(source) || current.mode !== mode)
+        if (!validSource(source, browser) || current.hash !== hash(source) || current.mode !== mode)
           return void error(409, "Operation already used.");
         res.json({ op });
         return;
@@ -281,9 +374,10 @@ export function execution(
       if (!image) return void error(503, "Start the isolated worker first.");
       if (
         !version ||
-        !validSource(source) ||
+        !validSource(source, browser) ||
         !isDeepStrictEqual(source, book.source) ||
         !modes.includes(mode) ||
+        (browser && mode === "custom") ||
         typeof assisted !== "boolean"
       )
         return void error(409, "Save this source version before running.");
@@ -301,19 +395,28 @@ export function execution(
         source,
         mode,
         edition: 1,
-        runtime: boot ? "spring" : orm ? "hibernate" : "java21",
+        ...(id==="ui-routing"&&prior?{baseline:prior.source}:{}),
+        runtime: browser ? "browser" : boot ? "spring" : orm ? "hibernate" : "java21",
       };
       async function run() {
-        let result = await runner.submit(job, image, controller.signal, () => {
-          const active = running.get(id);
-          if (active && active.op === op) active.phase = "running";
-        });
+        let result = await localAdmission.run(
+          browser ? "browser" : boot ? "spring" : orm ? "hibernate" : "java21",
+          controller.signal,
+          () =>
+            runner.submit(job, image, controller.signal, () => {
+              const active = running.get(id);
+              if (active && active.op === op) active.phase = "running";
+            }),
+          { status: "cancelled" as const },
+        );
         if (controller.signal.aborted) result = { status: "cancelled" };
         const attempt: Attempt = {
           op,
           source,
           ...(prior ? { previous: prior.op } : {}),
-          ...(active ? { round: active.id, withinTime: Date.now() <= Date.parse(active.end) } : {}),
+          ...(active
+            ? { round: active.id, withinTime: !!active.end && Date.now() <= Date.parse(active.end) }
+            : {}),
           hash: hash(source),
           mode,
           edition: 1,
@@ -321,7 +424,8 @@ export function execution(
           image,
           assisted:
             assisted ||
-            (!orm && !!prior?.assisted) ||
+            ((!orm || (browser && !!prior?.source.files["Api.java"])) && !!prior?.assisted) ||
+            id === "web-checkout" ||
             id.startsWith("fix-") ||
             id.startsWith("bug-") ||
             (orm &&
@@ -368,14 +472,14 @@ export function execution(
       res.status(202).json({ op });
       return;
     }
-    if (action === "save" && validSource(source)) book = { ...book, source };
+    if (action === "save" && validSource(source, browser)) book = { ...book, source };
     else if (action === "archive" && attempts.some((a) => a.op === target)) {
       const list = book.archive ?? [];
       book = {
         ...book,
         archive: list.includes(target) ? list.filter((x) => x !== target) : [...list, target],
       };
-    } else if (action === "hint" && !timed && book.hint < 2)
+    } else if (action === "hint" && !blind && !timed && book.hint < 2)
       book = { ...book, hint: book.hint + 1 };
     else if (action === "reference" && canReview) book = { ...book, hint: 3 };
     else return void error(400, "Invalid files or unavailable action.");

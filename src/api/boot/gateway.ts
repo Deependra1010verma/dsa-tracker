@@ -1,8 +1,9 @@
 import { createHmac } from "node:crypto";
 import type { Probe } from "./scenario.js";
-import { security } from "./catalog.js";
+import { checkoutSeeds, security } from "./catalog.js";
 import { spawn } from "node:child_process";
 import { safeRequest, type RequestSpec } from "./catalog.js";
+export class ServiceFailure extends Error {}
 export type Reply = {
   status: number;
   headers: Record<string, string>;
@@ -36,7 +37,7 @@ export function send(
     lines.push("Cookie: " + context.cookie);
     if (step.session === "csrf" || step.session === "logout")
       if (context.csrf) lines.push("X-CSRF-TOKEN: " + context.csrf);
-  } else if (r.owner && ["jwt", "handoff"].includes(seed) && context.key) {
+  } else if (r.owner && ["jwt", "handoff", ...checkoutSeeds].includes(seed) && context.key) {
     const encode = (x: object) => Buffer.from(JSON.stringify(x)).toString("base64url");
     const token =
       encode({ alg: "HS256" }) +
@@ -91,7 +92,7 @@ export function send(
         end = raw.indexOf("\r\n\r\n");
       const status = Number(/^HTTP\/1\.[01] (\d{3}) /.exec(raw)?.[1]);
       if (code !== 0 || end < 0 || !status || size > 24000)
-        return reject(Error("Service unavailable or response too large"));
+        return reject(new ServiceFailure("Service unavailable or response too large"));
       const headers: Record<string, string> = {};
       for (const line of raw.slice(0, end).split("\r\n")) {
         const cookie = /^set-cookie:\s*(JSESSIONID=[a-zA-Z0-9.-]{1,128});/i.exec(line);

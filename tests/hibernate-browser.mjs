@@ -59,9 +59,14 @@ async function open(width, hash) {
   await p.locator(".auth-form button").click();
   return p;
 }
+const front = !!process.env.FRONT_TEST;
 const spring = !!process.env.BOOT_TEST;
 const { programs } = await import(
-  spring ? "../dist/api/boot/cases.js" : "../dist/api/persistence/cases.js"
+  front
+    ? "../dist/api/browser/tasks.js"
+    : spring
+      ? "../dist/api/boot/cases.js"
+      : "../dist/api/persistence/cases.js"
 );
 const { books, signals, pack, sign } = await import("../dist/api/execution/records.js");
 const { loadHub, commitHub } = await import("../dist/api/learning/hubStore.js");
@@ -122,7 +127,11 @@ if (process.send && process.argv[2] === "restore-fixture") {
       }
       throw Error("Timeout " + id);
     }
-    if (spring && process.env.BOOT_REPLAY) {
+    if(front&&process.env.DESK_TEST){
+      await (await import("./desk-browser.mjs")).journey({open,view,execute,post,buttons,p,endpoint,base})
+    }else if(front&&process.env.DELIVERY_TEST){
+      await (await import("./delivery-browser.mjs")).journey({open,view,execute,programs,p,endpoint,base,age})
+    }else if (spring && process.env.BOOT_REPLAY) {
       const task = programs.get("web-spring-interview");
       const get = task.requests.findIndex((r) => r.method === "GET");
       assert.ok(get > 0);
@@ -142,9 +151,35 @@ if (process.send && process.argv[2] === "restore-fixture") {
       assert.ok(result.stdout.includes('"id": "R"'));
       assert.ok(result.trace.includes("pending"));
     } else if (process.env.H_RECOVERY) {
-      const id = spring ? "web-mvc" : "orm-context",
+      const id = front
+          ? process.env.STACK_RECOVERY?"ui-receipts":"ui-forms"
+          : process.env.CHECKOUT_TEST
+            ? "web-checkout"
+            : spring
+              ? "web-mvc"
+              : "orm-context",
         task = programs.get(id);
-      const data = { ...task.starter, files: task.reference };
+      const data = { ...task.starter, files: {...task.reference} };
+      if(front&&process.env.STACK_RECOVERY){
+        const {imports,entry,repo}=await import("../dist/api/boot/project.js")
+        const {controller}=await import("../dist/api/browser/service.js")
+        Object.assign(data.files,{
+          "Api.java": controller(-1,0).replace("@Autowired JdbcTemplate db;","@Autowired JdbcTemplate db; @Autowired Entries entries;").replace(/return ResponseEntity.ok\(db.queryForMap\(.*;/,"var x=entries.findById(\"A\").orElseThrow(); return ResponseEntity.ok(Map.of(\"stock\",x.amount,\"revision\",x.revision));"),
+          "Entries.java":repo(),"Entry.java":entry,
+          "Migration.java":imports+"@Component class Migration { Migration(JdbcTemplate db){db.execute(\"create table delivery.reconciliation as select id from entries\");db.execute(\"alter table delivery.reconciliation add primary key(id)\");}}",
+          "Runbook.md":"Verify a lost response by querying committed events."
+        })
+        const op=randomUUID()
+        const version=(await post(id,{action:"save",source:data,expected:null})).version
+        await post(id,{action:"start",expected:version,mode:"submit",source:data,assisted:false,op})
+        await new Promise(resolve=>setTimeout(resolve,1100))
+        await post(id,{action:"stop",op})
+        for(let i=0;i<80&&(await view(id)).pending;i++)await new Promise(resolve=>setTimeout(resolve,250))
+        const resume=await view(id)
+        assert.deepEqual(resume.source,data)
+        assert.equal(resume.history[0].result.status,"cancelled")
+        console.log("cancelled and recovered",JSON.stringify(data).length)
+      }
       assert.equal((await execute(id, data)).status, "accepted");
       const original = await view(id);
       const raw = await p.request.get(base + "api/backup");
@@ -178,22 +213,43 @@ if (process.send && process.argv[2] === "restore-fixture") {
       }
     } else if (process.env.H_UI) {
       await (
-        await import(spring ? "./spring-api-ui.mjs" : "./hibernate-ui.mjs")
-      ).journey({ open, view, execute, p, post, base, programs, endpoint, buttons });
+        await import(
+          front
+            ? process.env.FRONT_VARIANTS
+              ? "./frontend-alternatives.mjs"
+              : process.env.FRONT_ACCESS
+                ? "./frontend-access.mjs"
+                : process.env.BROWSER_LIFECYCLE
+                  ? "./frontend-lifecycle.mjs"
+                  : process.env.CONNECTED_CLIENT
+                    ? "./connected-client.mjs"
+                    : "./frontend-workspace.mjs"
+            : process.env.CHECKOUT_TEST
+              ? "./checkout-browser.mjs"
+              : spring
+                ? "./spring-api-ui.mjs"
+                : "./hibernate-ui.mjs"
+        )
+      ).journey({ open, view, execute, p, post, base, programs, endpoint, buttons, age });
     } else {
       let failed = 0;
-      const { operationsChains } = await import("../dist/api/boot/catalog.js");
+      const operationsChains = front
+        ? (await import("../dist/api/browser/catalog.js")).browserChains
+        : (await import("../dist/api/boot/catalog.js")).operationsChains;
       const previous = (id) => operationsChains.find((c) => c[2] === id)?.[1];
+      const stage = (id) => (previous(id) ? 2 : operationsChains.some((c) => c[1] === id) ? 1 : 0);
       const order = [...programs.keys()].sort(
-        (a, b) =>
-          Number(
-            !!previous(a) ||
-              ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(a),
-          ) -
-          Number(
-            !!previous(b) ||
-              ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(b),
-          ),
+        front
+          ? (a, b) => stage(a) - stage(b)
+          : (a, b) =>
+              Number(
+                !!previous(a) ||
+                  ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(a),
+              ) -
+              Number(
+                !!previous(b) ||
+                  ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(b),
+              ),
       );
       for (const id of order) {
         if (process.env.H_ONLY && !new RegExp(process.env.H_ONLY).test(id)) continue;
@@ -217,7 +273,27 @@ if (process.send && process.argv[2] === "restore-fixture") {
           const task = programs.get(id);
           assert.ok(!(await view(id)).reference);
           const bad = await execute(id, task.starter);
-          const good = await execute(id, { ...task.starter, files: task.reference });
+          let files = task.reference;
+          if (
+            process.env.CHECKOUT_ALTERNATIVES &&
+            operationsChains.some((c) => c[0] === "web-checkout" && c.includes(id))
+          ) {
+            const api = files["api/Api.java"];
+            const variant = api
+              .replace("amount-?>=5", "amount>=?+5")
+              .replace("amount-?>=0", "amount>=?")
+              .replace("amount+?<=100", "100-amount>=?");
+            assert.notEqual(api, variant);
+            files = { ...files, "api/Api.java": variant };
+          }
+          const good = await execute(id, { ...task.starter, files });
+          if (
+            front &&
+            ["ui-profile", "ui-uncertain", "ui-abort", "ui-form-checks", "ui-feed-checks"].includes(
+              id,
+            )
+          )
+            console.log("measured", id, bad.stdout, good.stdout, good.trace);
           if (
             spring &&
             [
@@ -243,8 +319,10 @@ if (process.send && process.argv[2] === "restore-fixture") {
         }
       }
       assert.equal(failed, 0);
-      if (spring && process.env.H_ONLY) {
-        const expected = operationsChains.filter((c) => new RegExp(process.env.H_ONLY).test(c[2]));
+      if (front || (spring && process.env.H_ONLY)) {
+        const expected = operationsChains.filter((c) =>
+          new RegExp(process.env.H_ONLY || ".").test(c[2]),
+        );
         const evidence = signals((await loadHub(false)).code, draftScope);
         for (const c of expected)
           assert.ok(
@@ -252,7 +330,7 @@ if (process.send && process.argv[2] === "restore-fixture") {
             c[2],
           );
       }
-      if (!process.env.H_ONLY || process.env.BOOT_GATES)
+      if (!front && (!process.env.H_ONLY || process.env.BOOT_GATES))
         assert.equal(
           signals((await loadHub(false)).code, draftScope).filter((x) => x.designRetained).length,
           2,

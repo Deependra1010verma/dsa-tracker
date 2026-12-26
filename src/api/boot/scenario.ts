@@ -9,6 +9,7 @@ export type Probe = {
   rollback?: boolean;
   cache?: string | null;
   broker?: string;
+  offset?: number;
   parallel?: number;
   session?: "login" | "reuse" | "csrf" | "logout";
   origin?: "desk" | "other";

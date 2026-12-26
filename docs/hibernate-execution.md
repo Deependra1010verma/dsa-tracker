@@ -1,8 +1,8 @@
 # Hibernate workspace · 49L.2.1
 
-## Cross-layer verification · 49L.2.3
+## Cross-layer verification · 49L.2.4
 
-[Spring operations](spring-execution.md) adds HTTP contention tests that wait for two PostgreSQL backends and then compare response pairs and committed state. These are JDBC variants. Separate Hibernate lifecycle, prepared-batch, second-level cache and strategy measurements remain mandatory. The [execution inventory](hibernate-execution-coverage.json) preserves the original 47 contracts and links these tests separately.
+[Spring operations](spring-execution.md) adds HTTP contention tests that wait for two PostgreSQL backends and then compare response pairs and committed state. These are JDBC variants. The [closure report](backend-closure.md) separates sampled learner sessions from trusted lifecycle, batch, L2 and query-strategy fixtures. The [execution inventory](hibernate-execution-coverage.json) preserves the original 47 contracts and links these tests separately.
 
 ## Start locally
 

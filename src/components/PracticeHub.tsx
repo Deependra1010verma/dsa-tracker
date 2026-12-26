@@ -199,9 +199,11 @@ export default function PracticeHub() {
   },[list,f.mix]);
   const available=pickQuestions(candidates,status,Math.min(sessionLimit,Number(f.size||5)),Number(f.budget||30),!!f.repeat);
   const pages=Math.max(1,Math.ceil(list.length/pageSize));
-  const page=Math.max(1,Math.min(Number(f.page)||1,pages));
+  // Direct links from a lesson or a review may have no page, or an old sort order.
+  const selectedIndex=f.id?list.findIndex(item=>item.id===f.id):-1;
+  const page=selectedIndex<0?Math.max(1,Math.min(Number(f.page)||1,pages)):1+Math.floor(selectedIndex/pageSize);
   function change(update:Query,reset=false) {
-    const next={...(reset?{from}:f),page:"",id:"",...update};
+    const next={...(reset?{from}:f),page:"",id:"",exercise:"",...update};
     set(next);setURL(next);
   }
   function select(id:string) {
@@ -334,6 +336,7 @@ export default function PracticeHub() {
     {pages>1 && <div className="hub-actions">{[-1,1].map(delta=><button key={delta} disabled={page+delta<1||page+delta>pages}
       onClick={()=>{change({page:String(page+delta)});document.querySelector(".hub-count")?.scrollIntoView();}}>{delta<0?"Previous page":"Next page"}</button>)}</div>}
     </>}
+    <p><a href="#career/projects/fde">Customer discovery, incident and handover practice</a></p>
     <details className="hub-more"><summary>Coverage and evidence</summary>
       <p>Interviews share exact lesson items. Each submission stays with its source. A visit, review or reported code run cannot prove mastery. Times are estimates.{!companies.length && " No verified company attribution is available."}</p>
       <p>DSA exercises · <a href="#dsa/mixed">Mixed practice</a> · <a href="#career/interviews/external/dsa:prefix">Prefix assessment</a> · <a href="#career/interviews/external/dsa:intervals">Intervals assessment</a> · <a href="#career/interviews/decision/dsa:paths">Paths decision</a></p>

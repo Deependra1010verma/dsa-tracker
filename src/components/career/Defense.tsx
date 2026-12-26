@@ -455,7 +455,7 @@ export function DefenseRound({
       {r.project && <p>Private project · {v.items.find(i => i.id === r.project)?.values.Name}.
         Identify one relevant artifact and distinguish your contribution from the hypothetical scenario.</p>}
       {d.external && <Brief r={r} />}
-      {r.finished&&<SqlLaunch topic={key}/>}{d.external&&a&&key.startsWith("lld:")&&<Coding only={key==="lld:requirements"?"desk-kit":key==="lld:reservation"?"desk-hold":"desk-"+key.slice(4)}/>}
+      {r.finished&&<SqlLaunch topic={key}/>}{a&&key.startsWith("frontend:")&&<Coding topic={key}/>}{d.external&&a&&key.startsWith("lld:")&&<Coding only={key==="lld:requirements"?"desk-kit":key==="lld:reservation"?"desk-hold":"desk-"+key.slice(4)}/>}
       {d.external && a && key.startsWith("hld:") && <Suspense fallback={null}><InterviewEstimate topic={key}/></Suspense>}
       {d.external && r.ids[0].startsWith("hld:")?<details><summary>Design rubric · self-review</summary>Mark each as justified, partial or missing. Cite an assumption with units, API and storage invariant, request path, bottleneck, failure drill, simpler alternative and customer impact. No design score.</details>:d.external && isCapstoneRound(r) && <details>
         <summary>Engineering rubric · self-review</summary>

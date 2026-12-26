@@ -4,8 +4,8 @@
     "families": 49
   },
   "after": {
-    "questions": 125,
-    "families": 63
+    "questions": 128,
+    "families": 66
   },
   "topics": [
     {
@@ -50,6 +50,11 @@
         }
       ],
       "implementation": "Amount validation",
+      "executable": [
+        "ui-forms",
+        "ui-limit",
+        "ui-tickets"
+      ],
       "reference": "scripts/frontend/examples/forms.tsx"
     },
     {
@@ -95,6 +100,9 @@
         }
       ],
       "implementation": "Responsive inventory",
+      "executable": [
+        "ui-responsive"
+      ],
       "reference": "scripts/frontend/examples/responsive.tsx"
     },
     {
@@ -137,9 +145,20 @@
           "id": "flow.frontendFocus@1/delayed",
           "family": "flow.frontendFocus@1",
           "kind": "assessment"
+        },
+        {
+          "id": "decision/v1/frontend:focus",
+          "family": "decision/v1/frontend:focus",
+          "kind": "application"
         }
       ],
       "implementation": "Accessible navigation dialog",
+      "executable": [
+        "ui-focus",
+        "ui-radio",
+        "ui-menu",
+        "ui-tabs"
+      ],
       "reference": "scripts/frontend/examples/focus.tsx"
     },
     {
@@ -183,6 +202,9 @@
         }
       ],
       "implementation": "Keyboard autocomplete",
+      "executable": [
+        "ui-closures"
+      ],
       "reference": "scripts/frontend/examples/closures.tsx"
     },
     {
@@ -217,7 +239,12 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-queue",
+        "ui-undo",
+        "ui-flush"
+      ]
     },
     {
       "id": "frontend:promises",
@@ -262,6 +289,9 @@
         }
       ],
       "implementation": "Debounced directory search",
+      "executable": [
+        "ui-promises"
+      ],
       "reference": "scripts/frontend/examples/promises.tsx"
     },
     {
@@ -294,7 +324,12 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-guard",
+        "ui-envelope",
+        "ui-totals"
+      ]
     },
     {
       "id": "frontend:unions",
@@ -339,6 +374,9 @@
         }
       ],
       "implementation": "API summary dashboard",
+      "executable": [
+        "ui-unions"
+      ],
       "reference": "scripts/frontend/examples/unions.tsx"
     },
     {
@@ -373,7 +411,10 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-delegation"
+      ]
     },
     {
       "id": "frontend:http-cache",
@@ -418,6 +459,9 @@
         }
       ],
       "implementation": "Paged activity stream",
+      "executable": [
+        "ui-http-cache"
+      ],
       "reference": "scripts/frontend/examples/http-cache.tsx"
     },
     {
@@ -463,6 +507,10 @@
         }
       ],
       "implementation": "Multi-step contact form",
+      "executable": [
+        "ui-storage",
+        "ui-theme"
+      ],
       "reference": "scripts/frontend/examples/storage.tsx"
     },
     {
@@ -508,6 +556,13 @@
         }
       ],
       "implementation": "Shopping cart",
+      "executable": [
+        "ui-state",
+        "ui-mutate",
+        "ui-todo",
+        "ui-basket",
+        "ui-stock"
+      ],
       "reference": "scripts/frontend/examples/state.tsx"
     },
     {
@@ -553,6 +608,13 @@
         }
       ],
       "implementation": "Notification center",
+      "executable": [
+        "ui-effects",
+        "ui-subscribe",
+        "ui-pager",
+        "ui-toast",
+        "ui-clock"
+      ],
       "reference": "scripts/frontend/examples/effects.tsx"
     },
     {
@@ -598,6 +660,11 @@
         }
       ],
       "implementation": "Nested discussion",
+      "executable": [
+        "ui-keys",
+        "ui-identity",
+        "ui-tree"
+      ],
       "reference": "scripts/frontend/examples/keys.tsx"
     },
     {
@@ -644,6 +711,9 @@
         }
       ],
       "implementation": "Sortable receipt table",
+      "executable": [
+        "ui-architecture"
+      ],
       "reference": "scripts/frontend/examples/architecture.tsx"
     },
     {
@@ -695,6 +765,10 @@
         }
       ],
       "implementation": "Optimistic review toggle",
+      "executable": [
+        "ui-races",
+        "ui-overlap"
+      ],
       "reference": "scripts/frontend/examples/races.tsx"
     },
     {
@@ -729,7 +803,10 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-product"
+      ]
     },
     {
       "id": "frontend:next-cache",
@@ -764,7 +841,10 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-revalidate"
+      ]
     },
     {
       "id": "frontend:next-routing",
@@ -798,7 +878,10 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-route"
+      ]
     },
     {
       "id": "frontend:performance",
@@ -840,9 +923,18 @@
           "id": "flow.frontendPerformance@1/delayed",
           "family": "flow.frontendPerformance@1",
           "kind": "assessment"
+        },
+        {
+          "id": "decision/v1/frontend:performance",
+          "family": "decision/v1/frontend:performance",
+          "kind": "application"
         }
       ],
       "implementation": "Stop redundant row renders",
+      "executable": [
+        "ui-performance",
+        "ui-profile"
+      ],
       "reference": "scripts/frontend/examples/performance.tsx"
     },
     {
@@ -878,7 +970,10 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-escape"
+      ]
     },
     {
       "id": "frontend:testing",
@@ -911,9 +1006,18 @@
           "id": "flow.frontendTesting@1/delayed",
           "family": "flow.frontendTesting@1",
           "kind": "assessment"
+        },
+        {
+          "id": "decision/v1/frontend:testing",
+          "family": "decision/v1/frontend:testing",
+          "kind": "application"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-form-checks",
+        "ui-feed-checks"
+      ]
     },
     {
       "id": "frontend:api-recovery",
@@ -950,7 +1054,15 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-uncertain",
+        "ui-abort",
+        "ui-ledger",
+        "ui-receipts",
+        "ui-reserve",
+        "ui-return"
+      ]
     },
     {
       "id": "frontend:debugging",
@@ -985,21 +1097,25 @@
           "kind": "assessment"
         }
       ],
-      "implementation": null
+      "implementation": null,
+      "executable": [
+        "ui-receiver"
+      ]
     }
   ],
   "contract": {
     "entry": "Solution.tsx",
     "runtime": "React 19 + TypeScript",
     "export": "default",
-    "authority": "author fixtures only",
-    "future": "Disposable isolated browser and build process. Deny network, application credentials and shared storage. Bound compilation, DOM, output, CPU and time. Fresh context per test."
+    "authority": "Authenticated isolated Chromium behavior checks. Written attempts and simulations remain separate.",
+    "inventory": "frontend-execution-coverage.json"
   },
   "evidence": [
     "104 illustrative configurations including eight DOM and Spring variants. No browser timing guarantee.",
-    "14 trusted React TSX examples in Chrome with synthetic dependencies. Written solutions and changed requirements are ungraded.",
+    "All 14 existing components have authenticated Chromium exercises. Written work and simulations remain separate.",
+    "See frontend-execution-coverage.json for linked submissions, full-stack assignments and evidence boundaries.",
     "React 19.2 client with Spring Boot 3.5.8 and disposable PostgreSQL 17.12. Local session adapter only. No live identity provider or deployment.",
-    "Next.js 16 App Router with Cache Components disabled is conceptual. No Next.js build or production performance baseline."
+    "Pinned Next.js App Router exports static product routes. Learners implement client fetching and refresh. Server cache revalidation and streaming remain conceptual."
   ],
   "sources": [
     "https://react.dev/reference/react/useEffect",

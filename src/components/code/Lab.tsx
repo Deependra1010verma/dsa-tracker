@@ -11,7 +11,9 @@ import {
 import { api, ApiError } from "../../utils/storageUtils";
 import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
 import { ApiClient } from "./ApiClient";
-import { advancedTask, operationsChains, isBoot } from "../../api/boot/catalog";
+import { checkoutSeeds, advancedTask, operationsChains, isBoot } from "../../api/boot/catalog";
+import { Preview } from "./Preview";
+import { connected, deliveryPaths, browserChains, isBrowser, isGuidedBrowser, webPath } from "../../api/browser/catalog";
 import Editor from "./Editor";
 import "./lab.css";
 type Local = { expected: string | null; source: Source; pending?: string; undo?: Source };
@@ -35,6 +37,15 @@ export default function Lab({
   close: () => void;
   switchTo: (code: Code) => void;
 }) {
+  const browser = isBrowser(id),
+    mainFile =
+      browser && id.endsWith("-checks")
+        ? "Checks.json"
+        : id === "ui-delegation"
+          ? "shelf.js"
+          : browser
+            ? "Solution.tsx"
+            : "Main.java";
   const [jump, jumpTo] = useState<{ file: string; line: number }>();
   const [filter, filterBy] = useState("active");
   const dialog = useRef<HTMLDialogElement>(null),
@@ -43,9 +54,19 @@ export default function Lab({
   const [view, set] = useState<View>(),
     [local, update] = useState(() => readLocal<Local>(slot)),
     [file, choose] = useState(
-      isBoot(id) ? "api/Api.java" : id.includes("desk-") ? "project/Solution.java" : "Main.java",
+      browser && history.state?.exercise === id && typeof history.state.file === "string"
+        ? history.state.file
+        : isBoot(id)
+          ? "api/Api.java"
+          : id.includes("desk-")
+            ? "project/Solution.java"
+            : mainFile,
     ),
     [generation, reset] = useState(0);
+  useEffect(() => {
+    if (browser && history.state?.exercise === id)
+      history.replaceState({ ...history.state, file }, "");
+  }, [browser, file, id]);
   const [message, notify] = useState(""),
     [busy, lock] = useState(false),
     [help, assist] = useState(false),
@@ -92,6 +113,7 @@ export default function Lab({
   }
   useEffect(() => {
     const el = dialog.current!;
+    const before = document.activeElement;
     el.showModal();
     void refresh();
     const online = () => {
@@ -103,6 +125,7 @@ export default function Lab({
     window.addEventListener("offline", lost);
     return () => {
       el.close();
+      if (browser && before instanceof HTMLElement && before.isConnected) before.focus();
       window.removeEventListener("online", online);
       window.removeEventListener("offline", lost);
     };
@@ -118,8 +141,8 @@ export default function Lab({
   async function perform(action: string, mode?: Mode, target?: string) {
     const data = live.current;
     if (!data || !view || saving.current || conflict || offline || pending) return;
-    if (!validSource(data.source)) {
-      notify("Use at most 8 Java files, 24 KiB total and 2,048 input characters.");
+    if (!validSource(data.source, browser)) {
+      notify("Keep the original file set, 24 KiB total and 2,048 input characters.");
       return;
     }
     saving.current = true;
@@ -168,7 +191,7 @@ export default function Lab({
       undo: checkpoint ? live.current!.source : live.current!.undo,
     });
     if (checkpoint) {
-      choose(isBoot(id) ? "api/Api.java" : "Main.java");
+      choose(isBoot(id) ? "api/Api.java" : mainFile);
       reset((x) => x + 1);
     }
     notify("");
@@ -181,17 +204,21 @@ export default function Lab({
       delete next[file];
     } else {
       const path = prompt(
-        "Java path, for example shop/Order.java",
+        browser ? "File name, for example Card.tsx" : "Java path, for example shop/Order.java",
         action === "Rename" ? file : "",
       );
       if (!path) return;
-      if (!validPath(path) || Object.hasOwn(next, path)) {
-        notify("Use a new, relative .java path with simple package names.");
+      if (!(browser ? webPath(path) : validPath(path)) || Object.hasOwn(next, path)) {
+        notify(
+          browser
+            ? "Use a new .ts, .tsx, .js, .jsx, .html or .css file name."
+            : "Use a new, relative .java path with simple package names.",
+        );
         return;
       }
       next[path] = action === "Rename" ? next[file] : "";
       if (action === "Rename") delete next[file];
-      if (!validSource({ ...source, files: next })) {
+      if (!validSource({ ...source, files: next }, browser)) {
         notify("Check file count, names and size.");
         return;
       }
@@ -203,8 +230,10 @@ export default function Lab({
   }
   const last = view?.history[0],
     result = last?.result;
-  const errorLine = result?.stderr?.match(/(?:^|\n)(?:\.\/)?([a-zA-Z0-9_/]+\.java):(\d+):/);
-  const active = file && source && Object.hasOwn(source.files, file) ? file : "Main.java";
+  const errorLine = result?.stderr?.match(
+    /(?:^|\n)(?:\.\/)?([a-zA-Z0-9_/-]+\.(?:java|[jt]sx?)):(\d+):/,
+  );
+  const active = file && source && Object.hasOwn(source.files, file) ? file : mainFile;
   const blocked = !!(busy || offline || conflict || pending || !view?.ready);
   return (
     <dialog
@@ -227,8 +256,16 @@ export default function Lab({
       <header>
         <div>
           <small>
-            {view?.requests ? "SPRING BOOT · " : view?.persistence ? "HIBERNATE · " : ""}JAVA 21 ·{" "}
-            {view?.ready && !offline ? "READY" : "EDITOR"}
+            {browser
+              ? id.endsWith("-checks")
+                ? "COMPONENT TESTS"
+                : "REACT · TYPESCRIPT"
+              : view?.requests
+                ? "SPRING BOOT · JAVA 21"
+                : view?.persistence
+                  ? "HIBERNATE · JAVA 21"
+                  : "JAVA 21"}{" "}
+            · {view?.ready && !offline ? "READY" : "EDITOR"}
           </small>
           <h2 id="code-title">{view?.title ?? "Coding workspace"}</h2>
         </div>
@@ -250,12 +287,14 @@ export default function Lab({
       {view && !view.ready && (
         <p role="status">
           {advancedTask(id) && "Check the extended Spring image. "}Execution unavailable. Start
-          Docker Desktop and check the local Java setup in
-          {view?.requests
-            ? "docs/spring-execution.md"
-            : view?.persistence
-              ? "docs/hibernate-execution.md"
-              : "docs/java-execution.md"}
+          Docker Desktop and check the local setup in{" "}
+          {browser
+            ? "docs/frontend-execution.md"
+            : view?.requests
+              ? "docs/spring-execution.md"
+              : view?.persistence
+                ? "docs/hibernate-execution.md"
+                : "docs/java-execution.md"}
           . You can keep editing.{" "}
           <button disabled={offline} onClick={() => void refresh()}>
             Retry connection
@@ -268,20 +307,48 @@ export default function Lab({
             <details open>
               <summary>Requirements</summary>
               {view.brief.split(" Change request · ").map((text, index) => (
-                <p key={index}>
+                <p key={index} className="lab-brief">
                   {index > 0 && <strong>Change request · </strong>}
                   {text}
                 </p>
               ))}
+              {isGuidedBrowser(id) && !view.restricted && (
+                <div>
+                  {view.repair ? (
+                    <button disabled={blocked} onClick={() => edit(view.repair!, true)}>
+                      Load faulty example
+                    </button>
+                  ) : (
+                    <button disabled={blocked} onClick={() => void perform("hint")}>
+                      Unlock guided repair
+                    </button>
+                  )}
+                  <small>
+                    Start independently or unlock a faulty example. Unlocking counts as help.
+                  </small>
+                </div>
+              )}
               <p>{view.format}</p>
-              <strong>{view.requests ? "Example request" : "Sample input"}</strong>
-              <pre tabIndex={0}>{view.sample[0]}</pre>
-              <strong>Expected output</strong>
-              <pre tabIndex={0}>{view.sample[1]}</pre>
+              <strong>
+                {browser
+                  ? "Public interaction"
+                  : view.requests
+                    ? "Example request"
+                    : "Sample input"}
+              </strong>
+              {browser ? <p>{view.sample[0]}</p> : <pre tabIndex={0}>{view.sample[0]}</pre>}
+              {!browser && (
+                <>
+                  <strong>Expected output</strong>
+                  <pre tabIndex={0}>{view.sample[1]}</pre>
+                </>
+              )}
               <small>
-                {view.requests
-                  ? "JSON object keys can be in any order. Test owner is a synthetic identity."
-                  : "Exact line order and spaces. One trailing newline is ignored."}{" "}
+                {browser
+                  ? "Use the visible labels in the brief. "
+                  : view.requests
+                    ? "JSON object keys can be in any order. Test owner is a synthetic identity."
+                    : "Exact line order and spaces. One trailing newline is ignored."}{" "}
                 Submission includes protected tests. Runtime behavior is checked, design quality
                 requires review.
               </small>
@@ -341,7 +408,7 @@ export default function Lab({
                         },
                         true,
                       );
-                      choose(isBoot(id) ? "api/Api.java" : "Main.java");
+                      choose(isBoot(id) ? "api/Api.java" : mainFile);
                     }
                   }}
                 >
@@ -441,7 +508,7 @@ export default function Lab({
                 <button
                   onClick={() => {
                     keep({ expected: view.version, source: view.source, undo: source });
-                    choose(isBoot(id) ? "api/Api.java" : "Main.java");
+                    choose(isBoot(id) ? "api/Api.java" : mainFile);
                     reset((n) => n + 1);
                   }}
                 >
@@ -450,9 +517,26 @@ export default function Lab({
               </div>
             )}
 
+            {(id==="ui-intake"||id==="ui-routing")&&<details><summary>Runbook and integration tests</summary>
+              <p>Use Checks.json for expected values. Runbook.md needs Setup, Architecture, API, Health, Limitations, Incident, Rollback and Customer. Write one line per heading, for example “Health — Check ticket reads before reconnecting agents.” Submit the release again after editing.</p></details>}
+            {connected(id)&&id!=="ui-intake"&&id!=="ui-routing"&&<details open={Object.hasOwn(source.files,"Api.java")}>
+              <summary>Connected delivery · {Object.hasOwn(source.files,"Api.java")?"your Spring service":"supplied service"}</summary>
+              <p>Keep your current React files. Add your own Java under package api. Submit runs both layers against disposable PostgreSQL. Compile checks the browser only. History keeps submitted versions for comparison and restore.</p>
+              <p>Implement Api, a JPA Entry and Entries repository. The supplied table entries has id (string primary key), owner (string), amount and revision (integers), active (boolean). At startup use Migration.java to create delivery.reconciliation with an id text primary key and backfill existing IDs. The service starts with Hibernate schema validation. Use a Spring initialization callback for your migration. Document verification, compatibility, support owner and rollback in Runbook.md.</p>
+              {["ui-ledger","ui-overlap"].includes(id)?<p>Use servlet sessions scoped to team-a. Sort active entries by ID and page one row at a time. Reject anonymous reads with 401. Create R1, then update only the expected revision.</p>:<p>Require Authorization Bearer practice-team-a or return 401. GET /api/stock returns stock and revision for A. POST accepts n, v and key R1. Persist one events row with id R1 and kind units followed by the quantity. Return 409 for stale versions, 201 on commit, 200 on identical replay and 422 for insufficient stock. Advance revision once.</p>}
+              {Object.hasOwn(source.files,"Api.java")&&id!=="ui-overlap"&&<details><summary>Write integration assertions</summary>
+                <p>Add Checks.json under Files. Supply a JSON object with expected values for the public run. Include rendered, created and revision. For receipts include expired and amount. For stock include stock, events and replay. Add rollback on the safety change or compatible on lost acknowledgment. Submit compares your expectations with live results and altered observations.</p>
+                <code>{'{"rendered":true}'}</code></details>}
+              {!deliveryPaths.every(f=>Object.hasOwn(source.files,f))&&<button onClick={()=>{
+                const next={...source.files}
+                for(const path of deliveryPaths)next[path]??=path==="Runbook.md"?"# Delivery notes\n":"package api;\n"
+                if(!validSource({...source,files:next},true))return notify("Keep three client files and leave space in the 24 KiB notebook.")
+                edit({...source,files:next},true);choose("Api.java")
+              }}>Add project files</button>}
+            </details>}
             <div className="code-actions">
               <select
-                aria-label="Active Java file"
+                aria-label={browser ? "Active browser file" : "Active Java file"}
                 value={active}
                 onChange={(e) => choose(e.target.value)}
               >
@@ -474,7 +558,10 @@ export default function Lab({
                 {["New", "Rename", "Delete"].map((a) => (
                   <button
                     key={a}
-                    disabled={a !== "New" && file === "Main.java"}
+                    disabled={
+                      a !== "New" &&
+                      (file === mainFile || file === "index.html" || file === "Solution.tsx")
+                    }
                     onClick={() => files(a)}
                   >
                     {a}
@@ -518,27 +605,37 @@ export default function Lab({
               Esc then Tab leaves editor · Ctrl/⌘ + Enter runs sample or request · add Shift to
               submit · Ctrl/⌘ + Alt + I indents selection
             </small>
-            <details>
-              <summary>{view.persistence ? "Integration tests" : "Custom input"}</summary>
-              {view.persistence ? (
-                <p>
-                  Edit Checks.java to test your solution on a fresh sample database. Your tests are
-                  for practice.
-                  {view.requests &&
-                    " Edited MVC, quote, validation, error and transaction tests also run against the public repair starter. A difference may indicate a test setup issue."}
-                </p>
-              ) : (
-                <textarea
-                  aria-label="Standard input"
-                  maxLength={2048}
-                  value={source.input}
-                  onChange={(e) => edit({ ...source, input: e.target.value })}
-                />
-              )}
-              <button disabled={blocked} onClick={() => void perform("start", "custom")}>
-                {view.persistence ? "Run JUnit" : "Run custom input"}
-              </button>
-            </details>
+            {browser ? (
+              <Preview
+                key={generation + (pending ?? "")}
+                url={url}
+                source={source}
+                version={view.version}
+                disabled={blocked || !!dirty}
+              />
+            ) : (
+              <details>
+                <summary>{view.persistence ? "Integration tests" : "Custom input"}</summary>
+                {view.persistence ? (
+                  <p>
+                    Edit Checks.java to test your solution on a fresh sample database. Your tests
+                    are for practice.
+                    {view.requests &&
+                      " Edited MVC, quote, validation, error and transaction tests also run against the public repair starter. A difference may indicate a test setup issue."}
+                  </p>
+                ) : (
+                  <textarea
+                    aria-label="Standard input"
+                    maxLength={2048}
+                    value={source.input}
+                    onChange={(e) => edit({ ...source, input: e.target.value })}
+                  />
+                )}
+                <button disabled={blocked} onClick={() => void perform("start", "custom")}>
+                  {view.persistence ? "Run JUnit" : "Run custom input"}
+                </button>
+              </details>
+            )}
             {view.requests && (
               <ApiClient
                 view={view}
@@ -551,7 +648,13 @@ export default function Lab({
                 Compile
               </button>
               <button disabled={blocked} onClick={() => void perform("start", "run")}>
-                {view.requests ? "Send request" : "Run sample"}
+                {browser && id.endsWith("-checks")
+                  ? "Run my tests"
+                  : browser
+                    ? "Test interactions"
+                    : view.requests
+                      ? "Send request"
+                      : "Run sample"}
               </button>
               {pending ? (
                 <button
@@ -606,13 +709,26 @@ export default function Lab({
                       )}
                       {result.trace && (
                         <details>
-                          <summary>Inspect SQL · {result.trace.split(" · ")[0]}</summary>
+                          <summary>
+                            {browser
+                              ? "Request log"
+                              : checkoutSeeds.includes(id.slice(4))
+                                ? "Order timeline and SQL"
+                                : "Inspect SQL"}{" "}
+                            {!browser && "· " + result.trace.split(" · ")[0]}
+                          </summary>
                           <p>
-                            {view.requests
-                              ? "Measured per request. SQL is grouped by statement. The first call includes application startup transactions."
-                              : "PostgreSQL statement totals for this sample, grouped by query shape. Counts include session setup transactions. Check row multiplication and consistency too."}
+                            {browser
+                              ? "Recorded in the isolated browser."
+                              : view.requests
+                                ? "Measured per request. SQL is grouped by statement. The first call includes application startup transactions."
+                                : "PostgreSQL statement totals for this sample, grouped by query shape. Counts include session setup transactions. Check row multiplication and consistency too."}
                           </p>
-                          <pre tabIndex={0}>{result.trace}</pre>
+                          {!browser && result.trace.includes("\nOrder timeline\n") ? (
+                            <OrderTrace trace={result.trace} />
+                          ) : (
+                            <pre tabIndex={0}>{result.trace}</pre>
+                          )}
                           {view.history.slice(1).find((a) => a.result.trace) && (
                             <details>
                               <summary>Compare previous sample</summary>
@@ -645,7 +761,12 @@ export default function Lab({
                         ) : (
                           <pre tabIndex={0}>{result.stderr}</pre>
                         ))}
-                      {result.group === "Read budget" ? (
+                      {result.group === "Cache value or TTL" ? (
+                        <p>
+                          Request se pehle aur baad ka cache dekho. Compare the cached value and
+                          expiry with the committed row.
+                        </p>
+                      ) : result.group === "Read budget" ? (
                         <p>
                           Har parent ke liye alag SELECT toh nahi? Compare rows and round trips
                           before choosing a join or projection.
@@ -685,7 +806,7 @@ export default function Lab({
                     : view.next === "testkit"
                       ? "Test a defective budget"
                       : view.next.startsWith("review-") ||
-                          operationsChains.some((c) => c[2] === view.next) ||
+                          [...operationsChains, ...browserChains].some((c) => c[2] === view.next) ||
                           ["orm-audit", "orm-missing", "web-library", "web-subscription"].includes(
                             view.next,
                           )
@@ -752,5 +873,33 @@ export default function Lab({
         !message && <p role="status">Opening files…</p>
       )}
     </dialog>
+  );
+}
+
+function OrderTrace({ trace }: { trace: string }) {
+  const [summary, rest] = trace.split("\nOrder timeline\n");
+  const [calls, ...sql] = rest.split("\nBuild and socket readiness ");
+  return (
+    <>
+      <ol className="order-trace">
+        {calls.split("\n").map((line, i) => {
+          const [path, ...parts] = line.split(" · ");
+          return (
+            <li key={i}>
+              <strong>{path}</strong>
+              <small>{parts.join(" · ")}</small>
+            </li>
+          );
+        })}
+      </ol>
+      <details>
+        <summary>Last request and database rows</summary>
+        <pre tabIndex={0}>
+          {summary}
+          {"\n"}
+          {sql.length ? "Build and socket readiness " + sql.join("") : ""}
+        </pre>
+      </details>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { checkout } from "./checkout.js";
 import { outages } from "./outage.js";
 import { operationsLabs } from "./operations.js";
 import { delivery } from "./delivery.js";
@@ -184,6 +185,7 @@ export const labs = new Map(
     ...advanced,
     ...delivery,
     ...operationsLabs,
+    ...checkout,
     ...outages,
     ...services(),
     ...incidents,

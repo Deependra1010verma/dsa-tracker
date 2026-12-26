@@ -1,6 +1,6 @@
 import { probe, type Lab } from "./scenario.js";
 export const delivery: Lab[] = [];
-const redis = `
+export const redis = `
 class LocalCache {
  static String command(String request)throws Exception {
   try(var s=new java.net.Socket()){
@@ -84,7 +84,7 @@ for (const seed of ["cache", "redis", "invalidate", "catalogue"]) {
     change: "Keep the read available during a cache outage. Explain how to bound parallel misses.",
   });
 }
-const wire = `import org.apache.kafka.clients.producer.*;
+export const wire = `import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.clients.consumer.*;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.*;

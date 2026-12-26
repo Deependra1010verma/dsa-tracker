@@ -102,7 +102,6 @@ export const browserContract = {
   entry: "Solution.tsx",
   runtime: "React 19 + TypeScript",
   export: "default",
-  authority: "author fixtures only",
-  future:
-    "Disposable isolated browser and build process. Deny network, application credentials and shared storage. Bound compilation, DOM, output, CPU and time. Fresh context per test.",
+  authority: "Authenticated isolated Chromium behavior checks. Written attempts and simulations remain separate.",
+  inventory: "frontend-execution-coverage.json",
 };

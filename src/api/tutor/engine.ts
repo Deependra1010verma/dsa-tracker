@@ -1,3 +1,4 @@
+import { activeDelivery, phases } from "../career/engagement.js";
 import {defenseView} from "../career/defense.js";
 import {workItems} from "../career/center.js";
 import {nextStage,nextStep} from "../career/studio.js";
@@ -1301,6 +1302,11 @@ export function recommend(
   // Only a learner-selected project session may reserve time for project work.
   if (settings.context === "projects") {
     cards.length=0;
+    const client=activeDelivery(input.career,+now);
+    if(client){
+      const r=input.career!.engagements![client],key="project/fde/"+client;
+      cards.push({key,target:key,category:"continue",domain:"theory",mode:"practice",minutes:Math.min(15,budgetFor(key)),title:"Customer delivery · "+phases[r.notes.length],objective:"Explain one decision to the customer.",reason:"Continue your selected engagement.",produces:"A written decision for self-review only.",source:key,at:r.updated,destination:{kind:"project",project:"fde",stage:client}});
+    }
     for(const item of input.career?.items??[]){
       const studio=input.career?.studios?.[item.id];
       if(!studio||item.kind!=="project"||item.archived)continue;
@@ -1326,13 +1332,15 @@ export function recommend(
     }
   }
   for(const item of input.implementations??[]){
-    if(!/^(hibernate|spring):/.test(item.topic))continue;
+    if(item.question.startsWith("fde/"))continue;
+    if(!/^(hibernate|spring|frontend):/.test(item.topic))continue;
+    const browser=item.topic.startsWith("frontend:");
     const due=item.designDue&&item.designDue<=+now;
     if(!due&&!item.failure)continue;
     cards.push({key:item.topic.split(":")[0]+"/"+item.id,target:"concept/"+item.topic,knowledge:item.topic,domain:"theory",mode:due?"recall":"practice",minutes:15,category:due?"due":"continue",
-      source:item.topic.startsWith("spring:")?"Spring submission":"Hibernate submission",title:item.title,objective:due?"Solve the delayed task without help.":item.failure==="compile"?"Repair the first compiler diagnostic.":"Compare committed rows and query counts with your prediction.",
+      source:browser?"Browser submission":item.topic.startsWith("spring:")?"Spring submission":"Hibernate submission",title:item.title,objective:due?"Solve the delayed task without help.":item.failure==="compile"?"Repair the first compiler diagnostic.":browser?"Reproduce the first failed interaction and check the visible state after repair.":"Compare committed rows and query counts with your prediction.",
       reason:due?"Seven days since independent transfer.":"Last execution ended with "+item.failure+".",
-      produces:"A protected persistence result.",destination:{kind:"theory",hash:"#practice?id="+encodeURIComponent(item.question)}});
+      produces:browser?"A protected browser result.":"A protected persistence result.",destination:{kind:"theory",hash:"#practice?id="+encodeURIComponent(item.question)+(browser?"&exercise="+item.id:"")}});
   }
   for(const item of input.sqlWork??[]){
     const due=item.due&&item.due<=+now;

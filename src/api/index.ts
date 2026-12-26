@@ -2971,7 +2971,7 @@ app.use("/api/code",execution(()=>storageMode==="memory",draftScope,!config.host
  if(!isLearningReference(lesson))return false;
  const row=mem?memoryLearning.get(lesson):await LearningModel.findById(lesson).select("attempts.exerciseId keyWork.id keyWork.kind keyWork.help").lean<LearningRecord>();
  return !!row?.keyWork?.some(x=>x.id===id&&(x.kind==="hint"||x.kind==="reveal"||x.kind==="report"||x.help))||!!row?.attempts.some(a=>a.exerciseId===exercise);
-},undefined,async topic=>(await loadCareerState())?.rounds.slice().reverse().find(r=>r.defense?.external&&r.ids[0]===topic)));
+},undefined,async topic=>(await loadCareerState())?.rounds.slice().reverse().find(r=>(r.defense?.external||(topic.startsWith("frontend:")&&r.defense))&&r.ids[0]===topic),async()=> (await loadCareerState())?.engagements?.dispatch?.notes.length??0));
 function publicHub(state:Hub|null) {
   if(!state) return null;
   const {_id,marks,version,focus,run}=state;
@@ -3011,7 +3011,7 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     want("career","decision","external")?loadCareerState():undefined,
     !selected?[]:mem?[...memoryTutor.values()]:TutorSession.find({"items.key":{$in:studyKeys(selected)}})
       .select("items").lean<TutorRecord[]>(),
-    selected && !javaPilots.some(p=>p[2]===selected.id.replace(/^(pattern-.+)\/debug$/,"$1/write")) && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="frontend" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
+    selected && !javaPilots.some(p=>p[2]===selected.id.replace(/^((?:pattern|ui)-.+)\/debug$/,"$1/write")) && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="frontend" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
   ]);
   const {history,...summary}=practiceEvidence({java,theory,career,interviews,preferences:null,problems:[]},tutor,new Date(),selected?.id,state?.sql);
   for(const b of dbBooks(state?.postgres)){
@@ -3046,10 +3046,10 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
       }
     }
   }
-  for(const pilot of javaPilots.filter(p=>p[2]===selected?.id.replace(/^(pattern-.+)\/debug$/,"$1/write"))){
+  for(const pilot of javaPilots.filter(p=>p[2]===selected?.id.replace(/^((?:pattern|ui)-.+)\/debug$/,"$1/write"))){
     const book=books(state?.code).find(b=>b.id===pilot[0]);
     for(const a of book?.history??[]){
-      if(trusted(draftScope,pilot[0],a))history.push({source:a.op,at:a.at,label:(pilot[1].startsWith("spring:")?"Spring Boot · ":pilot[1].startsWith("hibernate:")?"Hibernate · ":"Java 21 · ")+pilot[3]+" · "+a.mode+(a.assisted?" · assisted":""),outcome:codeLabels[a.result.status],counted:a.mode==="submit"&&!["cancelled","infrastructure"].includes(a.result.status)});
+      if(trusted(draftScope,pilot[0],a))history.push({source:a.op,at:a.at,label:(pilot[1].startsWith("frontend:")?"Chromium · ":pilot[1].startsWith("spring:")?"Spring Boot · ":pilot[1].startsWith("hibernate:")?"Hibernate · ":"Java 21 · ")+pilot[3]+" · "+a.mode+(a.assisted?" · assisted":""),outcome:codeLabels[a.result.status],counted:a.mode==="submit"&&!["cancelled","infrastructure"].includes(a.result.status)});
     }
     history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
   }

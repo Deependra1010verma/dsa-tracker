@@ -1,6 +1,7 @@
 import {adaptive} from "./adaptive.js";
 import {checkMockSources,availableSections,mockHistory} from "./assessment.js";
 import {externalCases} from "./external.js";
+import {fieldView} from "./engagement.js";
 import {defenseView,defenseCases} from "./defense.js";
 import {historyOf,upcoming} from "./center.js";
 import {careerSkills} from "./insights.js";
@@ -501,7 +502,7 @@ export function careerRoutes(
           (q) => q.evidence === "incorrect",
         ).length,
       })),
-      serverNow:Date.now(),externalCases,defenseCases,
+      field:fieldView(s,e,Date.now()),serverNow:Date.now(),externalCases,defenseCases,
       assessmentOptions:availableSections(e.theory,now),
       mocks:mockHistory(s,e.theory),
       rounds: roundViews,
@@ -644,6 +645,11 @@ export function careerRoutes(
         }
       }
       const s = replay(next);
+      if(cmd.action==="studio"&&cmd.data.op==="engage"&&cmd.data.client==="dispatch"&&cmd.data.task==="commit"&&Number(cmd.data.step)>=3){
+        const changed=Number(cmd.data.step)>=5
+        const check=(await evidence(Promise.resolve(s))).implementations?.find(x=>x.id===(changed?"ui-routing":"ui-intake"))
+        if(!check?.delivery?.some(a=>a.current&&(cmd.data.step!==7||(a.handover===8&&a.op===cmd.data.release))))return void res.status(409).json({message:"Submit a passing connected version first. Handover requires all eight Runbook.md headings."})
+      }
       if(cmd.action==="mock" && cmd.data.op!=="close") checkMockSources(s,(await evidence(Promise.resolve(s))).theory,event);
       if (cmd.action === "round") {
         event.selected = [...s.rounds.at(-1)!.ids];

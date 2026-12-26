@@ -1,4 +1,4 @@
-import { security } from "./catalog.js";
+import { checkoutSeeds, security } from "./catalog.js";
 export const schema = `create table entries(id varchar(64) primary key, owner varchar(32) not null, amount int not null check(amount>=0), revision int not null default 0, active boolean not null default true);
 create table events(id varchar(64) primary key, kind varchar(32) not null);
 `;
@@ -133,7 +133,7 @@ export function checks(
   exercise: string,
 ) {
   const synthetic = security.includes(exercise);
-  const auth = ["jwt", "handoff"].includes(exercise)
+  const auth = ["jwt", "handoff", ...checkoutSeeds].includes(exercise)
     ? '.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt().jwt(j->j.subject("' +
       owner +
       '")))'

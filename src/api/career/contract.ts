@@ -206,6 +206,7 @@ export type Roadmap = {
   deferred?:{id:string;until:string}[];
 };
 export type State = {
+  engagements?: Record<string,import("./engagement.js").Delivery>;
   roadmap?:Roadmap;
   mocks?:import("./assessment.js").Mock[];
   studios?:Record<string,import("./studio.js").Studio>;

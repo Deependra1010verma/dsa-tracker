@@ -79,7 +79,7 @@ for (const seed of ["security-filters", "security-testing", "delegation", "revoc
     defense,
   });
 }
-const bearer =
+export const bearer =
   accounts.slice(0, accounts.indexOf("  h.httpBasic")) +
   allow +
   `
@@ -259,6 +259,7 @@ for (const seed of ["cors", "preflight"]) {
 const jwt = bearer + endpoint;
 secure({
   seed: "jwt",
+  flow: "This API verifies a synthetic access token. In the separate local OIDC reference, a client exchanges a code with PKCE and verifies the ID token against the issuer keys, audience, nonce and expiry. A session identifies the buyer. A role permits a type of action. The tenant check still limits which receipts can be read. Logout ends the provider session, but a previously issued bearer token may remain valid until expiry.",
   solution: jwt,
   broken: jwt.replace('createDefaultWithIssuer("course")', 'createDefaultWithIssuer("legacy")'),
   rule: "Use NimbusJwtDecoder with the synthetic HS256 course.key system property, issuer course. GET /api/reviews returns {user:subject}. Expired and absent tokens return empty 401.",

@@ -1,0 +1,320 @@
+{
+  "edition": 1,
+  "root": "#career/projects/fde",
+  "baseline": {
+    "subjects": 11,
+    "objectives": 249,
+    "contracts": 407
+  },
+  "newRuntimeContracts": 2,
+  "modules": [
+    {
+      "title": "Discovery",
+      "objective": "Current workflow, stakeholders, objections and success metric",
+      "prerequisite": "Receipt business rules"
+    },
+    {
+      "title": "Solution engineering",
+      "objective": "Scope, budget, interfaces, storage and ADR",
+      "prerequisite": "Java modeling and system design"
+    },
+    {
+      "title": "Integration",
+      "objective": "Webhooks, authorization, replay, paging, throttling and schema evolution",
+      "prerequisite": "Transactions and REST"
+    },
+    {
+      "title": "Data and automation",
+      "objective": "Normalization, validation, ETL, watermark and reconciliation",
+      "prerequisite": "SQL and imports"
+    },
+    {
+      "title": "Applied AI",
+      "objective": "Grounding, privacy, tool approval, cost and fallback",
+      "prerequisite": "API and access boundaries"
+    },
+    {
+      "title": "Production ownership",
+      "objective": "Contain, diagnose, recover, verify and hand over",
+      "prerequisite": "Monitoring and failure handling"
+    },
+    {
+      "title": "Technical communication",
+      "objective": "Proposal, status update, demonstration and defense",
+      "prerequisite": "An attempted decision"
+    }
+  ],
+  "phases": [
+    "Discover",
+    "Define",
+    "Design",
+    "Build",
+    "Test",
+    "Handle change",
+    "Demonstrate",
+    "Review",
+    "Delayed transfer"
+  ],
+  "engagements": [
+    {
+      "id": "inventory",
+      "title": "Store stock reconciliation",
+      "route": "#career/projects/fde/inventory",
+      "kind": "linked executable assignments and written scenario",
+      "engineering": "#engineering/checkout",
+      "mappingBranches": 3,
+      "contracts": [
+        {
+          "id": "desk-kit",
+          "topic": "lld:requirements",
+          "question": "external/v1/lld:requirements"
+        },
+        {
+          "id": "orm-stock",
+          "topic": "hibernate:locking",
+          "question": "orm66-locking@1/write"
+        },
+        {
+          "id": "web-checkout",
+          "topic": "spring:spring-interview",
+          "question": "boot35-spring-interview@1/write"
+        },
+        {
+          "id": "ui-receipts",
+          "topic": "frontend:api-recovery",
+          "question": "frontend:api-recovery"
+        },
+        {
+          "id": "reserve",
+          "topic": "db:conditional-update",
+          "question": "pg17-conditional-update-1@1/write"
+        }
+      ]
+    },
+    {
+      "id": "receipts",
+      "title": "Payment reconciliation",
+      "route": "#career/projects/fde/receipts",
+      "kind": "linked executable assignments and written scenario",
+      "engineering": "#engineering/replay",
+      "mappingBranches": 3,
+      "contracts": [
+        {
+          "id": "desk-pay",
+          "topic": "lld:repository",
+          "question": "external/v1/lld:repository"
+        },
+        {
+          "id": "orm-import",
+          "topic": "hibernate:orm-interview",
+          "question": "orm66-import@1/write"
+        },
+        {
+          "id": "web-transactions",
+          "topic": "spring:transactions",
+          "question": "boot35-transactions@1/write"
+        },
+        {
+          "id": "ui-ledger",
+          "topic": "frontend:api-recovery",
+          "question": "frontend:api-recovery"
+        },
+        {
+          "id": "ledger",
+          "topic": "db:wal",
+          "question": "pg17-wal-1@1/write"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Operations dashboard",
+      "route": "#career/projects/fde/operations",
+      "kind": "linked executable assignments and written scenario",
+      "engineering": "#engineering/report",
+      "mappingBranches": 3,
+      "contracts": [
+        {
+          "id": "desk-pay",
+          "topic": "lld:repository",
+          "question": "external/v1/lld:repository"
+        },
+        {
+          "id": "orm-reconcile",
+          "topic": "hibernate:orm-interview",
+          "question": "orm66-reconcile@1/write"
+        },
+        {
+          "id": "web-pagination",
+          "topic": "spring:pagination",
+          "question": "boot35-pagination@1/write"
+        },
+        {
+          "id": "ui-guard",
+          "topic": "frontend:narrowing",
+          "question": "frontend:narrowing"
+        },
+        {
+          "id": "ui-ledger",
+          "topic": "frontend:api-recovery",
+          "question": "frontend:api-recovery"
+        },
+        {
+          "id": "ledger",
+          "topic": "db:wal",
+          "question": "pg17-wal-1@1/write"
+        }
+      ]
+    },
+    {
+      "id": "logistics",
+      "title": "Shipment tracking",
+      "route": "#career/projects/fde/logistics",
+      "kind": "guided investigation",
+      "engineering": "#engineering/relay",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "support",
+      "title": "Support triage",
+      "route": "#career/projects/fde/support",
+      "kind": "guided investigation",
+      "engineering": "#engineering/access",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "migration",
+      "title": "Enterprise import",
+      "route": "#career/projects/fde/migration",
+      "kind": "guided investigation",
+      "engineering": "#engineering/merge",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "billing",
+      "title": "Subscription analytics",
+      "route": "#career/projects/fde/billing",
+      "kind": "guided investigation",
+      "engineering": "#engineering/grain",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "search",
+      "title": "Document assistance",
+      "route": "#career/projects/fde/search",
+      "kind": "guided investigation",
+      "engineering": "#engineering/freshness",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "orders",
+      "title": "Order incident",
+      "route": "#career/projects/fde/orders",
+      "kind": "guided investigation",
+      "engineering": "#engineering/cascade",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "sync",
+      "title": "Partner synchronization",
+      "route": "#career/projects/fde/sync",
+      "kind": "guided investigation",
+      "engineering": "#engineering/integrate",
+      "mappingBranches": 0,
+      "contracts": []
+    },
+    {
+      "id": "dispatch",
+      "title": "Support escalation desk",
+      "route": "#career/projects/fde/dispatch",
+      "kind": "independent customer assessment",
+      "engineering": "#engineering/escalate",
+      "mappingBranches": 0,
+      "contracts": [],
+      "assessmentIds": [
+        "ui-intake",
+        "ui-routing"
+      ]
+    }
+  ],
+  "assessment": {
+    "written": "self-review",
+    "discovery": "distinct questions asked only",
+    "branch": "authored consequences",
+    "runtime": "Signed connected submissions separate from component passes and customer notes",
+    "transferDelayDays": 7,
+    "transfer": "Separate written challenge and gated return integration after seven days. Actual retention unobserved.",
+    "application": "Separate signed passes for support baseline and changed service. Journal gates precede both briefs.",
+    "tests": "Checks.json expectations on trusted workflow observations, two fault injections and altered observation coverage",
+    "release": "Previous service, revised service and restored previous service on one disposable database per case. Local process failure injection.",
+    "handover": "Runbook section coverage and signed version linkage. No communication score."
+  },
+  "simulation": [
+    "stakeholders",
+    "customer incidents",
+    "mapping outcomes",
+    "retrieval and model outputs",
+    "Python trace"
+  ],
+  "pending": [
+    "Human operator rollback drill and communication review",
+    "Observed unaided transfer by a real learner",
+    "Python sandbox",
+    "manual accessibility",
+    "elapsed retention",
+    "cloud readiness",
+    "M02"
+  ],
+  "connectedDelivery": {
+    "edition": 1,
+    "mode": "Opt in inside an existing connected browser notebook",
+    "artifacts": [
+      "Solution.tsx",
+      "index.html",
+      "style.css",
+      "Api.java",
+      "Entry.java",
+      "Entries.java",
+      "Migration.java",
+      "Runbook.md"
+    ],
+    "supplied": [
+      "Spring application shell",
+      "legacy entries and events schema",
+      "test fixtures",
+      "browser driver",
+      "bounded HTTP gateway",
+      "disposable PostgreSQL"
+    ],
+    "mechanisms": [
+      "restricted migration role",
+      "backfill IDs",
+      "transactional DDL rollback",
+      "actual browser actions",
+      "HTTP results",
+      "independent committed state",
+      "signed version history"
+    ],
+    "inventory": [
+      "ui-receipts",
+      "ui-reserve",
+      "ui-return"
+    ],
+    "receipts": [
+      "ui-ledger",
+      "ui-uncertain"
+    ],
+    "limitations": [
+      "Existing notebook exposure possible",
+      "No automatic whole-project mastery",
+      "No persistent database or blue-green deployment",
+      "No independent score for communication"
+    ]
+  }
+}

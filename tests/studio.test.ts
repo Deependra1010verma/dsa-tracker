@@ -1,4 +1,5 @@
-import {receiptStages,receiptProfile,receiptIndex,receiptRoadmap,investigations} from "../src/api/career/receiptBlueprint";
+import {receiptStages,receiptProfile,receiptIndex,receiptRoadmap,incidentPractice,investigations} from "../src/api/career/receiptBlueprint";
+import {bootPilots} from "../src/api/boot/catalog";
 import {journey} from "../src/api/learning/catalog";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -799,6 +800,11 @@ test("Receipt dependencies, incident links and original milestone identities sur
     assert.deepEqual(m.spec.depends,i?[stages[i-1].id]:[]);
     assert.equal(m.status,"Planned");
   });
+  assert.equal(investigations.length,incidentPractice.length);
+  for(const [id,...guidance] of incidentPractice){
+    assert.ok(bootPilots.some(([contract])=>contract===id),id);
+    assert.ok(guidance.every(text=>text.trim().length>0));
+  }
   for(const path of [...receiptRoadmap.map(r=>r[6]+"/"+r[7]),...investigations.map(r=>r[2])]){
     const [topic,step]=path.split("/");
     assert.ok(journey.topics.get(topic)?.steps.some(s=>s.id===step),path);

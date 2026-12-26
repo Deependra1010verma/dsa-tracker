@@ -354,7 +354,10 @@ export const delayedDesign = [
 export const pilots = [...corePilots, ...designPilots, ...followUps, ...delayedDesign];
 import { ormPilots } from "../persistence/catalog.js";
 import { bootPilots } from "../boot/catalog.js";
-export const allPilots = [...pilots, ...ormPilots, ...bootPilots];
+import { browserPilots, webPath } from "../browser/catalog.js";
+export const allPilots = [...pilots, ...ormPilots, ...bootPilots, ...browserPilots,
+  ["ui-intake","frontend:api-recovery","fde/v1/intake","Independent delivery"] as const,
+  ["ui-routing","frontend:api-recovery","fde/v1/routing","Changed delivery"] as const];
 export type Code = (typeof allPilots)[number][0];
 export type Source = { files: Record<string, string>; input: string };
 export const labels = {
@@ -382,6 +385,14 @@ export type Result = {
 };
 export type Mode = "compile" | "run" | "custom" | "submit";
 export const reviews: Partial<Record<Code, Code>> = {
+  "ui-limit": "ui-tickets",
+  "ui-basket": "ui-stock",
+  "ui-radio":"ui-menu",
+  "ui-undo":"ui-flush",
+  "ui-envelope":"ui-totals",
+  "ui-uncertain":"ui-abort",
+  "ui-reserve": "ui-return",
+  "web-backorder": "web-return-stock",
   "web-delegation": "web-revocation",
   "web-invalidate": "web-catalogue",
   "web-redelivery": "web-refund",
@@ -437,6 +448,7 @@ export type View = {
   history: Attempt[];
   hints: string[];
   reference?: Record<string, string>;
+  repair?: Source;
   canReview: boolean;
   advice?: string;
   review?: { why: string; change: string };
@@ -456,7 +468,7 @@ export function validPath(name: string) {
     !/(^|\/)(java|javax|jdk|sun|org|Judge|CheckSuite|BudgetCheck)(\/|\.java$)/i.test(name)
   );
 }
-export function validSource(s: Source) {
+export function validSource(s: Source, browser = false) {
   if (
     !s ||
     Object.keys(s).length !== 2 ||
@@ -469,15 +481,18 @@ export function validSource(s: Source) {
     return false;
   const keys = Object.keys(s.files);
   return (
-    keys.length <= 8 &&
-    keys.includes("Main.java") &&
+    keys.length <= (browser && keys.includes('Checks.json') && keys.includes('Api.java') ? 9 : 8) &&
+    (browser
+      ? keys.includes("Solution.tsx") && keys.includes("index.html")
+      : keys.includes("Main.java")) &&
     new Set(keys.map((k) => k.toLowerCase())).size === keys.length &&
-    keys.every((k) => validPath(k) && typeof s.files[k] === "string") &&
+    keys.every((k) => (browser ? webPath(k) : validPath(k)) && typeof s.files[k] === "string") &&
     new TextEncoder().encode(JSON.stringify(s)).length <= 24576
   );
 }
 export type Runtime = "hibernate" | "java21" | "sql" | "spring" | "browser";
 export type Job = {
+  baseline?:Source;
   runtime: Runtime;
   id: Code;
   mode: Mode;

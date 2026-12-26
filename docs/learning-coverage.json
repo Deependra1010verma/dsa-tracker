@@ -2,12 +2,12 @@
   "total": {
     "subjects": 11,
     "topics": 249,
-    "questions": 2057,
-    "families": 1088
+    "questions": 2060,
+    "families": 1091
   },
   "hub": {
-    "questions": 2067,
-    "families": 1098
+    "questions": 2070,
+    "families": 1101
   },
   "outsideCurriculum": {
     "questions": 10,
@@ -140,13 +140,13 @@
       "subject": "frontend",
       "matrix": "frontend-coverage.json",
       "topics": 24,
-      "questions": 125,
-      "families": 63,
+      "questions": 128,
+      "families": 66,
       "initial": 24,
       "fresh": 24,
       "delayed": 24,
-      "runtime": "Chrome author components and local receipt integration",
-      "gap": "Isolated learner browser execution, deployed hydration, cross-browser and assistive technology checks"
+      "runtime": "Isolated Chromium learner submissions, connected receipt exercises and separate Chrome references",
+      "gap": "Next.js server execution, deployed hydration, cross-browser and assistive technology checks"
     }
   ]
 }

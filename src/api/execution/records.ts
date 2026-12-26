@@ -89,7 +89,7 @@ export function validBooks(rows?: Notebook[]) {
           only(b, ["id", "source", "hint", "history", "version", "archive"]) &&
           pilots.some(([id]) => b.id === id) &&
           uuid(b.version) &&
-          validSource(b.source) &&
+          validSource(b.source, b.id.startsWith("ui-")) &&
           Number.isInteger(b.hint) &&
           b.hint >= 0 &&
           b.hint <= 3 &&
@@ -124,7 +124,7 @@ export function validBooks(rows?: Notebook[]) {
                 : typeof a.round === "string" &&
                   a.round.length <= 100 &&
                   typeof a.withinTime === "boolean") &&
-              validSource(a.source) &&
+              validSource(a.source, b.id.startsWith("ui-")) &&
               a.hash === hash(a.source) &&
               a.edition === 1 &&
               hex(a.signature) &&
@@ -287,6 +287,42 @@ export function signals(raw: string[] | undefined, owner: string) {
       retained: b.id === "recall" && stage.retained,
       runs: rows.filter((a) => ["sample", "ran", "wrong", "accepted"].includes(a.result.status))
         .length,
+      ...(b.id.startsWith("ui-")
+        ? {
+            delivery: rows
+              .filter(
+                (a) =>
+                  a.mode === "submit" &&
+                  a.result.status === "accepted" &&
+                  a.source.files["Api.java"] &&
+                  a.result.trace?.startsWith("Connected project v1 · "),
+              )
+              .map((a) => ({
+                op: a.op,
+                at: a.at,
+                assisted: a.assisted,
+                current: a.hash === hash(b.source),
+                effective: a.result.trace?.split("\n").at(-1)?.endsWith("· complete") === true,
+                handover: [
+                  "Setup",
+                  "Architecture",
+                  "API",
+                  "Health",
+                  "Limitations",
+                  "Incident",
+                  "Rollback",
+                  "Customer",
+                ].filter((k) =>
+                  (a.source.files["Runbook.md"] ?? "")
+                    .split("\n")
+                    .some(
+                      (line) =>
+                        line.startsWith(k + " — ") && line.slice(k.length + 3).trim().length >= 10,
+                    ),
+                ).length,
+              })),
+          }
+        : {}),
       passed: passed.length,
       independent: passed.some((a) => !a.assisted),
       failure: last && failures.includes(last) ? last.result.status : undefined,

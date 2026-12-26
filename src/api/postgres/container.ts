@@ -60,7 +60,7 @@ export async function probe(image: string) {
 export async function isolated<T>(
   image: string,
   signal: AbortSignal,
-  work: (open: (user: string) => Promise<Client>, name: string) => Promise<T>,
+  work: (open: (user: string, credential?:string) => Promise<Client>, name: string) => Promise<T>,
   persistence = false,
 ) {
   if (!/^sha256:[0-9a-f]{64}$/.test(image) || !(await localEngine()))
@@ -84,7 +84,7 @@ export async function isolated<T>(
   };
   signal.throwIfAborted();
   signal.addEventListener("abort", stop, { once: true });
-  async function open(user: string) {
+  async function open(user: string, credential=password) {
     signal.throwIfAborted();
     const child = spawn("docker", ["exec", "-i", name, "bash", "-c", bridge], {
       stdio: ["pipe", "pipe", "pipe"],
@@ -120,7 +120,7 @@ export async function isolated<T>(
       database: "postgres",
       host: "127.0.0.1",
       port: 5432,
-      password,
+      password:credential,
       ssl: false,
       stream: () => stream,
       connectionTimeoutMillis: 8500,
@@ -137,6 +137,7 @@ export async function isolated<T>(
       ["run", "--rm", "-d", "--name", name, ...limits, "--entrypoint", "bash", image, "-c", start],
       { timeout: 9000 },
     );
+    if(process.env.NODE_ENV==="test") (await import("node:diagnostics_channel")).channel("careeros.test.exercise").publish({name,phase:"database"})
     return await work(open, name);
   } finally {
     signal.removeEventListener("abort", stop);

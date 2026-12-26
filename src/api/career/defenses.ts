@@ -335,6 +335,96 @@ export const cases: Record<string, Case> = {
       ]
     ]
   },
+  "frontend:focus": {
+    "area": "Frontend · Returning keyboard focus",
+    "stem": "A shipping dialog can close by Escape or by confirming. The customer navigates only by keyboard. Choose how to move focus and demonstrate the result.",
+    "miss": 1,
+    "hint": "The action has not completed.",
+    "repair": "Record the focus sequence before and after keyboard dismissal and restore a stable target.",
+    "branches": [
+      [
+        "Use a modal dialog and restore its trigger",
+        "The user can continue where they opened it.",
+        "The trigger disappears after confirmation. Where should focus go?",
+        "Choose a surviving logical neighbor.",
+        "Move to the updated order heading or the next useful action and announce the result."
+      ],
+      [
+        "Hide the dialog and let the document find focus",
+        "The next Tab may restart at the page header.",
+        "Tab starts over after every save. How can you reproduce it?",
+        "Follow the active element.",
+        "Record the focus sequence before and after keyboard dismissal and restore a stable target."
+      ],
+      [
+        "Track a return target and the next workflow action",
+        "An explicit destination handles destructive changes.",
+        "Validation rejects the form. Should you return focus?",
+        "The action has not completed.",
+        "Keep the dialog open and direct focus to the invalid field with an associated explanation."
+      ]
+    ]
+  },
+  "frontend:testing": {
+    "area": "Frontend · Regression tests",
+    "stem": "A reconnect can duplicate feed events. The initial request sometimes fails. Which test would you choose to guard the customer workflow?",
+    "miss": 0,
+    "hint": "Hold the failure response.",
+    "repair": "Reconnect and deliver one event, then assert one increment and one announcement.",
+    "branches": [
+      [
+        "Snapshot a successful first render",
+        "The component can leak listeners while producing that snapshot.",
+        "Which user action exposes the leak?",
+        "Change the connection first.",
+        "Reconnect and deliver one event, then assert one increment and one announcement."
+      ],
+      [
+        "Drive retry, reconnect and delivery through accessible controls",
+        "Observable transitions cover both the failure and cleanup paths.",
+        "How could a test pass despite a broken retry?",
+        "Hold the failure response.",
+        "Require the error state before retrying and verify the subsequent success comes from a new request."
+      ],
+      [
+        "Test unmount and remount with a controlled feed",
+        "A deterministic event distinguishes live from detached subscriptions.",
+        "The first completion arrives late. What should remain visible?",
+        "Use the newest generation.",
+        "Assert that a late failure cannot replace fresh data and that a single listener remains active."
+      ]
+    ]
+  },
+  "frontend:performance": {
+    "area": "Frontend · List render cost",
+    "stem": "Typing a note causes a 600-row list to render again. The list also receives price updates. Choose an optimization and a measurement that preserves correctness.",
+    "miss": 2,
+    "hint": "Follow the context consumer.",
+    "repair": "Refresh the prices and verify visible values alongside render counts. Reject a speedup that drops updates.",
+    "branches": [
+      [
+        "Keep the note state in a sibling",
+        "The list owner no longer rerenders for draft edits.",
+        "A currency change must update every price. Which work should remain?",
+        "Follow the context consumer.",
+        "Keep context updates that change visible prices and compare list calls with equivalent note edits."
+      ],
+      [
+        "Memoize stable row inputs",
+        "Stable props can skip work while the revision is unchanged.",
+        "Each parent render creates a new object. What changes?",
+        "Check reference equality.",
+        "Pass stable primitives or memoize the object and measure again including the cost of comparisons."
+      ],
+      [
+        "Always return true from the prop comparator",
+        "Price changes disappear with unnecessary renders.",
+        "How would you expose the stale list to an interviewer?",
+        "Trigger a real revision change.",
+        "Refresh the prices and verify visible values alongside render counts. Reject a speedup that drops updates."
+      ]
+    ]
+  },
   "frontend:races": {
     "area": "Frontend \u00b7 stale replies",
     "stem": "Search A starts before B but returns last. Only the latest request may update results. Choose a render policy and trace the two completions.",

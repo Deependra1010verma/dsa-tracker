@@ -20,6 +20,7 @@ class ReceiptPersistenceTest {
     static HikariDataSource pool;
     static SessionFactory factory;
     static final List<String> sql=new CopyOnWriteArrayList<>();
+    static final List<String> callbacks=new CopyOnWriteArrayList<>();
     static final AtomicInteger batches=new AtomicInteger();
 
     // Observe real JDBC calls without replacing their results.
@@ -75,6 +76,11 @@ class ReceiptPersistenceTest {
     // end
     @Entity(name="Receipt") @Table(name="receipts")
     public static class Receipt {
+        @PostPersist void created(){callbacks.add("insert");}
+        @PostLoad void loaded(){callbacks.add("load");}
+        @PreUpdate void dirty(){callbacks.add("before-update");}
+        @PostUpdate void flushed(){callbacks.add("after-update");}
+        @PostRemove void deleted(){callbacks.add("remove");}
         @EmbeddedId Key id;
         @jakarta.persistence.Version int revision;
         @Column(nullable=false) int cents;
@@ -105,6 +111,62 @@ class ReceiptPersistenceTest {
         try(var c=pool.getConnection();var st=c.createStatement();var rs=st.executeQuery(query)){
             assertTrue(rs.next());return rs.getInt(1);
         }
+    }
+    @Test void callbackBoundaries() throws Exception {
+        callbacks.clear();
+        var id=new Key(9,"MONITOR");
+        try(var s=factory.openSession()){
+            var tx=s.beginTransaction();
+            var row=new Receipt(id,10);
+            assertFalse(s.contains(row));
+            s.persist(row);
+            assertTrue(s.contains(row));
+            assertTrue(callbacks.isEmpty());
+            s.flush();
+            assertEquals(List.of("insert"),callbacks);
+            s.clear();
+            assertFalse(s.contains(row));
+            var copy=s.find(Receipt.class,id);
+            assertSame(copy,s.find(Receipt.class,id));
+            copy.cents=11;
+            assertEquals(List.of("insert","load"),callbacks);
+            s.flush();
+            assertEquals(List.of("insert","load","before-update","after-update"),callbacks);
+            assertEquals(0,scalar("select count(*) from receipts where tenant=9"));
+            s.remove(copy);
+            s.flush();
+            assertEquals("remove",callbacks.getLast());
+            tx.commit();
+        }
+        System.out.println("LIFECYCLE "+callbacks);
+    }
+    @Test void deferredCommit() throws Exception {
+        try(var c=pool.getConnection(); var st=c.createStatement()){
+            st.execute("create temp table deferred_receipts(ref int unique deferrable initially deferred)");
+            c.setAutoCommit(false);
+            assertEquals(2,st.executeUpdate("insert into deferred_receipts values(1),(1)"));
+            var failure=assertThrows(SQLException.class,c::commit);
+            assertEquals("23505",failure.getSQLState());
+            c.rollback();
+            try(var rs=st.executeQuery("select count(*) from deferred_receipts")){
+                assertTrue(rs.next());assertEquals(0,rs.getInt(1));
+            }
+            st.execute("drop table deferred_receipts");
+            c.commit();
+        }
+    }
+    @Test void boundedImport() throws Exception {
+        batches.set(0);
+        factory.inTransaction(s->{
+            for(int i=1;i<=128;i++){
+                s.persist(new Receipt(new Key(8,"L"+i),i));
+                assertTrue(s.getStatistics().getEntityCount()<=8);
+                if(i%8==0){s.flush();s.clear();assertEquals(0,s.getStatistics().getEntityCount());}
+            }
+        });
+        assertEquals(128,scalar("select count(*) from receipts where tenant=8"));
+        assertEquals(32,batches.get());
+        System.out.println("IMPORT 128 rows, 32 JDBC batches, at most 8 managed entities");
     }
     @Test void lifecycle() throws Exception {
         Key k=new Key(1,"A");
@@ -206,6 +268,14 @@ class ReceiptPersistenceTest {
             assertEquals(4,sql.size());
             // end
         });
+        sql.clear();
+        factory.inTransaction(s->{
+            // Same root keys and child count as the lazy traversal above.
+            var list=s.createQuery("select r from Receipt r left join fetch r.jobs where r.id.tenant=2 order by r.id.ref",Receipt.class).list();
+            assertEquals(List.of("R1","R2","R3"),list.stream().map(r->r.id.ref).toList());
+            assertEquals(4,list.stream().mapToInt(r->r.jobs.size()).sum());
+        });
+        assertEquals(1,sql.size());
         sql.clear();
         factory.inTransaction(s->{
             // example fetch-pagination

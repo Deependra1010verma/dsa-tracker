@@ -35,6 +35,9 @@ export function activityMatches(
     rows.push({ source, at, label });
     index.set(link, rows);
   }
+  for(const [client,r] of Object.entries(input.career?.engagements??{})){
+    for(const commit of r.commits)add("project/fde/"+client,commit.id,commit.at,"Customer decision submitted · ungraded");
+  }
   for(const [project,studio] of Object.entries(input.career?.studios??{})){
     for(const stage of studio.stages){
       const key="project/"+project+"/"+stage.id;

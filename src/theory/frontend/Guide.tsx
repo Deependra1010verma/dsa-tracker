@@ -1,3 +1,4 @@
+import {browserPilots,browserChains} from "../../api/browser/catalog";
 import { uiTasks } from "../../api/learning/uiTasks";
 import { withDetour } from "../continuation";
 export const guidance: Record<string, string[]> = {
@@ -108,8 +109,7 @@ function Receipt() {
           session and CSRF token from sign-in to POST.
         </li>
         <li>
-          In a checkout follow scripts/frontend/README.md. Compare a fresh request, identical replay
-          and changed amount. Expect 201, 200 and 409.
+          Open the connected client in the final receipt milestone. Sign in, page through owned rows and expire the session. Recover a stock conflict before replaying the same request key.
         </li>
         <li>
           Change the search while waiting. Verify only the newest result appears. Then use two
@@ -118,7 +118,7 @@ function Receipt() {
         </li>
       </ol>
       <p>
-        Local author fixture with Spring and PostgreSQL. Authentication uses a test adapter. Record
+        The learner browser connects to local Spring and PostgreSQL through an exercise-only gateway. The sign-in identity is synthetic. Record
         your own observations in Project Studio.
       </p>
     </details>
@@ -129,8 +129,7 @@ export function Library() {
     <details>
       <summary>Machine coding · 14 challenges</summary>
       <p>
-        Start with one component. Save your solution for comparison, then diagnose a changed
-        requirement independently. Code stays text here.
+        Open a challenge to predict a failure, run the browser lab and repair it. Keep written reasoning separate from executed tests.
       </p>
       {["Layout and input", "State and identity", "Async and performance"].map((name, i) => (
         <details key={name}>
@@ -150,7 +149,8 @@ export function Library() {
 }
 export function Guide({ topic }: { topic: string }) {
   const lesson = guidance[topic],
-    lab = uiTasks.find((t) => t.topic === topic);
+    lab = uiTasks.find((t) => t.topic === topic),
+    practice=browserPilots.filter(([id,subject])=>subject===topic&&!browserChains.some(chain=>chain[1]===id||chain[2]===id)&&id!=="ui-"+lab?.seed);
   return lesson ? (
     <>
       <details>
@@ -165,6 +165,15 @@ export function Guide({ topic }: { topic: string }) {
           </a>
         </p>
       )}
+      {practice.length>0 && <details>
+        <summary>Practice in the browser</summary>
+        <p>{topic==="frontend:testing"?"Write a test plan that passes the working component and catches every fault.":topic==="frontend:performance"?"Measure four edits and a refresh. Keep all rows while reducing render calls.":topic.startsWith("frontend:next-")?"Trace where server markup ends and client work begins. Verify navigation and recovery in the browser.":"Predict a failure, reproduce it, then submit a repair and check the protected result."}</p>
+        <ul>{practice.map(([id,,question,title])=><li key={id}><a href={"#practice?id="+encodeURIComponent(question)+"&exercise="+id}>{title}</a></li>)}</ul>
+      </details>}
+      {topic === "frontend:testing" && <details><summary>Write a regression test before repairing the component</summary>
+        <p>Find Reviewed by role. Click it once, verify the pressed and disabled states before the promise resolves, then reject the save. Assert the rollback and retry. A final screenshot alone misses a duplicate request or a stale pending state.</p>
+        <a href={withDetour("#learn/topic/frontend:races/ui-races-debug")}>Reproduce a rejected save</a>
+      </details>}
       {topic === "frontend:api-recovery" && <Receipt />}
     </>
   ) : null;

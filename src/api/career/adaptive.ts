@@ -1,3 +1,4 @@
+import { activeDelivery, phases } from "./engagement.js";
 import { readiness } from "./readiness.js";
 import { dayOffset, localDate, windows, road, limit } from "./calendar.js";
 import type { State } from "./contract.js";
@@ -485,6 +486,8 @@ export function adaptive(
         "Save a concise answer with a trade-off.",
       ),
     );
+  const client=activeDelivery(s,+now);
+  if(client && !near && done.has("spring:boot"))practice.push({id:"fde/"+client,lane:"Project",minutes:15,title:"Customer delivery · "+phases[s.engagements![client].notes.length],href:"#career/projects/fde/"+client,reason:"Optional project after backend preparation.",finish:"Record one customer decision for review."});
   if (done.has("spring:boot") && !Object.values(s.studios ?? {}).some((x) => x.stages.length)) {
     practice.splice(dayIndex % 3 === 0 ? 0 : 1, 0, {
       id: "receipt-project",
@@ -501,7 +504,7 @@ export function adaptive(
     if(due||item.failed)(due?review:repair).unshift({id:"postgres/"+item.id,family:item.question,topic:item.topic,lane:due?"Review":"Repair",minutes:12,title:"SQL · "+item.title,reason:due?"Return after independent transfer.":"Last SQL submission needs review.",finish:due?"Open the changed requirement, then start delayed SQL.":"Trace sample rows and resubmit.",href:"#practice?id="+encodeURIComponent(item.question)});
   }
   for(const item of e.implementations??[])if(item.designDue&&item.designDue<=+now){
-    review.unshift({id:"design-review/"+item.id,family:item.question,topic:item.topic,lane:"Revision",minutes:20,title:item.title+" · fresh implementation",reason:"Seven days since independent change verification.",finish:"Open the changed project and start delayed revision.",href:"#practice?id="+encodeURIComponent(item.question)});
+    review.unshift({id:"design-review/"+item.id,family:item.question,topic:item.topic,lane:"Revision",minutes:20,title:item.title+" · fresh implementation",reason:"Seven days since independent change verification.",finish:"Open the changed project and start delayed revision.",href:"#practice?id="+encodeURIComponent(item.question)+(item.topic.startsWith("frontend:")?"&exercise="+item.id:"")});
   }
   if(e.implementations?.some(x=>x.reviewDue&&x.reviewDue<=+now)){
     review.unshift({id:"java-run/recall",family:"java-values-and-methods@1/repair-window/0",topic:"java:types",lane:"Review",minutes:12,title:"Seven-day implementation · till reserve",reason:"Reapply the balance rule to an unseen constraint.",finish:"Submit a correct implementation without assistance.",href:"#practice?id="+encodeURIComponent("java-values-and-methods@1/repair-window/0")});
@@ -514,7 +517,7 @@ export function adaptive(
   const coding:Task[]=(e.implementations??[]).filter(a=>a.failure&&a.repeats>=2&&a.topic!=="dsa").map(a=>({
     id:"java-run/"+a.id,family:a.question,topic:a.topic,lane:"Practice",minutes:10,
     title:a.title+" · correct the implementation",reason:"Repeated "+a.failure+" results. Trace one small input before changing code.",
-    finish:"Rerun the sample and submit the corrected source.",href:"#practice?id="+encodeURIComponent(a.question)
+    finish:"Rerun the sample and submit the corrected source.",href:a.question.startsWith("fde/")?"#career/projects/fde/dispatch":"#practice?id="+encodeURIComponent(a.question)+(a.topic.startsWith("frontend:")?"&exercise="+a.id:"")
   }));
   const normal = [
     ...resume,

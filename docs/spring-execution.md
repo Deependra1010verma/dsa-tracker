@@ -1,4 +1,4 @@
-# Spring Boot workspace · 49L.2.2–49L.2.3
+# Spring Boot workspace · 49L.2.2–49L.2.4
 
 ## Local setup
 
@@ -86,14 +86,11 @@ Across authenticated synthetic runs and targeted retries, all 68 new contracts a
 
 [Desktop client](images/batch-49l23/desktop-client.png) · [Stale read](images/batch-49l23/desktop-failure.png) · [Desktop repair](images/batch-49l23/desktop-passed.png) · [Tablet](images/batch-49l23/tablet-client.png) · [Mobile client](images/batch-49l23/mobile-client.png) · [Mobile failure](images/batch-49l23/mobile-failure.png) · [Mobile repair](images/batch-49l23/mobile-passed.png)
 
-### Mandatory 49L.2.4 acceptance
+### Backend verification · 49L.2.4
 
-- Verify provider-backed login, revocation, browser session rotation and secured state changes with distinct owner and role policies. Add fresh independent repairs beyond the five transfer chains.
-- Measure concurrent cold fills, transaction rollback plus eviction, Redis loss and recovery, Hibernate lifecycle callbacks, L2 hits, prepared JDBC batches and matched query strategies. Add controlled editable resources and invalid profile tests.
-- Verify atomic deduplication plus business writes under interruption, relay crash recovery, bounded retries before quarantine, committed offsets, rebalances and partition order. Integrate the receipt and inventory services across cache, outbox, broker and reconciliation with a shared scenario.
-- Independently measure pool saturation, last-mile latency, retry intervals, bulkheads, rate limits, JVM evidence, correlated traces and in-flight shutdown. Retain fleet throttling, cluster failover, distributed coherence and mixed-version rollout as separate requirements.
-- Retain the earlier execution and assessment gaps below. Frontend content is available. The browser execution provider and full-stack submission checks still require implementation.
+In Project Studio open the final receipt milestone, expand **Build the receipt REST service**, then **Recover a checkout across services**. Run the starter and inspect the first cache divergence. Compare the payment rollback with successful eviction. Replay both interrupted operations and compare notification IDs to committed offsets.
 
+The existing operations image supports the integrated exercises. See [backend closure](backend-closure.md) for provider setup, results, screenshots, pending criteria and the difference between a controlled interruption and an actual broker restart.
 
 ## Prior follow-up inventory · 49L.2.2
 

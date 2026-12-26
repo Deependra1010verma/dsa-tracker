@@ -68,7 +68,7 @@ const areas: Area[] = [
   [
     "Customer-facing FDE",
     (i) => /^(behavior:|project:incident|project:tradeoff)/.test(i.topic),
-    "#career/interviews/practice/project:incident",
+    "#career/projects/fde",
     "Clarify the customer impact and acceptance test",
   ],
 ];

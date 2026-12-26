@@ -195,3 +195,31 @@
 .java-work .boot-client textarea{font-family:monospace}
 @media(max-width:520px){.java-work .boot-client > div {grid-template-columns:1fr;gap:0}}
 
+
+.java-work .order-trace {margin:.75rem 0;padding-left:1.6rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.java-work .order-trace li {padding:.5rem .2rem;border-bottom:1px solid currentColor}
+.java-work .order-trace strong,.java-work .order-trace small {display:block;line-height:1.5}
+
+.java-work .lab-brief { white-space: pre-line; }
+.browser-preview img {
+ display:block;
+ height:auto;
+ max-width:100%;
+ border:1px solid var(--line);
+ border-radius:8px;
+ cursor:crosshair;
+}
+.browser-preview fieldset {border:0;padding:0;margin: .6rem 0;min-width:0}
+.browser-preview input {min-width:0;max-width:100%}
+.browser-preview small {display:block;margin:.5rem 0}
+.java-work .browser-preview .code-actions select {width:auto;max-width:100%}
+.java-work .browser-preview .code-actions input {flex:1 1 170px;width:auto}
+.java-work .browser-preview {margin:.5rem 0}
+.browser-preview :focus-visible {outline: 3px solid currentColor; outline-offset: 3px}
+.browser-preview [aria-busy="true"] {cursor:progress}
+.browser-preview details pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce) {
+ .java-work, .java-work * {scroll-behavior:auto; animation:none; transition:none}
+}
+.java-work .cm-editor .cm-lineNumbers {color:#4c5664}
+[data-theme="dark"] .java-work .cm-editor .cm-lineNumbers {color:#cad3df}

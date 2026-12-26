@@ -24,6 +24,9 @@ const groups = {
   contention: {
     H_ONLY: "^(web|bug)-(edits|allocation|payment|resilience|breaker|recovery|client)$",
   },
+  checkoutBrowser: { H_UI: "1", CHECKOUT_TEST: "1" },
+  checkoutRestore: { H_RECOVERY: "1", CHECKOUT_TEST: "1" },
+  checkout: { H_ONLY: "^web-(checkout|backorder|return-stock)$" },
   operations: {
     H_ONLY: "^(web|bug)-(actuator|health|metrics|latency|async|queue|pool|deployment|drain|saga)$",
   },
@@ -56,6 +59,7 @@ for (const name of args.length ? args : Object.keys(groups)) {
         H_UI: "",
         H_RECOVERY: "",
         BOOT_REPLAY: "",
+        CHECKOUT_TEST: "",
         ...groups[name],
       },
     },

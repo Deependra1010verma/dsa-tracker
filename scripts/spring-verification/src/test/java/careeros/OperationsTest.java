@@ -64,6 +64,71 @@ class OperationsTest {
     }
     @Autowired io.micrometer.tracing.Tracer tracer;
     @Autowired org.springframework.web.client.RestClient.Builder client;
+    @Test void crossInstanceCache(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)throws Exception{
+        int port;
+        try(var free=new java.net.ServerSocket(0,1,java.net.InetAddress.getByName("127.0.0.1"))){port=free.getLocalPort();}
+        var sharedRedis=redis.embedded.RedisServer.newRedisServer().bind("127.0.0.1").port(port)
+            .setting("dir "+dir).setting("maxmemory 16mb").setting("appendonly no").setting("save \"\"").build();
+        var a=new RedisReceiptTest();
+        var b=new RedisReceiptTest();
+        java.util.function.Supplier<String> database=()->jdbc.queryForObject("select coalesce(review,'pending') from receipts where ref='A'",String.class);
+        sharedRedis.start();
+        try{
+            assertEquals("+OK",a.command(port,"SET receipt:buyer:A pending EX 30"));
+            for(boolean abort:List.of(true,false)){
+                tx.executeWithoutResult(status->{
+                    jdbc.update("update receipts set review='approved' where ref='A'");
+                    org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                        new org.springframework.transaction.support.TransactionSynchronization(){
+                            public void afterCommit(){
+                                try{assertEquals(":1",a.command(port,"DEL receipt:buyer:A"));}
+                                catch(Exception e){throw new IllegalStateException(e);}
+                            }
+                        });
+                    assertEquals("pending",b.readThrough(port,database));
+                    if(abort)status.setRollbackOnly();
+                });
+                if(abort){
+                    assertEquals("pending",database.get());
+                    assertEquals("pending",b.command(port,"GET receipt:buyer:A"));
+                }
+            }
+            assertNull(b.command(port,"GET receipt:buyer:A"));
+            assertEquals("approved",database.get());
+            // A paused pre-commit reader publishes an old value after eviction.
+            a.command(port,"SET receipt:buyer:A pending PX 500");
+            assertEquals("pending",b.readThrough(port,database));
+            for(int i=0;i<60&&a.command(port,"GET receipt:buyer:A")!=null;i++)Thread.sleep(25);
+            assertNull(a.command(port,"GET receipt:buyer:A"));
+            var gate=new CyclicBarrier(2);
+            var loads=new java.util.concurrent.atomic.AtomicInteger();
+            try(var executor=Executors.newFixedThreadPool(2)){
+                var tasks=List.of(a,b).stream().map(client->(Callable<String>)()->{
+                    assertNull(client.command(port,"GET receipt:buyer:A"));
+                    gate.await(2,TimeUnit.SECONDS);
+                    if("+OK".equals(client.command(port,"SET lease:buyer:A yes NX PX 4000"))){
+                        loads.incrementAndGet();
+                        client.command(port,"SET receipt:buyer:A "+database.get()+" EX 30");
+                    }
+                    for(int i=0;i<50;i++){
+                        var value=client.command(port,"GET receipt:buyer:A");
+                        if(value!=null)return value;
+                        Thread.sleep(20);
+                    }
+                    return "timeout";
+                }).toList();
+                for(var reply:executor.invokeAll(tasks))assertEquals("approved",reply.get());
+            }
+            assertEquals(1,loads.get());
+        }finally{sharedRedis.stop();}
+        assertEquals("approved",b.readThrough(port,database));
+        sharedRedis.start();
+        try{
+            assertEquals("+OK",a.command(port,"SET receipt:buyer:A approved EX 30"));
+            assertEquals("approved",b.readThrough(port,()->fail("expected Redis hit")));
+        }finally{sharedRedis.stop();}
+        System.out.println("REDIS two clients: rollback, commit eviction, stale fill, TTL, 2 misses / 1 load, outage, restart");
+    }
     @Test void downstream() throws Exception {new DownstreamProbe().exercise(client,tracer);}
     private long successfulReads(){
         return meters.find("http.server.requests").tag("uri","/api/reviews/{tenant}/{ref}")
@@ -142,9 +207,15 @@ class OperationsTest {
         mvc.perform(get(path).header("Authorization",auth)).andExpect(header().string("ETag","\"0\""));
         assertTrue(sql.isEmpty());
         caches.getCache("reviews").clear();
+        var stats=factory.unwrap(org.hibernate.SessionFactory.class).getStatistics();
+        stats.setStatisticsEnabled(true);
+        stats.clear();
         assertTrue(factory.getCache().contains(ReceiptRow.class,new ReceiptKey("buyer","A")));
         mvc.perform(get(path).header("Authorization",auth)).andExpect(status().isOk());
         assertTrue(sql.isEmpty());
+        assertTrue(stats.getSecondLevelCacheHitCount()>0);
+        System.out.println("L2 hits "+stats.getSecondLevelCacheHitCount());
+        stats.setStatisticsEnabled(false);
         mvc.perform(put(path).header("Authorization",auth).header("If-Match","\"0\"").content("approved")).andExpect(status().isNoContent());
         assertNull(caches.getCache("reviews").get(new ReceiptKey("buyer","A")));
         mvc.perform(put(path).header("Authorization",auth).header("If-Match","\"0\"").content("late")).andExpect(status().isPreconditionFailed());

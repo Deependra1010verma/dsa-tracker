@@ -1,0 +1,2132 @@
+{
+  "before": 0,
+  "previous": 38,
+  "after": 52,
+  "existingBackend": 355,
+  "questions": 128,
+  "previousQuestions": 125,
+  "counting": "Each executable is counted once. Guided repairs, interviews and hub links share IDs. Eligibility does not establish mastery.",
+  "original": [
+    {
+      "family": "ui-forms@1",
+      "write": "ui-forms@1/write",
+      "debug": "ui-forms@1/debug",
+      "contract": "ui-forms",
+      "reference": "scripts/frontend/examples/forms.tsx"
+    },
+    {
+      "family": "ui-responsive@1",
+      "write": "ui-responsive@1/write",
+      "debug": "ui-responsive@1/debug",
+      "contract": "ui-responsive",
+      "reference": "scripts/frontend/examples/responsive.tsx"
+    },
+    {
+      "family": "ui-focus@1",
+      "write": "ui-focus@1/write",
+      "debug": "ui-focus@1/debug",
+      "contract": "ui-focus",
+      "reference": "scripts/frontend/examples/focus.tsx"
+    },
+    {
+      "family": "ui-closures@1",
+      "write": "ui-closures@1/write",
+      "debug": "ui-closures@1/debug",
+      "contract": "ui-closures",
+      "reference": "scripts/frontend/examples/closures.tsx"
+    },
+    {
+      "family": "ui-promises@1",
+      "write": "ui-promises@1/write",
+      "debug": "ui-promises@1/debug",
+      "contract": "ui-promises",
+      "reference": "scripts/frontend/examples/promises.tsx"
+    },
+    {
+      "family": "ui-unions@1",
+      "write": "ui-unions@1/write",
+      "debug": "ui-unions@1/debug",
+      "contract": "ui-unions",
+      "reference": "scripts/frontend/examples/unions.tsx"
+    },
+    {
+      "family": "ui-architecture@1",
+      "write": "ui-architecture@1/write",
+      "debug": "ui-architecture@1/debug",
+      "contract": "ui-architecture",
+      "reference": "scripts/frontend/examples/architecture.tsx"
+    },
+    {
+      "family": "ui-keys@1",
+      "write": "ui-keys@1/write",
+      "debug": "ui-keys@1/debug",
+      "contract": "ui-keys",
+      "reference": "scripts/frontend/examples/keys.tsx"
+    },
+    {
+      "family": "ui-state@1",
+      "write": "ui-state@1/write",
+      "debug": "ui-state@1/debug",
+      "contract": "ui-state",
+      "reference": "scripts/frontend/examples/state.tsx"
+    },
+    {
+      "family": "ui-effects@1",
+      "write": "ui-effects@1/write",
+      "debug": "ui-effects@1/debug",
+      "contract": "ui-effects",
+      "reference": "scripts/frontend/examples/effects.tsx"
+    },
+    {
+      "family": "ui-races@1",
+      "write": "ui-races@1/write",
+      "debug": "ui-races@1/debug",
+      "contract": "ui-races",
+      "reference": "scripts/frontend/examples/races.tsx"
+    },
+    {
+      "family": "ui-storage@1",
+      "write": "ui-storage@1/write",
+      "debug": "ui-storage@1/debug",
+      "contract": "ui-storage",
+      "reference": "scripts/frontend/examples/storage.tsx"
+    },
+    {
+      "family": "ui-http-cache@1",
+      "write": "ui-http-cache@1/write",
+      "debug": "ui-http-cache@1/debug",
+      "contract": "ui-http-cache",
+      "reference": "scripts/frontend/examples/http-cache.tsx"
+    },
+    {
+      "family": "ui-performance@1",
+      "write": "ui-performance@1/write",
+      "debug": "ui-performance@1/debug",
+      "contract": "ui-performance",
+      "reference": "scripts/frontend/examples/performance.tsx"
+    }
+  ],
+  "chains": [
+    [
+      "ui-forms",
+      "ui-limit",
+      "ui-tickets"
+    ],
+    [
+      "ui-state",
+      "ui-basket",
+      "ui-stock"
+    ],
+    [
+      "ui-receipts",
+      "ui-reserve",
+      "ui-return"
+    ],
+    [
+      "ui-focus",
+      "ui-radio",
+      "ui-menu"
+    ],
+    [
+      "ui-queue",
+      "ui-undo",
+      "ui-flush"
+    ],
+    [
+      "ui-guard",
+      "ui-envelope",
+      "ui-totals"
+    ],
+    [
+      "ui-ledger",
+      "ui-uncertain",
+      "ui-abort"
+    ]
+  ],
+  "contracts": [
+    {
+      "id": "ui-forms",
+      "title": "Amount validation",
+      "topic": "frontend:forms",
+      "question": "ui-forms@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Build a form for whole cents from 1 to 5000. Reject decimals and blank input. Show a labeled field and announce accepted totals. Amount in cents → Confirm → N cents accepted. Clear confirmation on edit.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-responsive",
+      "title": "Responsive inventory",
+      "topic": "frontend:responsive",
+      "question": "ui-responsive@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Render three inventory panels. Use one column on phones and distribute available space on wide screens. Preserve reading order. Use headings Parts, Orders, Returns. Each panel shows SKU repeated 20 times.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-focus",
+      "title": "Accessible navigation dialog",
+      "topic": "frontend:focus",
+      "question": "ui-focus@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Open a modal navigation menu, name it, provide an explicit close button and restore keyboard focus. Menu opens Navigation with a Close button. Test both exit paths.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-closures",
+      "title": "Keyboard autocomplete",
+      "topic": "frontend:closures",
+      "question": "ui-closures@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Filter a fixed list of locations by prefix. Use a labeled combobox, arrow navigation, Enter, Escape and pointer selection. City combobox with Bengaluru, Berlin, Pune. Arrow keys wrap. Escape hides results. Show No locations on a miss.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-promises",
+      "title": "Debounced directory search",
+      "topic": "frontend:promises",
+      "question": "ui-promises@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Wait 200 ms after the last edit. Abort earlier work and ignore a stale completion even when the transport ignores cancellation. Label Directory. find returns uppercase text or rejects for bad. Show Search failed. Type a then ab.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-unions",
+      "title": "API summary dashboard",
+      "topic": "frontend:unions",
+      "question": "ui-unions@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Load two independent counters from an injected API. Validate the count at runtime. Keep the working panel visible if its sibling fails. Use load for Paid and Pending. Offer Retry Pending for invalid counts. Keep Paid visible.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-architecture",
+      "title": "Sortable receipt table",
+      "topic": "frontend:architecture",
+      "question": "ui-architecture@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Filter rows by reference and toggle numeric amount ordering. Keep stable ties and avoid changing the input order. Table headings Ref and Amount. Button Amount toggles aria-sort. Filter by ID. Show No rows on a miss. Input A 9, B 20, C 9.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-keys",
+      "title": "Nested discussion",
+      "topic": "frontend:keys",
+      "question": "ui-keys@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Render a finite nested discussion with independent expansion buttons. Use stable comment IDs and retain disclosure on parent rerenders. Buttons Proposal → Reply reveal Agreed. Collapse either ancestor.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-state",
+      "title": "Shopping cart",
+      "topic": "frontend:state",
+      "question": "ui-state@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Increment and decrement two product quantities. Compute total cents from immutable quantities. Never go below zero. Add Tea, Remove Tea, Add Bun and Remove Bun. Prices 125 and 80. Display N cents.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-effects",
+      "title": "Notification center",
+      "topic": "frontend:effects",
+      "question": "ui-effects@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Subscribe to an injected stream. Show each event ID once, derive unread count and allow clearing unread state. subscribe receives repeated IDs. Show N unread. Mark read resets the count. Use the delivery controls.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-races",
+      "title": "Optimistic review toggle",
+      "topic": "frontend:races",
+      "question": "ui-races@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Flip a review flag immediately, serialize saves, and restore the prior flag on explicit rejection. Offer another attempt. Reviewed toggles aria-pressed immediately, locks during save, then reports Rejected. Try again. or Confirmed.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-storage",
+      "title": "Multi-step contact form",
+      "topic": "frontend:storage",
+      "question": "ui-storage@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Capture a contact name, review it and return for corrections. Restore a nonsensitive local draft after reload and clear it on confirmation. Contact → Continue → Confirm NAME. Back preserves text. Confirm clears the session draft.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-http-cache",
+      "title": "Paged activity stream",
+      "topic": "frontend:http-cache",
+      "question": "ui-http-cache@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Load two rows at a time with a cursor and append on intersection. Provide a keyboard Load more fallback, deduplicate by ID and stop at the end. load first, then second. On failure show Retry. Append unique IDs and announce End of activity.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-performance",
+      "title": "Stop redundant row renders",
+      "topic": "frontend:performance",
+      "question": "ui-performance@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Keep a draft editor responsive without rerendering a stable summary row. Make actual count changes visible. Note edits keep N entries unchanged. Add entry increments it. Explain render counts separately.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-guard",
+      "title": "Validate an unknown response",
+      "topic": "frontend:narrowing",
+      "question": "frontend:narrowing",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Read an unknown JSON response from /fixture/invoice on Load. Show Invalid receipt on an invalid amount. Retry with Load and display N cents only for nonnegative safe integers. Do not coerce strings.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-delegation",
+      "title": "Delegated inventory controls",
+      "topic": "frontend:rendering",
+      "question": "frontend:rendering",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Use index.html for a shelf of two buttons with nested labels, style.css for a wrapping layout and shelf.js for event delegation. Clicking the inner Tea or Bun label shows Picked Tea or Picked Bun. Keep both visible on a phone.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-escape",
+      "title": "Render customer text safely",
+      "topic": "frontend:security",
+      "question": "frontend:security",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Render the note returned by GET /fixture/note as literal text. Its angle brackets are customer data. Do not interpret them as markup.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-receiver",
+      "title": "Preserve a method receiver",
+      "topic": "frontend:debugging",
+      "question": "frontend:debugging",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "The counter class receives the update function. Call its record method with the correct receiver. Record must increase the displayed number of calls each time.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-queue",
+      "title": "Queued state changes",
+      "topic": "frontend:event-loop",
+      "question": "frontend:event-loop",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Queue adds a delayed update. Rapidly press Queue twice before either callback runs. Show 2 pending, then Reset to 0 pending.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-identity",
+      "title": "Reordered receipt drafts",
+      "topic": "frontend:keys",
+      "question": "ui-keys@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Preserve a draft by receipt ID when sorting. Inputs Note A and Note B start empty. Reverse flips the row order without moving note text to the wrong receipt.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-mutate",
+      "title": "Immutable assignments",
+      "topic": "frontend:state",
+      "question": "ui-state@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Assign adds one technician to a job. Use an immutable state transition. Show 0 assigned initially and update for every click.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-subscribe",
+      "title": "Disconnect a live feed",
+      "topic": "frontend:effects",
+      "question": "ui-effects@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "The supplied subscribe(listener) returns an unsubscribe function. Show 0 deliveries and count Deliver A events only while connected. Disconnect pauses counting. Connect resumes without duplicate listeners.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-pager",
+      "title": "Fetch once per page",
+      "topic": "frontend:effects",
+      "question": "ui-effects@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Fetch GET /fixture/page1 once on mount and GET /fixture/page2 once on Next. The JSON body is a string. Render Loading then PAGE1 or PAGE2. Editing the Note field must not fetch again.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-toast",
+      "title": "Dismissible confirmation",
+      "topic": "frontend:effects",
+      "question": "ui-effects@1/write",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Save shows Saved in a status region. Dismiss hides it. A later save should disappear automatically after one second.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-route",
+      "title": "Browser history and client routing",
+      "topic": "frontend:next-routing",
+      "question": "frontend:next-routing",
+      "stage": "implementation or assisted repair",
+      "runtime": "Chromium",
+      "publicTask": "Client routing exercise. Start on Receipts. Open details pushes #receipt-A, displays heading Receipt A, and Back restores the list through browser history.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-form-checks",
+      "title": "Test a quantity form",
+      "topic": "frontend:testing",
+      "question": "frontend:testing",
+      "stage": "implementation",
+      "runtime": "Playwright test plan against controlled React fixtures",
+      "publicTask": "Test a form with limit prop 3. Verify Limit 3, Units above 3 → Invalid, then 2 → Saved 2 by Enter. Require accessible status output.",
+      "evidence": "Detect faulty components while passing the healthy version"
+    },
+    {
+      "id": "ui-feed-checks",
+      "title": "Test a reconnecting feed",
+      "topic": "frontend:testing",
+      "question": "frontend:testing",
+      "stage": "implementation",
+      "runtime": "Playwright test plan against controlled React fixtures",
+      "publicTask": "Test a feed. Load → Loading → Unavailable. Retry → Ready. Reconnect once then Deliver once → 1 unread. Verify listener cleanup and accessible status.",
+      "evidence": "Detect faulty components while passing the healthy version"
+    },
+    {
+      "id": "ui-profile",
+      "title": "Profile the product list",
+      "topic": "frontend:performance",
+      "question": "ui-performance@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Render supplied Rows with numeric prop revision from zero. Edit Note without rerendering the expensive list. Refresh increments revision and must update the list. Test interactions reports actual renders.",
+      "evidence": "Observed list render calls and public interaction timings"
+    },
+    {
+      "id": "ui-product",
+      "title": "Static product routes and client loading",
+      "topic": "frontend:next-rendering",
+      "question": "frontend:next-rendering",
+      "stage": "implementation",
+      "runtime": "Next.js static export + learner React client",
+      "publicTask": "Next.js exported /products/[sku]/ with a shared header. Use the sku prop. GET /fixture/price-SKU returns {price:number}. Show Loading then SKU · N cents. Link Bun to /products/bun/. Bun fails once with 503. Show Unavailable and Retry.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-revalidate",
+      "title": "Refresh a stale price",
+      "topic": "frontend:next-cache",
+      "question": "frontend:next-cache",
+      "stage": "implementation",
+      "runtime": "Next.js static export + learner React client",
+      "publicTask": "The exported page supplies sku. GET /fixture/price-SKU returns {price:number}. Show N cents. Refresh keeps the old price visible with Updating. On 503 show Stale. Next Refresh replaces it. Disable Refresh in flight.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-radio",
+      "title": "Change · keyboard shipping choice",
+      "topic": "frontend:focus",
+      "question": "ui-focus@1/write",
+      "stage": "independent change",
+      "runtime": "Chromium",
+      "publicTask": "Provide a radiogroup Shipping with Standard selected and Express second. Arrow keys wrap and change selection and focus. Click also selects.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-menu",
+      "title": "Delayed · action menu",
+      "topic": "frontend:focus",
+      "question": "ui-focus@1/write",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium",
+      "publicTask": "Actions opens a menu with Edit and Archive menuitems. Focus Edit. Up and Down wrap. Escape closes and restores focus. Selecting closes and announces the chosen name.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-undo",
+      "title": "Change · cancellable batch",
+      "topic": "frontend:event-loop",
+      "question": "frontend:event-loop",
+      "stage": "independent change",
+      "runtime": "Chromium",
+      "publicTask": "Batch adds one pending item. After 600 ms of silence commit pending items together. Undo cancels only pending work. Show N posted from zero.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-flush",
+      "title": "Delayed · coalesce notifications",
+      "topic": "frontend:event-loop",
+      "question": "frontend:event-loop",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium",
+      "publicTask": "Tea or Bun queues a notification. Within 500 ms publish only the latest. Flush publishes immediately and cancels the timer. Start at 0 sent then show N sent · NAME.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-envelope",
+      "title": "Change · discriminate a response",
+      "topic": "frontend:narrowing",
+      "question": "frontend:narrowing",
+      "stage": "independent change",
+      "runtime": "Chromium",
+      "publicTask": "Decode JSON from Payload on Decode. For kind ok and a positive safe integer id show Order N. For kind error and a nonempty string reason show the trimmed reason. Otherwise show Invalid.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-totals",
+      "title": "Delayed · aggregate safe values",
+      "topic": "frontend:narrowing",
+      "question": "frontend:narrowing",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium",
+      "publicTask": "Decode a JSON array of non-negative safe integers from Payload on Decode. Show Total N. Empty means zero. Reject malformed input, fractions and unsafe sums with Invalid.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-uncertain",
+      "title": "Change · lost acknowledgement",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "independent change",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "GET /api/stock returns {stock,revision}. Show N units. Reserve posts /api/stock?n=2&v=REVISION&key=R1 and disables during save. Immediately subtract two on screen. The acknowledgement is lost. Roll back the display, show Unknown and offer Retry with the same key and version. After HTTP 200 replay reload stock and show Verified.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-abort",
+      "title": "Delayed · reconcile a cancelled save",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "GET /api/stock returns {stock,revision}. Show N units. Reserve posts /api/stock?n=2&v=REVISION&key=R1 and disables during save. Cancel must abort the pending fetch. The server may already have committed. Show Unknown on abort. Reconcile by reading stock again and show Verified without posting twice.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-todo",
+      "title": "Task queue",
+      "topic": "frontend:state",
+      "question": "ui-state@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Add two named tasks using Task and Add. Render list items with Remove NAME buttons. Remove only that task.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-tabs",
+      "title": "Keyboard tabs",
+      "topic": "frontend:focus",
+      "question": "ui-focus@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Open and Closed tabs show Active jobs or Archived jobs. Change selection and focus with left/right arrow keys.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-tree",
+      "title": "Folder explorer",
+      "topic": "frontend:keys",
+      "question": "ui-keys@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Render a collapsible file explorer. Workspace → Reports reveals May.csv. Collapsing a folder hides its contents.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-clock",
+      "title": "Countdown and progress",
+      "topic": "frontend:effects",
+      "question": "ui-effects@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Start counts from 2 seconds to 0 seconds. Show elapsed progress with max 2.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-theme",
+      "title": "Remember a theme",
+      "topic": "frontend:storage",
+      "question": "ui-storage@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium",
+      "publicTask": "Start Light. Switch theme toggles Dark and Light. Preserve the selection across refresh.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-limit",
+      "title": "Change · merchant limit",
+      "topic": "frontend:forms",
+      "question": "ui-forms@1/write",
+      "stage": "independent change",
+      "runtime": "Chromium",
+      "publicTask": "Build a form for whole cents from 1 to 100. Reject decimals and blank input. Show a labeled field and announce accepted totals. Amount in cents → Confirm → N cents accepted. Clear confirmation on edit.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-tickets",
+      "title": "Delayed · ticket capacity",
+      "topic": "frontend:forms",
+      "question": "ui-forms@1/write",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium",
+      "publicTask": "Tickets accepts integers 1–8. Confirm or Enter displays N tickets accepted. Clear confirmation on edit.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-basket",
+      "title": "Change · order discount",
+      "topic": "frontend:state",
+      "question": "ui-state@1/write",
+      "stage": "independent change",
+      "runtime": "Chromium",
+      "publicTask": "Increment and decrement two product quantities. Compute total cents from immutable quantities. Never go below zero. Add Tea, Remove Tea, Add Bun and Remove Bun. Prices 125 and 80. Display N cents. Deduct 20 cents once whenever both products are present.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-stock",
+      "title": "Delayed · parts counter",
+      "topic": "frontend:state",
+      "question": "ui-state@1/write",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium",
+      "publicTask": "Start at 0 parts. Add or Use one part. Clamp the counter between 0 and 3.",
+      "evidence": "Rendered browser behavior"
+    },
+    {
+      "id": "ui-overlap",
+      "title": "Slow receipt page and partial failure",
+      "topic": "frontend:races",
+      "question": "ui-races@1/write",
+      "stage": "implementation",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "Connect with POST /api/session. Enable First and Second for GET /api/receipts?page=0 or 1. Display the newest selection as ID · AMOUNT even if the first reply arrives last. Independently load GET /api/summary on connect. Show Summary unavailable on 503 and Retry summary for Count N. Keep the selected receipt visible.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-ledger",
+      "title": "Session and paged receipts",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "implementation",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "Sign in via POST /api/session (204). GET /api/receipts?page=0 returns one {id,amount,revision} in an array. Display ID · AMOUNT with Next and Previous. Input Cents and Create submit POST /api/receipts?amount=N (201 creates R1 on page 2, 422 shows Invalid amount). Update via PUT /api/receipts?amount=N&v=REVISION (200). Reload R1 after each successful write. Expire session via DELETE /api/session then retry a read. On 401 hide private rows, show Session expired and allow sign-in again.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-receipts",
+      "title": "Receipt inventory · connected API",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "implementation",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "Build a typed stock client for receipt A. Reserve positive units. GET /api/stock returns {stock,revision}. Show A · N and Revision N. Filter via Search with No receipts for a miss. Save posts /api/stock?n=UNITS&v=REVISION&key=R1. On 409 show Version changed. Refresh the revision, retry and show Saved on 201. Replay with the same key shows Already saved on 200. Use buttons Save, Refresh, Replay and label Units.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-reserve",
+      "title": "Change · safety buffer",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "independent change",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "Build a typed stock client for receipt A. Keep at least five units. Show Insufficient stock on 422. GET /api/stock returns {stock,revision}. Show A · N and Revision N. Filter via Search with No receipts for a miss. Save posts /api/stock?n=UNITS&v=REVISION&key=R1. On 409 show Version changed. Refresh the revision, retry and show Saved on 201. Replay with the same key shows Already saved on 200. Use buttons Save, Refresh, Replay and label Units.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    },
+    {
+      "id": "ui-return",
+      "title": "Delayed · return stock",
+      "topic": "frontend:api-recovery",
+      "question": "frontend:api-recovery",
+      "stage": "seven-day transfer",
+      "runtime": "Chromium + Spring Boot + PostgreSQL",
+      "publicTask": "Build a typed stock client for receipt A. Return units up to a stock cap of 100. GET /api/stock returns {stock,revision}. Show A · N and Revision N. Filter via Search with No receipts for a miss. Save posts /api/stock?n=UNITS&v=REVISION&key=R1. On 409 show Version changed. Refresh the revision, retry and show Saved on 201. Replay with the same key shows Already saved on 200. Use buttons Save, Refresh, Replay and label Units.",
+      "evidence": "Browser behavior, HTTP and committed state"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "frontend:forms",
+      "title": "Semantic HTML and forms",
+      "prerequisites": [],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Control",
+        "Value"
+      ],
+      "contracts": [
+        "ui-forms",
+        "ui-limit",
+        "ui-tickets"
+      ],
+      "questions": [
+        {
+          "id": "frontend:forms",
+          "family": "frontend:forms",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-forms@1/write",
+          "family": "ui-forms@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-forms",
+            "ui-limit",
+            "ui-tickets"
+          ]
+        },
+        {
+          "id": "ui-forms@1/debug",
+          "family": "ui-forms@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-forms",
+            "ui-limit",
+            "ui-tickets"
+          ]
+        },
+        {
+          "id": "flow.frontendForms@1/repair",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendForms@1/initial",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendForms@1/delayed",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:responsive",
+      "title": "Responsive Grid and intrinsic sizing",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Minimum",
+        "Width"
+      ],
+      "contracts": [
+        "ui-responsive"
+      ],
+      "questions": [
+        {
+          "id": "frontend:responsive",
+          "family": "frontend:responsive",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-responsive@1/write",
+          "family": "ui-responsive@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-responsive"
+          ]
+        },
+        {
+          "id": "ui-responsive@1/debug",
+          "family": "ui-responsive@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-responsive"
+          ]
+        },
+        {
+          "id": "flow.frontendResponsive@1/repair",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendResponsive@1/initial",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendResponsive@1/delayed",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:focus",
+      "title": "Accessible focus and status",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Trigger",
+        "Policy"
+      ],
+      "contracts": [
+        "ui-focus",
+        "ui-radio",
+        "ui-menu",
+        "ui-tabs"
+      ],
+      "questions": [
+        {
+          "id": "frontend:focus",
+          "family": "frontend:focus",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-focus@1/write",
+          "family": "ui-focus@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-focus",
+            "ui-radio",
+            "ui-menu",
+            "ui-tabs"
+          ]
+        },
+        {
+          "id": "ui-focus@1/debug",
+          "family": "ui-focus@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-focus",
+            "ui-radio",
+            "ui-menu",
+            "ui-tabs"
+          ]
+        },
+        {
+          "id": "flow.frontendFocus@1/repair",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendFocus@1/initial",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendFocus@1/delayed",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "decision/v1/frontend:focus",
+          "family": "decision/v1/frontend:focus",
+          "kind": "application",
+          "category": "application",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:closures",
+      "title": "JavaScript closures and references",
+      "prerequisites": [],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Read",
+        "Action"
+      ],
+      "contracts": [
+        "ui-closures"
+      ],
+      "questions": [
+        {
+          "id": "frontend:closures",
+          "family": "frontend:closures",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-closures@1/write",
+          "family": "ui-closures@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-closures"
+          ]
+        },
+        {
+          "id": "ui-closures@1/debug",
+          "family": "ui-closures@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-closures"
+          ]
+        },
+        {
+          "id": "flow.frontendClosures@1/repair",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendClosures@1/initial",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendClosures@1/delayed",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:event-loop",
+      "title": "Event loop and asynchronous ordering",
+      "prerequisites": [
+        "frontend:closures"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Callback",
+        "Script log"
+      ],
+      "contracts": [
+        "ui-queue",
+        "ui-undo",
+        "ui-flush"
+      ],
+      "questions": [
+        {
+          "id": "frontend:event-loop",
+          "family": "frontend:event-loop",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-queue",
+            "ui-undo",
+            "ui-flush"
+          ]
+        },
+        {
+          "id": "flow.frontendEventLoop@1/repair",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEventLoop@1/initial",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEventLoop@1/delayed",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:promises",
+      "title": "Promises and cancellation",
+      "prerequisites": [
+        "frontend:event-loop"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Policy",
+        "B"
+      ],
+      "contracts": [
+        "ui-promises"
+      ],
+      "questions": [
+        {
+          "id": "frontend:promises",
+          "family": "frontend:promises",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-promises@1/write",
+          "family": "ui-promises@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-promises"
+          ]
+        },
+        {
+          "id": "ui-promises@1/debug",
+          "family": "ui-promises@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-promises"
+          ]
+        },
+        {
+          "id": "flow.frontendPromises@1/repair",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPromises@1/initial",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPromises@1/delayed",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:narrowing",
+      "title": "TypeScript narrowing and runtime validation",
+      "prerequisites": [],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Boundary",
+        "Value"
+      ],
+      "contracts": [
+        "ui-guard",
+        "ui-envelope",
+        "ui-totals"
+      ],
+      "questions": [
+        {
+          "id": "frontend:narrowing",
+          "family": "frontend:narrowing",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-guard",
+            "ui-envelope",
+            "ui-totals"
+          ]
+        },
+        {
+          "id": "flow.frontendNarrowing@1/repair",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNarrowing@1/initial",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNarrowing@1/delayed",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:unions",
+      "title": "TypeScript state unions and generics",
+      "prerequisites": [
+        "frontend:narrowing"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Input",
+        "UI"
+      ],
+      "contracts": [
+        "ui-unions"
+      ],
+      "questions": [
+        {
+          "id": "frontend:unions",
+          "family": "frontend:unions",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-unions@1/write",
+          "family": "ui-unions@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-unions"
+          ]
+        },
+        {
+          "id": "ui-unions@1/debug",
+          "family": "ui-unions@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-unions"
+          ]
+        },
+        {
+          "id": "flow.frontendUnions@1/repair",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendUnions@1/initial",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendUnions@1/delayed",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:rendering",
+      "title": "Rendering and layout dependencies",
+      "prerequisites": [
+        "frontend:event-loop"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Schedule",
+        "Read"
+      ],
+      "contracts": [
+        "ui-delegation"
+      ],
+      "questions": [
+        {
+          "id": "frontend:rendering",
+          "family": "frontend:rendering",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-delegation"
+          ]
+        },
+        {
+          "id": "flow.frontendRendering@1/repair",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRendering@1/initial",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRendering@1/delayed",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:http-cache",
+      "title": "Browser requests and HTTP caching",
+      "prerequisites": [
+        "net:http-cache"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Age",
+        "Origin"
+      ],
+      "contracts": [
+        "ui-http-cache"
+      ],
+      "questions": [
+        {
+          "id": "frontend:http-cache",
+          "family": "frontend:http-cache",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-http-cache@1/write",
+          "family": "ui-http-cache@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-http-cache"
+          ]
+        },
+        {
+          "id": "ui-http-cache@1/debug",
+          "family": "ui-http-cache@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-http-cache"
+          ]
+        },
+        {
+          "id": "flow.frontendHttpCache@1/repair",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendHttpCache@1/initial",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendHttpCache@1/delayed",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:storage",
+      "title": "Browser storage and ownership",
+      "prerequisites": [
+        "frontend:forms"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Store",
+        "Return"
+      ],
+      "contracts": [
+        "ui-storage",
+        "ui-theme"
+      ],
+      "questions": [
+        {
+          "id": "frontend:storage",
+          "family": "frontend:storage",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-storage@1/write",
+          "family": "ui-storage@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-storage",
+            "ui-theme"
+          ]
+        },
+        {
+          "id": "ui-storage@1/debug",
+          "family": "ui-storage@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-storage",
+            "ui-theme"
+          ]
+        },
+        {
+          "id": "flow.frontendStorage@1/repair",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendStorage@1/initial",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendStorage@1/delayed",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:state",
+      "title": "React state snapshots and batching",
+      "prerequisites": [
+        "frontend:closures"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Update",
+        "Calls"
+      ],
+      "contracts": [
+        "ui-state",
+        "ui-mutate",
+        "ui-todo",
+        "ui-basket",
+        "ui-stock"
+      ],
+      "questions": [
+        {
+          "id": "frontend:state",
+          "family": "frontend:state",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-state@1/write",
+          "family": "ui-state@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-state",
+            "ui-mutate",
+            "ui-todo",
+            "ui-basket",
+            "ui-stock"
+          ]
+        },
+        {
+          "id": "ui-state@1/debug",
+          "family": "ui-state@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-state",
+            "ui-mutate",
+            "ui-todo",
+            "ui-basket",
+            "ui-stock"
+          ]
+        },
+        {
+          "id": "flow.frontendState@1/repair",
+          "family": "flow.frontendState@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendState@1/initial",
+          "family": "flow.frontendState@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendState@1/delayed",
+          "family": "flow.frontendState@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:effects",
+      "title": "React effects and cleanup",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Dependency",
+        "Cleanup"
+      ],
+      "contracts": [
+        "ui-effects",
+        "ui-subscribe",
+        "ui-pager",
+        "ui-toast",
+        "ui-clock"
+      ],
+      "questions": [
+        {
+          "id": "frontend:effects",
+          "family": "frontend:effects",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-effects@1/write",
+          "family": "ui-effects@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-effects",
+            "ui-subscribe",
+            "ui-pager",
+            "ui-toast",
+            "ui-clock"
+          ]
+        },
+        {
+          "id": "ui-effects@1/debug",
+          "family": "ui-effects@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-effects",
+            "ui-subscribe",
+            "ui-pager",
+            "ui-toast",
+            "ui-clock"
+          ]
+        },
+        {
+          "id": "flow.frontendEffects@1/repair",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEffects@1/initial",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEffects@1/delayed",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:keys",
+      "title": "React reconciliation and keys",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Key",
+        "Change"
+      ],
+      "contracts": [
+        "ui-keys",
+        "ui-identity",
+        "ui-tree"
+      ],
+      "questions": [
+        {
+          "id": "frontend:keys",
+          "family": "frontend:keys",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-keys@1/write",
+          "family": "ui-keys@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-keys",
+            "ui-identity",
+            "ui-tree"
+          ]
+        },
+        {
+          "id": "ui-keys@1/debug",
+          "family": "ui-keys@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-keys",
+            "ui-identity",
+            "ui-tree"
+          ]
+        },
+        {
+          "id": "flow.frontendKeys@1/repair",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendKeys@1/initial",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendKeys@1/delayed",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:architecture",
+      "title": "React state ownership and URL state",
+      "prerequisites": [
+        "frontend:state",
+        "frontend:keys"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Source",
+        "Navigation"
+      ],
+      "contracts": [
+        "ui-architecture"
+      ],
+      "questions": [
+        {
+          "id": "frontend:architecture",
+          "family": "frontend:architecture",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-architecture@1/write",
+          "family": "ui-architecture@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-architecture"
+          ]
+        },
+        {
+          "id": "ui-architecture@1/debug",
+          "family": "ui-architecture@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-architecture"
+          ]
+        },
+        {
+          "id": "flow.frontendArchitecture@1/repair",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendArchitecture@1/initial",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendArchitecture@1/delayed",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:races",
+      "title": "React request races and cancellation",
+      "prerequisites": [
+        "frontend:effects",
+        "frontend:promises"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Policy",
+        "Last reply"
+      ],
+      "contracts": [
+        "ui-races",
+        "ui-overlap"
+      ],
+      "questions": [
+        {
+          "id": "frontend:races",
+          "family": "frontend:races",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-races@1/write",
+          "family": "ui-races@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-races",
+            "ui-overlap"
+          ]
+        },
+        {
+          "id": "ui-races@1/debug",
+          "family": "ui-races@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-races",
+            "ui-overlap"
+          ]
+        },
+        {
+          "id": "flow.frontendRaces@1/repair",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRaces@1/initial",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRaces@1/delayed",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "decision/v1/frontend:races",
+          "family": "decision/v1/frontend:races",
+          "kind": "application",
+          "category": "application",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:next-rendering",
+      "title": "Next.js rendering and hydration",
+      "prerequisites": [
+        "frontend:state"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Module",
+        "Page"
+      ],
+      "contracts": [
+        "ui-product"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-rendering",
+          "family": "frontend:next-rendering",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-product"
+          ]
+        },
+        {
+          "id": "flow.frontendNextRendering@1/repair",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRendering@1/initial",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRendering@1/delayed",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:next-cache",
+      "title": "Next.js caching and revalidation",
+      "prerequisites": [
+        "frontend:next-rendering",
+        "frontend:http-cache"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Fetch",
+        "Entry"
+      ],
+      "contracts": [
+        "ui-revalidate"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-cache",
+          "family": "frontend:next-cache",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-revalidate"
+          ]
+        },
+        {
+          "id": "flow.frontendNextCache@1/repair",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextCache@1/initial",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextCache@1/delayed",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:next-routing",
+      "title": "Next.js routing and loading boundaries",
+      "prerequisites": [
+        "frontend:next-rendering"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Navigation",
+        "State owner"
+      ],
+      "contracts": [
+        "ui-route"
+      ],
+      "questions": [
+        {
+          "id": "frontend:next-routing",
+          "family": "frontend:next-routing",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-route"
+          ]
+        },
+        {
+          "id": "flow.frontendNextRouting@1/repair",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRouting@1/initial",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRouting@1/delayed",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:performance",
+      "title": "Frontend performance and interaction latency",
+      "prerequisites": [
+        "frontend:rendering"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Task length",
+        "Input"
+      ],
+      "contracts": [
+        "ui-performance",
+        "ui-profile"
+      ],
+      "questions": [
+        {
+          "id": "frontend:performance",
+          "family": "frontend:performance",
+          "kind": "interview",
+          "category": "interview",
+          "links": []
+        },
+        {
+          "id": "ui-performance@1/write",
+          "family": "ui-performance@1",
+          "kind": "coding",
+          "category": "coding prompt",
+          "links": [
+            "ui-performance",
+            "ui-profile"
+          ]
+        },
+        {
+          "id": "ui-performance@1/debug",
+          "family": "ui-performance@1",
+          "kind": "debugging",
+          "category": "diagnosis",
+          "links": [
+            "ui-performance",
+            "ui-profile"
+          ]
+        },
+        {
+          "id": "flow.frontendPerformance@1/repair",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPerformance@1/initial",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPerformance@1/delayed",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "decision/v1/frontend:performance",
+          "family": "decision/v1/frontend:performance",
+          "kind": "application",
+          "category": "application",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:security",
+      "title": "Frontend security boundaries",
+      "prerequisites": [
+        "frontend:narrowing",
+        "spring:security-boundary"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Input",
+        "Sink"
+      ],
+      "contracts": [
+        "ui-escape"
+      ],
+      "questions": [
+        {
+          "id": "frontend:security",
+          "family": "frontend:security",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-escape"
+          ]
+        },
+        {
+          "id": "flow.frontendSecurity@1/repair",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendSecurity@1/initial",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendSecurity@1/delayed",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:testing",
+      "title": "Testing frontend behavior",
+      "prerequisites": [
+        "frontend:forms",
+        "frontend:races"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Boundary",
+        "Check"
+      ],
+      "contracts": [
+        "ui-form-checks",
+        "ui-feed-checks"
+      ],
+      "questions": [
+        {
+          "id": "frontend:testing",
+          "family": "frontend:testing",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-form-checks",
+            "ui-feed-checks"
+          ]
+        },
+        {
+          "id": "flow.frontendTesting@1/repair",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendTesting@1/initial",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendTesting@1/delayed",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "decision/v1/frontend:testing",
+          "family": "decision/v1/frontend:testing",
+          "kind": "application",
+          "category": "application",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:api-recovery",
+      "title": "API integration and draft recovery",
+      "prerequisites": [
+        "frontend:races",
+        "frontend:http-cache",
+        "spring:idempotency"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Receipt",
+        "Client"
+      ],
+      "contracts": [
+        "ui-uncertain",
+        "ui-abort",
+        "ui-ledger",
+        "ui-receipts",
+        "ui-reserve",
+        "ui-return"
+      ],
+      "questions": [
+        {
+          "id": "frontend:api-recovery",
+          "family": "frontend:api-recovery",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-uncertain",
+            "ui-abort",
+            "ui-ledger",
+            "ui-receipts",
+            "ui-reserve",
+            "ui-return"
+          ]
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/repair",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/initial",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/delayed",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "frontend:debugging",
+      "title": "Frontend debugging and evidence",
+      "prerequisites": [
+        "frontend:api-recovery",
+        "frontend:performance"
+      ],
+      "coverage": "selected executable behavior",
+      "simulation": [
+        "Read",
+        "Trace"
+      ],
+      "contracts": [
+        "ui-receiver"
+      ],
+      "questions": [
+        {
+          "id": "frontend:debugging",
+          "family": "frontend:debugging",
+          "kind": "interview",
+          "category": "interview",
+          "links": [
+            "ui-receiver"
+          ]
+        },
+        {
+          "id": "flow.frontendDebugging@1/repair",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendDebugging@1/initial",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendDebugging@1/delayed",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Next.js static export plus learner client. Server rendering on demand and distributed invalidation remain conceptual.",
+    "Instrumented list renders are diagnostic. No visual design grade.",
+    "Synthetic identities, no production traffic",
+    "Single Chromium engine"
+  ]
+}
