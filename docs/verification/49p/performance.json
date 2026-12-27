@@ -1,0 +1,1816 @@
+{
+  "metric": "ms [median, nearest-rank p95]",
+  "48F": {
+    "samples": 452,
+    "failed": 0,
+    "node": "v22.24.0",
+    "chrome": "159.0.8154.107",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      263.7,
+      283.2
+    ],
+    "hidden": [],
+    "desktop": {
+      "cold-sign-in-page": [
+        78.9,
+        176.3
+      ],
+      "sign-in-to-today": [
+        123.1,
+        355.9
+      ],
+      "signed-in-cold": [
+        104,
+        124.7
+      ],
+      "signed-in-refresh": [
+        98.1,
+        116.9
+      ],
+      "today-to-dsa": [
+        60.8,
+        76.6
+      ],
+      "problem-detail": [
+        55.9,
+        115.5
+      ],
+      "repeat-dsa": [
+        48.7,
+        82.5
+      ],
+      "repeat-detail": [
+        59.2,
+        97.3
+      ],
+      "problem-restored-refresh": [
+        99.6,
+        114.3
+      ],
+      "theory-first": [
+        784.6,
+        790.7
+      ],
+      "java-objective-first": [
+        784.3,
+        809.4
+      ],
+      "film-first": [
+        783.6,
+        792.2
+      ],
+      "tutor-first": [
+        107,
+        135.6
+      ],
+      "tutor-preference": [
+        23.8,
+        47.2
+      ],
+      "tutor-refresh": [
+        100.6,
+        163.1
+      ],
+      "assessment-first": [
+        785.4,
+        799.3
+      ],
+      "investigation-first": [
+        784.5,
+        812.1
+      ],
+      "dsa-interview-first": [
+        789.4,
+        791.7
+      ],
+      "career-mission-first": [
+        781.8,
+        784.9
+      ],
+      "notes-first": [
+        10,
+        17.1
+      ],
+      "analytics": [
+        54,
+        65.2
+      ],
+      "command-search-first": [
+        792.4,
+        816.8
+      ],
+      "repeat-workspace": [
+        30.2,
+        37.1
+      ],
+      "return-to-theory": [
+        792,
+        799.9
+      ],
+      "return-to-today": [
+        30.8,
+        95.7
+      ],
+      "return-to-tutor": [
+        109.1,
+        115.7
+      ]
+    },
+    "tablet": {
+      "cold-sign-in-page": [
+        52.9,
+        83.6
+      ],
+      "sign-in-to-today": [
+        97.7,
+        144.8
+      ],
+      "signed-in-cold": [
+        50.4,
+        99.8
+      ],
+      "signed-in-refresh": [
+        92.2,
+        112
+      ],
+      "today-to-dsa": [
+        56.3,
+        75.5
+      ],
+      "problem-detail": [
+        53.1,
+        60.5
+      ],
+      "repeat-dsa": [
+        60.8,
+        78.2
+      ],
+      "repeat-detail": [
+        57.9,
+        66.5
+      ],
+      "problem-restored-refresh": [
+        43.5,
+        104.1
+      ],
+      "theory-first": [
+        789.9,
+        795.7
+      ],
+      "java-objective-first": [
+        792,
+        800.5
+      ],
+      "film-first": [
+        785.7,
+        787.2
+      ],
+      "tutor-first": [
+        112.1,
+        809.4
+      ],
+      "tutor-preference": [
+        17,
+        17.9
+      ],
+      "tutor-refresh": [
+        41.3,
+        109.6
+      ],
+      "assessment-first": [
+        792,
+        793
+      ],
+      "investigation-first": [
+        791.5,
+        796.7
+      ],
+      "dsa-interview-first": [
+        799.5,
+        801.4
+      ],
+      "career-mission-first": [
+        784,
+        788.5
+      ],
+      "notes-first": [
+        13.8,
+        18.9
+      ],
+      "analytics": [
+        41.4,
+        47.9
+      ],
+      "command-search-first": [
+        789.7,
+        797.4
+      ],
+      "repeat-workspace": [
+        15,
+        32.6
+      ],
+      "return-to-theory": [
+        787.4,
+        791.3
+      ],
+      "return-to-today": [
+        29.6,
+        39.5
+      ],
+      "return-to-tutor": [
+        103.9,
+        106.7
+      ]
+    },
+    "phone": {},
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2474.1,
+        2483.1
+      ],
+      "sign-in-to-today": [
+        2308.3,
+        2314.9
+      ],
+      "signed-in-cold": [
+        3985,
+        3988
+      ],
+      "signed-in-refresh": [
+        971.8,
+        974.5
+      ],
+      "today-to-dsa": [
+        96.8,
+        98.7
+      ],
+      "problem-detail": [
+        248.9,
+        285.5
+      ],
+      "repeat-dsa": [
+        96.5,
+        127
+      ],
+      "repeat-detail": [
+        215.2,
+        241.8
+      ],
+      "problem-restored-refresh": [
+        1473.4,
+        1480.9
+      ],
+      "theory-first": [
+        791.9,
+        793.8
+      ],
+      "java-objective-first": [
+        4302.6,
+        4302.9
+      ],
+      "film-first": [
+        790,
+        792.5
+      ],
+      "tutor-first": [
+        821,
+        824.5
+      ],
+      "tutor-preference": [
+        168.2,
+        172
+      ],
+      "tutor-refresh": [
+        1472.7,
+        1476.5
+      ],
+      "assessment-first": [
+        795.6,
+        797.1
+      ],
+      "investigation-first": [
+        817.3,
+        817.6
+      ],
+      "dsa-interview-first": [
+        807.3,
+        809.1
+      ],
+      "career-mission-first": [
+        1285.7,
+        1290.9
+      ],
+      "notes-first": [
+        24.6,
+        25.8
+      ],
+      "analytics": [
+        205.2,
+        213.3
+      ],
+      "command-search-first": [
+        1577.4,
+        1578.5
+      ],
+      "repeat-workspace": [
+        44.3,
+        46.1
+      ],
+      "return-to-theory": [
+        796,
+        797.5
+      ],
+      "return-to-today": [
+        194.6,
+        201.7
+      ],
+      "return-to-tutor": [
+        311.1,
+        314.5
+      ]
+    }
+  },
+  "49P": {
+    "samples": 452,
+    "failed": 0,
+    "node": "v24.22.0",
+    "chrome": "159.0.8154.113",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      422.3,
+      459.7
+    ],
+    "hidden": [],
+    "desktop": {
+      "cold-sign-in-page": [
+        91.5,
+        142.3
+      ],
+      "sign-in-to-today": [
+        133.9,
+        205.8
+      ],
+      "signed-in-cold": [
+        108.3,
+        116.4
+      ],
+      "signed-in-refresh": [
+        95.8,
+        107.5
+      ],
+      "today-to-dsa": [
+        67.4,
+        73.7
+      ],
+      "problem-detail": [
+        66.6,
+        82.4
+      ],
+      "repeat-dsa": [
+        67.6,
+        72.9
+      ],
+      "repeat-detail": [
+        46.2,
+        109.9
+      ],
+      "problem-restored-refresh": [
+        103.7,
+        127.1
+      ],
+      "theory-first": [
+        789,
+        792.9
+      ],
+      "java-objective-first": [
+        36.2,
+        793.2
+      ],
+      "film-first": [
+        786,
+        790.8
+      ],
+      "tutor-first": [
+        115.3,
+        127.3
+      ],
+      "tutor-preference": [
+        40.4,
+        63.5
+      ],
+      "tutor-refresh": [
+        104,
+        233.2
+      ],
+      "assessment-first": [
+        792.9,
+        854.9
+      ],
+      "investigation-first": [
+        788.2,
+        794.9
+      ],
+      "dsa-interview-first": [
+        797.8,
+        803.1
+      ],
+      "career-mission-first": [
+        785.3,
+        786.7
+      ],
+      "notes-first": [
+        17.2,
+        22.4
+      ],
+      "analytics": [
+        41,
+        59.2
+      ],
+      "command-search-first": [
+        797,
+        799.7
+      ],
+      "repeat-workspace": [
+        23.3,
+        29.3
+      ],
+      "return-to-theory": [
+        789.9,
+        795.3
+      ],
+      "return-to-today": [
+        83.9,
+        187.7
+      ],
+      "return-to-tutor": [
+        108.4,
+        214.4
+      ]
+    },
+    "tablet": {
+      "cold-sign-in-page": [
+        75.7,
+        114.2
+      ],
+      "sign-in-to-today": [
+        119.6,
+        185.7
+      ],
+      "signed-in-cold": [
+        104.5,
+        118.2
+      ],
+      "signed-in-refresh": [
+        100.4,
+        228.7
+      ],
+      "today-to-dsa": [
+        67.9,
+        69.5
+      ],
+      "problem-detail": [
+        52.3,
+        58.7
+      ],
+      "repeat-dsa": [
+        63.5,
+        67.9
+      ],
+      "repeat-detail": [
+        50,
+        86.7
+      ],
+      "problem-restored-refresh": [
+        96.4,
+        107.7
+      ],
+      "theory-first": [
+        788.4,
+        801.6
+      ],
+      "java-objective-first": [
+        37.8,
+        89.4
+      ],
+      "film-first": [
+        790.1,
+        796.4
+      ],
+      "tutor-first": [
+        117.2,
+        119.3
+      ],
+      "tutor-preference": [
+        46.7,
+        50.9
+      ],
+      "tutor-refresh": [
+        98,
+        100.3
+      ],
+      "assessment-first": [
+        792.2,
+        798.3
+      ],
+      "investigation-first": [
+        788.6,
+        799.6
+      ],
+      "dsa-interview-first": [
+        790.4,
+        792.9
+      ],
+      "career-mission-first": [
+        784.6,
+        785.9
+      ],
+      "notes-first": [
+        15.6,
+        16.8
+      ],
+      "analytics": [
+        54.9,
+        80.1
+      ],
+      "command-search-first": [
+        796.1,
+        798.5
+      ],
+      "repeat-workspace": [
+        24.2,
+        27.7
+      ],
+      "return-to-theory": [
+        791.4,
+        799.9
+      ],
+      "return-to-today": [
+        84,
+        87.5
+      ],
+      "return-to-tutor": [
+        107.8,
+        114.7
+      ]
+    },
+    "phone": {},
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2512.1,
+        2520.7
+      ],
+      "sign-in-to-today": [
+        2347.5,
+        2361.3
+      ],
+      "signed-in-cold": [
+        4525.1,
+        4559.7
+      ],
+      "signed-in-refresh": [
+        1031.6,
+        1043.7
+      ],
+      "today-to-dsa": [
+        129.4,
+        148.7
+      ],
+      "problem-detail": [
+        321.2,
+        392.2
+      ],
+      "repeat-dsa": [
+        145.7,
+        216
+      ],
+      "repeat-detail": [
+        259.6,
+        267.4
+      ],
+      "problem-restored-refresh": [
+        1518,
+        1532.8
+      ],
+      "theory-first": [
+        812.5,
+        835.3
+      ],
+      "java-objective-first": [
+        5342.3,
+        5344.2
+      ],
+      "film-first": [
+        809.7,
+        826.4
+      ],
+      "tutor-first": [
+        854.4,
+        901.1
+      ],
+      "tutor-preference": [
+        181.3,
+        189.3
+      ],
+      "tutor-refresh": [
+        1521.6,
+        1622
+      ],
+      "assessment-first": [
+        820.3,
+        844.4
+      ],
+      "investigation-first": [
+        928.6,
+        935.3
+      ],
+      "dsa-interview-first": [
+        351.4,
+        370.1
+      ],
+      "career-mission-first": [
+        1804.5,
+        1824.6
+      ],
+      "notes-first": [
+        47,
+        81.5
+      ],
+      "analytics": [
+        244.6,
+        263.8
+      ],
+      "command-search-first": [
+        1610.9,
+        1632.9
+      ],
+      "repeat-workspace": [
+        84.4,
+        99.6
+      ],
+      "return-to-theory": [
+        1331.4,
+        1343.5
+      ],
+      "return-to-today": [
+        313,
+        326.8
+      ],
+      "return-to-tutor": [
+        322.9,
+        331.4
+      ]
+    }
+  },
+  "49P first run": {
+    "samples": 593,
+    "failed": 1,
+    "node": "v24.22.0",
+    "chrome": "159.0.8154.113",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      188.7,
+      190.6
+    ],
+    "hidden": [],
+    "desktop": {
+      "cold-sign-in-page": [
+        56.1,
+        69.2
+      ],
+      "sign-in-to-today": [
+        98.2,
+        117.6
+      ],
+      "signed-in-cold": [
+        108.7,
+        110.4
+      ],
+      "signed-in-refresh": [
+        106.2,
+        111
+      ],
+      "today-to-dsa": [
+        71.7,
+        83.9
+      ],
+      "problem-detail": [
+        60.2,
+        61.8
+      ],
+      "repeat-dsa": [
+        73.4,
+        76.9
+      ],
+      "repeat-detail": [
+        60.3,
+        70.1
+      ],
+      "problem-restored-refresh": [
+        62.4,
+        110.7
+      ],
+      "theory-first": [
+        795.5,
+        804.3
+      ],
+      "java-objective-first": [
+        40.9,
+        87.5
+      ],
+      "film-first": [
+        792.2,
+        797.8
+      ],
+      "tutor-first": [
+        123.6,
+        208.2
+      ],
+      "tutor-preference": [
+        46.9,
+        52.8
+      ],
+      "tutor-refresh": [
+        106.1,
+        109.9
+      ],
+      "assessment-first": [
+        796.7,
+        803.8
+      ],
+      "investigation-first": [
+        797.5,
+        798.7
+      ],
+      "dsa-interview-first": [
+        803.5,
+        813.6
+      ],
+      "career-mission-first": [
+        790.9,
+        794.6
+      ],
+      "notes-first": [
+        20.8,
+        23.1
+      ],
+      "analytics": [
+        50.2,
+        56.1
+      ],
+      "command-search-first": [
+        809.8,
+        814.7
+      ],
+      "repeat-workspace": [
+        28.6,
+        34.2
+      ],
+      "return-to-theory": [
+        798.5,
+        802.1
+      ],
+      "return-to-today": [
+        90.8,
+        93.1
+      ],
+      "return-to-tutor": [
+        119.8,
+        124.1
+      ]
+    },
+    "tablet": {
+      "cold-sign-in-page": [
+        57.5,
+        61.2
+      ],
+      "sign-in-to-today": [
+        98.7,
+        102.6
+      ],
+      "signed-in-cold": [
+        96.3,
+        97.9
+      ],
+      "signed-in-refresh": [
+        93.4,
+        96.9
+      ],
+      "today-to-dsa": [
+        60.9,
+        72.6
+      ],
+      "problem-detail": [
+        56.6,
+        60.1
+      ],
+      "repeat-dsa": [
+        51,
+        51.6
+      ],
+      "repeat-detail": [
+        49,
+        63.5
+      ],
+      "problem-restored-refresh": [
+        47.9,
+        98
+      ],
+      "theory-first": [
+        784.6,
+        786.7
+      ],
+      "java-objective-first": [
+        32.1,
+        800.1
+      ],
+      "film-first": [
+        786.4,
+        798.9
+      ],
+      "tutor-first": [
+        116,
+        215.4
+      ],
+      "tutor-preference": [
+        40,
+        46
+      ],
+      "tutor-refresh": [
+        95.9,
+        104
+      ],
+      "assessment-first": [
+        789.5,
+        793.8
+      ],
+      "investigation-first": [
+        784.1,
+        790
+      ],
+      "dsa-interview-first": [
+        792.2,
+        802.2
+      ],
+      "career-mission-first": [
+        784.3,
+        787.1
+      ],
+      "notes-first": [
+        12.3,
+        17.3
+      ],
+      "analytics": [
+        44.3,
+        61.2
+      ],
+      "command-search-first": [
+        793.4,
+        797.4
+      ],
+      "repeat-workspace": [
+        23.1,
+        23.4
+      ],
+      "return-to-theory": [
+        788.4,
+        793.6
+      ],
+      "return-to-today": [
+        79.8,
+        86.3
+      ],
+      "return-to-tutor": [
+        108.5,
+        110.4
+      ]
+    },
+    "phone": {
+      "cold-sign-in-page": [
+        55.2,
+        60.8
+      ],
+      "sign-in-to-today": [
+        89.7,
+        194.3
+      ],
+      "signed-in-cold": [
+        98.2,
+        102.2
+      ],
+      "signed-in-refresh": [
+        93.3,
+        95
+      ],
+      "today-to-dsa": [
+        59.8,
+        63.5
+      ],
+      "problem-detail": [
+        62.3,
+        78.2
+      ],
+      "repeat-dsa": [
+        51.8,
+        62.5
+      ],
+      "repeat-detail": [
+        61.2,
+        62.9
+      ],
+      "problem-restored-refresh": [
+        97.2,
+        100.7
+      ],
+      "theory-first": [
+        786.2,
+        786.3
+      ],
+      "java-objective-first": [
+        37.3,
+        791.2
+      ],
+      "film-first": [
+        790.4,
+        791.9
+      ],
+      "tutor-first": [
+        114.9,
+        214.9
+      ],
+      "tutor-preference": [
+        40.8,
+        49.6
+      ],
+      "tutor-refresh": [
+        96.7,
+        102.4
+      ],
+      "assessment-first": [
+        792.5,
+        793.5
+      ],
+      "investigation-first": [
+        787.4,
+        798.4
+      ],
+      "dsa-interview-first": [
+        790.1,
+        791.2
+      ],
+      "career-mission-first": [
+        783.2,
+        786
+      ],
+      "notes-first": [
+        13.5,
+        16.1
+      ],
+      "analytics": [
+        49.9,
+        53.3
+      ],
+      "command-search-first": [
+        793.7,
+        799.1
+      ],
+      "repeat-workspace": [
+        23.9,
+        27.3
+      ],
+      "return-to-theory": [
+        785.8,
+        802.9
+      ],
+      "return-to-today": [
+        83.9,
+        87.4
+      ],
+      "return-to-tutor": [
+        103.6,
+        108.8
+      ]
+    },
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2526.2,
+        2623.5
+      ],
+      "sign-in-to-today": [
+        2345.2,
+        2432.7
+      ],
+      "signed-in-cold": [
+        4539.8,
+        4639.6
+      ],
+      "signed-in-refresh": [
+        1033.1,
+        1079.6
+      ],
+      "today-to-dsa": [
+        137.6,
+        202
+      ],
+      "problem-detail": [
+        344.1,
+        396.8
+      ],
+      "repeat-dsa": [
+        156.2,
+        382
+      ],
+      "repeat-detail": [
+        259.3,
+        308
+      ],
+      "problem-restored-refresh": [
+        1506.7,
+        1631.8
+      ],
+      "theory-first": [
+        806.4,
+        840.5
+      ],
+      "java-objective-first": [
+        5340.4,
+        5415
+      ],
+      "film-first": [
+        810.7,
+        822
+      ],
+      "tutor-first": [
+        847.3,
+        892.7
+      ],
+      "tutor-preference": [
+        183.3,
+        200
+      ],
+      "tutor-refresh": [
+        1519.2,
+        1600
+      ],
+      "assessment-first": [
+        825.9,
+        847.3
+      ],
+      "investigation-first": [
+        881,
+        938.8
+      ],
+      "dsa-interview-first": [
+        336.3,
+        367.3
+      ],
+      "career-mission-first": [
+        1802,
+        1843.5
+      ],
+      "notes-first": [
+        47.3,
+        94.2
+      ],
+      "analytics": [
+        254.9,
+        285.1
+      ],
+      "command-search-first": [
+        1607.5,
+        1651.6
+      ],
+      "repeat-workspace": [
+        79.7,
+        100.9
+      ],
+      "return-to-theory": [
+        1320.9,
+        1333.1
+      ],
+      "return-to-today": [
+        307.7,
+        316.9
+      ],
+      "return-to-tutor": [
+        334.9,
+        344.8
+      ]
+    }
+  },
+  "49P data rows": {
+    "samples": 120,
+    "failed": 0,
+    "node": "v24.22.0",
+    "chrome": "159.0.8154.113",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      427.4,
+      495.7
+    ],
+    "hidden": null,
+    "desktop": {
+      "cold-sign-in-page": [
+        75,
+        95
+      ],
+      "sign-in-to-today": [
+        116.6,
+        198
+      ],
+      "first-rows": [
+        117.5,
+        142.6
+      ],
+      "back-home": [
+        82.3,
+        93.8
+      ],
+      "repeat-rows": [
+        78.9,
+        85.7
+      ]
+    },
+    "tablet": {
+      "cold-sign-in-page": [
+        64.7,
+        90
+      ],
+      "sign-in-to-today": [
+        91.5,
+        202
+      ],
+      "first-rows": [
+        119,
+        131.5
+      ],
+      "back-home": [
+        38.5,
+        83.2
+      ],
+      "repeat-rows": [
+        74.3,
+        81.7
+      ]
+    },
+    "phone": {
+      "cold-sign-in-page": [
+        61,
+        115.6
+      ],
+      "sign-in-to-today": [
+        118.2,
+        191.5
+      ],
+      "first-rows": [
+        113.2,
+        125.1
+      ],
+      "back-home": [
+        33.2,
+        90.1
+      ],
+      "repeat-rows": [
+        59.8,
+        72.7
+      ]
+    },
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2497.9,
+        2501.2
+      ],
+      "sign-in-to-today": [
+        2335,
+        2346.4
+      ],
+      "first-rows": [
+        881.4,
+        898.7
+      ],
+      "back-home": [
+        308,
+        314.9
+      ],
+      "repeat-rows": [
+        145.1,
+        159.4
+      ]
+    }
+  },
+  "48F data rows": {
+    "samples": 85,
+    "failed": 0,
+    "node": "v22.24.0",
+    "chrome": "159.0.8154.107",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      156.6,
+      160.3
+    ],
+    "hidden": null,
+    "desktop": {
+      "cold-sign-in-page": [
+        54,
+        56.8
+      ],
+      "sign-in-to-today": [
+        103.3,
+        133.1
+      ],
+      "first-rows": [
+        116.6,
+        131.7
+      ],
+      "back-home": [
+        38.1,
+        40.8
+      ],
+      "repeat-rows": [
+        77.9,
+        83.3
+      ]
+    },
+    "tablet": {
+      "cold-sign-in-page": [
+        53.7,
+        58.9
+      ],
+      "sign-in-to-today": [
+        99.7,
+        119.7
+      ],
+      "first-rows": [
+        110.4,
+        113.9
+      ],
+      "back-home": [
+        37.3,
+        38
+      ],
+      "repeat-rows": [
+        82.5,
+        87.9
+      ]
+    },
+    "phone": {},
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2474.5,
+        2476.7
+      ],
+      "sign-in-to-today": [
+        2308.8,
+        2319.4
+      ],
+      "first-rows": [
+        839.4,
+        844
+      ],
+      "back-home": [
+        290.2,
+        291.8
+      ],
+      "repeat-rows": [
+        104.6,
+        106.1
+      ]
+    }
+  },
+  "sign-in-to-today": {
+    "maxReads": 4,
+    "endpoints": [
+      "/api/auth/login",
+      "/api/career/home",
+      "/api/study-calendar",
+      "/api/study-preferences"
+    ]
+  },
+  "signed-in-refresh": {
+    "maxReads": 4,
+    "endpoints": [
+      "/api/auth/status",
+      "/api/career/home",
+      "/api/study-calendar",
+      "/api/study-preferences"
+    ]
+  },
+  "return-to-today": {
+    "maxReads": 2,
+    "endpoints": [
+      "/api/career/home",
+      "/api/study-calendar"
+    ]
+  },
+  "retention": {
+    "chrome": "159.0.8154.113",
+    "clock": "playwright",
+    "cycles": [
+      {
+        "cycle": 1,
+        "ms": 3432,
+        "apiRequests": 14
+      },
+      {
+        "cycle": 2,
+        "ms": 1088,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 3,
+        "ms": 334,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 4,
+        "ms": 394,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 5,
+        "ms": 654,
+        "apiRequests": 10
+      },
+      {
+        "cycle": 6,
+        "ms": 428,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 7,
+        "ms": 392,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 8,
+        "ms": 374,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 9,
+        "ms": 360,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 10,
+        "ms": 1923,
+        "apiRequests": 21
+      },
+      {
+        "cycle": 11,
+        "ms": 327,
+        "apiRequests": 11
+      },
+      {
+        "cycle": 12,
+        "ms": 351,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 13,
+        "ms": 361,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 14,
+        "ms": 366,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 15,
+        "ms": 451,
+        "apiRequests": 14
+      },
+      {
+        "cycle": 16,
+        "ms": 361,
+        "apiRequests": 14
+      },
+      {
+        "cycle": 17,
+        "ms": 308,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 18,
+        "ms": 349,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 19,
+        "ms": 334,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 20,
+        "ms": 505,
+        "apiRequests": 10
+      },
+      {
+        "cycle": 21,
+        "ms": 372,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 22,
+        "ms": 347,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 23,
+        "ms": 364,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 24,
+        "ms": 404,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 25,
+        "ms": 403,
+        "apiRequests": 10
+      },
+      {
+        "cycle": 26,
+        "ms": 359,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 27,
+        "ms": 345,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 28,
+        "ms": 344,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 29,
+        "ms": 392,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 30,
+        "ms": 1927,
+        "apiRequests": 20
+      },
+      {
+        "cycle": 31,
+        "ms": 296,
+        "apiRequests": 11
+      },
+      {
+        "cycle": 32,
+        "ms": 304,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 33,
+        "ms": 301,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 34,
+        "ms": 273,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 35,
+        "ms": 415,
+        "apiRequests": 15
+      },
+      {
+        "cycle": 36,
+        "ms": 368,
+        "apiRequests": 13
+      },
+      {
+        "cycle": 37,
+        "ms": 333,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 38,
+        "ms": 366,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 39,
+        "ms": 475,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 40,
+        "ms": 496,
+        "apiRequests": 10
+      },
+      {
+        "cycle": 41,
+        "ms": 364,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 42,
+        "ms": 353,
+        "apiRequests": 8
+      },
+      {
+        "cycle": 43,
+        "ms": 320,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 44,
+        "ms": 324,
+        "apiRequests": 9
+      },
+      {
+        "cycle": 45,
+        "ms": 408,
+        "apiRequests": 9
+      }
+    ],
+    "checkpoints": [
+      {
+        "cycle": 0,
+        "heapBytes": 3907156,
+        "nodes": 862,
+        "listeners": 227,
+        "scriptMs": 61,
+        "layoutMs": 45,
+        "taskMs": 213,
+        "pendingApi": 0,
+        "apiRequests": 5
+      },
+      {
+        "cycle": 5,
+        "heapBytes": 8311980,
+        "nodes": 1092,
+        "listeners": 277,
+        "scriptMs": 486,
+        "layoutMs": 158,
+        "taskMs": 1491,
+        "pendingApi": 0,
+        "apiRequests": 55
+      },
+      {
+        "cycle": 10,
+        "heapBytes": 9173816,
+        "nodes": 888,
+        "listeners": 255,
+        "scriptMs": 869,
+        "layoutMs": 264,
+        "taskMs": 2704,
+        "pendingApi": 0,
+        "apiRequests": 110
+      },
+      {
+        "cycle": 15,
+        "heapBytes": 9544172,
+        "nodes": 1090,
+        "listeners": 277,
+        "scriptMs": 1180,
+        "layoutMs": 337,
+        "taskMs": 3688,
+        "pendingApi": 0,
+        "apiRequests": 161
+      },
+      {
+        "cycle": 20,
+        "heapBytes": 9729888,
+        "nodes": 1092,
+        "listeners": 277,
+        "scriptMs": 1493,
+        "layoutMs": 418,
+        "taskMs": 4674,
+        "pendingApi": 0,
+        "apiRequests": 211
+      },
+      {
+        "cycle": 25,
+        "heapBytes": 9822500,
+        "nodes": 1090,
+        "listeners": 277,
+        "scriptMs": 1791,
+        "layoutMs": 498,
+        "taskMs": 5685,
+        "pendingApi": 0,
+        "apiRequests": 255
+      },
+      {
+        "cycle": 30,
+        "heapBytes": 9852088,
+        "nodes": 888,
+        "listeners": 255,
+        "scriptMs": 2157,
+        "layoutMs": 584,
+        "taskMs": 6828,
+        "pendingApi": 0,
+        "apiRequests": 310
+      },
+      {
+        "cycle": 35,
+        "heapBytes": 10074884,
+        "nodes": 1090,
+        "listeners": 277,
+        "scriptMs": 2403,
+        "layoutMs": 648,
+        "taskMs": 7645,
+        "pendingApi": 0,
+        "apiRequests": 362
+      },
+      {
+        "cycle": 40,
+        "heapBytes": 10086364,
+        "nodes": 1092,
+        "listeners": 277,
+        "scriptMs": 2749,
+        "layoutMs": 733,
+        "taskMs": 8752,
+        "pendingApi": 0,
+        "apiRequests": 411
+      },
+      {
+        "cycle": 45,
+        "heapBytes": 10184324,
+        "nodes": 1090,
+        "listeners": 277,
+        "scriptMs": 3023,
+        "layoutMs": 807,
+        "taskMs": 9685,
+        "pendingApi": 0,
+        "apiRequests": 455
+      }
+    ],
+    "faultProbes": {
+      "offlineNoteRecovered10": true,
+      "hiddenRequests15": [],
+      "offlineNoteRecovered30": true,
+      "hiddenRequests35": []
+    },
+    "pageErrors": [],
+    "finalPendingApi": 0
+  },
+  "ui": [
+    "zoom chromium [ 1366, 1 ] [ 1366, 1 ]",
+    "chromium 159.0.8154.113 1366 {\"search\":347,\"learn\":415,\"practice\":849,\"filter\":68,\"lesson\":75,\"editor\":341}",
+    "chromium 159.0.8154.113 390 {\"search\":350,\"learn\":67,\"practice\":369,\"filter\":77,\"lesson\":74,\"editor\":395}",
+    "zoom webkit [ 1366, 1 ] [ 1366, 1 ]",
+    "webkit 27.2 1366 {\"search\":834,\"learn\":826,\"practice\":812,\"filter\":56,\"lesson\":136,\"editor\":375}",
+    "webkit 27.2 390 {\"search\":358,\"learn\":358,\"practice\":810,\"filter\":51,\"lesson\":105,\"editor\":873}"
+  ],
+  "49P compact Today": {
+    "samples": 60,
+    "failed": 0,
+    "node": "v24.22.0",
+    "chrome": "159.0.8154.113",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      625.1,
+      683.6
+    ],
+    "hidden": null,
+    "desktop": {
+      "cold-sign-in-page": [
+        106.6,
+        190.1
+      ],
+      "sign-in-to-today": [
+        230.6,
+        253.9
+      ],
+      "signed-in-cold": [
+        113.5,
+        321.9
+      ],
+      "signed-in-refresh": [
+        116.5,
+        230.6
+      ],
+      "return-to-today": [
+        86.7,
+        92.8
+      ]
+    },
+    "tablet": {},
+    "phone": {},
+    "slow-phone": {
+      "cold-sign-in-page": [
+        2505.9,
+        2526.3
+      ],
+      "sign-in-to-today": [
+        2326.3,
+        2338.5
+      ],
+      "signed-in-cold": [
+        4515.9,
+        4543.8
+      ],
+      "signed-in-refresh": [
+        989.1,
+        1026.4
+      ],
+      "return-to-today": [
+        289.6,
+        303.2
+      ]
+    }
+  },
+  "49P idle desktop": {
+    "samples": 35,
+    "failed": 0,
+    "node": "v24.22.0",
+    "chrome": "159.0.8154.113",
+    "dataset": {
+      "problems": 938,
+      "baselineActivities": 0,
+      "growth": {
+        "activities": 12000,
+        "notes": 85
+      }
+    },
+    "cold": [
+      190.3,
+      196.4
+    ],
+    "hidden": null,
+    "desktop": {
+      "cold-sign-in-page": [
+        56.5,
+        61.8
+      ],
+      "sign-in-to-today": [
+        114.9,
+        118.4
+      ],
+      "signed-in-cold": [
+        110.8,
+        112.6
+      ],
+      "signed-in-refresh": [
+        106.9,
+        110.1
+      ],
+      "return-to-today": [
+        91.1,
+        92.1
+      ]
+    },
+    "tablet": {},
+    "phone": {},
+    "slow-phone": {}
+  },
+  "uiRetry": [
+    "zoom chromium [ 1366, 1 ] [ 1366, 1 ]",
+    "chromium 159.0.8154.113 1366 {\"search\":798,\"learn\":785,\"practice\":788,\"filter\":23,\"lesson\":35,\"editor\":815}",
+    "chromium 159.0.8154.113 390 {\"search\":797,\"learn\":783,\"practice\":788,\"filter\":22,\"lesson\":35,\"editor\":802}",
+    "zoom webkit [ 1366, 1 ] [ 1366, 1 ]",
+    "webkit 27.2 1366 {\"search\":806,\"learn\":781,\"practice\":786,\"filter\":24,\"lesson\":32,\"editor\":811}",
+    "webkit 27.2 390 {\"search\":795,\"learn\":785,\"practice\":785,\"filter\":23,\"lesson\":36,\"editor\":812}"
+  ]
+}

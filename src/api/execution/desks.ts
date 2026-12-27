@@ -53,10 +53,6 @@ export function registerDesks(map: Map<Code, Spec>) {
       "public class Solution {\n" +
       body
         .replace(
-          "private boolean cash(int amount){",
-          "boolean cash(int amount){ if(amount<=0||amount>110)return false;",
-        )
-        .replace(
           /^(\s*)(synchronized )?(boolean|int|long|String|void|List<String>|int\[\]) (\w+)\(/gm,
           (all, ws, sync, t, n) =>
             signatures.some((x) => x.startsWith(t + " " + n + "("))

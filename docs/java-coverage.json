@@ -1,29 +1,1306 @@
 {
+  "advanced": {
+    "executable": [
+      {
+        "contract": "java-top-k",
+        "topic": "java:comparators",
+        "question": "java-advanced@1/top-k"
+      },
+      {
+        "contract": "java-top-k-latest",
+        "topic": "java:comparators",
+        "question": "java-advanced@1/latest-scores"
+      },
+      {
+        "contract": "java-top-k-cutoff",
+        "topic": "java:comparators",
+        "question": "java-advanced@1/cutoff-ties"
+      },
+      {
+        "contract": "java-eviction",
+        "topic": "java:collections",
+        "question": "java-advanced@1/cache-eviction"
+      },
+      {
+        "contract": "java-order-state",
+        "topic": "oop:enum-models",
+        "question": "java-advanced@1/order-state"
+      },
+      {
+        "contract": "java-inventory-race",
+        "topic": "java:atomicity",
+        "question": "java-runtime@1/inventory-reservation"
+      },
+      {
+        "contract": "java-inbox",
+        "topic": "java:executors",
+        "question": "java-runtime@1/bounded-inbox"
+      },
+      {
+        "contract": "java-saturation",
+        "topic": "java:executors",
+        "question": "java-runtime@1/executor-saturation"
+      },
+      {
+        "contract": "java-aggregate",
+        "topic": "java:capacity",
+        "question": "java-runtime@1/parallel-aggregation"
+      },
+      {
+        "contract": "java-concurrent-cache",
+        "topic": "java:memory-model",
+        "question": "java-runtime@1/concurrent-cache"
+      },
+      {
+        "contract": "java-stock-bundle",
+        "topic": "java:atomicity",
+        "question": "java-runtime@1/stock-bundle"
+      },
+      {
+        "contract": "java-stock-adjust",
+        "topic": "java:atomicity",
+        "question": "java-runtime@1/stock-adjust"
+      },
+      {
+        "contract": "java-import-owned",
+        "topic": "java:resources",
+        "question": "java-runtime@1/import-owned"
+      },
+      {
+        "contract": "java-import-failure",
+        "topic": "java:resources",
+        "question": "java-runtime@1/import-failure"
+      }
+    ],
+    "graderCorrections": [
+      "meter",
+      "recall",
+      "publish",
+      "capacity"
+    ],
+    "conceptRecovery": [
+      "java:types",
+      "java:scope",
+      "java:method-calls",
+      "java:reference-copy",
+      "java:strings",
+      "java:string-building",
+      "java:null",
+      "java:exceptions",
+      "java:resources",
+      "java:generics",
+      "java:collections",
+      "java:equality",
+      "java:comparators",
+      "java:views",
+      "java:iteration",
+      "java:lambdas",
+      "java:optional",
+      "java:streams",
+      "java:collectors",
+      "java:framing",
+      "java:filecommit",
+      "java:class-loading",
+      "java:reachability",
+      "java:memory-model",
+      "java:atomicity",
+      "java:executors",
+      "java:cancellation",
+      "java:stores",
+      "java:jupiter",
+      "java:doubles",
+      "java:incident",
+      "java:heaplab",
+      "java:capacity",
+      "java:receiptbatch",
+      "oop:classes",
+      "oop:constructors",
+      "oop:encapsulation",
+      "oop:object-contracts",
+      "oop:records",
+      "oop:interfaces",
+      "oop:composition",
+      "oop:inheritance",
+      "oop:dispatch",
+      "oop:abstract-types",
+      "oop:enum-models",
+      "oop:sealed-models",
+      "oop:dependency-direction",
+      "oop:behavior-refactor",
+      "oop:model-interview"
+    ],
+    "remainingConceptRecovery": []
+  },
+  "closure": [
+    {
+      "objective": "java:types",
+      "teaching": [
+        "java-values-and-methods@1"
+      ],
+      "implementation": [
+        "window",
+        "transfer",
+        "recall",
+        "foundation-start",
+        "foundation-minutes"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-window/0"
+      ],
+      "conceptCheck": "flow.copies@1/initial",
+      "freshRecovery": "flow.copies@1/reassessment",
+      "delayedConcept": "flow.copies@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:scope",
+      "teaching": [
+        "java-values-and-methods@1"
+      ],
+      "implementation": [
+        "budget",
+        "foundation-marks",
+        "foundation-digits",
+        "foundation-prime",
+        "foundation-pattern"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/block-scope/0",
+        "java-values-and-methods@1/repair-budget/0"
+      ],
+      "conceptCheck": "flow.block@1/initial",
+      "freshRecovery": "flow.block@1/reassessment",
+      "delayedConcept": "flow.block@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:method-calls",
+      "teaching": [
+        "java-values-and-methods@1"
+      ],
+      "implementation": [
+        "once",
+        "rollup",
+        "foundation-gcd",
+        "foundation-factorial",
+        "foundation-fibonacci"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-once/0"
+      ],
+      "conceptCheck": "flow.calls@1/initial",
+      "freshRecovery": "flow.calls@1/reassessment",
+      "delayedConcept": "flow.calls@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:reference-copy",
+      "teaching": [
+        "java-values-and-methods@1"
+      ],
+      "implementation": [
+        "grid",
+        "foundation-stock",
+        "foundation-rotate",
+        "foundation-find",
+        "foundation-matrix"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/repair-grid/0"
+      ],
+      "conceptCheck": "java.alias@1/initial",
+      "freshRecovery": "java.alias@1/reassessment",
+      "delayedConcept": "java.alias@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:strings",
+      "teaching": [
+        "java-strings@1"
+      ],
+      "implementation": [
+        "unicode",
+        "foundation-text"
+      ],
+      "debugging": [
+        "java-strings@1/unicode-cut/0",
+        "java-strings@1/wire-label/0",
+        "java-strings@1/repair-unicode/0"
+      ],
+      "conceptCheck": "flow.text@1/initial",
+      "freshRecovery": "flow.text@1/reassessment",
+      "delayedConcept": "flow.text@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:string-building",
+      "teaching": [
+        "java-strings@1"
+      ],
+      "implementation": [
+        "labels",
+        "foundation-reverse"
+      ],
+      "debugging": [
+        "java-strings@1/repair-labels/0"
+      ],
+      "conceptCheck": "flow.publishText@1/initial",
+      "freshRecovery": "flow.publishText@1/reassessment",
+      "delayedConcept": "flow.publishText@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:null",
+      "teaching": [
+        "java-values-and-methods@1"
+      ],
+      "implementation": [
+        "tier"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/nullable-unboxing/0",
+        "java-values-and-methods@1/repair-tier/0"
+      ],
+      "conceptCheck": "flow.unbox@1/initial",
+      "freshRecovery": "flow.unbox@1/reassessment",
+      "delayedConcept": "flow.unbox@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:exceptions",
+      "teaching": [
+        "java-exceptions-and-resources@1"
+      ],
+      "implementation": [
+        "load"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/catch-order/0",
+        "java-exceptions-and-resources@1/finally-mask/0",
+        "java-exceptions-and-resources@1/repair-load/0"
+      ],
+      "conceptCheck": "flow.causes@1/initial",
+      "freshRecovery": "flow.causes@1/reassessment",
+      "delayedConcept": "flow.causes@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:resources",
+      "teaching": [
+        "java-exceptions-and-resources@1"
+      ],
+      "implementation": [
+        "reader",
+        "java-import-owned",
+        "java-import-failure"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/owned-leak/0",
+        "java-exceptions-and-resources@1/repair-reader/0"
+      ],
+      "conceptCheck": "flow.cleanup@1/initial",
+      "freshRecovery": "flow.cleanup@1/reassessment",
+      "delayedConcept": "flow.cleanup@1/delayed",
+      "signedDelayedCoding": [
+        "java-import-failure"
+      ],
+      "limitations": []
+    },
+    {
+      "objective": "java:generics",
+      "teaching": [
+        "java-generics@1"
+      ],
+      "implementation": [
+        "variance"
+      ],
+      "debugging": [
+        "java-generics@1/raw-debug/0",
+        "java-generics@1/repair-variance/0"
+      ],
+      "conceptCheck": "flow.bounds@1/initial",
+      "freshRecovery": "flow.bounds@1/reassessment",
+      "delayedConcept": "flow.bounds@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:collections",
+      "teaching": [
+        "java-collections@1",
+        "java-internals@1"
+      ],
+      "implementation": [
+        "imports",
+        "calendar",
+        "java-eviction"
+      ],
+      "debugging": [
+        "java-collections@1/remove-bug/0",
+        "java-collections@1/repair-imports/0",
+        "java-internals@1/collision-threshold/0",
+        "java-internals@1/cursor-bug/0"
+      ],
+      "conceptCheck": "flow.containers@1/initial",
+      "freshRecovery": "flow.containers@1/reassessment",
+      "delayedConcept": "flow.containers@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:equality",
+      "teaching": [
+        "java-equality@1"
+      ],
+      "implementation": [
+        "build",
+        "solo"
+      ],
+      "debugging": [
+        "java-equality@1/debug-customer/0",
+        "request-keys@1/iteration/remove",
+        "request-keys@1/iteration/touch",
+        "java-equality@1/hash-contract/fold",
+        "java-equality@1/hash-contract/overload",
+        "java-equality@1/debug-customer/snapshot",
+        "java-equality@1/debug-customer/rename"
+      ],
+      "conceptCheck": "flow.keys@1/initial",
+      "freshRecovery": "flow.keys@1/reassessment",
+      "additionalRepair": "HashMap key lab",
+      "delayedConcept": "flow.keys@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:comparators",
+      "teaching": [
+        "java-ordering@1"
+      ],
+      "implementation": [
+        "rank",
+        "dispatch",
+        "java-top-k",
+        "java-top-k-latest",
+        "java-top-k-cutoff"
+      ],
+      "debugging": [
+        "java-ordering@1/repair-schedule/0",
+        "java-ordering@1/int-overflow/0",
+        "java-ordering@1/repair-rank/0"
+      ],
+      "conceptCheck": "flow.ordering@1/initial",
+      "freshRecovery": "flow.ordering@1/reassessment",
+      "delayedConcept": "flow.ordering@1/delayed",
+      "signedDelayedCoding": [
+        "java-top-k-cutoff"
+      ],
+      "limitations": []
+    },
+    {
+      "objective": "java:views",
+      "teaching": [
+        "java-views@1"
+      ],
+      "implementation": [
+        "freeze"
+      ],
+      "debugging": [
+        "java-views@1/snapshot-bug/0",
+        "java-views@1/repair-freeze/0"
+      ],
+      "conceptCheck": "flow.sharing@1/initial",
+      "freshRecovery": "flow.sharing@1/reassessment",
+      "delayedConcept": "flow.sharing@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:iteration",
+      "teaching": [
+        "java-iteration@1"
+      ],
+      "implementation": [
+        "purge"
+      ],
+      "debugging": [
+        "java-iteration@1/cleanup-bug/0",
+        "java-iteration@1/repair-purge/0"
+      ],
+      "conceptCheck": "flow.cursor@1/initial",
+      "freshRecovery": "flow.cursor@1/reassessment",
+      "delayedConcept": "flow.cursor@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:lambdas",
+      "teaching": [
+        "java-lambdas-and-optional@1"
+      ],
+      "implementation": [
+        "policy"
+      ],
+      "debugging": [
+        "java-lambdas-and-optional@1/capture-reassignment/0",
+        "java-lambdas-and-optional@1/mutable-capture/0",
+        "java-lambdas-and-optional@1/repair-policy/0"
+      ],
+      "conceptCheck": "flow.capture@1/initial",
+      "freshRecovery": "flow.capture@1/reassessment",
+      "delayedConcept": "flow.capture@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:optional",
+      "teaching": [
+        "java-lambdas-and-optional@1"
+      ],
+      "implementation": [
+        "fallback"
+      ],
+      "debugging": [
+        "java-lambdas-and-optional@1/repair-fallback/0"
+      ],
+      "conceptCheck": "flow.optional@1/initial",
+      "freshRecovery": "flow.optional@1/reassessment",
+      "delayedConcept": "flow.optional@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:streams",
+      "teaching": [
+        "java-streams@1",
+        "java-parallel@1"
+      ],
+      "implementation": [
+        "payroll"
+      ],
+      "debugging": [
+        "java-streams@1/reuse-bug/0",
+        "java-streams@1/repair-payroll/0",
+        "java-parallel@1/compatibility-bug/0"
+      ],
+      "conceptCheck": "flow.streams@1/initial",
+      "freshRecovery": "flow.streams@1/reassessment",
+      "delayedConcept": "flow.streams@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:collectors",
+      "teaching": [
+        "java-collectors@1",
+        "java-custom-collectors@1"
+      ],
+      "implementation": [
+        "revenue"
+      ],
+      "debugging": [
+        "java-collectors@1/duplicate-map/0",
+        "java-collectors@1/repair-revenue/0",
+        "java-custom-collectors@1/missing-records/0",
+        "java-custom-collectors@1/shared-supplier/0"
+      ],
+      "conceptCheck": "flow.collect@1/initial",
+      "freshRecovery": "flow.collect@1/reassessment",
+      "delayedConcept": "flow.collect@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:framing",
+      "teaching": [
+        "java-exceptions-and-resources@1"
+      ],
+      "implementation": [
+        "framing"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-framing/0"
+      ],
+      "conceptCheck": "java.framing@1/initial",
+      "freshRecovery": "java.framing@1/reassessment",
+      "delayedConcept": "java.framing@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:filecommit",
+      "teaching": [
+        "java-exceptions-and-resources@1"
+      ],
+      "implementation": [
+        "filecommit"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-filecommit/0"
+      ],
+      "conceptCheck": "java.filecommit@1/initial",
+      "freshRecovery": "java.filecommit@1/reassessment",
+      "delayedConcept": "java.filecommit@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:class-loading",
+      "teaching": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "implementation": [
+        "plugin"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/repair-plugin/0"
+      ],
+      "conceptCheck": "flow.init@1/initial",
+      "freshRecovery": "flow.init@1/reassessment",
+      "delayedConcept": "flow.init@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:reachability",
+      "teaching": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "implementation": [
+        "evict"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/request-root/0",
+        "java-jvm-execution-and-reachability@1/diagnostic-choice/0",
+        "java-jvm-execution-and-reachability@1/repair-evict/0"
+      ],
+      "conceptCheck": "flow.roots@1/initial",
+      "freshRecovery": "flow.roots@1/reassessment",
+      "delayedConcept": "flow.roots@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:memory-model",
+      "teaching": [
+        "java-thread-visibility-and-synchronization@1"
+      ],
+      "implementation": [
+        "publish",
+        "java-concurrent-cache"
+      ],
+      "debugging": [
+        "java-thread-visibility-and-synchronization@1/unrelated-guard/0",
+        "java-thread-visibility-and-synchronization@1/lock-cycle/0",
+        "java-thread-visibility-and-synchronization@1/repair-publish/0"
+      ],
+      "conceptCheck": "java.publish@1/initial",
+      "freshRecovery": "java.publish@1/reassessment",
+      "delayedConcept": "java.publish@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:atomicity",
+      "teaching": [
+        "java-thread-visibility-and-synchronization@1",
+        "java-concurrent-collections@1"
+      ],
+      "implementation": [
+        "stock",
+        "java-inventory-race",
+        "java-stock-bundle",
+        "java-stock-adjust"
+      ],
+      "debugging": [
+        "java-concurrent-collections@1/atomic-claim/0",
+        "java-concurrent-collections@1/wrapper-lock/0",
+        "java-concurrent-collections@1/repair-stock/0"
+      ],
+      "conceptCheck": "java.reserve@1/initial",
+      "freshRecovery": "java.reserve@1/reassessment",
+      "delayedConcept": "java.reserve@1/delayed",
+      "signedDelayedCoding": [
+        "java-stock-adjust"
+      ],
+      "limitations": []
+    },
+    {
+      "objective": "java:executors",
+      "teaching": [
+        "java-executors-and-cancellation@1"
+      ],
+      "implementation": [
+        "worker",
+        "java-inbox",
+        "java-saturation"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/borrowed-pool/0",
+        "java-executors-and-cancellation@1/repair-worker/0"
+      ],
+      "conceptCheck": "flow.future@1/initial",
+      "freshRecovery": "flow.future@1/reassessment",
+      "delayedConcept": "flow.future@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:cancellation",
+      "teaching": [
+        "java-executors-and-cancellation@1"
+      ],
+      "implementation": [
+        "abort"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-abort/0"
+      ],
+      "conceptCheck": "flow.cancel@1/initial",
+      "freshRecovery": "flow.cancel@1/reassessment",
+      "delayedConcept": "flow.cancel@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:stores",
+      "teaching": [
+        "java-generics@1"
+      ],
+      "implementation": [
+        "stores"
+      ],
+      "debugging": [
+        "java-generics@1/repair-stores/0"
+      ],
+      "conceptCheck": "java.stores@1/initial",
+      "freshRecovery": "java.stores@1/reassessment",
+      "delayedConcept": "java.stores@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:jupiter",
+      "teaching": [
+        "java-exceptions-and-resources@1"
+      ],
+      "implementation": [
+        "jupiter",
+        "testkit"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-jupiter/0"
+      ],
+      "conceptCheck": "java.jupiter@1/initial",
+      "freshRecovery": "java.jupiter@1/reassessment",
+      "delayedConcept": "java.jupiter@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:doubles",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "doubles"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-doubles/0"
+      ],
+      "conceptCheck": "java.doubles@1/initial",
+      "freshRecovery": "java.doubles@1/reassessment",
+      "delayedConcept": "java.doubles@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:incident",
+      "teaching": [
+        "java-executors-and-cancellation@1"
+      ],
+      "implementation": [
+        "incident"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-incident/0"
+      ],
+      "conceptCheck": "java.incident@1/initial",
+      "freshRecovery": "java.incident@1/reassessment",
+      "delayedConcept": "java.incident@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:heaplab",
+      "teaching": [
+        "java-jvm-execution-and-reachability@1"
+      ],
+      "implementation": [
+        "heaplab"
+      ],
+      "debugging": [
+        "java-jvm-execution-and-reachability@1/repair-heaplab/0"
+      ],
+      "conceptCheck": "java.heaplab@1/initial",
+      "freshRecovery": "java.heaplab@1/reassessment",
+      "delayedConcept": "java.heaplab@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:capacity",
+      "teaching": [
+        "java-executors-and-cancellation@1"
+      ],
+      "implementation": [
+        "capacity",
+        "java-aggregate"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-capacity/0"
+      ],
+      "conceptCheck": "java.capacity@1/initial",
+      "freshRecovery": "java.capacity@1/reassessment",
+      "delayedConcept": "java.capacity@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "java:receiptbatch",
+      "teaching": [
+        "java-executors-and-cancellation@1"
+      ],
+      "implementation": [
+        "receiptbatch",
+        "claims"
+      ],
+      "debugging": [
+        "java-executors-and-cancellation@1/repair-receiptbatch/0",
+        "java-executors-and-cancellation@1/repair-claims/0"
+      ],
+      "conceptCheck": "java.receiptbatch@1/initial",
+      "freshRecovery": "java.receiptbatch@1/reassessment",
+      "delayedConcept": "java.receiptbatch@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:classes",
+      "teaching": [
+        "java-classes-and-records@1"
+      ],
+      "implementation": [
+        "meter"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-meter/0"
+      ],
+      "conceptCheck": "flow.instances@1/initial",
+      "freshRecovery": "flow.instances@1/reassessment",
+      "delayedConcept": "flow.instances@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:constructors",
+      "teaching": [
+        "java-classes-and-records@1"
+      ],
+      "implementation": [
+        "bounds"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/constructor-shadow/0",
+        "java-classes-and-records@1/compact-constructor/0",
+        "java-classes-and-records@1/repair-bounds/0"
+      ],
+      "conceptCheck": "flow.creation@1/initial",
+      "freshRecovery": "flow.creation@1/reassessment",
+      "delayedConcept": "flow.creation@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:encapsulation",
+      "teaching": [
+        "java-classes-and-records@1"
+      ],
+      "implementation": [
+        "wallet",
+        "foundation-account"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/shared-record-element/0",
+        "java-classes-and-records@1/repair-wallet/0"
+      ],
+      "conceptCheck": "flow.balance@1/initial",
+      "freshRecovery": "flow.balance@1/reassessment",
+      "delayedConcept": "flow.balance@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:object-contracts",
+      "teaching": [
+        "java-equality@1"
+      ],
+      "implementation": [
+        "tenant"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-tenant/0"
+      ],
+      "conceptCheck": "flow.identity@1/initial",
+      "freshRecovery": "flow.identity@1/reassessment",
+      "delayedConcept": "flow.identity@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:records",
+      "teaching": [
+        "java-classes-and-records@1"
+      ],
+      "implementation": [
+        "digest"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-digest/0"
+      ],
+      "conceptCheck": "java.snapshot@1/initial",
+      "freshRecovery": "java.snapshot@1/reassessment",
+      "delayedConcept": "java.snapshot@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:interfaces",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "fake"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/default-conflict/0",
+        "java-interfaces-and-composition@1/repair-fake/0"
+      ],
+      "conceptCheck": "flow.promise@1/initial",
+      "freshRecovery": "flow.promise@1/reassessment",
+      "delayedConcept": "flow.promise@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:composition",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "notify"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-notify/0"
+      ],
+      "conceptCheck": "flow.decorate@1/initial",
+      "freshRecovery": "flow.decorate@1/reassessment",
+      "delayedConcept": "flow.decorate@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:inheritance",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "archive"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-archive/0"
+      ],
+      "conceptCheck": "flow.subtype@1/initial",
+      "freshRecovery": "flow.subtype@1/reassessment",
+      "delayedConcept": "flow.subtype@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:dispatch",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "route"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/constructor-dispatch/0",
+        "java-interfaces-and-composition@1/repair-route/0"
+      ],
+      "conceptCheck": "flow.dispatch@1/initial",
+      "freshRecovery": "flow.dispatch@1/reassessment",
+      "delayedConcept": "flow.dispatch@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:abstract-types",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "template"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-template/0"
+      ],
+      "conceptCheck": "flow.lifecycle@1/initial",
+      "freshRecovery": "flow.lifecycle@1/reassessment",
+      "delayedConcept": "flow.lifecycle@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:enum-models",
+      "teaching": [
+        "java-enums-and-sealed-models@1"
+      ],
+      "implementation": [
+        "lifecycle",
+        "java-order-state"
+      ],
+      "debugging": [
+        "java-enums-and-sealed-models@1/repair-lifecycle/0"
+      ],
+      "conceptCheck": "flow.states@1/initial",
+      "freshRecovery": "flow.states@1/reassessment",
+      "delayedConcept": "flow.states@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:sealed-models",
+      "teaching": [
+        "java-enums-and-sealed-models@1"
+      ],
+      "implementation": [
+        "result"
+      ],
+      "debugging": [
+        "java-enums-and-sealed-models@1/missing-branch/0",
+        "java-enums-and-sealed-models@1/null-selector/0",
+        "java-enums-and-sealed-models@1/repair-result/0"
+      ],
+      "conceptCheck": "flow.variants@1/initial",
+      "freshRecovery": "flow.variants@1/reassessment",
+      "delayedConcept": "flow.variants@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:dependency-direction",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "port"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-port/0"
+      ],
+      "conceptCheck": "flow.ports@1/initial",
+      "freshRecovery": "flow.ports@1/reassessment",
+      "delayedConcept": "flow.ports@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:behavior-refactor",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "discount"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-discount/0"
+      ],
+      "conceptCheck": "flow.metrics@1/initial",
+      "freshRecovery": "flow.metrics@1/reassessment",
+      "delayedConcept": "flow.metrics@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    },
+    {
+      "objective": "oop:model-interview",
+      "teaching": [
+        "java-interfaces-and-composition@1"
+      ],
+      "implementation": [
+        "shipment"
+      ],
+      "debugging": [
+        "java-interfaces-and-composition@1/repair-shipment/0"
+      ],
+      "conceptCheck": "flow.duplicates@1/initial",
+      "freshRecovery": "flow.duplicates@1/reassessment",
+      "delayedConcept": "flow.duplicates@1/delayed",
+      "signedDelayedCoding": [],
+      "limitations": []
+    }
+  ],
+  "beginner": [
+    {
+      "topic": "java:types",
+      "prerequisites": [],
+      "chapters": [
+        {
+          "id": "program",
+          "title": "Run your first Java program"
+        },
+        {
+          "id": "values",
+          "title": "Read input and calculate a result"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/first-program",
+        "java-foundations@1/convert-time"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:scope",
+      "prerequisites": [
+        "java:types"
+      ],
+      "chapters": [
+        {
+          "id": "branches",
+          "title": "Choose a branch"
+        },
+        {
+          "id": "loops",
+          "title": "Repeat work with loops"
+        },
+        {
+          "id": "patterns",
+          "title": "Build a pattern with nested loops"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/classify-marks",
+        "java-foundations@1/reverse-digits",
+        "java-foundations@1/check-prime",
+        "java-foundations@1/print-pattern"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:method-calls",
+      "prerequisites": [
+        "java:scope"
+      ],
+      "chapters": [
+        {
+          "id": "methods",
+          "title": "Pass arguments and return a value"
+        },
+        {
+          "id": "recursion",
+          "title": "Trace a recursive call"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/numeric-utility",
+        "java-foundations@1/recursive-factorial",
+        "java-foundations@1/fibonacci"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:reference-copy",
+      "prerequisites": [
+        "java:method-calls"
+      ],
+      "chapters": [
+        {
+          "id": "arrays",
+          "title": "Traverse arrays and matrices"
+        },
+        {
+          "id": "aliases",
+          "title": "Copy a reference and predict mutations"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/stock-summary",
+        "java-foundations@1/rotate-stock",
+        "java-foundations@1/find-stock",
+        "java-foundations@1/matrix-total"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:strings",
+      "prerequisites": [
+        "java:reference-copy"
+      ],
+      "chapters": [
+        {
+          "id": "strings",
+          "title": "Compare and transform text"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/text-analysis"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:string-building",
+      "prerequisites": [
+        "java:strings"
+      ],
+      "chapters": [
+        {
+          "id": "builders",
+          "title": "Build text one character at a time"
+        },
+        {
+          "id": "objects",
+          "title": "Create two independent objects"
+        },
+        {
+          "id": "constructors",
+          "title": "Create a valid object"
+        },
+        {
+          "id": "encapsulation",
+          "title": "Protect an object’s state"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/reverse-text"
+      ],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "java:null",
+      "prerequisites": [
+        "java:string-building"
+      ],
+      "chapters": [
+        {
+          "id": "nulls",
+          "title": "Handle a missing numeric value"
+        }
+      ],
+      "executable": [],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "oop:classes",
+      "prerequisites": [
+        "java:types"
+      ],
+      "chapters": [
+        {
+          "id": "objects",
+          "title": "Create two independent objects"
+        }
+      ],
+      "executable": [],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "oop:constructors",
+      "prerequisites": [
+        "oop:classes"
+      ],
+      "chapters": [
+        {
+          "id": "constructors",
+          "title": "Create a valid object"
+        }
+      ],
+      "executable": [],
+      "freshConceptReassessment": true
+    },
+    {
+      "topic": "oop:encapsulation",
+      "prerequisites": [
+        "oop:classes"
+      ],
+      "chapters": [
+        {
+          "id": "encapsulation",
+          "title": "Protect an object's state"
+        }
+      ],
+      "executable": [
+        "java-foundations@1/account"
+      ],
+      "freshConceptReassessment": true
+    }
+  ],
   "execution": {
     "before": 9,
-    "canonicalCoding": 51,
+    "canonicalCoding": 81,
     "objectives": 49,
     "byModule": [
       {
         "module": "java/values",
         "coding": [
+          "java-foundations@1/first-program",
+          "java-foundations@1/convert-time",
+          "java-foundations@1/classify-marks",
+          "java-foundations@1/reverse-digits",
+          "java-foundations@1/check-prime",
+          "java-foundations@1/print-pattern",
+          "java-foundations@1/numeric-utility",
+          "java-foundations@1/recursive-factorial",
+          "java-foundations@1/fibonacci",
+          "java-foundations@1/stock-summary",
+          "java-foundations@1/rotate-stock",
+          "java-foundations@1/find-stock",
+          "java-foundations@1/matrix-total",
           "java-values-and-methods@1/implement-window/0",
           "java-values-and-methods@1/implement-budget/0",
           "java-values-and-methods@1/implement-grid/0",
-          "java-values-and-methods@1/implement-once/0",
-          "java-values-and-methods@1/implement-tier/0"
+          "java-values-and-methods@1/implement-once/0"
         ]
       },
       {
         "module": "java/strings",
         "coding": [
+          "java-foundations@1/text-analysis",
+          "java-foundations@1/reverse-text",
+          "java-runtime@1/import-owned",
+          "java-runtime@1/import-failure",
+          "java-values-and-methods@1/implement-tier/0",
           "java-strings@1/implement-labels/0",
-          "java-strings@1/implement-unicode/0"
+          "java-strings@1/implement-unicode/0",
+          "java-exceptions-and-resources@1/implement-reader/0",
+          "java-exceptions-and-resources@1/implement-load/0"
         ]
       },
       {
         "module": "java/collections",
         "coding": [
+          "java-advanced@1/top-k",
+          "java-advanced@1/latest-scores",
+          "java-advanced@1/cutoff-ties",
+          "java-advanced@1/cache-eviction",
           "java-collections@1/implement-imports/0",
           "java-ordering@1/implement-rank/0",
           "java-generics@1/implement-variance/0",
@@ -40,9 +1317,15 @@
       {
         "module": "java/runtime",
         "coding": [
+          "java-runtime@1/inventory-reservation",
+          "java-runtime@1/bounded-inbox",
+          "java-runtime@1/executor-saturation",
+          "java-runtime@1/concurrent-cache",
+          "java-runtime@1/stock-bundle",
+          "java-runtime@1/stock-adjust",
           "java-concurrent-collections@1/implement-stock/0",
-          "java-exceptions-and-resources@1/implement-reader/0",
-          "java-exceptions-and-resources@1/implement-load/0",
+          "java-exceptions-and-resources@1/implement-framing/0",
+          "java-exceptions-and-resources@1/implement-filecommit/0",
           "java-jvm-execution-and-reachability@1/implement-evict/0",
           "java-jvm-execution-and-reachability@1/implement-plugin/0",
           "java-thread-visibility-and-synchronization@1/implement-publish/0",
@@ -53,10 +1336,9 @@
       {
         "module": "java/production",
         "coding": [
+          "java-runtime@1/parallel-aggregation",
           "java-generics@1/implement-stores/0",
           "java-interfaces-and-composition@1/implement-doubles/0",
-          "java-exceptions-and-resources@1/implement-framing/0",
-          "java-exceptions-and-resources@1/implement-filecommit/0",
           "java-exceptions-and-resources@1/implement-jupiter/0",
           "java-jvm-execution-and-reachability@1/implement-heaplab/0",
           "java-executors-and-cancellation@1/implement-incident/0",
@@ -68,8 +1350,8 @@
       {
         "module": "oop/objects",
         "coding": [
+          "java-foundations@1/account",
           "java-classes-and-records@1/implement-meter/0",
-          "java-classes-and-records@1/implement-digest/0",
           "java-classes-and-records@1/implement-bounds/0",
           "java-classes-and-records@1/implement-wallet/0"
         ]
@@ -77,12 +1359,14 @@
       {
         "module": "oop/contracts",
         "coding": [
-          "java-classes-and-records@1/implement-tenant/0"
+          "java-classes-and-records@1/implement-tenant/0",
+          "java-classes-and-records@1/implement-digest/0"
         ]
       },
       {
         "module": "oop/design",
         "coding": [
+          "java-advanced@1/order-state",
           "java-interfaces-and-composition@1/implement-notify/0",
           "java-interfaces-and-composition@1/implement-template/0",
           "java-interfaces-and-composition@1/implement-port/0",
@@ -102,6 +1386,9 @@
         "prerequisites": [],
         "sequence": [
           "concept",
+          "begin-values",
+          "foundation-start",
+          "foundation-minutes",
           "trace",
           "interview",
           "question",
@@ -109,9 +1396,13 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/first-program",
+          "java-foundations@1/convert-time",
           "java-values-and-methods@1/implement-window/0"
         ],
         "transfer": true,
@@ -127,6 +1418,12 @@
         ],
         "sequence": [
           "concept",
+          "begin-loops",
+          "begin-patterns",
+          "foundation-marks",
+          "foundation-digits",
+          "foundation-prime",
+          "foundation-pattern",
           "trace",
           "interview",
           "question",
@@ -134,35 +1431,16 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/classify-marks",
+          "java-foundations@1/reverse-digits",
+          "java-foundations@1/check-prime",
+          "java-foundations@1/print-pattern",
           "java-values-and-methods@1/implement-budget/0"
-        ],
-        "transfer": true,
-        "revision": [
-          "quick",
-          "delayed"
-        ]
-      },
-      {
-        "topic": "java:reference-copy",
-        "prerequisites": [
-          "java:types"
-        ],
-        "sequence": [
-          "concept",
-          "watch",
-          "explore",
-          "interview",
-          "question",
-          "check",
-          "repair",
-          "quick",
-          "delayed"
-        ],
-        "coding": [
-          "java-values-and-methods@1/implement-grid/0"
         ],
         "transfer": true,
         "revision": [
@@ -173,11 +1451,14 @@
       {
         "topic": "java:method-calls",
         "prerequisites": [
-          "java:scope",
-          "java:reference-copy"
+          "java:scope"
         ],
         "sequence": [
           "concept",
+          "begin-recursion",
+          "foundation-gcd",
+          "foundation-factorial",
+          "foundation-fibonacci",
           "trace",
           "interview",
           "question",
@@ -185,9 +1466,14 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/numeric-utility",
+          "java-foundations@1/recursive-factorial",
+          "java-foundations@1/fibonacci",
           "java-values-and-methods@1/implement-once/0"
         ],
         "transfer": true,
@@ -197,23 +1483,34 @@
         ]
       },
       {
-        "topic": "java:null",
+        "topic": "java:reference-copy",
         "prerequisites": [
-          "java:types"
+          "java:method-calls"
         ],
         "sequence": [
           "concept",
-          "trace",
+          "begin-aliases",
+          "foundation-stock",
+          "foundation-rotate",
+          "foundation-find",
+          "foundation-matrix",
+          "watch",
+          "explore",
           "interview",
           "question",
           "check",
           "repair",
-          "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
-          "java-values-and-methods@1/implement-tier/0"
+          "java-foundations@1/stock-summary",
+          "java-foundations@1/rotate-stock",
+          "java-foundations@1/find-stock",
+          "java-foundations@1/matrix-total",
+          "java-values-and-methods@1/implement-grid/0"
         ],
         "transfer": true,
         "revision": [
@@ -224,10 +1521,11 @@
       {
         "topic": "java:strings",
         "prerequisites": [
-          "java:types"
+          "java:reference-copy"
         ],
         "sequence": [
           "concept",
+          "foundation-text",
           "trace",
           "interview",
           "question",
@@ -235,9 +1533,12 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/text-analysis",
           "java-strings@1/implement-unicode/0"
         ],
         "transfer": true,
@@ -253,6 +1554,10 @@
         ],
         "sequence": [
           "concept",
+          "begin-objects",
+          "begin-constructors",
+          "begin-encapsulation",
+          "foundation-reverse",
           "trace",
           "interview",
           "question",
@@ -260,9 +1565,12 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/reverse-text",
           "java-strings@1/implement-labels/0"
         ],
         "transfer": true,
@@ -272,9 +1580,9 @@
         ]
       },
       {
-        "topic": "java:generics",
+        "topic": "java:null",
         "prerequisites": [
-          "java:types"
+          "java:string-building"
         ],
         "sequence": [
           "concept",
@@ -285,7 +1593,97 @@
           "repair",
           "apply",
           "quick",
+          "delayed",
+          "reassessment",
+          "retention"
+        ],
+        "coding": [
+          "java-values-and-methods@1/implement-tier/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
           "delayed"
+        ]
+      },
+      {
+        "topic": "java:exceptions",
+        "prerequisites": [
+          "java:method-calls"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed",
+          "reassessment",
+          "retention"
+        ],
+        "coding": [
+          "java-exceptions-and-resources@1/implement-load/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:resources",
+        "prerequisites": [
+          "java:exceptions"
+        ],
+        "sequence": [
+          "concept",
+          "java-import-owned",
+          "java-import-failure",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed",
+          "reassessment",
+          "retention"
+        ],
+        "coding": [
+          "java-runtime@1/import-owned",
+          "java-runtime@1/import-failure",
+          "java-exceptions-and-resources@1/implement-reader/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "java:generics",
+        "prerequisites": [
+          "java:null",
+          "oop:records",
+          "oop:interfaces",
+          "java:exceptions"
+        ],
+        "sequence": [
+          "concept",
+          "trace",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "apply",
+          "quick",
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-generics@1/implement-variance/0"
@@ -303,6 +1701,7 @@
         ],
         "sequence": [
           "concept",
+          "java-eviction",
           "trace",
           "interview",
           "question",
@@ -310,9 +1709,12 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-advanced@1/cache-eviction",
           "java-collections@1/implement-imports/0"
         ],
         "transfer": true,
@@ -324,7 +1726,8 @@
       {
         "topic": "java:equality",
         "prerequisites": [
-          "java:collections"
+          "java:collections",
+          "oop:object-contracts"
         ],
         "sequence": [
           "concept",
@@ -368,10 +1771,13 @@
           "question",
           "bank",
           "check",
+          "repair",
           "apply",
           "quick",
           "review",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "request-keys@1/build/build",
@@ -390,6 +1796,9 @@
         ],
         "sequence": [
           "concept",
+          "java-top-k",
+          "java-top-k-latest",
+          "java-top-k-cutoff",
           "trace",
           "interview",
           "question",
@@ -397,9 +1806,14 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-advanced@1/top-k",
+          "java-advanced@1/latest-scores",
+          "java-advanced@1/cutoff-ties",
           "java-ordering@1/implement-rank/0"
         ],
         "transfer": true,
@@ -422,7 +1836,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-views@1/implement-freeze/0"
@@ -447,7 +1863,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-iteration@1/implement-purge/0"
@@ -472,7 +1890,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-lambdas-and-optional@1/implement-policy/0"
@@ -497,7 +1917,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-lambdas-and-optional@1/implement-fallback/0"
@@ -523,7 +1945,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-streams@1/implement-payroll/0"
@@ -548,7 +1972,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-collectors@1/implement-revenue/0"
@@ -560,23 +1986,24 @@
         ]
       },
       {
-        "topic": "java:exceptions",
+        "topic": "java:framing",
         "prerequisites": [
-          "java:method-calls"
+          "java:resources",
+          "java:strings"
         ],
         "sequence": [
           "concept",
-          "trace",
           "interview",
           "question",
           "check",
           "repair",
-          "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
-          "java-exceptions-and-resources@1/implement-load/0"
+          "java-exceptions-and-resources@1/implement-framing/0"
         ],
         "transfer": true,
         "revision": [
@@ -585,23 +2012,23 @@
         ]
       },
       {
-        "topic": "java:resources",
+        "topic": "java:filecommit",
         "prerequisites": [
-          "java:exceptions"
+          "java:framing"
         ],
         "sequence": [
           "concept",
-          "trace",
           "interview",
           "question",
           "check",
           "repair",
-          "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
-          "java-exceptions-and-resources@1/implement-reader/0"
+          "java-exceptions-and-resources@1/implement-filecommit/0"
         ],
         "transfer": true,
         "revision": [
@@ -623,7 +2050,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-jvm-execution-and-reachability@1/implement-plugin/0"
@@ -637,7 +2066,8 @@
       {
         "topic": "java:reachability",
         "prerequisites": [
-          "java:reference-copy"
+          "java:reference-copy",
+          "java:class-loading"
         ],
         "sequence": [
           "concept",
@@ -648,7 +2078,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-jvm-execution-and-reachability@1/implement-evict/0"
@@ -662,10 +2094,12 @@
       {
         "topic": "java:memory-model",
         "prerequisites": [
-          "java:reference-copy"
+          "java:reference-copy",
+          "java:class-loading"
         ],
         "sequence": [
           "concept",
+          "java-concurrent-cache",
           "watch",
           "explore",
           "interview",
@@ -673,9 +2107,12 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-runtime@1/concurrent-cache",
           "java-thread-visibility-and-synchronization@1/implement-publish/0"
         ],
         "transfer": true,
@@ -691,6 +2128,9 @@
         ],
         "sequence": [
           "concept",
+          "java-inventory-race",
+          "java-stock-bundle",
+          "java-stock-adjust",
           "watch",
           "explore",
           "interview",
@@ -698,9 +2138,14 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-runtime@1/inventory-reservation",
+          "java-runtime@1/stock-bundle",
+          "java-runtime@1/stock-adjust",
           "java-concurrent-collections@1/implement-stock/0"
         ],
         "transfer": true,
@@ -712,10 +2157,13 @@
       {
         "topic": "java:executors",
         "prerequisites": [
-          "java:resources"
+          "java:resources",
+          "java:atomicity"
         ],
         "sequence": [
           "concept",
+          "java-inbox",
+          "java-saturation",
           "trace",
           "interview",
           "question",
@@ -723,9 +2171,13 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-runtime@1/bounded-inbox",
+          "java-runtime@1/executor-saturation",
           "java-executors-and-cancellation@1/implement-worker/0"
         ],
         "transfer": true,
@@ -748,7 +2200,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-executors-and-cancellation@1/implement-abort/0"
@@ -772,57 +2226,12 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-generics@1/implement-stores/0"
-        ],
-        "transfer": true,
-        "revision": [
-          "quick",
-          "delayed"
-        ]
-      },
-      {
-        "topic": "java:framing",
-        "prerequisites": [
-          "java:resources",
-          "java:strings"
-        ],
-        "sequence": [
-          "concept",
-          "interview",
-          "question",
-          "check",
-          "repair",
-          "quick",
-          "delayed"
-        ],
-        "coding": [
-          "java-exceptions-and-resources@1/implement-framing/0"
-        ],
-        "transfer": true,
-        "revision": [
-          "quick",
-          "delayed"
-        ]
-      },
-      {
-        "topic": "java:filecommit",
-        "prerequisites": [
-          "java:framing"
-        ],
-        "sequence": [
-          "concept",
-          "interview",
-          "question",
-          "check",
-          "repair",
-          "quick",
-          "delayed"
-        ],
-        "coding": [
-          "java-exceptions-and-resources@1/implement-filecommit/0"
         ],
         "transfer": true,
         "revision": [
@@ -843,7 +2252,9 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-exceptions-and-resources@1/implement-jupiter/0"
@@ -867,7 +2278,9 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-doubles/0"
@@ -891,7 +2304,9 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-executors-and-cancellation@1/implement-incident/0"
@@ -915,7 +2330,9 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-jvm-execution-and-reachability@1/implement-heaplab/0"
@@ -934,14 +2351,18 @@
         ],
         "sequence": [
           "concept",
+          "java-aggregate",
           "interview",
           "question",
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-runtime@1/parallel-aggregation",
           "java-executors-and-cancellation@1/implement-capacity/0"
         ],
         "transfer": true,
@@ -967,7 +2388,9 @@
           "check",
           "repair",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-executors-and-cancellation@1/implement-receiptbatch/0",
@@ -993,7 +2416,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-classes-and-records@1/implement-meter/0"
@@ -1018,7 +2443,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-classes-and-records@1/implement-bounds/0"
@@ -1036,6 +2463,7 @@
         ],
         "sequence": [
           "concept",
+          "foundation-account",
           "trace",
           "interview",
           "question",
@@ -1043,35 +2471,13 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-foundations@1/account",
           "java-classes-and-records@1/implement-wallet/0"
-        ],
-        "transfer": true,
-        "revision": [
-          "quick",
-          "delayed"
-        ]
-      },
-      {
-        "topic": "oop:records",
-        "prerequisites": [
-          "oop:constructors"
-        ],
-        "sequence": [
-          "concept",
-          "watch",
-          "explore",
-          "interview",
-          "question",
-          "check",
-          "repair",
-          "quick",
-          "delayed"
-        ],
-        "coding": [
-          "java-classes-and-records@1/implement-digest/0"
         ],
         "transfer": true,
         "revision": [
@@ -1093,10 +2499,40 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-classes-and-records@1/implement-tenant/0"
+        ],
+        "transfer": true,
+        "revision": [
+          "quick",
+          "delayed"
+        ]
+      },
+      {
+        "topic": "oop:records",
+        "prerequisites": [
+          "oop:constructors",
+          "oop:object-contracts"
+        ],
+        "sequence": [
+          "concept",
+          "watch",
+          "explore",
+          "interview",
+          "question",
+          "check",
+          "repair",
+          "quick",
+          "delayed",
+          "reassessment",
+          "retention"
+        ],
+        "coding": [
+          "java-classes-and-records@1/implement-digest/0"
         ],
         "transfer": true,
         "revision": [
@@ -1118,7 +2554,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-fake/0"
@@ -1132,7 +2570,8 @@
       {
         "topic": "oop:composition",
         "prerequisites": [
-          "oop:interfaces"
+          "oop:interfaces",
+          "oop:records"
         ],
         "sequence": [
           "concept",
@@ -1145,7 +2584,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-notify/0"
@@ -1170,7 +2611,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-archive/0"
@@ -1197,7 +2640,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-route/0"
@@ -1223,7 +2668,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-template/0"
@@ -1241,6 +2688,7 @@
         ],
         "sequence": [
           "concept",
+          "java-order-state",
           "trace",
           "interview",
           "question",
@@ -1248,9 +2696,12 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
+          "java-advanced@1/order-state",
           "java-enums-and-sealed-models@1/implement-lifecycle/0"
         ],
         "transfer": true,
@@ -1262,7 +2713,8 @@
       {
         "topic": "oop:sealed-models",
         "prerequisites": [
-          "oop:interfaces"
+          "oop:interfaces",
+          "oop:records"
         ],
         "sequence": [
           "concept",
@@ -1273,7 +2725,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-enums-and-sealed-models@1/implement-result/0"
@@ -1298,7 +2752,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-port/0"
@@ -1324,7 +2780,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-discount/0"
@@ -1350,7 +2808,9 @@
           "repair",
           "apply",
           "quick",
-          "delayed"
+          "delayed",
+          "reassessment",
+          "retention"
         ],
         "coding": [
           "java-interfaces-and-composition@1/implement-shipment/0"
@@ -1371,8 +2831,8 @@
   "scope": "Exact exercise IDs and reused seeds follow their tested topic. Chapter-only records and standalone bank prompts retain the broad historical association without inferring an origin or mastery.",
   "counting": "Before is 49G.2. Module arrays give questions and distinct families. A family can cross type, level or module boundaries.",
   "totals": [
-    671,
-    355
+    800,
+    380
   ],
   "modules": [
     {
@@ -1382,8 +2842,8 @@
         28
       ],
       "now": [
-        54,
-        28
+        67,
+        37
       ]
     },
     {
@@ -1393,8 +2853,8 @@
         14
       ],
       "now": [
-        28,
-        14
+        80,
+        36
       ]
     },
     {
@@ -1404,8 +2864,8 @@
         141
       ],
       "now": [
-        238,
-        141
+        263,
+        143
       ]
     },
     {
@@ -1415,8 +2875,8 @@
         75
       ],
       "now": [
-        135,
-        75
+        141,
+        70
       ]
     },
     {
@@ -1426,8 +2886,8 @@
         0
       ],
       "now": [
-        66,
-        28
+        67,
+        23
       ]
     },
     {
@@ -1437,8 +2897,8 @@
         21
       ],
       "now": [
-        43,
-        21
+        33,
+        15
       ]
     },
     {
@@ -1448,8 +2908,8 @@
         4
       ],
       "now": [
-        8,
-        4
+        29,
+        11
       ]
     },
     {
@@ -1459,8 +2919,8 @@
         47
       ],
       "now": [
-        99,
-        47
+        120,
+        48
       ]
     }
   ],
@@ -1486,18 +2946,22 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 10,
-      "uniqueFamilies": 6,
+      "uniqueQuestions": 14,
+      "uniqueFamilies": 8,
       "families": {
         "interview/foundation": 1,
         "assessment/foundation": 1,
+        "coding/foundation": 2,
         "prediction/foundation": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
-        "engineering/practical": 1
+        "engineering/practical": 1,
+        "revision/foundation": 1
       },
       "practical": [
+        "java-foundations@1/first-program",
+        "java-foundations@1/convert-time",
         "java-values-and-methods@1/implement-window/0",
         "java-values-and-methods@1/repair-window/0",
         "engineering.patchwork@1/initial"
@@ -1536,18 +3000,24 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 9,
-      "uniqueFamilies": 5,
+      "uniqueQuestions": 15,
+      "uniqueFamilies": 9,
       "families": {
         "interview/foundation": 1,
         "assessment/foundation": 1,
+        "coding/foundation": 4,
         "debugging/foundation": 1,
         "theory/foundation": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/foundation": 1
       },
       "practical": [
+        "java-foundations@1/classify-marks",
+        "java-foundations@1/reverse-digits",
+        "java-foundations@1/check-prime",
+        "java-foundations@1/print-pattern",
         "java-values-and-methods@1/block-scope/0",
         "java-values-and-methods@1/implement-budget/0",
         "java-values-and-methods@1/repair-budget/0"
@@ -1563,57 +3033,6 @@
         "delayed"
       ],
       "guided": "budget",
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "topic": "java:reference-copy",
-      "module": "java/values",
-      "chapters": [
-        "java-values-and-methods@1"
-      ],
-      "shared": false,
-      "exercises": [
-        "java-values-and-methods@1/method-interview",
-        "java-values-and-methods@1/method-rubric",
-        "java-values-and-methods@1/implement-grid",
-        "java-values-and-methods@1/change-grid",
-        "java-values-and-methods@1/repair-grid"
-      ],
-      "material": [
-        "visual",
-        "explanation",
-        "misconception",
-        "interview",
-        "watch and experiment"
-      ],
-      "uniqueQuestions": 15,
-      "uniqueFamilies": 7,
-      "families": {
-        "interview/practical": 3,
-        "assessment/practical": 1,
-        "revision/practical": 1,
-        "coding/practical": 1,
-        "application/advanced": 1,
-        "debugging/advanced": 1,
-        "prediction/practical": 1,
-        "engineering/advanced": 1
-      },
-      "practical": [
-        "java-values-and-methods@1/implement-grid/0",
-        "java-values-and-methods@1/repair-grid/0",
-        "engineering.counter@1/return"
-      ],
-      "debugging": [
-        "java-values-and-methods@1/repair-grid/0"
-      ],
-      "remediation": "java.alias@1/repair",
-      "independent": true,
-      "revision": [
-        "quick",
-        "delayed"
-      ],
-      "guided": "grid",
       "gaps": [],
       "status": "Complete"
     },
@@ -1638,18 +3057,23 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 12,
-      "uniqueFamilies": 6,
+      "uniqueQuestions": 17,
+      "uniqueFamilies": 9,
       "families": {
         "interview/foundation": 1,
         "assessment/foundation": 1,
+        "coding/foundation": 3,
         "prediction/foundation": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
-        "engineering/practical": 1
+        "engineering/practical": 1,
+        "revision/foundation": 1
       },
       "practical": [
+        "java-foundations@1/numeric-utility",
+        "java-foundations@1/recursive-factorial",
+        "java-foundations@1/fibonacci",
         "java-values-and-methods@1/implement-once/0",
         "java-values-and-methods@1/repair-once/0",
         "engineering.tracework@1/initial"
@@ -1668,51 +3092,58 @@
       "status": "Complete"
     },
     {
-      "topic": "java:null",
+      "topic": "java:reference-copy",
       "module": "java/values",
       "chapters": [
         "java-values-and-methods@1"
       ],
-      "shared": true,
+      "shared": false,
       "exercises": [
-        "java-values-and-methods@1/nullable-unboxing",
-        "java-values-and-methods@1/implement-tier",
-        "java-values-and-methods@1/change-tier",
-        "java-values-and-methods@1/repair-tier"
+        "java-values-and-methods@1/method-interview",
+        "java-values-and-methods@1/method-rubric",
+        "java-values-and-methods@1/implement-grid",
+        "java-values-and-methods@1/change-grid",
+        "java-values-and-methods@1/repair-grid"
       ],
       "material": [
         "visual",
         "explanation",
         "misconception",
         "interview",
-        "trace"
+        "watch and experiment"
       ],
-      "uniqueQuestions": 8,
-      "uniqueFamilies": 4,
+      "uniqueQuestions": 21,
+      "uniqueFamilies": 11,
       "families": {
-        "interview/practical": 1,
+        "interview/practical": 3,
         "assessment/practical": 1,
-        "debugging/practical": 1,
+        "coding/foundation": 4,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "prediction/practical": 1,
+        "engineering/advanced": 1
       },
       "practical": [
-        "java-values-and-methods@1/nullable-unboxing/0",
-        "java-values-and-methods@1/implement-tier/0",
-        "java-values-and-methods@1/repair-tier/0"
+        "java-foundations@1/stock-summary",
+        "java-foundations@1/rotate-stock",
+        "java-foundations@1/find-stock",
+        "java-foundations@1/matrix-total",
+        "java-values-and-methods@1/implement-grid/0",
+        "java-values-and-methods@1/repair-grid/0",
+        "engineering.counter@1/return"
       ],
       "debugging": [
-        "java-values-and-methods@1/nullable-unboxing/0",
-        "java-values-and-methods@1/repair-tier/0"
+        "java-values-and-methods@1/repair-grid/0"
       ],
-      "remediation": "flow.unbox@1/repair",
+      "remediation": "java.alias@1/repair",
       "independent": true,
       "revision": [
         "quick",
         "delayed"
       ],
-      "guided": "tier",
+      "guided": "grid",
       "gaps": [],
       "status": "Complete"
     },
@@ -1741,21 +3172,23 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 20,
-      "uniqueFamilies": 10,
+      "uniqueQuestions": 23,
+      "uniqueFamilies": 11,
       "families": {
         "interview/practical": 3,
         "assessment/practical": 1,
+        "coding/foundation": 1,
         "prediction/practical": 1,
         "debugging/practical": 2,
         "theory/practical": 1,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
         "application/practical": 1
       },
       "practical": [
+        "java-foundations@1/text-analysis",
         "java-strings@1/unicode-cut/0",
         "java-strings@1/wire-label/0",
         "java-strings@1/implement-unicode/0",
@@ -1796,17 +3229,20 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 8,
-      "uniqueFamilies": 4,
+      "uniqueQuestions": 11,
+      "uniqueFamilies": 5,
       "families": {
         "interview/practical": 1,
         "assessment/practical": 1,
+        "coding/foundation": 1,
         "prediction/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
+        "java-foundations@1/reverse-text",
         "java-strings@1/implement-labels/0",
         "java-strings@1/repair-labels/0"
       ],
@@ -1820,6 +3256,170 @@
         "delayed"
       ],
       "guided": "labels",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:null",
+      "module": "java/strings",
+      "chapters": [
+        "java-values-and-methods@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-values-and-methods@1/nullable-unboxing",
+        "java-values-and-methods@1/implement-tier",
+        "java-values-and-methods@1/change-tier",
+        "java-values-and-methods@1/repair-tier"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 10,
+      "uniqueFamilies": 4,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "debugging/practical": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "revision/practical": 1
+      },
+      "practical": [
+        "java-values-and-methods@1/nullable-unboxing/0",
+        "java-values-and-methods@1/implement-tier/0",
+        "java-values-and-methods@1/repair-tier/0"
+      ],
+      "debugging": [
+        "java-values-and-methods@1/nullable-unboxing/0",
+        "java-values-and-methods@1/repair-tier/0"
+      ],
+      "remediation": "flow.unbox@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "tier",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:exceptions",
+      "module": "java/strings",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-exceptions-and-resources@1/catch-order",
+        "java-exceptions-and-resources@1/finally-mask",
+        "java-exceptions-and-resources@1/cause-chain",
+        "java-exceptions-and-resources@1/failure-interview",
+        "java-exceptions-and-resources@1/failure-rubric",
+        "java-exceptions-and-resources@1/implement-load",
+        "java-exceptions-and-resources@1/change-load",
+        "java-exceptions-and-resources@1/repair-load"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 21,
+      "uniqueFamilies": 10,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "debugging/practical": 2,
+        "prediction/practical": 2,
+        "revision/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "engineering/practical": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/catch-order/0",
+        "java-exceptions-and-resources@1/finally-mask/0",
+        "java-exceptions-and-resources@1/implement-load/0",
+        "java-exceptions-and-resources@1/repair-load/0",
+        "engineering.decode@1/initial",
+        "engineering.decode@1/return"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/catch-order/0",
+        "java-exceptions-and-resources@1/finally-mask/0",
+        "java-exceptions-and-resources@1/repair-load/0"
+      ],
+      "remediation": "flow.causes@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "load",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:resources",
+      "module": "java/strings",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/close-variant",
+        "java-exceptions-and-resources@1/owned-leak",
+        "java-exceptions-and-resources@1/implement-reader",
+        "java-exceptions-and-resources@1/change-reader",
+        "java-exceptions-and-resources@1/repair-reader"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 15,
+      "uniqueFamilies": 6,
+      "families": {
+        "interview/practical": 1,
+        "assessment/practical": 1,
+        "coding/practical": 2,
+        "prediction/practical": 1,
+        "debugging/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "revision/practical": 1
+      },
+      "practical": [
+        "java-runtime@1/import-owned",
+        "java-runtime@1/import-failure",
+        "java-exceptions-and-resources@1/owned-leak/0",
+        "java-exceptions-and-resources@1/implement-reader/0",
+        "java-exceptions-and-resources@1/repair-reader/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/owned-leak/0",
+        "java-exceptions-and-resources@1/repair-reader/0"
+      ],
+      "remediation": "flow.cleanup@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "reader",
       "gaps": [],
       "status": "Complete"
     },
@@ -1850,7 +3450,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 19,
+      "uniqueQuestions": 21,
       "uniqueFamilies": 12,
       "families": {
         "interview/practical": 3,
@@ -1858,7 +3458,7 @@
         "prediction/practical": 2,
         "theory/practical": 3,
         "debugging/practical": 1,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -1918,21 +3518,22 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 30,
-      "uniqueFamilies": 20,
+      "uniqueQuestions": 33,
+      "uniqueFamilies": 21,
       "families": {
         "interview/practical": 5,
         "assessment/practical": 1,
+        "coding/practical": 2,
         "theory/practical": 4,
         "prediction/practical": 4,
         "debugging/practical": 3,
-        "revision/practical": 2,
-        "coding/practical": 1,
+        "revision/practical": 3,
         "application/advanced": 1,
         "debugging/advanced": 1,
         "application/practical": 2
       },
       "practical": [
+        "java-advanced@1/cache-eviction",
         "java-collections@1/remove-bug/0",
         "java-collections@1/implement-imports/0",
         "java-collections@1/repair-imports/0",
@@ -1978,7 +3579,7 @@
         "interview",
         "watch and experiment"
       ],
-      "uniqueQuestions": 37,
+      "uniqueQuestions": 40,
       "uniqueFamilies": 15,
       "families": {
         "interview/practical": 2,
@@ -1987,7 +3588,7 @@
         "theory/foundation": 1,
         "debugging/practical": 3,
         "application/practical": 3,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "application/advanced": 3,
         "interview/advanced": 1,
         "coding/practical": 1,
@@ -2055,21 +3656,24 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 19,
-      "uniqueFamilies": 12,
+      "uniqueQuestions": 24,
+      "uniqueFamilies": 13,
       "families": {
         "interview/practical": 3,
         "assessment/practical": 1,
+        "coding/practical": 2,
         "theory/practical": 1,
         "prediction/practical": 3,
         "debugging/practical": 2,
-        "revision/practical": 1,
-        "coding/practical": 1,
+        "revision/practical": 2,
         "application/advanced": 1,
         "debugging/advanced": 1,
         "application/practical": 1
       },
       "practical": [
+        "java-advanced@1/top-k",
+        "java-advanced@1/latest-scores",
+        "java-advanced@1/cutoff-ties",
         "java-ordering@1/repair-schedule/0",
         "java-ordering@1/int-overflow/0",
         "java-ordering@1/implement-rank/0",
@@ -2117,7 +3721,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 19,
+      "uniqueQuestions": 21,
       "uniqueFamilies": 12,
       "families": {
         "interview/practical": 3,
@@ -2125,7 +3729,7 @@
         "theory/practical": 3,
         "prediction/practical": 2,
         "debugging/practical": 1,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -2177,7 +3781,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 20,
+      "uniqueQuestions": 22,
       "uniqueFamilies": 13,
       "families": {
         "interview/practical": 3,
@@ -2185,7 +3789,7 @@
         "prediction/practical": 2,
         "debugging/practical": 1,
         "theory/practical": 3,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -2236,14 +3840,14 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 17,
+      "uniqueQuestions": 19,
       "uniqueFamilies": 9,
       "families": {
         "interview/practical": 3,
         "assessment/practical": 1,
         "debugging/practical": 2,
         "prediction/practical": 1,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -2291,7 +3895,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 11,
+      "uniqueQuestions": 13,
       "uniqueFamilies": 5,
       "families": {
         "interview/practical": 1,
@@ -2299,7 +3903,8 @@
         "prediction/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-lambdas-and-optional@1/implement-fallback/0",
@@ -2354,7 +3959,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 32,
+      "uniqueQuestions": 34,
       "uniqueFamilies": 22,
       "families": {
         "interview/practical": 5,
@@ -2362,7 +3967,7 @@
         "theory/practical": 5,
         "prediction/practical": 5,
         "debugging/practical": 2,
-        "revision/practical": 2,
+        "revision/practical": 3,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -2427,7 +4032,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 34,
+      "uniqueQuestions": 36,
       "uniqueFamilies": 21,
       "families": {
         "interview/practical": 5,
@@ -2435,7 +4040,7 @@
         "theory/practical": 5,
         "prediction/practical": 5,
         "debugging/practical": 3,
-        "revision/practical": 2,
+        "revision/practical": 3,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -2465,78 +4070,16 @@
       "status": "Complete"
     },
     {
-      "topic": "java:exceptions",
-      "module": "java/runtime",
-      "chapters": [
-        "java-exceptions-and-resources@1"
-      ],
-      "shared": false,
-      "exercises": [
-        "java-exceptions-and-resources@1/catch-order",
-        "java-exceptions-and-resources@1/finally-mask",
-        "java-exceptions-and-resources@1/cause-chain",
-        "java-exceptions-and-resources@1/failure-interview",
-        "java-exceptions-and-resources@1/failure-rubric",
-        "java-exceptions-and-resources@1/implement-load",
-        "java-exceptions-and-resources@1/change-load",
-        "java-exceptions-and-resources@1/repair-load"
-      ],
-      "material": [
-        "visual",
-        "explanation",
-        "misconception",
-        "interview",
-        "trace"
-      ],
-      "uniqueQuestions": 19,
-      "uniqueFamilies": 10,
-      "families": {
-        "interview/practical": 3,
-        "assessment/practical": 1,
-        "debugging/practical": 2,
-        "prediction/practical": 2,
-        "revision/practical": 1,
-        "coding/practical": 1,
-        "application/advanced": 1,
-        "debugging/advanced": 1,
-        "engineering/practical": 1
-      },
-      "practical": [
-        "java-exceptions-and-resources@1/catch-order/0",
-        "java-exceptions-and-resources@1/finally-mask/0",
-        "java-exceptions-and-resources@1/implement-load/0",
-        "java-exceptions-and-resources@1/repair-load/0",
-        "engineering.decode@1/initial",
-        "engineering.decode@1/return"
-      ],
-      "debugging": [
-        "java-exceptions-and-resources@1/catch-order/0",
-        "java-exceptions-and-resources@1/finally-mask/0",
-        "java-exceptions-and-resources@1/repair-load/0"
-      ],
-      "remediation": "flow.causes@1/repair",
-      "independent": true,
-      "revision": [
-        "quick",
-        "delayed"
-      ],
-      "guided": "load",
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "topic": "java:resources",
+      "topic": "java:framing",
       "module": "java/runtime",
       "chapters": [
         "java-exceptions-and-resources@1"
       ],
       "shared": true,
       "exercises": [
-        "java-exceptions-and-resources@1/close-variant",
-        "java-exceptions-and-resources@1/owned-leak",
-        "java-exceptions-and-resources@1/implement-reader",
-        "java-exceptions-and-resources@1/change-reader",
-        "java-exceptions-and-resources@1/repair-reader"
+        "java-exceptions-and-resources@1/implement-framing",
+        "java-exceptions-and-resources@1/change-framing",
+        "java-exceptions-and-resources@1/repair-framing"
       ],
       "material": [
         "visual",
@@ -2545,33 +4088,76 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 11,
-      "uniqueFamilies": 5,
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 3,
       "families": {
-        "interview/practical": 1,
-        "assessment/practical": 1,
-        "prediction/practical": 1,
-        "debugging/practical": 1,
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
-        "java-exceptions-and-resources@1/owned-leak/0",
-        "java-exceptions-and-resources@1/implement-reader/0",
-        "java-exceptions-and-resources@1/repair-reader/0"
+        "java-exceptions-and-resources@1/implement-framing/0",
+        "java-exceptions-and-resources@1/repair-framing/0"
       ],
       "debugging": [
-        "java-exceptions-and-resources@1/owned-leak/0",
-        "java-exceptions-and-resources@1/repair-reader/0"
+        "java-exceptions-and-resources@1/repair-framing/0"
       ],
-      "remediation": "flow.cleanup@1/repair",
+      "remediation": "java.framing@1/repair",
       "independent": true,
       "revision": [
         "quick",
         "delayed"
       ],
-      "guided": "reader",
+      "guided": "framing",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "java:filecommit",
+      "module": "java/runtime",
+      "chapters": [
+        "java-exceptions-and-resources@1"
+      ],
+      "shared": true,
+      "exercises": [
+        "java-exceptions-and-resources@1/implement-filecommit",
+        "java-exceptions-and-resources@1/change-filecommit",
+        "java-exceptions-and-resources@1/repair-filecommit"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "trace"
+      ],
+      "uniqueQuestions": 9,
+      "uniqueFamilies": 3,
+      "families": {
+        "interview/advanced": 1,
+        "assessment/advanced": 1,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "revision/advanced": 1
+      },
+      "practical": [
+        "java-exceptions-and-resources@1/implement-filecommit/0",
+        "java-exceptions-and-resources@1/repair-filecommit/0"
+      ],
+      "debugging": [
+        "java-exceptions-and-resources@1/repair-filecommit/0"
+      ],
+      "remediation": "java.filecommit@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "filecommit",
       "gaps": [],
       "status": "Complete"
     },
@@ -2595,7 +4181,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 10,
+      "uniqueQuestions": 12,
       "uniqueFamilies": 4,
       "families": {
         "interview/advanced": 1,
@@ -2603,7 +4189,8 @@
         "prediction/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-jvm-execution-and-reachability@1/implement-plugin/0",
@@ -2647,14 +4234,14 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 24,
+      "uniqueQuestions": 26,
       "uniqueFamilies": 16,
       "families": {
         "interview/advanced": 4,
         "assessment/advanced": 1,
         "prediction/advanced": 4,
         "debugging/advanced": 3,
-        "revision/advanced": 3,
+        "revision/advanced": 4,
         "coding/practical": 1,
         "application/advanced": 2,
         "engineering/advanced": 1
@@ -2706,18 +4293,19 @@
         "interview",
         "watch and experiment"
       ],
-      "uniqueQuestions": 18,
-      "uniqueFamilies": 10,
+      "uniqueQuestions": 21,
+      "uniqueFamilies": 11,
       "families": {
         "interview/advanced": 3,
         "assessment/advanced": 1,
+        "coding/practical": 2,
         "prediction/advanced": 2,
         "debugging/advanced": 3,
-        "revision/advanced": 1,
-        "coding/practical": 1,
+        "revision/advanced": 2,
         "application/advanced": 2
       },
       "practical": [
+        "java-runtime@1/concurrent-cache",
         "java-thread-visibility-and-synchronization@1/unrelated-guard/0",
         "java-thread-visibility-and-synchronization@1/lock-cycle/0",
         "java-thread-visibility-and-synchronization@1/implement-publish/0",
@@ -2767,20 +4355,23 @@
         "interview",
         "watch and experiment"
       ],
-      "uniqueQuestions": 24,
-      "uniqueFamilies": 15,
+      "uniqueQuestions": 29,
+      "uniqueFamilies": 16,
       "families": {
         "interview/advanced": 3,
         "assessment/advanced": 1,
+        "coding/practical": 2,
         "debugging/advanced": 3,
         "prediction/advanced": 3,
         "theory/advanced": 2,
-        "revision/advanced": 1,
-        "coding/practical": 1,
+        "revision/advanced": 2,
         "application/advanced": 3,
         "engineering/advanced": 1
       },
       "practical": [
+        "java-runtime@1/inventory-reservation",
+        "java-runtime@1/stock-bundle",
+        "java-runtime@1/stock-adjust",
         "java-concurrent-collections@1/atomic-claim/0",
         "java-concurrent-collections@1/wrapper-lock/0",
         "java-concurrent-collections@1/implement-stock/0",
@@ -2826,20 +4417,22 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 18,
-      "uniqueFamilies": 10,
+      "uniqueQuestions": 22,
+      "uniqueFamilies": 12,
       "families": {
         "interview/practical": 3,
         "assessment/practical": 1,
+        "coding/practical": 3,
         "prediction/practical": 3,
         "debugging/practical": 1,
-        "revision/practical": 1,
-        "coding/practical": 1,
+        "revision/practical": 2,
         "application/advanced": 1,
         "debugging/advanced": 1,
         "engineering/advanced": 1
       },
       "practical": [
+        "java-runtime@1/bounded-inbox",
+        "java-runtime@1/executor-saturation",
         "java-executors-and-cancellation@1/borrowed-pool/0",
         "java-executors-and-cancellation@1/implement-worker/0",
         "java-executors-and-cancellation@1/repair-worker/0",
@@ -2880,7 +4473,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 11,
+      "uniqueQuestions": 13,
       "uniqueFamilies": 5,
       "families": {
         "interview/advanced": 1,
@@ -2888,7 +4481,8 @@
         "prediction/advanced": 2,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-executors-and-cancellation@1/implement-abort/0",
@@ -2926,14 +4520,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-generics@1/implement-stores/0",
@@ -2949,96 +4544,6 @@
         "delayed"
       ],
       "guided": "stores",
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "topic": "java:framing",
-      "module": "java/production",
-      "chapters": [
-        "java-exceptions-and-resources@1"
-      ],
-      "shared": true,
-      "exercises": [
-        "java-exceptions-and-resources@1/implement-framing",
-        "java-exceptions-and-resources@1/change-framing",
-        "java-exceptions-and-resources@1/repair-framing"
-      ],
-      "material": [
-        "visual",
-        "explanation",
-        "misconception",
-        "interview",
-        "trace"
-      ],
-      "uniqueQuestions": 7,
-      "uniqueFamilies": 3,
-      "families": {
-        "interview/advanced": 1,
-        "assessment/advanced": 1,
-        "coding/practical": 1,
-        "application/advanced": 1,
-        "debugging/advanced": 1
-      },
-      "practical": [
-        "java-exceptions-and-resources@1/implement-framing/0",
-        "java-exceptions-and-resources@1/repair-framing/0"
-      ],
-      "debugging": [
-        "java-exceptions-and-resources@1/repair-framing/0"
-      ],
-      "remediation": "java.framing@1/repair",
-      "independent": true,
-      "revision": [
-        "quick",
-        "delayed"
-      ],
-      "guided": "framing",
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "topic": "java:filecommit",
-      "module": "java/production",
-      "chapters": [
-        "java-exceptions-and-resources@1"
-      ],
-      "shared": true,
-      "exercises": [
-        "java-exceptions-and-resources@1/implement-filecommit",
-        "java-exceptions-and-resources@1/change-filecommit",
-        "java-exceptions-and-resources@1/repair-filecommit"
-      ],
-      "material": [
-        "visual",
-        "explanation",
-        "misconception",
-        "interview",
-        "trace"
-      ],
-      "uniqueQuestions": 7,
-      "uniqueFamilies": 3,
-      "families": {
-        "interview/advanced": 1,
-        "assessment/advanced": 1,
-        "coding/practical": 1,
-        "application/advanced": 1,
-        "debugging/advanced": 1
-      },
-      "practical": [
-        "java-exceptions-and-resources@1/implement-filecommit/0",
-        "java-exceptions-and-resources@1/repair-filecommit/0"
-      ],
-      "debugging": [
-        "java-exceptions-and-resources@1/repair-filecommit/0"
-      ],
-      "remediation": "java.filecommit@1/repair",
-      "independent": true,
-      "revision": [
-        "quick",
-        "delayed"
-      ],
-      "guided": "filecommit",
       "gaps": [],
       "status": "Complete"
     },
@@ -3061,14 +4566,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-exceptions-and-resources@1/implement-jupiter/0",
@@ -3106,14 +4612,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-doubles/0",
@@ -3151,14 +4658,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-executors-and-cancellation@1/implement-incident/0",
@@ -3196,14 +4704,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-jvm-execution-and-reachability@1/implement-heaplab/0",
@@ -3241,16 +4750,18 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
-      "uniqueFamilies": 3,
+      "uniqueQuestions": 10,
+      "uniqueFamilies": 4,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
-        "coding/practical": 1,
+        "coding/practical": 2,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
+        "java-runtime@1/parallel-aggregation",
         "java-executors-and-cancellation@1/implement-capacity/0",
         "java-executors-and-cancellation@1/repair-capacity/0"
       ],
@@ -3289,14 +4800,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 10,
+      "uniqueQuestions": 12,
       "uniqueFamilies": 4,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 2,
         "application/advanced": 2,
-        "debugging/advanced": 2
+        "debugging/advanced": 2,
+        "revision/advanced": 1
       },
       "practical": [
         "java-executors-and-cancellation@1/implement-receiptbatch/0",
@@ -3341,7 +4853,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 8,
+      "uniqueQuestions": 10,
       "uniqueFamilies": 4,
       "families": {
         "interview/foundation": 1,
@@ -3349,7 +4861,8 @@
         "prediction/foundation": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/foundation": 1
       },
       "practical": [
         "java-classes-and-records@1/implement-meter/0",
@@ -3389,7 +4902,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 9,
+      "uniqueQuestions": 11,
       "uniqueFamilies": 5,
       "families": {
         "interview/practical": 1,
@@ -3397,7 +4910,8 @@
         "debugging/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-classes-and-records@1/constructor-shadow/0",
@@ -3441,18 +4955,21 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 9,
-      "uniqueFamilies": 5,
+      "uniqueQuestions": 12,
+      "uniqueFamilies": 6,
       "families": {
         "interview/practical": 1,
         "assessment/practical": 1,
+        "coding/foundation": 1,
         "theory/practical": 1,
         "debugging/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
+        "java-foundations@1/account",
         "java-classes-and-records@1/shared-record-element/0",
         "java-classes-and-records@1/implement-wallet/0",
         "java-classes-and-records@1/repair-wallet/0"
@@ -3468,57 +4985,6 @@
         "delayed"
       ],
       "guided": "wallet",
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "topic": "oop:records",
-      "module": "oop/objects",
-      "chapters": [
-        "java-classes-and-records@1"
-      ],
-      "shared": false,
-      "exercises": [
-        "java-classes-and-records@1/policy-variant",
-        "java-classes-and-records@1/invariant-interview",
-        "java-classes-and-records@1/invariant-rubric",
-        "java-classes-and-records@1/implement-digest",
-        "java-classes-and-records@1/change-digest",
-        "java-classes-and-records@1/repair-digest"
-      ],
-      "material": [
-        "visual",
-        "explanation",
-        "misconception",
-        "interview",
-        "watch and experiment"
-      ],
-      "uniqueQuestions": 17,
-      "uniqueFamilies": 7,
-      "families": {
-        "interview/practical": 3,
-        "assessment/practical": 1,
-        "prediction/practical": 1,
-        "revision/practical": 1,
-        "coding/practical": 1,
-        "application/advanced": 1,
-        "debugging/advanced": 1,
-        "application/practical": 1
-      },
-      "practical": [
-        "java-classes-and-records@1/implement-digest/0",
-        "java-classes-and-records@1/repair-digest/0"
-      ],
-      "debugging": [
-        "java-classes-and-records@1/repair-digest/0"
-      ],
-      "remediation": "java.snapshot@1/repair",
-      "independent": true,
-      "revision": [
-        "quick",
-        "delayed"
-      ],
-      "guided": "digest",
       "gaps": [],
       "status": "Complete"
     },
@@ -3542,7 +5008,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 8,
+      "uniqueQuestions": 10,
       "uniqueFamilies": 4,
       "families": {
         "interview/practical": 1,
@@ -3550,7 +5016,8 @@
         "prediction/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-classes-and-records@1/implement-tenant/0",
@@ -3566,6 +5033,57 @@
         "delayed"
       ],
       "guided": "tenant",
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "topic": "oop:records",
+      "module": "oop/contracts",
+      "chapters": [
+        "java-classes-and-records@1"
+      ],
+      "shared": false,
+      "exercises": [
+        "java-classes-and-records@1/policy-variant",
+        "java-classes-and-records@1/invariant-interview",
+        "java-classes-and-records@1/invariant-rubric",
+        "java-classes-and-records@1/implement-digest",
+        "java-classes-and-records@1/change-digest",
+        "java-classes-and-records@1/repair-digest"
+      ],
+      "material": [
+        "visual",
+        "explanation",
+        "misconception",
+        "interview",
+        "watch and experiment"
+      ],
+      "uniqueQuestions": 19,
+      "uniqueFamilies": 7,
+      "families": {
+        "interview/practical": 3,
+        "assessment/practical": 1,
+        "prediction/practical": 1,
+        "revision/practical": 2,
+        "coding/practical": 1,
+        "application/advanced": 1,
+        "debugging/advanced": 1,
+        "application/practical": 1
+      },
+      "practical": [
+        "java-classes-and-records@1/implement-digest/0",
+        "java-classes-and-records@1/repair-digest/0"
+      ],
+      "debugging": [
+        "java-classes-and-records@1/repair-digest/0"
+      ],
+      "remediation": "java.snapshot@1/repair",
+      "independent": true,
+      "revision": [
+        "quick",
+        "delayed"
+      ],
+      "guided": "digest",
       "gaps": [],
       "status": "Complete"
     },
@@ -3589,7 +5107,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 8,
+      "uniqueQuestions": 10,
       "uniqueFamilies": 4,
       "families": {
         "interview/practical": 1,
@@ -3597,7 +5115,8 @@
         "debugging/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/default-conflict/0",
@@ -3641,14 +5160,14 @@
         "interview",
         "watch and experiment"
       ],
-      "uniqueQuestions": 18,
+      "uniqueQuestions": 20,
       "uniqueFamilies": 8,
       "families": {
         "interview/practical": 3,
         "assessment/practical": 1,
         "prediction/practical": 1,
         "theory/practical": 1,
-        "revision/practical": 1,
+        "revision/practical": 2,
         "coding/practical": 1,
         "application/advanced": 1,
         "debugging/advanced": 1,
@@ -3691,7 +5210,7 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 8,
+      "uniqueQuestions": 10,
       "uniqueFamilies": 4,
       "families": {
         "interview/practical": 1,
@@ -3699,7 +5218,8 @@
         "prediction/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-archive/0",
@@ -3738,14 +5258,15 @@
         "interview",
         "watch and experiment"
       ],
-      "uniqueQuestions": 8,
+      "uniqueQuestions": 10,
       "uniqueFamilies": 4,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "debugging/advanced": 2,
         "coding/practical": 1,
-        "application/advanced": 1
+        "application/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/constructor-dispatch/0",
@@ -3785,14 +5306,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/practical": 1,
         "assessment/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-template/0",
@@ -3832,18 +5354,20 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 9,
-      "uniqueFamilies": 5,
+      "uniqueQuestions": 12,
+      "uniqueFamilies": 6,
       "families": {
         "interview/practical": 1,
         "assessment/practical": 1,
+        "coding/practical": 2,
         "prediction/practical": 1,
         "theory/practical": 1,
-        "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
+        "java-advanced@1/order-state",
         "java-enums-and-sealed-models@1/implement-lifecycle/0",
         "java-enums-and-sealed-models@1/repair-lifecycle/0"
       ],
@@ -3885,14 +5409,14 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 20,
+      "uniqueQuestions": 22,
       "uniqueFamilies": 10,
       "families": {
         "interview/advanced": 3,
         "assessment/advanced": 1,
         "prediction/advanced": 2,
         "debugging/advanced": 3,
-        "revision/advanced": 1,
+        "revision/advanced": 2,
         "coding/practical": 1,
         "application/advanced": 2
       },
@@ -3936,14 +5460,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-port/0",
@@ -3981,14 +5506,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/practical": 1,
         "assessment/practical": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/practical": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-discount/0",
@@ -4026,14 +5552,15 @@
         "interview",
         "trace"
       ],
-      "uniqueQuestions": 7,
+      "uniqueQuestions": 9,
       "uniqueFamilies": 3,
       "families": {
         "interview/advanced": 1,
         "assessment/advanced": 1,
         "coding/practical": 1,
         "application/advanced": 1,
-        "debugging/advanced": 1
+        "debugging/advanced": 1,
+        "revision/advanced": 1
       },
       "practical": [
         "java-interfaces-and-composition@1/implement-shipment/0",
@@ -4055,13 +5582,13 @@
   ],
   "distribution": {
     "application": 75,
-    "assessment": 149,
-    "coding": 51,
+    "assessment": 199,
+    "coding": 81,
     "debugging": 92,
     "engineering": 10,
     "interview": 124,
     "prediction": 108,
-    "revision": 24,
+    "revision": 73,
     "theory": 38
   },
   "extensions": [

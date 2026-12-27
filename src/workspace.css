@@ -505,3 +505,13 @@ fieldset.drawer-body { min-inline-size:0; border:0; margin:0; }
 .java-work-focus {max-width:78ch;margin:18px auto 36px}
 .java-work-focus textarea {font-family:ui-monospace,monospace;font-size:1rem;line-height:1.5}
 .java-work-focus .java-panel {padding:0;border:0;background:none}
+@media(max-width:650px) {
+  .finder-launch .search-scope { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .workspace-head .head-actions { flex-wrap:wrap; gap:6px }
+  .workspace-head .head-actions :is(button,summary) { min-height: 42px }
+}
+.login-layout > *, .login-form-panel :is(form,label,input) { min-width:0; max-width:100% }
+.login-layout .auth-form input { width:100%; box-sizing:border-box; font-size:1rem }
+.vnotes-hub .vnotes-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)) }
+.vnotes-hub .vnotes-snippets-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)) }
+.vnotes-hub :is(.vnotes-grid,.vnotes-snippets-grid) > * { min-width:0; overflow-wrap:anywhere }

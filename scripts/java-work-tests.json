@@ -70,7 +70,7 @@
   ],
   "meter": [
     "var a=new Meter();var b=new Meter();check(a.record(3)==3&&b.count()==0);",
-    "var a=new Meter();try{a.record(-1);throw new AssertionError();}catch(IllegalArgumentException ok){} check(a.count()==0);a.total=Long.MAX_VALUE;try{a.record(1);throw new AssertionError();}catch(ArithmeticException ok){}check(a.count()==Long.MAX_VALUE);"
+    "var a=new Meter();try{a.record(-1);throw new AssertionError();}catch(IllegalArgumentException ok){} check(a.count()==0);a=new Meter(Long.MAX_VALUE-1);check(a.record(1)==Long.MAX_VALUE);try{a.record(1);throw new AssertionError();}catch(ArithmeticException ok){}check(a.count()==Long.MAX_VALUE);"
   ],
   "digest": [
     "byte[] x={1};var d=new Digest(x);x[0]=0;d.bytes()[0]=2;check(Map.of(d,4).get(new Digest(new byte[]{1}))==4);",

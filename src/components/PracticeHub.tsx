@@ -14,7 +14,7 @@ type Query=Record<string,string>;
 type Save=(cmd:Command)=>Promise<boolean>;
 const views=[["all","All questions"],["due","Due for revision"],["weak","Mistakes and weak areas"],["stars","Bookmarked"],["history","Practice history"],["custom","Custom practice"]];
 const types:Query={interview:"Interview",coding:"Coding",theory:"Theory",prediction:"Output prediction",debugging:"Debugging",assessment:"Assessment",application:"Scenario",revision:"Revision",engineering:"Engineering lab"};
-const engines:Query={frontend:"Machine coding",delivery:"Delivery labs",architecture:"Architecture",pattern:"Java design",systems:"Systems practice",spring:"Spring Boot",orm:"Hibernate",sql:"PostgreSQL",lesson:"Java exercise",career:"Interview Lab",engineering:"Engineering Lab",key:"Key lab",transfer:"Transfer",decision:"Decision round",external:"Timed rehearsals",visual:"Visual recall",episode:"Interactive episode",interview:"Timed bank"};
+const engines:Query={frontend:"Machine coding",delivery:"Delivery labs",architecture:"Architecture",pattern:"Java design",systems:"Systems practice",spring:"Spring Boot",orm:"Hibernate",sql:"PostgreSQL",foundation:"Beginner Java","java-practical":"Advanced Java",lesson:"Java exercise",career:"Interview Lab",engineering:"Engineering Lab",key:"Key lab",transfer:"Transfer",decision:"Decision round",external:"Timed rehearsals",visual:"Visual recall",episode:"Interactive episode",interview:"Timed bank"};
 const subjects=journey.subjects;
 const modules=subjects.flatMap(s=>s.modules);
 const pageSize=20;
@@ -128,7 +128,7 @@ function Question({item,status,mark,save,busy,select,active,reload,refresh}:{rel
       <div className="hub-actions">{[["quick","Quick revision"],["interview","Interview rehearsal"]].map(([mode,name])=>
         <a key={mode} href={"#learn/topic/"+topic.id+"/"+mode+"/reference"} onClick={e=>{e.preventDefault();openSource(e.currentTarget.hash);}}>{name}</a>)}</div>
     </details>}
-    <SqlLaunch question={item.id} onReturn={refresh}/><Coding question={item.id} onReturn={refresh}/><History key={reload} id={item.id}/>
+    <SqlLaunch question={item.id} onReturn={refresh}/>{(!status?.lock || !/^(jdbc|spring-receipt)@1\//.test(item.id)) && <Coding question={item.id} onReturn={refresh}/>}<History key={reload} id={item.id}/>
     <Notes id={item.id} mark={mark} save={save} busy={busy}/>
     <details><summary>Question identity</summary><p>{item.id}</p><p>Family · {item.family}</p>{item.aliases?.map(a=><p key={a}>Exact reuse · {a}</p>)}</details>
   </div>;
@@ -247,9 +247,17 @@ export default function PracticeHub() {
     const mark=marks.get(id)??{id,note:"",mistake:"",star:false};
     const s=status[id];
     const open=expanded || id===f.id;
+    const nextDue=tab==="due" && selectedIndex>=0 ? list[selectedIndex+1] : undefined;
     return <li key={id} className={open?"hub-current":""}>
       <div className="hub-line">
-        <button className="hub-title" aria-expanded={expanded?undefined:open} onClick={()=>expanded?select(id):change({id:open?"":id,page:String(page)})}>
+        <button className="hub-title" aria-expanded={expanded?undefined:open} onClick={()=>{
+          if(expanded) return select(id);
+          change({id:open?"":id,page:String(page)});
+          if(!open && matchMedia("(max-width: 760px)").matches) {
+            toggleFilters(false);
+            requestAnimationFrame(()=>document.querySelector(".hub-current")?.scrollIntoView({block:"start"}));
+          }
+        }}>
           <small>{topicName(item)} · {types[kind]} · {level} · ~{minutes} min</small>
           <strong>{title}</strong>
           {s?.count ? <small>{s.count} {s.count===1?"attempt":"attempts"} · {s.outcome} · {day(s.last)}{s.held?" · Delayed match":""}</small>:null}
@@ -261,6 +269,7 @@ export default function PracticeHub() {
           onClick={()=>void save({action:"mark",mark:{...mark,star:!mark.star}})}>{mark.star?"★":"☆"}</button>
       </div>
       {open && <Question reload={reload} refresh={()=>refresh(x=>x+1)} item={item} active={state?.focus===id} status={s} mark={mark} save={save} busy={busy} select={select}/>}
+      {open && nextDue && <button onClick={()=>select(nextDue.id)}>Next due question →</button>}
     </li>;
   }
   const start=async()=>{
@@ -319,6 +328,10 @@ export default function PracticeHub() {
       <label className="hub-check"><input type="checkbox" checked={!!f.done} onChange={e=>change({done:e.target.checked?"1":""})}/>Completed topics only</label>
     </div></details>
     </div>
+    {expandedFilters && <button className="hub-toggle" onClick={()=>{
+      toggleFilters(false);
+      requestAnimationFrame(()=>document.querySelector<HTMLElement>(".hub-count")?.focus());
+    }}>Show results ({list.length})</button>}
     {custom && <div className="hub-session">
       <h2>Build a session</h2>
       <div className="hub-actions">{[["size","Questions",5,sessionLimit],["budget","Total minutes",30,180]].map(([key,label,n,max])=>
@@ -329,12 +342,12 @@ export default function PracticeHub() {
       <p>{available.chosen.length} of {f.size||5} requested · about {available.minutes} min. Scheduled locks, episode sequences and bank-selected interview sets are excluded.</p>
       <button className="hub-primary" disabled={busy||!available.chosen.length || !Number.isInteger(Number(f.size??5)) || Number(f.size??5)<1 || Number(f.size)>sessionLimit || !Number.isInteger(Number(f.budget??30)) || Number(f.budget??30)<1 || Number(f.budget)>180} onClick={()=>void start()}>Start session</button>
     </div>}
-    <p className="hub-count" role="status">{list.length} {list.length===1?"question":"questions"}{pages>1?" · Page "+page+" of "+pages:""}</p>
+    <p className="hub-count" tabIndex={-1} role="status">{tab==="due" && list.length>1 && "Oldest due first · "}{list.length} {list.length===1?"question":"questions"}{pages>1?" · Page "+page+" of "+pages:""}</p>
     {outside && <><p>Your current question no longer matches these filters.</p><ul>{row(outside)}</ul></>}
     {!list.length && !outside && <p>{tab==="stars"?"Use the star beside a question to save it.":tab==="due"?"No scheduled questions are due in this selection.":"No matching questions. Clear filters or try another list."}</p>}
     <ul>{list.slice((page-1)*pageSize,page*pageSize).map(item=>row(item))}</ul>
     {pages>1 && <div className="hub-actions">{[-1,1].map(delta=><button key={delta} disabled={page+delta<1||page+delta>pages}
-      onClick={()=>{change({page:String(page+delta)});document.querySelector(".hub-count")?.scrollIntoView();}}>{delta<0?"Previous page":"Next page"}</button>)}</div>}
+      onClick={()=>{change({page:String(page+delta)});const count=document.querySelector<HTMLElement>(".hub-count");count?.focus();count?.scrollIntoView({block:"start"});}}>{delta<0?"Previous page":"Next page"}</button>)}</div>}
     </>}
     <p><a href="#career/projects/fde">Customer discovery, incident and handover practice</a></p>
     <details className="hub-more"><summary>Coverage and evidence</summary>

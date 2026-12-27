@@ -1,3 +1,6 @@
+import { runtimeJavaSpecs } from "./runtimeJava.js";
+import { advancedJavaSpecs } from "./advancedJava.js";
+import {foundationSpecs} from "./foundation.js";
 import { work } from "../learning/javaWork.js";
 import { programs } from "../learning/keyBuild.js";
 import type { Code, Source } from "./contract.js";
@@ -117,17 +120,21 @@ for(int i=0;i<64;i++){
 );
 add(
   "load",
-  "The input becomes a UTF-8 file. MISSING simulates an absent file.",
+  "The input becomes a UTF-8 file. MISSING simulates an absent file; MALFORMED writes invalid UTF-8 after a valid row.",
   "static long count(java.nio.file.Path file) {\n  return -1;\n}",
   `String data=s.useDelimiter("\\\\A").hasNext()?s.next():"";Path path=Path.of("invoices.txt");
-if(!data.equals("MISSING"))Files.writeString(path,data);
-try{System.out.println(Main.count(path));}catch(UncheckedIOException e){System.out.println(e.getMessage().contains(path.toString())?"wrapped":"missing path");}`,
-  ["a\n\nb", "2"],
-  [
-    ["", "0"],
-    ["MISSING", "wrapped"],
-    ["अ\n  \n3\nc", "3"],
-  ],
+if(data.equals("MALFORMED")) Files.write(path,new byte[]{'A',10,(byte)0xc3,0x28});
+else if(!data.equals("MISSING")) Files.writeString(path,data);
+try { System.out.println(Main.count(path)); }
+catch(UncheckedIOException e){
+  boolean pathIncluded=e.getMessage()!=null && e.getMessage().contains(path.toString());
+  boolean original=e.getCause() instanceof java.nio.charset.CharacterCodingException && data.equals("MALFORMED")
+    || (e.getCause() instanceof java.nio.file.NoSuchFileException || e.getCause() instanceof FileNotFoundException)
+      && data.equals("MISSING");
+  System.out.println(pathIncluded && original ? "wrapped" : "lost diagnostic");
+}`,
+  ["a\n\nb","2"],
+  [["","0"],["MISSING","wrapped"],["MALFORMED","wrapped"],["अ\n  \n3\nc","3"]],
 );
 for (const id of ["build", "solo"] as const) {
   const p = programs[id],
@@ -252,11 +259,14 @@ add(
     ["7 -1 2 8", "0 2"],
     ["4 2", "-1"],
     ["0 7 0 4 0", "1 3"],
+    ["-2147483648 2147483647 1", "-1"],
+    ["2147483647 -2147483648 -1 0 2147483647", "2 3"],
+    ["5", "-1"],
   ],
   {},
   {
     brief:
-      "Two Sum extension. Find two distinct positions whose values sum to the target. Each input has at most one pair. Values fit signed int. This does not change DSA review history.",
+      "Two Sum extension. Find two distinct positions whose values sum to the target. Each input has at most one pair. Target and values fit signed int. Compare mathematical sums without overflow. The array can be empty. This does not change DSA review history.",
     hints: [
       "Check each complement before indexing the current element.",
       "Store the first index for each value. Use long arithmetic.",
@@ -310,13 +320,17 @@ add(
   "recall",
   "Space-separated signed int till movements. Output required starting cents.",
   "static long reserve(int[] entries){return 0;}",
-  "System.out.print(Main.reserve(s.tokens().mapToInt(Integer::parseInt).toArray()));",
+  `int[] entries = s.tokens().mapToInt(Integer::parseInt).toArray();
+int[] original = entries.clone();
+long amount = Main.reserve(entries);
+System.out.print(Arrays.equals(entries, original) ? Long.toString(amount) : "modified");`,
   ["3 -7 5 -6", "5"],
   [
     ["", "0"],
     ["-2147483648 -1", "2147483649"],
     ["4 -2 3", "0"],
     ["-7 10 -1", "7"],
+    ["5 -3 -7 9", "5"],
   ],
   {},
   {
@@ -375,6 +389,7 @@ export function budgetFixture(kind: string) {
 }
 import {designSpecs} from "./design.js";
 for(const [id,item] of designSpecs)specs.set(id,item);
+for (const [id, item] of Object.entries({...foundationSpecs,...advancedJavaSpecs,...runtimeJavaSpecs})) specs.set(id as Code, item);
 export function spec(id: Code) {
   return specs.get(id)!;
 }

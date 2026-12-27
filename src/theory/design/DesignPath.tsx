@@ -1,3 +1,4 @@
+import EngineeringJourney from "./EngineeringJourney";
 import { ParkingDiagrams } from "./ParkingDiagrams";
 import { lazy, Suspense } from "react";
 import VisualConceptPath from "../VisualConceptPath";
@@ -51,7 +52,7 @@ export default function DesignPath({ subject, id, choose, back }: {
     title={designTitles[subject]} className="design-path" id={id} choose={choose} back={back}
     groups={designGroups.filter((group) => group.area === subject)} assessment={subject}
     reference={(ref) => <ConceptLink id={ref} />}
-    supplementary={(key) => subject==="hld"?<Suspense fallback={null}><HldGuide topic={key}/></Suspense>:subject==="lld" && <>{key === "lld:uml" && <ParkingDiagrams />}<Suspense fallback={null}><DesignPractice topic={key}/></Suspense></>}
+    supplementary={(key) => <>{(key==="lld:requirements" || key==="hld:requirements") && <EngineeringJourney/>}{subject==="hld"?<Suspense fallback={null}><HldGuide topic={key}/></Suspense>:subject==="lld" && <>{key === "lld:uml" && <ParkingDiagrams />}<Suspense fallback={null}><DesignPractice topic={key}/></Suspense></>}</>}
     related={(key) => {
       if (!key) return null;
       const link = related[key] ?? (key !== id ? key : null);

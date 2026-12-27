@@ -1,3 +1,4 @@
+import DsaFoundations from "./DsaFoundations";
 import { PatternGuide } from "./PatternGuide";
 import { MixedReminder } from "./MixedReminder";
 import { useEffect, useRef, useState } from "react";
@@ -256,6 +257,7 @@ export function DsaInsights({
           <button type="button" className="secondary-btn" onClick={onInterview}>
             Open timed DSA interview
           </button>
+          <DsaFoundations/>
           <details>
             <summary>Recognition, retention and confidence</summary>
             <MixedReminder summary />

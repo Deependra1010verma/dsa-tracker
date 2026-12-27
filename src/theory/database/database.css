@@ -130,3 +130,9 @@
   align-items: center;
   text-decoration: none;
 }
+
+.db-walkthrough pre,
+.db-jdbc-example {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
 import { loadHub, commitHub } from "../learning/hubStore.js";
 import { lessons } from "./cases.js";
-import { paths, modes, tasks, type View, type Attempt, type Book } from "./contract.js";
+import { planExperiment, gradingEdition, paths, modes, tasks, type View, type Attempt, type Book } from "./contract.js";
 import { validText, validDb, books, history, sign, signals } from "./records.js";
 import { LocalPostgres, type SqlProvider } from "./provider.js";
 export function postgres(
@@ -118,7 +118,7 @@ export function postgres(
       source === book.source &&
       typeof assisted === "boolean"
     ) {
-      if (mode === "compare" && id !== "pg17-query-plan-1@1")
+      if (mode === "compare" && !planExperiment(id))
         return void fail(400, "Use the query plan lesson.");
       if (!source.trim() && !["inspect", "sessions", "compare"].includes(mode))
         return void fail(400, "Write or select a query first.");
@@ -148,6 +148,7 @@ export function postgres(
           const attempt: Attempt = {
             op,
             mode,
+            ...(gradingEdition(id) === 2 ? {edition:2 as const} : {}),
             source: text,
             assisted: carriedHelp || assisted,
             at: new Date().toISOString(),

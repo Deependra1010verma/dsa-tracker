@@ -10,6 +10,8 @@ import {sqlTeaching} from "../learning/sqlTeaching.js";
 import {writtenCases,type SqlCard} from "../learning/sql.js";
 import type {Hub} from "../learning/hub.js";
 export const schemas:Record<string,string>={
+  supplies: "CREATE TABLE supplies(sku text PRIMARY KEY, aisle text NOT NULL, qty int CHECK(qty>=0));\nINSERT INTO supplies VALUES ('A','east',2),('B','east',NULL),('C','west',2),('D','east',8),('E','west',0);",
+  branches: "CREATE TABLE branches(id int PRIMARY KEY); CREATE TABLE shipments(id int PRIMARY KEY, branch int REFERENCES branches);\nINSERT INTO branches VALUES(1),(2),(3); INSERT INTO shipments VALUES(10,1),(11,1),(12,2),(13,NULL);",
   "team": "CREATE TABLE staff(id int PRIMARY KEY, name text NOT NULL, lead int REFERENCES staff, team text, pay int NOT NULL);\nINSERT INTO staff VALUES\n (1,'Ada',NULL,'A',90),(2,'Bo',1,'A',70),(3,'Cy',1,'A',70),\n (4,'Di',2,'B',60),(5,'Eli',NULL,'B',40);",
   "shop": "CREATE TABLE customers(id int PRIMARY KEY, email text UNIQUE);\nCREATE TABLE orders(id int PRIMARY KEY, buyer int REFERENCES customers, day date NOT NULL, cents int CHECK(cents>0));\nINSERT INTO customers VALUES (1,'A@X'),(2,'b@x'),(3,NULL),(4,NULL);\nINSERT INTO orders VALUES\n (10,1,'2026-01-01',100),(11,1,'2026-01-02',100),\n (12,1,'2026-01-02',40),(13,1,'2026-01-04',20),\n (14,2,'2026-01-02',80),(15,NULL,'2026-01-03',NULL);",
   "stock": "CREATE TABLE stock(sku text PRIMARY KEY, qty int NOT NULL CHECK(qty>=0), version int NOT NULL DEFAULT 0);\nINSERT INTO stock(sku,qty) VALUES ('A',1),('B',4),('C',0);",
@@ -19,6 +21,26 @@ export const schemas:Record<string,string>={
   "feed": "CREATE TABLE events(id int PRIMARY KEY, happened date NOT NULL);\nINSERT INTO events VALUES(1,'2026-01-01'),(2,'2026-01-02'),(3,'2026-01-02'),(4,'2026-01-03');"
 };
 export const problems:Record<string,{request:string;sql:string;expected:string[]}>= {
+  "pg17-first-select-1@1": {
+    request: "Return the SKU and aisle of every supply row, in that column order. Sort by SKU ascending. Keep every row even when several share an aisle.",
+    sql: "SELECT sku, aisle FROM supplies ORDER BY sku",
+    expected: ["A,east","B,east","C,west","D,east","E,west"]
+  },
+  "pg17-first-filter-1@1": {
+    request: "A supply needs inspection if its quantity is below 3 or unknown. Return SKU and quantity for up to three supplies, with known quantities first in ascending order, then missing quantities. Break ties by SKU ascending.",
+    sql: "SELECT sku, qty FROM supplies WHERE qty < 3 OR qty IS NULL ORDER BY qty ASC NULLS LAST, sku LIMIT 3",
+    expected: ["E,0","A,2","C,2"]
+  },
+  "pg17-first-write-1@1": {
+    request: "Add SKU N in aisle east with quantity 5, set only SKU A to quantity 6, and delete only SKU D. In each dataset A and D exist and N is new. Return all remaining SKUs and quantities ordered by SKU.",
+    sql: "INSERT INTO supplies(sku,aisle,qty) VALUES ('N','east',5); UPDATE supplies SET qty=6 WHERE sku='A'; DELETE FROM supplies WHERE sku='D'; SELECT sku,qty FROM supplies ORDER BY sku",
+    expected: ["A,6","B,NULL","C,2","E,0","N,5"]
+  },
+  "pg17-first-join-1@1": {
+    request: "Return branch ID and shipment ID for all branches. A branch with multiple shipments contributes one row per shipment. A branch with no shipment contributes one row with a NULL shipment ID. Ignore unassigned shipments. Sort by branch ID and then shipment ID.",
+    sql: "SELECT b.id,s.id FROM branches b LEFT JOIN shipments s ON s.branch=b.id ORDER BY b.id,s.id",
+    expected: ["1,10","1,11","2,12","3,NULL"]
+  },
   "pg17-relational-1@1": {
     "request": "List employee name and direct lead name in employee ID order. Include roots.",
     "sql": "SELECT s.name,l.name\nFROM staff s\nLEFT JOIN staff l ON l.id=s.lead\nORDER BY s.id",
@@ -50,7 +72,7 @@ export const problems:Record<string,{request:string;sql:string;expected:string[]
     ]
   },
   "pg17-joins-1@1": {
-    "request": "List every customer ID and count of orders worth at least 80 by ID, including zero.",
+    "request": "Return every customer ID and their count of orders worth at least 80 cents. Count each qualifying order, even when dates and amounts match. Include customers with zero qualifying orders and sort by customer ID.",
     "sql": "SELECT c.id,count(o.id)\nFROM customers c\nLEFT JOIN orders o ON o.buyer=c.id AND o.cents>=80\nGROUP BY c.id\nORDER BY c.id",
     "expected": [
       "1,2",
@@ -60,7 +82,7 @@ export const problems:Record<string,{request:string;sql:string;expected:string[]
     ]
   },
   "pg17-aggregation-1@1": {
-    "request": "For non-guest buyers having at least two known orders, return buyer, ordered count and total cents. Sort by buyer.",
+    "request": "For each non-guest buyer with at least two orders whose amount is known, return buyer ID, count of known amounts and total cents. Sort by buyer ID.",
     "sql": "SELECT buyer,count(cents),sum(cents)\nFROM orders\nWHERE buyer IS NOT NULL\nGROUP BY buyer\nHAVING count(cents)>=2\nORDER BY buyer",
     "expected": [
       "1,4,260"
@@ -364,7 +386,7 @@ export function sqlCard(id:string,state:Hub|null):SqlCard|undefined {
         "Hibernate 6.6 · Java 21 · PostgreSQL 17.12",
         "factory = SessionFactory, s = Session in a transaction",
         "Receipt(id: Key(int tenant, String ref), int cents, int revision @Version)",
-        "Receipt.jobs ↔ Dispatch.receipt (tenant, ref). Inverse collection with PERSIST and orphan removal. Dispatch.id uses a sequence.",
+        "Receipt.jobs ↔ Dispatch.receipt (tenant, ref). Inverse collection with PERSIST and orphan removal. Dispatch.id uses a sequence in this author example. The isolated learner fixture generates dispatch IDs with PostgreSQL identity.",
         "Tenant 2 has R1, R2, R3 worth 100, 200, 300 with 2, 1, 1 jobs respectively.",
         "Input(int tenant, String ref, int cents). Summary(String ref, int cents).",
         "sql records statements, scalar reads via separate JDBC, batches counts executeBatch calls. L2 off."

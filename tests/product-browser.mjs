@@ -115,6 +115,10 @@ try {
     assert.ok(await trigger.evaluate((el) => el === document.activeElement));
     await p.getByRole("button", { name: "Open activity" }).click();
     await p.locator(".learning-home").waitFor({ state: "detached" });
+    // Today's recommendation may change. Open a specific chapter before testing reference detours.
+    const javaChapter="#learn/topic/java:types/begin-values";
+    await p.goto(base + "/" + javaChapter);
+    await p.locator(".foundation-lesson").waitFor();
     await p.getByRole("button", { name: "Search workspace" }).click();
     await p
       .getByLabel("Search learning material")
@@ -154,8 +158,8 @@ try {
     await p.locator(".finder-results button").first().click();
     await p.locator(".workspace-finder").waitFor({ state: "detached" });
     await p.goto(base + "/#home");
-    // Finder opens a reference while Learn retains the original daily step.
-    await p.locator(".home-strip a[href*=types]").first().waitFor();
+    // Finder opens a reference while Learn retains the exact chapter.
+    await p.locator(`.home-strip a[href="${javaChapter}"]`).first().waitFor();
     await p.keyboard.press("Control+k");
     await p
       .locator(".workspace-finder [role=status]")

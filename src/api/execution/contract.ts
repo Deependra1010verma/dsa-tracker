@@ -1,3 +1,6 @@
+import { advancedJavaPilots } from "../learning/advancedJavaPractice.js";
+import { foundationPilots } from "../learning/javaFoundations.js";
+
 export const corePilots = [
   ["window", "java:types", "java-values-and-methods@1/implement-window/0", "Total invoice cents"],
   ["unicode", "java:strings", "java-strings@1/implement-unicode/0", "Unicode prefix"],
@@ -351,14 +354,22 @@ export const delayedDesign = [
   ],
   ["review-stock", "lld:requirements", "external/v1/lld:requirements", "Returns ledger · delayed"],
 ] as const;
-export const pilots = [...corePilots, ...designPilots, ...followUps, ...delayedDesign];
-import { ormPilots } from "../persistence/catalog.js";
+export const pilots = [...corePilots, ...designPilots, ...followUps, ...delayedDesign, ...foundationPilots, ...advancedJavaPilots];
+import { ormPilots, chains as persistenceChains } from "../persistence/catalog.js";
 import { bootPilots } from "../boot/catalog.js";
 import { browserPilots, webPath } from "../browser/catalog.js";
 export const allPilots = [...pilots, ...ormPilots, ...bootPilots, ...browserPilots,
   ["ui-intake","frontend:api-recovery","fde/v1/intake","Independent delivery"] as const,
   ["ui-routing","frontend:api-recovery","fde/v1/routing","Changed delivery"] as const];
 export type Code = (typeof allPilots)[number][0];
+export type GradingEdition = 1 | 2;
+export function gradingEdition(id: Code): GradingEdition {
+  const revised = ["java-inventory-race","sum","meter","recall","publish","capacity","reader","freeze","rank","load",
+    "orm-jdbc","orm-transactions","fix-transactions","orm-cascade","fix-cascade",
+    "web-transactions","bug-transactions","web-kafka","bug-kafka",
+    "web-poison","bug-poison","web-redelivery","web-refund","template-method","ui-architecture"];
+  return revised.includes(id) ? 2 : 1;
+}
 export type Source = { files: Record<string, string>; input: string };
 export const labels = {
   compiled: "Compiled",
@@ -392,6 +403,7 @@ export const reviews: Partial<Record<Code, Code>> = {
   "ui-envelope":"ui-totals",
   "ui-uncertain":"ui-abort",
   "ui-reserve": "ui-return",
+  "web-receipt-batch": "web-receipt-correction",
   "web-backorder": "web-return-stock",
   "web-delegation": "web-revocation",
   "web-invalidate": "web-catalogue",
@@ -402,8 +414,7 @@ export const reviews: Partial<Record<Code, Code>> = {
   "web-reserve": "web-subscription",
   "change-desk-responsibilities": "review-library",
   "change-desk-kit": "review-stock",
-  "orm-claim": "orm-audit",
-  "orm-gap": "orm-missing",
+  ...Object.fromEntries(persistenceChains.map(([,changed,delayed])=>[changed,delayed])),
 };
 export type Attempt = {
   round?: string;
@@ -418,7 +429,7 @@ export type Attempt = {
   result: Result;
   signature: string;
   image: string;
-  edition: 1;
+  edition: GradingEdition;
 };
 export type Notebook = {
   id: Code;
@@ -498,7 +509,7 @@ export type Job = {
   mode: Mode;
   source: Source;
   op: string;
-  edition: 1;
+  edition: GradingEdition;
 };
 export interface Adapter {
   execute(job: Job, signal: AbortSignal): Promise<Result>;

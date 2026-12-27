@@ -16,10 +16,10 @@ import type { theoryCurriculum } from "./theory-curriculum.js";
 // Stable module keys are pinned to reviewed entry points, never generated from display labels.
 const moduleKeys: Record<string, string> = {
   "java:stores":"production",
-  "java:types":"values", "java:strings":"strings", "java:generics":"collections", "java:exceptions":"runtime",
+  "java:types":"values", "java:strings":"strings", "java:generics":"collections", "java:framing":"runtime",
   "oop:classes":"objects", "oop:object-contracts":"contracts", "oop:interfaces":"design",
   "db:relational":"queries", "db:transactions":"transactions", "hibernate:entities":"mapping", "hibernate:fetch":"reads",
-  "os:processes":"execution", "os:vm":"memory", "net:layers":"transport", "net:tls":"web",
+  "os:processes":"execution", "os:vm":"memory", "net:layers":"transport", "net:http":"web",
   "spring:boot":"wiring", "spring:mvc":"requests", "spring:security-boundary":"security", "spring:testing":"operations",
   "lld:requirements":"domain", "lld:strategy":"patterns", "lld:state":"behavior",
   "hld:requirements":"scale", "hld:partitioning":"delivery", "hld:reliability":"operations",

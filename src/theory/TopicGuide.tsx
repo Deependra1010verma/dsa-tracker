@@ -53,10 +53,10 @@ export function TopicGuide({ id }: { id: string }) {
   const repair = next?.id === "check" && status?.initial !== "pending";
   const cursor = continuation();
   const detour = location.hash.endsWith("/reference");
-  // Written labs and simulations render in Learn, outside the legacy concept player.
+  // Beginner chapters, written labs and simulations render in Learn, outside the legacy concept player.
   const activityLink=(step:typeof topic.steps[number])=>
-    /^(sql-|orm-|spring-|systems-|pattern-|arch-|ops-|ui-|simulate$|design$|request$|incident$|repair$)/.test(step.id)
-      ? stepLink(topic,step):step.route;
+    /^(concept|watch|explore|trace|interview|check|quick|delayed)$/.test(step.id)
+      ? step.route : stepLink(topic,step);
   const preparation = journey.path(topic.prereqs);
   return <details className="topic-guide" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>{subject.title} · {group.title} · Study steps</summary>
@@ -68,7 +68,8 @@ export function TopicGuide({ id }: { id: string }) {
     {topic.related.length > 0 && <p onClick={referenceClick}>Optional connections · {topic.related.map(key =>
       <a key={key} href={journey.topics.get(key)!.route}>{journey.topics.get(key)!.title} </a>)}</p>}
     {status ? <>
-      <p>Confirmed progress · {status.masteryEvidence ? "Independent and delayed matches" :
+      <p>Confirmed progress · {status.needsReassessment || status.latestRecallNeedsReview ? "Needs reassessment" :
+        status.masteryEvidence ? "Independent and delayed concept matches" :
         status.independentlyAssessed ? "Independently assessed" : status.practiced ? "Practiced" : "No recorded attempt"}
         {status.revisionDue && " · Revision due"} · {remaining!.length} required steps remaining</p>
       {status.initial === "assisted" && <p>The first check used help. It counts as practice.</p>}

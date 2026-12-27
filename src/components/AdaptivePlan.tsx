@@ -7,7 +7,7 @@ import type { Decision, Task } from "../api/career/adaptive";
 import type { Card } from "../api/tutor/contract";
 import { api } from "../utils/storageUtils";
 import "./adaptive.css";
-export type DailyDecision = Decision & { revision: number };
+export type DailyDecision = Decision & { revision: number; weeklyDeferred?:boolean; subjectTitles?:Record<string,string> };
 const Teaching = lazy(() => import("./Teaching"));
 type Launch = (c: Card) => void;
 function launch(t: Task, open?: Launch) {
@@ -18,11 +18,15 @@ function launch(t: Task, open?: Launch) {
 const tomorrow = (day: string) => new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
 export function Guide({
   d,
+  loadWeekly,
+  weeklyError,
   refresh,
   open,
   mode,
 }: {
   d: DailyDecision;
+  loadWeekly?:()=>void;
+  weeklyError?:boolean;
   refresh: () => void;
   open?: Launch;
   mode: string;
@@ -33,6 +37,7 @@ export function Guide({
     d.revision,
     refresh,
   );
+  const [openedReview, openReview] = useState(false);
   const [teaching, teach] = useState(false);
   useEffect(() => {
     const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: d.zone });
@@ -87,8 +92,9 @@ export function Guide({
               {d.pinned ? " · " + d.pinned + " min booked" : ""}
             </p>
             <small>
-              {d.due} due · {d.weak} {d.weak === 1 ? "topic" : "topics"} to repair · {d.flagged}{" "}
-              flagged families
+              {d.due ? <span>{d.due} due for review · <a href="#practice?view=due">Review questions</a></span> : "No reviews due"}
+              {d.weak > 0 && <> · <a href="#knowledge?filter=review">{d.weak} {d.weak === 1 ? "topic" : "topics"} to revisit</a></>}
+              {d.flagged > 0 && <> · {d.flagged} flagged families</>}
             </small>
             {next && (
               <p>
@@ -282,7 +288,7 @@ export function Guide({
                   <div key={i}>
                     <strong>{i ? "This device" : "Saved"}</strong>
                     <p>
-                      {d.summary.find((x) => x.id === v.focus)?.title ?? "Backend sequence"} ·{" "}
+                      {d.summary.find((x) => x.id === v.focus)?.title ?? (v.focus && d.subjectTitles?.[v.focus]) ?? "Backend sequence"} ·{" "}
                       {v.weekend} min per weekend day ·{" "}
                       {v.diagnostic ? "Check first" : "Learn first"}
                     </p>
@@ -323,8 +329,12 @@ export function Guide({
           {error} <button onClick={refresh}>Reload plan</button>
         </p>
       )}
-      <details>
+      <details onToggle={event=>{if(event.currentTarget.open&&!openedReview){openReview(true);if(d.weeklyDeferred)loadWeekly?.();}}}>
         <summary>Weekly review and skill gaps</summary>
+        {openedReview && d.weeklyDeferred && (weeklyError
+          ? <button onClick={loadWeekly}>Weekly review unavailable · Retry</button>
+          : <p role="status">Loading weekly review…</p>)}
+        {openedReview && !d.weeklyDeferred && <>
         <p>
           Since {w.since} · {w.matched} independent matches across {w.attempts} submitted checks,
           including {w.delayed} delayed matches. {w.practice} written practice families, {w.dsa} DSA
@@ -340,7 +350,7 @@ export function Guide({
           assisted responses.
         </p>
         <a href="#practice?view=weak">Investigate mistakes</a> ·{" "}
-        <a href="#practice?view=due">Due practice</a>
+        <a href="#knowledge?filter=due">Due practice</a>
         <h2>Product engineering · {d.profile.target}</h2>
         <p>
           Keep <a href="#dsa">DSA</a> running alongside Java and backend work. Allow at least 5
@@ -359,7 +369,7 @@ export function Guide({
             {s.id === "devops" && <h2>Production depth and full stack · {d.profile.horizon}</h2>}
             <p>
               <a href={s.href}>{s.title}</a> · {s.complete}/{s.total} curriculum objectives ·{" "}
-              {s.demonstrated} demonstrated · {s.retained} retained · {s.weak} to repair{" "}
+              {s.demonstrated} concept matches · {s.retained} delayed concept matches · {s.weak} to repair{" "}
               {s.next && <small>Next · {s.next}</small>}
               {s.recurring.length > 0 && (
                 <small>Repeated difficulty · {s.recurring.join(", ")}</small>
@@ -408,6 +418,7 @@ export function Guide({
           {w.projects} learner-reported project milestones across all time. A written solution or
           interview round alone cannot verify code execution or production ownership.
         </p>
+        </>}
       </details>
     </section>
   );

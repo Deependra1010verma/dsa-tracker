@@ -1,3 +1,6 @@
+import { advancedJavaPilots, practicalTracks } from "../src/api/learning/advancedJavaPractice";
+import { foundationSteps, foundationPilots, type FoundationTopic } from "../src/api/learning/javaFoundations";
+import { hasRecovery } from "../src/api/theory/assessmentPolicy";
 import {pilots} from "../src/api/execution/contract";
 import {createHash} from "node:crypto";
 import {productionFor} from "../src/api/theory/javaPilot";
@@ -62,7 +65,7 @@ const topics=rows.flatMap(m=>m.topics).map(t=>{
 });
 const java=visibleItems.filter(q=>topics.some(t=>t.topic===q.topic));
 // Freeze the 49G.2 ID, family and attribution contract independently of totals.
-const previous=java.filter(q=>!productionFor(q.topic)).map(q=>[q.id,q.family,q.topic]).sort();
+const previous=java.filter(q=>!/^java-(foundations|advanced|runtime)@1\//.test(q.id) && !productionFor(q.topic) && !/\/(reassessment|retention)$/.test(q.id) && q.id!=="flow.keys@1/repair").map(q=>[q.id,q.family,q.topic]).sort();
 assert.equal(previous.length,605);
 assert.equal(createHash("sha256").update(JSON.stringify(previous)).digest("hex"),
   "3a8e2d3f87463d3379118469f750f16abce9e5d51773e56b7690fa56d270c1c0");
@@ -70,6 +73,35 @@ assert.deepEqual(topics.filter(t=>t.status!=="Complete").map(t=>t.topic),[]);
 const runnable=java.filter(q=>q.kind==="coding"&&pilots.some(p=>p[2]===q.id));
 assert.equal(runnable.length,java.filter(q=>q.kind==="coding").length);
 const snapshot={
+  advanced: {
+    executable:advancedJavaPilots.map(([contract,topic,question])=>({contract,topic,question})),
+    graderCorrections:["meter","recall","publish","capacity"],
+    conceptRecovery:topics.filter(row=>hasRecovery(journey.topics.get(row.topic)!.edition)).map(row=>row.topic),
+    remainingConceptRecovery:topics.filter(row=>row.topic!=="java:equality"&&!hasRecovery(journey.topics.get(row.topic)!.edition)).map(row=>row.topic),
+  },
+  closure:topics.map(row=>{
+    const topic=journey.topics.get(row.topic)!;
+    const executable=pilots.filter(([,id])=>id===topic.id).map(([id])=>id);
+    return {
+      objective:topic.id,
+      teaching:row.chapters,
+      implementation:executable,
+      debugging:row.debugging,
+      conceptCheck:topic.edition+"/initial",
+      freshRecovery:hasRecovery(topic.edition) ? topic.edition+"/reassessment" : null,
+      ...(topic.id==="java:equality" ? { additionalRepair:"HashMap key lab" } : {}),
+      delayedConcept:topic.edition+"/delayed",
+      signedDelayedCoding:practicalTracks.filter(t=>executable.includes(t.delayed)).map(t=>t.delayed),
+      limitations:row.gaps,
+    };
+  }),
+  beginner: Object.entries(foundationSteps).map(([id])=>{
+    const topic=journey.topics.get(id)!;
+    const chapters=foundationSteps[id as FoundationTopic];
+    return { topic:id, prerequisites:topic.prereqs, chapters:chapters.map(([key,title])=>({id:key,title})),
+      executable:foundationPilots.filter(([,owner])=>owner===id).map(([, ,question])=>question),
+      freshConceptReassessment:hasRecovery(topic.edition) };
+  }),
   execution:{before:9,canonicalCoding:runnable.length,objectives:unique(runnable.map(q=>q.topic)),
     byModule:rows.map(m=>({module:m.id,coding:runnable.filter(q=>journey.topics.get(q.topic)?.module===m.id).map(q=>q.id)})),
     pathways:topics.map(t=>{

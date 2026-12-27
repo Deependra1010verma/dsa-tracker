@@ -1,3 +1,4 @@
+import { caseVersion } from "../src/api/theory/assessmentPolicy";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -91,7 +92,7 @@ function pilot(
           expected: prior?.revision ?? null,
           change: {
             transfer: {
-              stage,
+              stage, caseVersion: caseVersion(id, stage),
               first: {
                 prediction: a,
                 mechanism: b,

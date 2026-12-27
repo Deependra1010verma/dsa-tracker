@@ -133,8 +133,18 @@ export function services(): Lab[] {
         "POST /api/orders/{id}?n=3 debits n units without changing revision and returns 200 {status:placed}. If n>10, simulate rejection after writing, roll back and return 409 {status:rejected}." +
         (independent
           ? " Preserve a declined event with the same id in its own transaction."
-          : " Do not record events."),
-      solution: code,
+          : " Do not record events.") +
+        (key === "transactions"
+          ? " Restrict the debit to the synthetic X-Owner. Return 404 with an empty body for an absent or foreign entry."
+          : ""),
+      solution: key === "transactions"
+        ? code.replace("debit(String id,int n)", "debit(String id,int n,String owner)")
+          .replace('db.update("update entries set amount=amount-? where id=?",n,id);',
+            'if(db.update("update entries set amount=amount-? where id=? and owner=?",n,id,owner)!=1)throw new NoSuchElementException();')
+          .replace('@RequestParam int n){', '@RequestParam int n,@RequestHeader("X-Owner") String owner){')
+          .replace("orders.debit(id,n);","orders.debit(id,n,owner);")
+          .replace("catch(IllegalStateException e)","catch(NoSuchElementException e){return ResponseEntity.notFound().build();} catch(IllegalStateException e)")
+        : code,
       broken: independent
         ? audit.replace("REQUIRES_NEW", "REQUIRED")
         : key === "transactions"
@@ -152,6 +162,7 @@ export function services(): Lab[] {
             { status: "rejected" },
             {
               rollback: true,
+              ...(key === "transactions" ? {minWrites:1} : {}),
               post: independent ? "insert into events values('" + id + "','declined')" : "",
             },
           ),
@@ -163,11 +174,62 @@ export function services(): Lab[] {
             { status: "placed" },
             { post: "update entries set amount=amount-" + n + " where id='" + id + "'" },
           ),
+          ...(key === "transactions" && h ? [
+            probe("POST","/orders/C?n=3",null,404,null),
+            probe("POST","/orders/MISSING?n=3",null,404,null),
+            probe("POST","/orders/C?n=3",null,200,{status:"placed"},{owner:"team-b",post:"update entries set amount=87 where id='C'"}),
+          ] : []),
         ];
       },
       hint: "Proxy ke bahar se call aur same object ke andar call ka farq dekho.",
       defense:
         "Which writes survive an unchecked failure? Explain the second connection needed for independent auditing.",
+    });
+  }
+  for(const delayed of [false,true]) {
+    const status = delayed ? "corrected" : "adjusted";
+    const path = delayed ? "/corrections" : "/adjustments";
+    const signedDelta = delayed ? "-" : "+";
+    const change = `@Service class ReceiptChanges {
+ final JdbcTemplate db;ReceiptChanges(JdbcTemplate db){this.db=db;}
+ @Transactional public void apply(String owner,List<String> ids,int amount) {
+  for(var id:ids){
+    if(db.update("update entries set amount=amount${signedDelta}? where id=? and owner=? and active${delayed?" and amount>=?":""}", amount,id,owner${delayed?",amount":""})!=1){
+      ${delayed?'if(Boolean.TRUE.equals(db.queryForObject("select exists(select 1 from entries where id=? and owner=? and active)",Boolean.class,id,owner)))throw new IllegalStateException("insufficient");':""}
+      throw new NoSuchElementException();
+    }
+  }
+ }
+}
+record ReceiptInput(@NotEmpty List<@NotBlank String> ids,@Positive int amount){}
+@RestController class Api {
+ final ReceiptChanges changes;Api(ReceiptChanges changes){this.changes=changes;}
+ @PostMapping("/api${path}") ResponseEntity<?> apply(@RequestHeader("X-Owner") String owner,@Valid @RequestBody ReceiptInput input) {
+  if(new HashSet<>(input.ids()).size()!=input.ids().size())return ResponseEntity.badRequest().build();
+  try{changes.apply(owner,input.ids(),input.amount());return ResponseEntity.ok(Map.of("status","${status}"));}
+  catch(NoSuchElementException error){return ResponseEntity.notFound().build();}
+  ${delayed?'catch(IllegalStateException error){return ResponseEntity.status(409).body(Map.of("code","insufficient"));}':""}
+ }
+}`;
+    items.push({
+      seed:delayed?"receipt-correction":"receipt-batch",
+      rule:"POST /api"+path+" accepts ids (a nonempty list of distinct receipt IDs) and amount (positive integer). "+
+        (delayed?"Subtract the amount from":"Add the amount to")+
+        " each active receipt owned by X-Owner. Test amounts fit the integer range. Stop at the first absent, inactive or foreign receipt and roll back prior writes. Preserve revisions and events. Return 200 with status="+status+", 404 with empty body on unavailable receipt, or 400 for invalid input. Use a service transaction so a later failure cannot leave a partial batch."+
+        (delayed?" A correction cannot reduce a balance below zero. If an owned active receipt has insufficient balance, decline the entire batch with 409 {code:insufficient}.":""),
+      solution:change,broken:change.replace("@Transactional public void apply","public void apply"),
+      steps:h=>[
+        probe("POST",path,{ids:["A",h?"C":"D"],amount:3},404,null,{minWrites:1,rollback:true}),
+        ...(delayed?[probe("POST",path,{ids:h?["A","B"]:["B","A"],amount:h?55:37},409,{code:"insufficient"},{affectedWrites:1})]:[]),
+        probe("POST",path,{ids:["A","B"],amount:h?7:2},200,{status},
+          {post:"update entries set amount=amount"+signedDelta+(h?7:2)+" where id in ('A','B')"}),
+        probe("POST",path,{ids:["C"],amount:1},200,{status},
+          {owner:"team-b",post:"update entries set amount=amount"+signedDelta+"1 where id='C'"}),
+        probe("POST",path,{ids:["A","A"],amount:3},400,null),
+        ...(h?[probe("POST",path,{ids:["X"],amount:1},404,null)]:[]),
+      ],
+      hint:"Pehle owner aur active state ko update predicate mein rakho. Ek write ke baad doosra fail ho toh poora unit rollback karo.",
+      defense:"Observe failed and successful committed effects from a connection outside the service transaction. The application may use sequential parameterized writes or a JDBC technique that observes the same outcome.",
     });
   }
   const test = `interface Fee {int cents(int n);}

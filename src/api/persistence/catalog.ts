@@ -12,7 +12,14 @@ const more = [
   ["audit", "import", "Delayed · append-only payment events"],
   ["missing", "reconcile", "Delayed · unfulfilled receipts"],
 ] as const;
+export const jdbcPilot = ["orm-jdbc", "db:transactions", "jdbc@1/transaction", "JDBC · Save a receipt and its dispatch"] as const;
+export const jdbcTransfers = [
+  ["orm-jdbc-batch","db:transactions","jdbc@1/batch","JDBC · Import a dispatch batch atomically"],
+  ["orm-jdbc-retry","db:transactions","jdbc@1/retry","JDBC · Verify a rejected batch and retry"],
+] as const;
 export const ormPilots = [
+  jdbcPilot,
+  ...jdbcTransfers,
   ...ormCases.flatMap((t) => [
     [("orm-" + t.seed) as `orm-${string}`, t.topic, t.id + "/write", t.title] as const,
     [
@@ -28,6 +35,7 @@ export const ormPilots = [
   }),
 ] as const;
 export const chains = [
+  ["orm-jdbc","orm-jdbc-batch","orm-jdbc-retry"],
   ["orm-import", "orm-claim", "orm-audit"],
   ["orm-reconcile", "orm-gap", "orm-missing"],
 ] as const;

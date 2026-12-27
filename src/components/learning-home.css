@@ -13,19 +13,20 @@
   color: #f4f7ee;
   border-radius: 0.8rem;
   display: grid;
-  grid-template-columns: 2.4fr 1fr;
+  grid-template-columns: minmax(0, 1.8fr) minmax(14rem, 1fr);
   align-items: center;
   gap: 2rem;
-  padding: clamp(1.3rem, 3.6vw, 3.3rem);
+  padding: clamp(1rem, 2.4vw, 2rem);
   margin: 1rem 0;
 }
 .home-feature h2 {
-  font-family: Georgia, serif;
-  font-weight: 500;
-  line-height: 1.08;
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.2;
   letter-spacing: -0.035em;
-  font-size: clamp(1.85rem, 3.8vw, 3.8rem);
-  max-width: 20ch;
+  font-size: clamp(1.4rem, 2.35vw, 2.15rem);
+  max-width: 30ch;
+  overflow-wrap: anywhere;
   margin: 0.6rem 0;
 }
 .home-feature small {
@@ -120,7 +121,7 @@
 .learning-home button:focus-visible {
   outline-offset: 3px;
 }
-@media (max-width: 690px) {
+@media (max-width: 960px) {
   .home-feature {
     grid-template-columns: 1fr;
     gap: 0.6rem;
@@ -149,3 +150,9 @@
     margin: 0;
   }
 }
+.home-feature p { line-height: 1.55; margin-block: .6rem }
+.home-feature small { line-height: 1.5; font-size: .9rem }
+.home-strip > :only-child { grid-column: 1 / -1 }
+.home-settings nav { align-items: stretch; flex-direction: column; gap: 0 }
+.home-settings nav a { padding-block: .85rem; border-bottom: 1px solid var(--line) }
+.home-settings nav button { align-self: start; margin-top: 1rem; padding: .7rem 1rem; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: .5rem }

@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import {journey} from "../src/api/learning/catalog";
 import {inventory} from "../src/api/learning/practiceCatalog";
 import {systemsCases} from "../src/api/learning/systemsCases";
+import {revisedCase} from "../src/api/theory/reassessment";
 import {sqlCard} from "../src/api/theory/sqlFeedback";
 import {positionFor} from "../src/api/learning/position";
 import {simulations,encodeSimulation,decodeSimulation,modelFor} from "../src/api/learning/simulation";
 import {runModel,replacement} from "../src/theory/systems/frames";
-import {schedule,workloads} from "../src/theory/systems/models";
+import {allocationTrace,schedule,subnet,tcpAck,workloads} from "../src/theory/systems/models";
 import {hinglish} from "../src/theory/systems/hinglish";
 
 test("Systems written and incident work are independently gated for each topic",()=>{
@@ -75,4 +76,36 @@ test("Classic reference string, address mapping, interleaving, graph, DNS, TCP a
     assert.ok(path(i).summary.includes(key));
   assert.match(path(4).steps.flat().join(" "),/A → A → A/);
   assert.ok(!path(9).steps.some(([label])=>label==="PostgreSQL"));
+});
+
+test("Safe-state inspection and network boundaries match independently calculated results",()=>{
+  const claims=[{id:"A",held:2,need:2},{id:"B",held:1,need:1}];
+  assert.deepEqual(allocationTrace(1,claims),{
+    steps:[{id:"B",before:1,after:2,need:1},{id:"A",before:2,after:4,need:2}],
+    safe:true,available:4,pending:[],
+  });
+  assert.deepEqual(allocationTrace(0,claims),{steps:[],safe:false,available:0,pending:["A","B"]});
+  assert.deepEqual(subnet("198.51.100.141",27),{network:"198.51.100.128",last:"198.51.100.159",addresses:32});
+  assert.deepEqual(subnet("192.0.2.5",31),{network:"192.0.2.4",last:"192.0.2.5",addresses:2});
+  const syn=tcpAck(100,0,"syn");
+  assert.equal(tcpAck(syn,3,"fin"),105);
+  assert.equal(tcpAck(0xffffffff,0,"fin"),0);
+  const current=(n:number)=>runModel("net:net-interview",n,"");
+  assert.match(current(12).steps.flat().join(" "),/certificate/i);
+  assert.match(current(13).steps.flat().join(" "),/Accept-Language/i);
+  assert.match(current(14).steps.flat().join(" "),/504[\s\S]*commit/i);
+  for(let scenario=12;scenario<=14;scenario++){
+    const outside=current(scenario).steps.length;
+    assert.equal(decodeSimulation("net:net-interview",encodeSimulation("",scenario,outside)),undefined);
+  }
+});
+
+test("Protected applied questions agree with their numerical and event-recovery contracts",()=>{
+  const claims=[{id:"A",held:1,need:4},{id:"B",held:2,need:2},{id:"C",held:2,need:1}];
+  const allocation=revisedCase("flow.orderLocks@1","reassessment")!;
+  assert.equal(allocation.prompt.outcomes[allocation.key[0]],allocationTrace(1,claims).steps.map(s=>s.id).join(" → "));
+  const sequence=revisedCase("flow.halfClose@1","repair")!;
+  assert.equal(Number(sequence.prompt.outcomes[sequence.key[0]]),tcpAck(tcpAck(100,0,"syn"),3,"fin"));
+  const replay=revisedCase("flow.events@1","initial")!;
+  assert.match(replay.prompt.outcomes[replay.key[0]],/durable replay or report an unresolved gap/);
 });

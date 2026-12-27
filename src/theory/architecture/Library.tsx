@@ -6,7 +6,7 @@ export const guidance: Record<string, string[]> = {
     "Dono regions ka traffic barabar nahi hai. Successful calls jodo.",
   ],
   "hld:estimation": [
-    "Budget storage from writes, bandwidth from bytes crossing a named link and memory from the hot working set. Round server counts up after reserving headroom.",
+    "Separate read traffic, write growth and bytes on the link you are sizing. Use the worked calculation below before choosing capacity or adopting the calculator’s uniform payload assumption.",
     "Din ka total seedha peak nahi hai.",
   ],
   "hld:apis": [
@@ -14,7 +14,7 @@ export const guidance: Record<string, string[]> = {
     "Key wahi hai par amount badla hai.",
   ],
   "hld:ownership": [
-    "Start with one SQL owner and indexes for actual predicates. A key-value store suits bounded key reads with known consistency. A modular monolith keeps local calls cheap. Split services for measurable isolation or ownership needs.",
+    "Start with one SQL owner and indexes for actual predicates. Compare an ordered B-tree access path for ranges with a key-value lookup for a known key. Model transactions and secondary reads before adopting a different storage engine. A document store can keep one aggregate together while making cross-aggregate constraints harder. A modular monolith keeps local calls cheap. Split services for measurable isolation or ownership needs.",
     "Service alag karoge toh transaction boundary bhi badlegi.",
   ],
   "hld:balancing": [
@@ -30,7 +30,7 @@ export const guidance: Record<string, string[]> = {
     "Har read ko cache mein rakhna zaroori nahi.",
   ],
   "hld:invalidation": [
-    "A tombstone must outlive in-flight fills. Bypass the cache for strict reads if no trustworthy watermark exists.",
+    "A stale reader can refill a deleted key. A version floor must survive outstanding loads and delayed messages. If that bound is unknown, use an authoritative check for strict reads.",
     "Delete ke baad bhi purana loader chal raha ho sakta hai.",
   ],
   "hld:cdn": [
@@ -104,7 +104,7 @@ export const guidance: Record<string, string[]> = {
 };
 const related: Record<string, string> = {
   requirements: "hld-interview",
-  estimation: "cdn",
+  estimation: "multi-region",
   apis: "outbox",
   balancing: "storage",
   scaling: "feed",
@@ -120,6 +120,11 @@ export function Guide({ topic }: { topic: string }) {
         <summary>Architecture reasoning and Hinglish</summary>
         <p>{guidance[topic][0]}</p>
         <p lang="hi-Latn">{guidance[topic][1]}</p>
+        {topic==="hld:estimation" && <>
+          <p>Model one receipt API. 864,000 calls/day gives 10 QPS on average. A 5× peak gives 50 QPS. At 80% reads, peak is 40 reads/s and 10 writes/s. A cache serving 75% of reads leaves 10 origin reads/s.</p>
+          <p>At 2 kB per response, 50 responses/s carry 0.8 Mbit/s before overhead. If writes stay at 20% for the day and each adds 2 kB, daily growth is 0.3456 GB in decimal units. Thirty days and three copies take about 31.1 GB before indexes and backups.</p>
+          <p>If 90% of reads take 10 ms and 10% take 210 ms, mean is 30 ms and p95 is 210 ms. At 99.9% success on 1 million eligible requests, the error budget is 1,000 requests. For a separate time-based objective over 30 days, 0.1% is 43.2 minutes.</p>
+        </>}
       </details>
       <p>
         <a href={withDetour(boardPath(task.topic))}>{"Design · " + task.title} →</a>
@@ -133,7 +138,9 @@ export default function Library() {
       <summary>Architecture studio · 17 cases</summary>
       <p>
         Start with one service. Estimate peak demand, draw the path and test a failure. For an
-        independent rehearsal, take the interview before comparing designs.
+        independent rehearsal, take the interview before comparing designs. Clarify the user promise,
+        estimate peak workload, define APIs and data, draw the main path, identify the first
+        bottleneck, trace a failure, then defend the smallest change that meets the new constraint.
       </p>
       {["Start small", "Scale reads and writes", "Operate under failure"].map((title, i) => (
         <details key={title}>

@@ -3,11 +3,11 @@ import { uiTasks } from "../../api/learning/uiTasks";
 import { withDetour } from "../continuation";
 export const guidance: Record<string, string[]> = {
   "frontend:forms": [
-    "Use a real form so keyboard submission follows native validation. During capture events travel toward the target. During bubbling delegate at a stable ancestor, check containment and use closest. Preventing the default action does not stop propagation.",
+    "The browser turns HTML into a DOM and applies styles before layout and paint. Start with a heading, main region, form and labeled inputs. Connect each label to its control. Use a real form so keyboard submission follows native validation. During capture events travel toward the target. During bubbling delegate at a stable ancestor, check containment and use closest. Preventing the default action does not stop propagation.",
     "Icon dabaya toh target icon ho sakta hai. Handler ka currentTarget alag hai.",
   ],
   "frontend:responsive": [
-    "After origin, importance and layers, compare specificity then source order. Flexbox distributes space on one axis. Grid aligns rows and columns. Allow shrinking with min-width zero and test real long content at zoom.",
+    "After origin, importance and layers, compare specificity then source order. The box model has content, padding, border and margin. With border-box, a 200 px width includes padding and border, so 12 px padding and 2 px border on each side leave 172 px of content. Use Flexbox for a toolbar that distributes space along one axis. Use Grid for panels that align in two dimensions. Allow shrinking with min-width zero and test real long content at zoom.",
     "Grid ki column flexible hai par child ka minimum size bhi check karo.",
   ],
   "frontend:focus": [
@@ -15,7 +15,7 @@ export const guidance: Record<string, string[]> = {
     "Button hat gaya toh focus agle useful control par bhejo.",
   ],
   "frontend:closures": [
-    "A call creates an execution context with a lexical environment. Functions retain access to bindings. Function declarations are available early, var reads undefined before assignment and let stays in the temporal dead zone. Strict equality compares object identity. A spread copies only one level.",
+    "Start with const for a binding that is never reassigned, and let for a changing one. Arrays store ordered entries and objects group named properties. A function call gets its own local bindings inside the surrounding lexical scope. Functions retain access to bindings. Function declarations are available early, var reads undefined before assignment and let stays in the temporal dead zone. Strict equality compares object identity. A spread copies only one level.",
     "Binding constant hai, nested object freeze nahi hua.",
   ],
   "frontend:event-loop": [
@@ -23,7 +23,7 @@ export const guidance: Record<string, string[]> = {
     "Microtask ke andar naya microtask bhi timer se pehle chal sakta hai.",
   ],
   "frontend:promises": [
-    "An async function returns a promise. Await pauses that function. Handle network, status and decoding failures separately. Debounce waits for quiet input. Throttle limits work during sustained activity. Cancel timers and check the active operation after awaits.",
+    "An async function returns a promise. Await pauses that function. Fetch normally fulfills for HTTP 404 or 500, so check response.ok before decoding. Abort with an AbortController and guard updates after awaited work using the current request or its aborted signal. Handle network, status and decoding failures separately. Debounce waits for quiet input. Throttle limits work during sustained activity. Cancel timers and check the active operation after awaits.",
     "HTTP error bhi response hai, status check karo.",
   ],
   "frontend:narrowing": [
@@ -47,7 +47,7 @@ export const guidance: Record<string, string[]> = {
     "Local draft ko server save mat bolo.",
   ],
   "frontend:state": [
-    "Props describe inputs. Render reads a state snapshot. An event queues replacements or updater functions. Reconcile the resulting tree before committing DOM changes. Copy every modified level to preserve older snapshots.",
+    "A React component is a function that describes UI from props and its state. Props describe what the parent supplies. Keep derived labels and totals in render. State stores information that must survive a render, and the render reads a snapshot. An event queues replacements or updater functions. Reconcile the resulting tree before committing DOM changes. Copy every modified level to preserve older snapshots.",
     "Queue mein pehle replacement aur phir updater apply hota hai.",
   ],
   "frontend:effects": [

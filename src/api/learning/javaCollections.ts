@@ -227,7 +227,7 @@ export function exercise(id: ExerciseId, seed: number): Exercise {
     };
     case "interview": return {
       title: "Interview · Design a deduplication window", mode: "response",
-      prompt: "A job worker must reject recently seen immutable job IDs and evict the oldest IDs when a fixed-size capacity is exceeded. Explain your collection choice, eviction and costs.",
+      prompt: "A single worker keeps up to N distinct immutable job IDs in first-seen order. Reject repeats without refreshing their position. When a new ID exceeds capacity, evict the oldest. Explain the collection, eviction and expected costs.",
       followUps: [
         "If a duplicate refreshes its lifetime, how does the order change?",
         "How would a time limit instead of a count limit change the design?",

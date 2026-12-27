@@ -4,7 +4,7 @@ WORKDIR /opt/studio
 COPY package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY *.mjs ./
-LABEL careeros.browser="2" careeros.delivery="1"
+LABEL careeros.browser="2" careeros.delivery="1" careeros.stable-sort="1"
 ENV HOME=/work TMPDIR=/work
 USER 65532:65532
 ENTRYPOINT ["/usr/bin/timeout","24","node","/opt/studio/worker.mjs"]

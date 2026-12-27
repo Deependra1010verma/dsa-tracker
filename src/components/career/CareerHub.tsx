@@ -90,23 +90,7 @@ export default function CareerHub({
       : submit({ id: crypto.randomUUID(), expected, action, data });
   return (
     <div className="career-hub">
-      <nav aria-label="Career workspace">
-        {[
-          ["mission", "Mission control"],
-          ["projects", "Project Studio"],
-          ["planner", "Study planner"],
-          ["interviews", "Interview Lab"],["assessments","Assessment sessions"],
-        ].map(([k, n]) => (
-          <a
-            key={k}
-            aria-current={section === k ? "page" : undefined}
-            href={"#career/" + k}
-          >
-            {n}
-          </a>
-        ))}
-        <a href="#tutor">Study tutor</a>
-      </nav>
+      {section === "assessments" && <a href="#career/interviews">Interview Lab</a>}
       {v && (section==="mission"||v.capacity.near) && (
         <CareerStorage key={v.revision} v={v} save={save} locked={busy||!!pending}/>
       )}

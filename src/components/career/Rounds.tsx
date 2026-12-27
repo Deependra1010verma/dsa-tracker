@@ -1,3 +1,4 @@
+import { InterviewPreparation } from "./InterviewPreparation";
 import {SqlLaunch} from "../postgres/Launch";
 import {Coding} from "../code/Launch";
 import {ExternalSetup} from "./External";
@@ -394,7 +395,8 @@ export function Rounds({
         className="career-lead"
         hidden={!!active && !active.finished && focus}
       >
-        <small>Interview Lab</small> {!active && <a href="#career/projects/fde">Timed customer discovery</a>}
+        <a href="#career/assessments">Assessment sessions</a>
+        {!active && <> · <a href="#career/projects/fde">Timed customer discovery</a></>}
         <h2>{active ? active.config.Mode : "Choose a round"}</h2>
         <p>
           {active
@@ -413,6 +415,7 @@ export function Rounds({
           ))}
         </div>
       </section>
+      {!active && <InterviewPreparation />}
       {active ? (
         <section>
           <header>

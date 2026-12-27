@@ -1,3 +1,4 @@
+import { hasRecovery, assessedSkill, caseVersion } from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync,writeFileSync} from "node:fs";
@@ -13,11 +14,12 @@ import {isStudioRef} from "../src/api/theory/javaPilot";
 import {springConcepts} from "../src/theory/spring/content";
 
 const rows=visibleItems.filter(q=>q.topic.startsWith("spring:"));
-const original=rows.filter(q=>q.engine!=="spring" && !(q.engine==="transfer" && q.id.endsWith("/repair")));
+const legacy=rows.filter(q=>!q.id.startsWith("spring-receipt@1/") && !/\/(?:reassessment|retention)$/.test(q.id));
+const original=legacy.filter(q=>q.engine!=="spring" && !(q.engine==="transfer" && q.id.endsWith("/repair")));
 const identities=original.map(q=>[q.id,q.family,q.topic]).sort();
 assert.equal(createHash("sha256").update(JSON.stringify(identities)).digest("hex"),
   "acd0bc347f0154bcbf725df7a083b35d2fb22bb00d6fa927a7449015cb88eda1");
-const before=rows.filter(q=>!q.family.startsWith("boot35-ops-"));
+const before=legacy.filter(q=>!q.family.startsWith("boot35-ops-"));
 assert.equal(createHash("sha256").update(JSON.stringify(before.map(q=>[q.id,q.family,q.topic]).sort())).digest("hex"),
   "1908d78dbe3c4edb928a3acec4de0162bd6df232d3e74439d672fe1c519c18b4");
 const count=(items:Item[])=>({questions:new Set(items.map(q=>q.id)).size,families:new Set(items.map(q=>q.family)).size});
@@ -111,17 +113,19 @@ const coverage=topics.map(t=>{
   return {id,title:t.title,module:t.module,prerequisites:t.prereqs,difficulty:t.level,
     material:{diagram:lesson.diagram.labels,workedExample:lesson.example,interview:lesson.interview,hinglishAndFollowUps:exercises.map(e=>e.family)},
     ...count(questions),byType:byType(questions),families:[...new Set(questions.map(q=>q.family))].sort(),
-    exercises,assessment:stages,verification,advancedScope:advanced[slug],incident:t.steps.some(s=>s.id==="incident"),
+    exercises,assessment:stages,freshRecovery:hasRecovery(t.edition),
+    repairAligned:!!assessedSkill(t.edition,"repair",caseVersion(t.edition,"repair")),
+    delayedAligned:!!assessedSkill(t.edition,"delayed",caseVersion(t.edition,"delayed")),verification,advancedScope:advanced[slug],incident:t.steps.some(s=>s.id==="incident"),
     gaps:limits[slug]?[limits[slug]]:[]};
 });
 import {bootPilots,foundations,bootChains,repairs,operationsChains,security,streams,monitoring} from "../src/api/boot/catalog";
 import {programs,labs} from "../src/api/boot/cases";
-import {validSource} from "../src/api/execution/contract";
+import {gradingEdition,validSource} from "../src/api/execution/contract";
 const contracts=bootPilots.map(([id,topic,question,title])=>{
  const task=programs.get(id)!,lab=labs.get(id.slice(4))!;
  assert.ok(canonical.has(question)&&validSource(task.starter)&&validSource({...task.starter,files:task.reference}),id);
  const chain=bootChains.find(c=>c.some(key=>key===id));
- return {id,topic,question,title,stage:id==="web-checkout"?"guided checkout":id.startsWith("bug-")?"guided repair":chain?.[2]===id?"seven-day retention":chain?.[1]===id?"independent change":"implementation",
+ return {id,topic,question,title,edition:gradingEdition(id),offsetObserved:lab.steps(false).some(s=>s.offset!==undefined),stage:id==="web-checkout"?"guided checkout":id.startsWith("bug-")?"guided repair":chain?.[2]===id?"seven-day retention":chain?.[1]===id?"independent change":"implementation",
  datasets:2,publicRequests:lab.steps(false).length,privateRequests:lab.steps(true).length,readBudget:lab.steps(false).some(s=>s.max),rollbackCheck:lab.steps(false).some(s=>s.rollback)};
 });
 const future=springCases.filter(t=>!foundations.includes(t.seed)).map(t=>{
@@ -145,11 +149,11 @@ const questions=rows.map(q=>{
  const category=linked.length?linked[0].stage:deferred?"49L.2.3 "+(q.kind==="debugging"?"incident investigation":"implementation brief"):q.kind==="assessment"?"protected assessment":q.kind==="interview"?"interview reasoning":q.kind==="engineering"?"engineering scenario":q.kind==="coding"?"written coding":"written "+q.kind;
  return {id:q.id,topic:q.topic,kind:q.kind,category,related:q.id==="external/v1/spring:idempotency"?"web-idempotency":undefined,contracts:linked.map(c=>c.id)};
 });
-assert.equal(questions.length,247);
-assert.equal(contracts.length,127);
+assert.equal(questions.length,309);
+assert.equal(contracts.length,129);
 assert.equal(new Set(contracts.map(c=>c.id)).size,programs.size);
 assert.equal(future.length,29);
-assert.equal(questions.filter(q=>q.contracts.length).length,106);
+assert.equal(questions.filter(q=>q.contracts.length).length,108);
 const executionFile="docs/spring-execution-coverage.json";
 assert.equal(new Set(contracts.map(c=>c.topic)).size,30);
 const execution={before:124,after:contracts.length,distinctFoundationPairs:foundations.length,additionalRepairs:repairs.length,

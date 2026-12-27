@@ -5,7 +5,7 @@ import { compareBackup, decodeBackup, makeBackup, type Rows } from "../src/api/b
 import { javaCollectionsRef, javaEqualityRef } from "../src/api/learning/identity";
 import { equalityExerciseIds, hashExperiment, hashExperimentExamples } from "../src/api/learning/javaEquality";
 import { exerciseFor } from "../src/api/learning/lessons";
-import { assess, recordLearning, validAttemptInput, validLearningRecord } from "../src/api/learning/record";
+import { lessonResponse, assess, recordLearning, validAttemptInput, validLearningRecord } from "../src/api/learning/record";
 
 const zone = "Asia/Kolkata";
 
@@ -68,4 +68,17 @@ test("v4 preserves legacy and new lesson records and rejects cross-lesson anchor
   assert.equal(compareBackup(full, decoded).report.skipped, 1);
   assert.deepEqual(compareBackup(decoded, full).additions.learning, [reviewed]);
   assert.throws(() => makeBackup({ ...rows, learning: [old, old] }, "memory"), /duplicate/);
+});
+
+test("lesson keys stay server-side until this exact exercise and seed have a saved attempt", () => {
+  assert.deepEqual(lessonResponse(javaEqualityRef,null),{record:null});
+  const current = recordLearning(null,"attempt",
+    {operationId:randomUUID(),exerciseId:"collision-invoices",seed:2,answer:"null\n1"},
+    new Date(), "Asia/Kolkata", javaEqualityRef);
+  const {feedback}=lessonResponse(javaEqualityRef,current);
+  assert.deepEqual(Object.keys(feedback!),["collision-invoices/2"]);
+  assert.ok(feedback!["collision-invoices/2"].recallPrompt);
+  assert.ok(feedback!["collision-invoices/2"].recallAnswer);
+  assert.equal(feedback!["collision-invoices/2"].explanation,exerciseFor(javaEqualityRef,"collision-invoices",2)?.explanation);
+  assert.ok(!("feedback" in current));
 });

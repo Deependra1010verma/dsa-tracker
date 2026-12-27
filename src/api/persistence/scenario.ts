@@ -14,6 +14,7 @@ export type Lab = {
   reads?: [number, number];
   writes?: string;
   rollback?: boolean;
+  checkLeases?: boolean;
 };
 export function scenario(setup: string, want: string, post = "", t = 1, r = "A", n = 100): Case {
   return { t, r, n, setup, want, post };

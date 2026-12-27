@@ -223,7 +223,7 @@ try {
           const {repairLab}=await import("./fixtures/key-lab.mjs");
           await repairLab({page,base,phone,reflow,click,database});
         } else {
-        await page.getByText(/Independently assessed · Required work complete/).waitFor();
+        await page.getByText(/Concept matched · Further evidence pending/).waitFor();
         await click(section("Revision"));
         await page.getByRole("heading",{name:"At a glance"}).waitFor();
         await click(link("Review attempts"));
@@ -235,7 +235,7 @@ try {
         await reason.fill("Separate retrieval draft");
         await submit("delayed");
         }
-        await page.getByText(/Retained · Required work complete/).waitFor();
+        await page.getByText(/Delayed concept match · Concept checks complete/).waitFor();
         await click(page.locator(".course-turn").getByText(/Comparator contracts/));
         await page.getByRole("heading",{name:"Comparator contracts"}).waitFor();
       }

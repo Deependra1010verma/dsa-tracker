@@ -7,6 +7,8 @@ export type Probe = {
   post?: string;
   max?: number;
   rollback?: boolean;
+  minWrites?: number;
+  affectedWrites?: number;
   cache?: string | null;
   broker?: string;
   offset?: number;

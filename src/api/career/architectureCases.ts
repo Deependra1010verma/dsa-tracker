@@ -15,7 +15,7 @@ export const comparisons: Record<
       "Inspect browser redirect lifetime separately from edge TTL. Test a previously visited link after removal.",
   },
   "hld:rate-limit": {
-    base: "At ingress authenticate tenant, atomically refill its bucket from elapsed time up to ten and deduct one or return 429 with retry advice. Persist tokens and last time together.",
+    base: "At ingress authenticate tenant, atomically refill its bucket from elapsed time up to ten and deduct one or return 429 with retry advice. Persist tokens and last time together. The refill rate plus ten credits can exceed 100 in some rolling minutes. If the limit is hard, use a bounded exact rolling count with an atomic admit-and-record operation, measuring its state and contention costs.",
     scale:
       "Independent gateways multiply the limit. Route a key to one owner or lease bounded shares. Avoid an unbounded queue behind a hot tenant.",
     change: "Two regions must never overspend a shared budget during isolation.",
@@ -64,7 +64,7 @@ export const comparisons: Record<
       "A large room strains fan-out. Keep a single sequencer per room and partition delivery workers by recipient. Fill gaps from history before advancing a cursor.",
     change: "Devices reconnect after retention expires and request an old cursor.",
     defense:
-      "Return an explicit history gap and a new snapshot boundary. Track per-device receipts. Longer archival retrieval costs storage and requires a deletion policy.",
+      "Return an explicit history gap and a new snapshot boundary. Track per-device cursors. A new snapshot can restore current room state. If every message is required, retrieve it from permitted archival storage or report the unrecoverable gap. Longer retention adds storage and needs a deletion policy.",
     hi: "Room ke andar order rakho, har room ko ek line mein mat lagao.",
     diagnosis:
       "Trace sender nonce through server commit and retry. Return the original sequence for a duplicate and merge by stable ID.",
@@ -122,7 +122,7 @@ export const comparisons: Record<
       "Post a linked compensating entry with its own key. Keep original history and reconcile totals per currency. Never rewrite the old balance silently.",
     hi: "Ledger mein purani entry mat mitao, reversal alag record karo.",
     diagnosis:
-      "Compare ledger key, outbox event ID and provider receipts. Crash after send before checkpoint and verify consumer deduplication.",
+      "Compare the ledger key, outbox event ID and provider receipts. Crash after send before checkpoint. A stable provider idempotency key can prevent a second external effect if supported. Otherwise record unknown outcomes and reconcile against provider evidence or an explicit duplicate policy. A local consumer receipt alone cannot prove the remote effect happened once.",
   },
   "hld:cache": {
     base: "Normalize input consistently. GET /suggest reads a prefix index ordered by score and stable phrase ID. Track locale, phrase and count in a source table.",

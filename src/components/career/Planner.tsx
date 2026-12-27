@@ -286,7 +286,6 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
   const zone = v.availability.zone;
   return (
     <>
-      <SharedPlan mode="planner" version={v.revision} onSaved={refresh}/>
       <section className="career-lead">
         <small>
           {zone} · {v.today}
@@ -303,6 +302,9 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
         </p>
         <button onClick={() => setEdit(!edit)}>Edit availability</button>
       </section>
+      <details><summary>Daily recommendation and roadmap</summary>
+        <SharedPlan mode="planner" version={v.revision} onSaved={refresh}/>
+      </details>
       {edit && (
         <AvailabilityEditor
           v={v}

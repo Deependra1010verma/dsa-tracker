@@ -1,5 +1,29 @@
 // Public discussion guides. The independent checks stay server-side.
 export const sqlTeaching:Record<string,{bridge:string;why:string;fault:string;repair:string}>={
+  "pg17-first-select-1@1": {
+    bridge: "Table se pehle columns chuno. Har row ek supply item hai aur SKU uski pehchaan hai.",
+    why: "FROM supplies chooses the table. SELECT sku, aisle projects two columns. ORDER BY sku sorts the result. Equal aisles still belong to different items.",
+    fault: "SELECT DISTINCT aisle FROM supplies returns too few rows and leaves out the SKU. Explain both differences from the requested report.",
+    repair: "Project SKU and aisle in that order and preserve every supply row. Sort by the unique SKU."
+  },
+  "pg17-first-filter-1@1": {
+    bridge: "Quantity NULL hai toh humein value pata nahi. Us row ko laane ke liye IS NULL likho.",
+    why: "WHERE evaluates the condition once per row. qty < 3 can be true, false or unknown. OR qty IS NULL explicitly admits unknown quantities. ORDER BY qty NULLS LAST, sku resolves ties before LIMIT takes the first rows.",
+    fault: "An inspection query uses qty < 3 OR qty = NULL. Predict which rows disappear if all but one known quantity are at least 3.",
+    repair: "Use IS NULL and verify the case with few qualifying rows, where the unknown quantity must be visible."
+  },
+  "pg17-first-write-1@1": {
+    bridge: "UPDATE aur DELETE lagane se pehle wahi WHERE SELECT mein chalao. Dekho kaunsi rows badlengi.",
+    why: "INSERT names its target columns. UPDATE changes the rows selected by WHERE. DELETE removes matching rows. A primary key predicate isolates one row, even when other rows share the same quantity.",
+    fault: "DELETE FROM supplies WHERE qty=8 works on the visible sample. What happens when another aisle has the same quantity?",
+    repair: "Use SKU D to scope deletion. Verify the other row with quantity 8 survives and the new row has the required aisle."
+  },
+  "pg17-first-join-1@1": {
+    bridge: "Ek branch ke do shipments hain toh do rows aayengi. LEFT JOIN khaali branch ke liye bhi ek row rakhta hai.",
+    why: "ON tests each branch-shipment pair. INNER JOIN returns the matched pairs. LEFT JOIN then emits one NULL-extended row for each unmatched branch.",
+    fault: "A branch disappears when WHERE s.id IS NOT NULL is applied after a LEFT JOIN. Where did its row go?",
+    repair: "WHERE discards the generated row because its shipment ID is NULL. Keep that row for complete branch reporting."
+  },
   "orm66-entities@1": {
     "bridge": "Tenant aur ref dono se receipt pehchaano. Nayi Java object banane se nayi business identity nahi banti.",
     "why": "JDBC sends SQL and binds columns directly. Jakarta Persistence defines mapping and lifecycle contracts. Hibernate implements those contracts and adds Session and HQL. A composite key needs stable equality matching database comparison. A sequence can allocate a dispatch ID before insert. Identity generation commonly requires the insert first in Hibernate.",

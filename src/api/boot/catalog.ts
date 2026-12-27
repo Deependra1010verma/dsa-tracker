@@ -59,7 +59,12 @@ export const operationsChains = [
   ["web-edits", "web-allocation", "web-payment"],
   ["web-resilience", "web-breaker", "web-recovery"],
 ] as const;
+export const receiptTransfers = [
+  ["web-receipt-batch","spring:transactions","spring-receipt@1/batch","Independent · Adjust several receipts"],
+  ["web-receipt-correction","spring:transactions","spring-receipt@1/correction","Delayed · Apply receipt corrections"],
+] as const;
 export const bootChains = [
+  ["web-transactions",receiptTransfers[0][0],receiptTransfers[1][0]],
   ...operationsChains,
   ["web-pagination", "web-products", "web-library"],
   ["web-spring-interview", "web-reserve", "web-subscription"],
@@ -91,6 +96,7 @@ export const repairs = [
   ["unique", "errors", "Translate a duplicate key"],
 ] as const;
 export const bootPilots = [
+  ...receiptTransfers,
   ...repairs.map(([id, base, title]) => {
     const t = springCases.find((x) => x.seed === base)!;
     return [

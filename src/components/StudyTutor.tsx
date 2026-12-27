@@ -72,7 +72,10 @@ export default function StudyTutor({
     const query = new URLSearchParams(
       settings ? { ...settings, minutes: String(settings.minutes) } : {},
     );
-    const recent = new URLSearchParams(location.hash.split("?")[1]).get("skill") || readConceptVisits()?.recent;
+    const params = new URLSearchParams(location.hash.split("?")[1]);
+    const recent = params.get("skill") || readConceptVisits()?.recent;
+    const round = params.get("round");
+    if (!settings && round && /^[a-f0-9-]{36}$/.test(round)) query.set("round", round);
     if (recent && /^[a-z]+:[a-z0-9-]{1,100}$/.test(recent))
       query.set("bookmark", recent);
     void api<TutorView>("/api/tutor" + (query.size ? "?" + query : ""), {
@@ -133,12 +136,21 @@ export default function StudyTutor({
   };
   const cards = view?.cards ?? [];
   const find = (key: string) => cards.find((c) => c.key === key);
-  const qualify = (c: Card) =>
-    intent === "next" ||
-    (intent === "review" ? c.mode === "recall" : intent === c.category);
+  const qualify = (c: Card) => {
+    if (intent === "next") return true;
+    if (intent === "review") return c.mode === "recall";
+    if (intent === "practice" && c.source === "Daily plan" && !c.at) return false;
+    return intent === c.category;
+  };
   const eligible = cards.filter(
     (c) => !hidden.includes(c.target) && qualify(c),
   );
+  // A debrief link targets the exact pending round within the eligible server cards.
+  const round = new URLSearchParams(location.hash.split("?")[1]).get("round");
+  if (round && !session && !settings) {
+    const index = eligible.findIndex(card => card.key === "defense/" + round);
+    if (index > 0) eligible.unshift(...eligible.splice(index, 1));
+  }
   const plan = fillPlan(eligible, config.minutes, config.context === "mixed");
   const first = session?.items.find((i) => i.state === "pending");
   const observedFirst =

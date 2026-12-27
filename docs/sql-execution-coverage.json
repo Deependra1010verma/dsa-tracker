@@ -1,16 +1,10 @@
 {
   "engine": "PostgreSQL 17.12",
   "before": 0,
-  "after": 53,
+  "after": 61,
   "topics": [
     {
       "id": "db:relational",
-      "before": 0,
-      "authorFixtures": 1,
-      "after": 1
-    },
-    {
-      "id": "db:constraints",
       "before": 0,
       "authorFixtures": 2,
       "after": 2
@@ -18,14 +12,20 @@
     {
       "id": "db:filtering",
       "before": 0,
-      "authorFixtures": 1,
-      "after": 1
+      "authorFixtures": 2,
+      "after": 4
+    },
+    {
+      "id": "db:constraints",
+      "before": 0,
+      "authorFixtures": 3,
+      "after": 3
     },
     {
       "id": "db:joins",
       "before": 0,
-      "authorFixtures": 1,
-      "after": 3
+      "authorFixtures": 2,
+      "after": 6
     },
     {
       "id": "db:aggregation",
@@ -163,6 +163,20 @@
       "reason": "No independent SQL result contract. Preserve its original assessment."
     },
     {
+      "id": "pg17-first-select-1@1/write",
+      "topic": "db:relational",
+      "aliases": [],
+      "kind": "executable query",
+      "adapter": "pg17-first-select-1@1"
+    },
+    {
+      "id": "pg17-first-select-1@1/debug",
+      "topic": "db:relational",
+      "aliases": [],
+      "kind": "debugging exercise",
+      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
+    },
+    {
       "id": "pg17-relational-1@1/write",
       "topic": "db:relational",
       "aliases": [],
@@ -198,11 +212,81 @@
       "reason": "No independent SQL result contract. Preserve its original assessment."
     },
     {
+      "id": "db:filtering",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "pg17-first-filter-1@1/write",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "executable query",
+      "adapter": "pg17-first-filter-1@1"
+    },
+    {
+      "id": "pg17-first-filter-1@1/debug",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "debugging exercise",
+      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
+    },
+    {
+      "id": "pg17-filtering-1@1/write",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "executable query",
+      "adapter": "pg17-filtering-1@1"
+    },
+    {
+      "id": "pg17-filtering-1@1/debug",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "debugging exercise",
+      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
+    },
+    {
+      "id": "flow.nulls@1/repair",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.nulls@1/initial",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.nulls@1/delayed",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
       "id": "db:constraints",
       "topic": "db:constraints",
       "aliases": [],
       "kind": "conceptual or interview reasoning",
       "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "pg17-first-write-1@1/write",
+      "topic": "db:constraints",
+      "aliases": [],
+      "kind": "executable query",
+      "adapter": "pg17-first-write-1@1"
+    },
+    {
+      "id": "pg17-first-write-1@1/debug",
+      "topic": "db:constraints",
+      "aliases": [],
+      "kind": "debugging exercise",
+      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
     },
     {
       "id": "pg17-constraints-1@1/write",
@@ -254,53 +338,25 @@
       "reason": "No independent SQL result contract. Preserve its original assessment."
     },
     {
-      "id": "db:filtering",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "conceptual or interview reasoning",
-      "reason": "No independent SQL result contract. Preserve its original assessment."
-    },
-    {
-      "id": "pg17-filtering-1@1/write",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "executable query",
-      "adapter": "pg17-filtering-1@1"
-    },
-    {
-      "id": "pg17-filtering-1@1/debug",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "debugging exercise",
-      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
-    },
-    {
-      "id": "flow.nulls@1/repair",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "conceptual or interview reasoning",
-      "reason": "No independent SQL result contract. Preserve its original assessment."
-    },
-    {
-      "id": "flow.nulls@1/initial",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "conceptual or interview reasoning",
-      "reason": "No independent SQL result contract. Preserve its original assessment."
-    },
-    {
-      "id": "flow.nulls@1/delayed",
-      "topic": "db:filtering",
-      "aliases": [],
-      "kind": "conceptual or interview reasoning",
-      "reason": "No independent SQL result contract. Preserve its original assessment."
-    },
-    {
       "id": "db:joins",
       "topic": "db:joins",
       "aliases": [],
       "kind": "conceptual or interview reasoning",
       "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "pg17-first-join-1@1/write",
+      "topic": "db:joins",
+      "aliases": [],
+      "kind": "executable query",
+      "adapter": "pg17-first-join-1@1"
+    },
+    {
+      "id": "pg17-first-join-1@1/debug",
+      "topic": "db:joins",
+      "aliases": [],
+      "kind": "debugging exercise",
+      "reason": "Written diagnosis and trade-offs remain ungraded. Use the paired writing contract for SQL."
     },
     {
       "id": "pg17-joins-1@1/write",
@@ -1332,6 +1388,27 @@
       "reason": "No independent SQL result contract. Preserve its original assessment."
     },
     {
+      "id": "jdbc@1/transaction",
+      "topic": "db:transactions",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "jdbc@1/batch",
+      "topic": "db:transactions",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "jdbc@1/retry",
+      "topic": "db:transactions",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
       "id": "engineering.reviewwork@1/return",
       "topic": "db:pagination",
       "aliases": [],
@@ -1470,9 +1547,370 @@
       "aliases": [],
       "kind": "conceptual or interview reasoning",
       "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.members@1/reassessment",
+      "topic": "db:relational",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.members@1/retention",
+      "topic": "db:relational",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.nulls@1/reassessment",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.nulls@1/retention",
+      "topic": "db:filtering",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.guard@1/reassessment",
+      "topic": "db:constraints",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.guard@1/retention",
+      "topic": "db:constraints",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.outer@1/reassessment",
+      "topic": "db:joins",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.outer@1/retention",
+      "topic": "db:joins",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.groups@1/reassessment",
+      "topic": "db:aggregation",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.groups@1/retention",
+      "topic": "db:aggregation",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.anti@1/reassessment",
+      "topic": "db:subqueries",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.anti@1/retention",
+      "topic": "db:subqueries",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.reporting@1/reassessment",
+      "topic": "db:cte",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.reporting@1/retention",
+      "topic": "db:cte",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.frames@1/reassessment",
+      "topic": "db:windows",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.frames@1/retention",
+      "topic": "db:windows",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.facts@1/reassessment",
+      "topic": "db:normalization",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.facts@1/retention",
+      "topic": "db:normalization",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.atomic@1/reassessment",
+      "topic": "db:transactions",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.atomic@1/retention",
+      "topic": "db:transactions",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.claim@1/reassessment",
+      "topic": "db:conditional-update",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.claim@1/retention",
+      "topic": "db:conditional-update",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.snapshotRead@1/reassessment",
+      "topic": "db:isolation",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.snapshotRead@1/retention",
+      "topic": "db:isolation",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.cycle@1/reassessment",
+      "topic": "db:locks",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.cycle@1/retention",
+      "topic": "db:locks",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.versions@1/reassessment",
+      "topic": "db:mvcc",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.versions@1/retention",
+      "topic": "db:mvcc",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.redo@1/reassessment",
+      "topic": "db:wal",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.redo@1/retention",
+      "topic": "db:wal",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.scan@1/reassessment",
+      "topic": "db:pages",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.scan@1/retention",
+      "topic": "db:pages",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.seek@1/reassessment",
+      "topic": "db:b-tree",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.seek@1/retention",
+      "topic": "db:b-tree",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.interval@1/reassessment",
+      "topic": "db:index-range",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.interval@1/retention",
+      "topic": "db:index-range",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.prefix@1/reassessment",
+      "topic": "db:composite-index",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.prefix@1/retention",
+      "topic": "db:composite-index",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.loops@1/reassessment",
+      "topic": "db:query-plan",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.loops@1/retention",
+      "topic": "db:query-plan",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.workload@1/reassessment",
+      "topic": "db:index-cost",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.workload@1/retention",
+      "topic": "db:index-cost",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.paging@1/reassessment",
+      "topic": "db:pagination",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.paging@1/retention",
+      "topic": "db:pagination",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.restore@1/reassessment",
+      "topic": "db:backup",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.restore@1/retention",
+      "topic": "db:backup",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.standby@1/reassessment",
+      "topic": "db:replication",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.standby@1/retention",
+      "topic": "db:replication",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.receipt@1/reassessment",
+      "topic": "db:db-interview",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
+    },
+    {
+      "id": "flow.receipt@1/retention",
+      "topic": "db:db-interview",
+      "aliases": [],
+      "kind": "conceptual or interview reasoning",
+      "reason": "No independent SQL result contract. Preserve its original assessment."
     }
   ],
   "runtime": [
+    {
+      "id": "pg17-first-select-1@1",
+      "title": "Select columns from one table",
+      "topic": "db:relational",
+      "question": "pg17-first-select-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
     {
       "id": "pg17-relational-1@1",
       "title": "Trace reporting lines",
@@ -1480,6 +1918,18 @@
       "question": "pg17-relational-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "pg17-first-write-1@1",
+      "title": "Maintain three inventory rows",
+      "topic": "db:constraints",
+      "question": "pg17-first-write-1@1/write",
+      "kind": "executable query",
+      "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1490,6 +1940,18 @@
       "question": "pg17-constraints-1@1/write",
       "kind": "executable query",
       "write": true,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "pg17-first-filter-1@1",
+      "title": "Build a restock shortlist",
+      "topic": "db:filtering",
+      "question": "pg17-first-filter-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1500,6 +1962,18 @@
       "question": "pg17-filtering-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "pg17-first-join-1@1",
+      "title": "Keep branches without shipments",
+      "topic": "db:joins",
+      "question": "pg17-first-join-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1510,8 +1984,9 @@
       "question": "pg17-joins-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 2,
       "ordering": "ordered",
-      "datasets": 2
+      "datasets": 3
     },
     {
       "id": "pg17-aggregation-1@1",
@@ -1520,6 +1995,7 @@
       "question": "pg17-aggregation-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1530,6 +2006,7 @@
       "question": "pg17-subqueries-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1540,6 +2017,7 @@
       "question": "pg17-cte-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 3
     },
@@ -1550,6 +2028,7 @@
       "question": "pg17-windows-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1560,6 +2039,7 @@
       "question": "pg17-normalization-1@1/write",
       "kind": "schema implementation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1570,6 +2050,7 @@
       "question": "pg17-transactions-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1580,6 +2061,7 @@
       "question": "pg17-conditional-update-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1590,6 +2072,7 @@
       "question": "pg17-isolation-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1600,6 +2083,7 @@
       "question": "pg17-locks-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1610,6 +2094,7 @@
       "question": "pg17-mvcc-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1620,6 +2105,7 @@
       "question": "pg17-wal-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1630,6 +2116,7 @@
       "question": "pg17-pages-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1640,6 +2127,7 @@
       "question": "pg17-b-tree-1@1/write",
       "kind": "performance investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1650,6 +2138,7 @@
       "question": "pg17-index-range-1@1/write",
       "kind": "performance investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1660,6 +2149,7 @@
       "question": "pg17-composite-index-1@1/write",
       "kind": "performance investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1670,6 +2160,7 @@
       "question": "pg17-query-plan-1@1/write",
       "kind": "performance investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1680,6 +2171,7 @@
       "question": "pg17-index-cost-1@1/write",
       "kind": "performance investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1690,6 +2182,7 @@
       "question": "pg17-pagination-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 3
     },
@@ -1700,6 +2193,7 @@
       "question": "pg17-backup-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1710,6 +2204,7 @@
       "question": "pg17-replication-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1720,6 +2215,7 @@
       "question": "pg17-db-interview-1@1/write",
       "kind": "schema implementation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1730,6 +2226,7 @@
       "question": "pg17-windows-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1740,6 +2237,7 @@
       "question": "pg17-windows-3@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1750,6 +2248,7 @@
       "question": "pg17-windows-4@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1760,6 +2259,7 @@
       "question": "pg17-aggregation-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1770,6 +2270,7 @@
       "question": "pg17-constraints-2@1/write",
       "kind": "executable query",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1780,6 +2281,7 @@
       "question": "pg17-normalization-2@1/write",
       "kind": "schema implementation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1790,6 +2292,7 @@
       "question": "pg17-pages-2@1/write",
       "kind": "schema implementation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1800,6 +2303,7 @@
       "question": "pg17-transactions-2@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1810,6 +2314,51 @@
       "question": "pg17-db-interview-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "inspection",
+      "title": "Independent transfer · Unweighed parcels",
+      "topic": "db:filtering",
+      "question": "pg17-first-filter-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "inspection-return",
+      "title": "Delayed · Sensor exception queue",
+      "topic": "db:filtering",
+      "question": "pg17-first-filter-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "delivery-match",
+      "title": "Independent transfer · Successful deliveries",
+      "topic": "db:joins",
+      "question": "pg17-first-join-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
+      "ordering": "ordered",
+      "datasets": 2
+    },
+    {
+      "id": "delivery-match-return",
+      "title": "Delayed · Desk visits by date",
+      "topic": "db:joins",
+      "question": "pg17-first-join-1@1/write",
+      "kind": "executable query",
+      "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1820,6 +2369,7 @@
       "question": "pg17-aggregation-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1830,6 +2380,7 @@
       "question": "pg17-windows-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1840,6 +2391,7 @@
       "question": "pg17-windows-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1850,6 +2402,7 @@
       "question": "pg17-windows-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1860,6 +2413,7 @@
       "question": "pg17-windows-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1870,6 +2424,7 @@
       "question": "pg17-windows-4@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1880,6 +2435,7 @@
       "question": "pg17-aggregation-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 2,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1890,6 +2446,7 @@
       "question": "pg17-aggregation-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1900,6 +2457,7 @@
       "question": "pg17-windows-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 2,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1910,6 +2468,7 @@
       "question": "pg17-joins-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1920,6 +2479,7 @@
       "question": "pg17-conditional-update-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1930,6 +2490,7 @@
       "question": "pg17-db-interview-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1940,6 +2501,7 @@
       "question": "pg17-normalization-1@1/write",
       "kind": "schema implementation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1950,6 +2512,7 @@
       "question": "pg17-joins-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "multiset",
       "datasets": 2
     },
@@ -1960,6 +2523,7 @@
       "question": "pg17-subqueries-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1970,6 +2534,7 @@
       "question": "pg17-windows-4@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1980,6 +2545,7 @@
       "question": "pg17-wal-1@1/write",
       "kind": "transaction investigation",
       "write": true,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -1990,6 +2556,7 @@
       "question": "pg17-windows-1@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     },
@@ -2000,11 +2567,22 @@
       "question": "pg17-db-interview-2@1/write",
       "kind": "executable query",
       "write": false,
+      "gradingEdition": 1,
       "ordering": "ordered",
       "datasets": 2
     }
   ],
   "paths": [
+    [
+      "pg17-first-filter-1@1",
+      "inspection",
+      "inspection-return"
+    ],
+    [
+      "pg17-first-join-1@1",
+      "delivery-match",
+      "delivery-match-return"
+    ],
     [
       "pg17-windows-1@1",
       "leaders",
@@ -2016,10 +2594,35 @@
       "delivery-return"
     ]
   ],
+  "jdbc": [
+    {
+      "id": "orm-jdbc",
+      "question": "jdbc@1/transaction",
+      "runtime": "Java 21 and PostgreSQL 17",
+      "evidence": "Committed peer snapshot, returned values and post-operation pool checkout"
+    },
+    {
+      "id": "orm-jdbc-batch",
+      "question": "jdbc@1/batch",
+      "runtime": "Java 21 and PostgreSQL 17",
+      "evidence": "Committed peer snapshot, returned values and post-operation pool checkout"
+    },
+    {
+      "id": "orm-jdbc-retry",
+      "question": "jdbc@1/retry",
+      "runtime": "Java 21 and PostgreSQL 17",
+      "evidence": "Committed peer snapshot, returned values and post-operation pool checkout"
+    }
+  ],
+  "physicalRecovery": {
+    "evidence": "Earlier physical base, archive and named restore point before a delete",
+    "test": "tests/postgres-recovery-closure.sh",
+    "authorFixture": true
+  },
   "limitations": [
     "Synthetic single-node databases only",
     "Two-session traces are recorded executions with stepwise review",
     "Optimization, defense and design are not scored",
-    "Only two families have delayed executable transfer"
+    "Four families have signed seven-day executable transfer. No elapsed learner retention has been observed in this batch."
   ]
 }

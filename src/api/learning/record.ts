@@ -134,3 +134,18 @@ export function recordLearning(
   if (record.reviews.length >= maxAttempts) throw new LearningError("This pilot has reached its saved review limit. Existing evidence is intact.", 409);
   return { ...record, version: record.version + 1, reviews: [...record.reviews, { ...review, at }], nextReviewAt: after(at, reviewDelay(review.outcome)), nextReviewAttemptId: review.attemptId };
 }
+
+export type LessonFeedback = Record<string, {explanation?:string; recallPrompt?:string; recallAnswer?:string; solutionSource?:string}>;
+export function lessonResponse(ref:LearningReference,record:LearningRecord|null) {
+  const feedback:LessonFeedback={};
+  for(const {exerciseId,seed} of record?.attempts??[]){
+    const key=exerciseId+"/"+seed;
+    if(feedback[key])continue;
+    const exercise=exerciseFor(ref,exerciseId,seed);
+    if(exercise)feedback[key]={
+      explanation:exercise.explanation,recallPrompt:exercise.recallPrompt,recallAnswer:exercise.recallAnswer,
+      solutionSource:exercise.solutionSource??(exerciseId==="remove-bug"?exercise.source:undefined),
+    };
+  }
+  return {record,...(record?.attempts.length?{feedback}:{})};
+}

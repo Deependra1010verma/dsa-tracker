@@ -5,26 +5,26 @@
       {
         "id": "db:relational",
         "before": 0,
-        "authorFixtures": 1,
-        "after": 1
-      },
-      {
-        "id": "db:constraints",
-        "before": 0,
         "authorFixtures": 2,
         "after": 2
       },
       {
         "id": "db:filtering",
         "before": 0,
-        "authorFixtures": 1,
-        "after": 1
+        "authorFixtures": 2,
+        "after": 4
+      },
+      {
+        "id": "db:constraints",
+        "before": 0,
+        "authorFixtures": 3,
+        "after": 3
       },
       {
         "id": "db:joins",
         "before": 0,
-        "authorFixtures": 1,
-        "after": 3
+        "authorFixtures": 2,
+        "after": 6
       },
       {
         "id": "db:aggregation",
@@ -155,7 +155,7 @@
     ]
   },
   "scope": "PostgreSQL 17.12. Complete covers the teaching, SQL, debugging, interview, remediation and delayed-review material. No learner execution or mastery is inferred.",
-  "counting": "Deduplicated Practice Hub identities. Families can span types. Debugging includes a changed requirement. The 34 write variants also have learner execution. Linked variations do not increase the question count.",
+  "counting": "Deduplicated Practice Hub identities. Families can span types. Debugging includes a changed requirement. The 38 SQL write variants also have learner execution. Linked variations do not increase the question count.",
   "before": {
     "topics": 25,
     "questions": 95,
@@ -189,24 +189,24 @@
   },
   "after": {
     "topics": 25,
-    "questions": 188,
-    "families": 103,
+    "questions": 249,
+    "families": 108,
     "byType": {
       "application": {
         "questions": 1,
         "families": 1
       },
       "assessment": {
-        "questions": 75,
+        "questions": 100,
         "families": 25
       },
       "coding": {
-        "questions": 34,
-        "families": 34
+        "questions": 41,
+        "families": 39
       },
       "debugging": {
-        "questions": 34,
-        "families": 34
+        "questions": 38,
+        "families": 38
       },
       "engineering": {
         "questions": 5,
@@ -221,15 +221,15 @@
         "families": 7
       },
       "revision": {
-        "questions": 5,
-        "families": 5
+        "questions": 30,
+        "families": 30
       }
     }
   },
   "verification": {
     "source": "scripts/db-verification/src/test/java/careeros/SqlPracticeTest.java",
-    "executable": 34,
-    "fixtures": 68,
+    "executable": 38,
+    "fixtures": 76,
     "sessions": [
       "seat claim",
       "inventory decrement",
@@ -241,7 +241,9 @@
   "limitations": [
     "Standalone comparison answers remain ungraded. Only signed runtime submissions provide behavioral evidence.",
     "Replica routing by event ID is illustrative. Physical replay is tested separately by RecoveryLessonTest.",
-    "Connection pool sizing and cross-shard routing are scenarios. Live application adapter and load tests remain with 49H.2 and 49L."
+    "The JDBC lab observes committed behavior. Exact connection ownership, batching and production pool sizing are taught but not inferred from the result.",
+    "WAL and recovery evidence comes from separate recovery fixtures. Outbox writes, reconciliation queries and replica routing models do not measure physical recovery.",
+    "Index DDL, results and measured author plans do not certify plan choice or performance in another environment."
   ],
   "topics": [
     {
@@ -249,31 +251,47 @@
       "module": "db/queries",
       "prerequisites": [],
       "difficulty": "foundation",
-      "questions": 6,
-      "families": 3,
+      "questions": 10,
+      "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         },
         "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
           "questions": 1,
           "families": 1
         },
-        "interview": {
+        "revision": {
           "questions": 1,
           "families": 1
         }
       },
       "practical": [
         {
+          "family": "pg17-first-select-1@1",
+          "title": "Select columns from one table",
+          "level": "foundation",
+          "write": "pg17-first-select-1@1/write",
+          "debug": "pg17-first-select-1@1/debug",
+          "seed": "supplies",
+          "verified": [
+            "Published seed",
+            "Repeated aisle and earlier SKU"
+          ]
+        },
+        {
           "family": "pg17-relational-1@1",
           "title": "Trace reporting lines",
-          "level": "foundation",
+          "level": "practical",
           "write": "pg17-relational-1@1/write",
           "debug": "pg17-relational-1@1/debug",
           "seed": "team",
@@ -288,6 +306,10 @@
         "flow.members@1/repair",
         "flow.members@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.members@1/delayed"
@@ -296,17 +318,17 @@
       "status": "Complete"
     },
     {
-      "id": "db:constraints",
+      "id": "db:filtering",
       "module": "db/queries",
       "prerequisites": [
         "db:relational"
       ],
-      "difficulty": "practical",
-      "questions": 9,
-      "families": 5,
+      "difficulty": "foundation",
+      "questions": 10,
+      "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -317,6 +339,79 @@
           "questions": 2,
           "families": 2
         },
+        "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
+        }
+      },
+      "practical": [
+        {
+          "family": "pg17-first-filter-1@1",
+          "title": "Build a restock shortlist",
+          "level": "foundation",
+          "write": "pg17-first-filter-1@1/write",
+          "debug": "pg17-first-filter-1@1/debug",
+          "seed": "supplies",
+          "verified": [
+            "Published seed",
+            "Unknown and exclusive threshold"
+          ]
+        },
+        {
+          "family": "pg17-filtering-1@1",
+          "title": "Normalize a daily export",
+          "level": "practical",
+          "write": "pg17-filtering-1@1/write",
+          "debug": "pg17-filtering-1@1/debug",
+          "seed": "shop",
+          "verified": [
+            "Published seed",
+            "Exclusive date boundary"
+          ]
+        }
+      ],
+      "assessment": [
+        "flow.nulls@1/initial",
+        "flow.nulls@1/repair",
+        "flow.nulls@1/delayed"
+      ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": true,
+      "revision": [
+        "quick",
+        "flow.nulls@1/delayed"
+      ],
+      "gaps": [],
+      "status": "Complete"
+    },
+    {
+      "id": "db:constraints",
+      "module": "db/queries",
+      "prerequisites": [
+        "db:filtering"
+      ],
+      "difficulty": "practical",
+      "questions": 13,
+      "families": 6,
+      "byType": {
+        "assessment": {
+          "questions": 4,
+          "families": 1
+        },
+        "coding": {
+          "questions": 3,
+          "families": 3
+        },
+        "debugging": {
+          "questions": 3,
+          "families": 3
+        },
         "engineering": {
           "questions": 1,
           "families": 1
@@ -324,9 +419,25 @@
         "interview": {
           "questions": 1,
           "families": 1
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
         }
       },
       "practical": [
+        {
+          "family": "pg17-first-write-1@1",
+          "title": "Maintain three inventory rows",
+          "level": "practical",
+          "write": "pg17-first-write-1@1/write",
+          "debug": "pg17-first-write-1@1/debug",
+          "seed": "supplies",
+          "verified": [
+            "Published seed",
+            "Other rows have the same initial quantity"
+          ]
+        },
         {
           "family": "pg17-constraints-1@1",
           "title": "Reject a reused payment identity",
@@ -357,6 +468,10 @@
         "flow.guard@1/repair",
         "flow.guard@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.guard@1/delayed"
@@ -365,86 +480,50 @@
       "status": "Complete"
     },
     {
-      "id": "db:filtering",
+      "id": "db:joins",
       "module": "db/queries",
       "prerequisites": [
-        "db:relational"
+        "db:filtering",
+        "db:constraints"
       ],
-      "difficulty": "foundation",
-      "questions": 6,
-      "families": 3,
+      "difficulty": "practical",
+      "questions": 10,
+      "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         },
         "debugging": {
+          "questions": 2,
+          "families": 2
+        },
+        "interview": {
           "questions": 1,
           "families": 1
         },
-        "interview": {
+        "revision": {
           "questions": 1,
           "families": 1
         }
       },
       "practical": [
         {
-          "family": "pg17-filtering-1@1",
-          "title": "Normalize a daily export",
-          "level": "foundation",
-          "write": "pg17-filtering-1@1/write",
-          "debug": "pg17-filtering-1@1/debug",
-          "seed": "shop",
+          "family": "pg17-first-join-1@1",
+          "title": "Keep branches without shipments",
+          "level": "practical",
+          "write": "pg17-first-join-1@1/write",
+          "debug": "pg17-first-join-1@1/debug",
+          "seed": "branches",
           "verified": [
             "Published seed",
-            "Exclusive date boundary"
+            "Same shipment counts on different branches"
           ]
-        }
-      ],
-      "assessment": [
-        "flow.nulls@1/initial",
-        "flow.nulls@1/repair",
-        "flow.nulls@1/delayed"
-      ],
-      "revision": [
-        "quick",
-        "flow.nulls@1/delayed"
-      ],
-      "gaps": [],
-      "status": "Complete"
-    },
-    {
-      "id": "db:joins",
-      "module": "db/queries",
-      "prerequisites": [
-        "db:relational"
-      ],
-      "difficulty": "practical",
-      "questions": 6,
-      "families": 3,
-      "byType": {
-        "assessment": {
-          "questions": 3,
-          "families": 1
         },
-        "coding": {
-          "questions": 1,
-          "families": 1
-        },
-        "debugging": {
-          "questions": 1,
-          "families": 1
-        },
-        "interview": {
-          "questions": 1,
-          "families": 1
-        }
-      },
-      "practical": [
         {
           "family": "pg17-joins-1@1",
           "title": "Count without losing customers",
@@ -463,6 +542,10 @@
         "flow.outer@1/repair",
         "flow.outer@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": true,
       "revision": [
         "quick",
         "flow.outer@1/delayed"
@@ -474,14 +557,14 @@
       "id": "db:aggregation",
       "module": "db/queries",
       "prerequisites": [
-        "db:filtering"
+        "db:joins"
       ],
       "difficulty": "practical",
-      "questions": 9,
+      "questions": 11,
       "families": 5,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -497,6 +580,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -532,6 +619,10 @@
         "flow.groups@1/repair",
         "flow.groups@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.groups@1/delayed"
@@ -543,14 +634,14 @@
       "id": "db:subqueries",
       "module": "db/queries",
       "prerequisites": [
-        "db:joins"
+        "db:aggregation"
       ],
       "difficulty": "practical",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -562,6 +653,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -585,6 +680,10 @@
         "flow.anti@1/repair",
         "flow.anti@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.anti@1/delayed"
@@ -599,11 +698,11 @@
         "db:subqueries"
       ],
       "difficulty": "advanced",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -615,6 +714,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -638,6 +741,10 @@
         "flow.reporting@1/repair",
         "flow.reporting@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.reporting@1/delayed"
@@ -652,11 +759,11 @@
         "db:aggregation"
       ],
       "difficulty": "practical",
-      "questions": 12,
+      "questions": 14,
       "families": 6,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -668,6 +775,10 @@
           "families": 4
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -727,6 +838,10 @@
         "flow.frames@1/repair",
         "flow.frames@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": true,
       "revision": [
         "quick",
         "flow.frames@1/delayed"
@@ -741,11 +856,11 @@
         "db:relational"
       ],
       "difficulty": "practical",
-      "questions": 8,
+      "questions": 10,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -757,6 +872,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -792,6 +911,10 @@
         "flow.facts@1/repair",
         "flow.facts@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.facts@1/delayed"
@@ -806,16 +929,16 @@
         "db:constraints"
       ],
       "difficulty": "practical",
-      "questions": 10,
-      "families": 6,
+      "questions": 15,
+      "families": 7,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
-          "questions": 2,
-          "families": 2
+          "questions": 5,
+          "families": 3
         },
         "debugging": {
           "questions": 2,
@@ -830,8 +953,8 @@
           "families": 1
         },
         "revision": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         }
       },
       "practical": [
@@ -865,6 +988,15 @@
         "flow.atomic@1/repair",
         "flow.atomic@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
+      "jdbc": [
+        "jdbc@1/transaction",
+        "jdbc@1/batch",
+        "jdbc@1/retry"
+      ],
       "revision": [
         "quick",
         "flow.atomic@1/delayed"
@@ -879,7 +1011,7 @@
         "db:transactions"
       ],
       "difficulty": "practical",
-      "questions": 7,
+      "questions": 9,
       "families": 4,
       "byType": {
         "application": {
@@ -887,7 +1019,7 @@
           "families": 1
         },
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -899,6 +1031,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -922,6 +1058,10 @@
         "flow.claim@1/repair",
         "flow.claim@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.claim@1/delayed"
@@ -936,11 +1076,11 @@
         "db:transactions"
       ],
       "difficulty": "advanced",
-      "questions": 13,
+      "questions": 15,
       "families": 10,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -960,8 +1100,8 @@
           "families": 4
         },
         "revision": {
-          "questions": 2,
-          "families": 2
+          "questions": 3,
+          "families": 3
         }
       },
       "practical": [
@@ -983,6 +1123,10 @@
         "flow.snapshotRead@1/repair",
         "flow.snapshotRead@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.snapshotRead@1/delayed"
@@ -997,11 +1141,11 @@
         "db:transactions"
       ],
       "difficulty": "advanced",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1013,6 +1157,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1036,6 +1184,10 @@
         "flow.cycle@1/repair",
         "flow.cycle@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.cycle@1/delayed"
@@ -1050,11 +1202,11 @@
         "db:isolation"
       ],
       "difficulty": "advanced",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1066,6 +1218,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1089,6 +1245,10 @@
         "flow.versions@1/repair",
         "flow.versions@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.versions@1/delayed"
@@ -1103,11 +1263,11 @@
         "db:transactions"
       ],
       "difficulty": "advanced",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1119,6 +1279,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1142,6 +1306,10 @@
         "flow.redo@1/repair",
         "flow.redo@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.redo@1/delayed"
@@ -1156,11 +1324,11 @@
         "db:filtering"
       ],
       "difficulty": "foundation",
-      "questions": 8,
+      "questions": 10,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1172,6 +1340,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1207,6 +1379,10 @@
         "flow.scan@1/repair",
         "flow.scan@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.scan@1/delayed"
@@ -1221,11 +1397,11 @@
         "db:pages"
       ],
       "difficulty": "practical",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1237,6 +1413,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1260,6 +1440,10 @@
         "flow.seek@1/repair",
         "flow.seek@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.seek@1/delayed"
@@ -1274,11 +1458,11 @@
         "db:b-tree"
       ],
       "difficulty": "practical",
-      "questions": 10,
+      "questions": 12,
       "families": 7,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1298,8 +1482,8 @@
           "families": 2
         },
         "revision": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         }
       },
       "practical": [
@@ -1321,6 +1505,10 @@
         "flow.interval@1/repair",
         "flow.interval@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.interval@1/delayed"
@@ -1335,11 +1523,11 @@
         "db:b-tree"
       ],
       "difficulty": "advanced",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1351,6 +1539,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1374,6 +1566,10 @@
         "flow.prefix@1/repair",
         "flow.prefix@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.prefix@1/delayed"
@@ -1388,11 +1584,11 @@
         "db:pages"
       ],
       "difficulty": "advanced",
-      "questions": 7,
+      "questions": 9,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1408,6 +1604,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1431,6 +1631,10 @@
         "flow.loops@1/repair",
         "flow.loops@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.loops@1/delayed"
@@ -1445,11 +1649,11 @@
         "db:query-plan"
       ],
       "difficulty": "advanced",
-      "questions": 7,
+      "questions": 9,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1465,8 +1669,8 @@
           "families": 1
         },
         "revision": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         }
       },
       "practical": [
@@ -1488,6 +1692,10 @@
         "flow.workload@1/repair",
         "flow.workload@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.workload@1/delayed"
@@ -1502,11 +1710,11 @@
         "db:filtering"
       ],
       "difficulty": "practical",
-      "questions": 7,
+      "questions": 9,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1522,6 +1730,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1545,6 +1757,10 @@
         "flow.paging@1/repair",
         "flow.paging@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.paging@1/delayed"
@@ -1559,11 +1775,11 @@
         "db:wal"
       ],
       "difficulty": "practical",
-      "questions": 6,
+      "questions": 8,
       "families": 3,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1575,6 +1791,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1598,6 +1818,10 @@
         "flow.restore@1/repair",
         "flow.restore@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.restore@1/delayed"
@@ -1612,11 +1836,11 @@
         "db:transactions"
       ],
       "difficulty": "advanced",
-      "questions": 7,
+      "questions": 9,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1632,6 +1856,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1655,6 +1883,10 @@
         "flow.standby@1/repair",
         "flow.standby@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": false,
       "revision": [
         "quick",
         "flow.standby@1/delayed"
@@ -1670,11 +1902,11 @@
         "db:index-range"
       ],
       "difficulty": "advanced",
-      "questions": 8,
+      "questions": 10,
       "families": 4,
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1686,6 +1918,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1721,6 +1957,10 @@
         "flow.receipt@1/repair",
         "flow.receipt@1/delayed"
       ],
+      "freshRecovery": true,
+      "alignedRepair": true,
+      "alignedDelayed": true,
+      "signedDelayedSql": true,
       "revision": [
         "quick",
         "flow.receipt@1/delayed"

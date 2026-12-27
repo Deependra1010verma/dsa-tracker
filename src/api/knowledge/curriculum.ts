@@ -13,6 +13,7 @@ export const foundations: Record<string, [string, string]> = {
   "frontend:focus": ["frontend:forms", "Trace where an ordinary form places focus and reports errors."],
   "frontend:event-loop": ["frontend:closures", "Locate the callback's closure before predicting its execution order."],
   "frontend:promises": ["frontend:event-loop", "Identify the queued reaction after settling the combined promise."],
+  "frontend:narrowing": ["frontend:closures", "Trace the value and reference used by a runtime guard."],
   "frontend:unions": ["frontend:narrowing", "Decode an unknown response before selecting the typed branch."],
   "frontend:rendering": ["frontend:event-loop", "Place layout reads relative to tasks and rendering opportunities."],
   "frontend:http-cache": ["net:http-cache", "Use the HTTP validator and age rules to interpret the browser timeline."],
@@ -22,12 +23,12 @@ export const foundations: Record<string, [string, string]> = {
   "frontend:keys": ["frontend:state", "Identify the state that persists when React matches the same component."],
   "frontend:architecture": ["frontend:state,frontend:keys", "Compare UI state ownership with the identity of keyed child components."],
   "frontend:races": ["frontend:effects,frontend:promises", "Apply cleanup and cancellation reasoning before accepting a response."],
-  "frontend:next-rendering": ["frontend:state", "Distinguish the first visible React view and the first interactive update."],
+  "frontend:next-rendering": ["frontend:state,frontend:rendering", "Distinguish the first visible React view and the first interactive update."],
   "frontend:next-cache": ["frontend:next-rendering,frontend:http-cache", "Separate route rendering from HTTP and server data reuse."],
   "frontend:next-routing": ["frontend:next-rendering", "Identify which component state belongs to the shared layout."],
   "frontend:performance": ["frontend:rendering", "Use layout and paint boundaries to isolate interaction delay."],
   "frontend:security": ["frontend:narrowing,spring:security-boundary", "Validate incoming data and enforce authority at the owning service."],
-  "frontend:testing": ["frontend:forms,frontend:races", "Exercise the form and deliberately reorder the API completions."],
+  "frontend:testing": ["frontend:forms,frontend:focus,frontend:races", "Exercise the form and deliberately reorder the API completions."],
   "frontend:api-recovery": ["frontend:races,frontend:http-cache,spring:idempotency", "Use request identity, HTTP outcomes and the server receipt to reconcile a save."],
   "frontend:debugging": ["frontend:api-recovery,frontend:performance", "Compare actual persistence with the client update and measure the failing phase."],
   "java:scope": [
@@ -35,16 +36,16 @@ export const foundations: Record<string, [string, string]> = {
     "Scope controls which typed binding a name denotes.",
   ],
   "java:reference-copy": [
-    "java:types",
+    "java:method-calls",
     "Copy a primitive and a reference and compare what each copy can change.",
   ],
   "java:method-calls": [
-    "java:scope,java:reference-copy",
-    "Trace caller names and aliasing separately from each parameter.",
+    "java:scope",
+    "Trace each parameter, returned value and caller assignment after practicing scope.",
   ],
-  "java:null": ["java:types", "Only a reference type permits a null value."],
+  "java:null": ["java:string-building", "After using text and simple objects, distinguish a missing reference from a numeric zero."],
   "java:strings": [
-    "java:types",
+    "java:reference-copy",
     "Distinguish a String reference from its characters.",
   ],
   "java:string-building": [
@@ -60,15 +61,15 @@ export const foundations: Record<string, [string, string]> = {
     "Explain what closes when the body and cleanup both fail.",
   ],
   "java:generics": [
-    "java:types",
-    "A type argument constrains admissible values and operations.",
+    "java:null,oop:records,oop:interfaces,java:exceptions",
+    "Use the foundations on references, text, objects and wrappers to understand type arguments.",
   ],
   "java:collections": [
     "java:generics",
     "Predict which element operations the declared collection type allows.",
   ],
   "java:equality": [
-    "java:collections",
+    "java:collections,oop:object-contracts",
     "Trace which key an equality-based collection considers already present.",
   ],
   "java:comparators": [
@@ -104,11 +105,11 @@ export const foundations: Record<string, [string, string]> = {
     "Identify when the first active use of a static method initializes a class.",
   ],
   "java:reachability": [
-    "java:reference-copy",
+    "java:reference-copy,java:class-loading",
     "Trace reference paths from roots before deciding what is collectible.",
   ],
   "java:memory-model": [
-    "java:reference-copy",
+    "java:reference-copy,java:class-loading",
     "First distinguish a shared object from its thread-local reference copies.",
   ],
   "java:atomicity": [
@@ -116,7 +117,7 @@ export const foundations: Record<string, [string, string]> = {
     "Compare visibility guarantees with indivisibility of a compound update.",
   ],
   "java:executors": [
-    "java:resources",
+    "java:resources,java:atomicity",
     "A pool owns resources that need a shutdown policy.",
   ],
   "java:cancellation": [
@@ -133,7 +134,7 @@ export const foundations: Record<string, [string, string]> = {
     "Check which field updates can break a class invariant.",
   ],
   "oop:records": [
-    "oop:constructors",
+    "oop:constructors,oop:object-contracts",
     "Trace validation in a record’s canonical constructor.",
   ],
   "oop:interfaces": [
@@ -141,7 +142,7 @@ export const foundations: Record<string, [string, string]> = {
     "Separate the concrete instance from operations exposed to its client.",
   ],
   "oop:composition": [
-    "oop:interfaces",
+    "oop:interfaces,oop:records",
     "Identify the contract a collaborating object must satisfy.",
   ],
   "oop:inheritance": [
@@ -161,7 +162,7 @@ export const foundations: Record<string, [string, string]> = {
     "Construct each constant with its associated data.",
   ],
   "oop:sealed-models": [
-    "oop:interfaces",
+    "oop:interfaces,oop:records",
     "Identify the permitted implementations visible to an exhaustive client.",
   ],
   "oop:object-contracts": [
@@ -181,7 +182,7 @@ export const foundations: Record<string, [string, string]> = {
     "Explain construction invariants and which subtype decisions remain open.",
   ],
   "db:constraints": [
-    "db:relational",
+    "db:filtering",
     "Relate a uniqueness constraint to row identity.",
   ],
   "db:filtering": [
@@ -189,15 +190,15 @@ export const foundations: Record<string, [string, string]> = {
     "Use column domains to predict which rows survive a predicate.",
   ],
   "db:joins": [
-    "db:relational",
+    "db:filtering,db:constraints",
     "Check key cardinality before predicting output multiplicity.",
   ],
   "db:aggregation": [
-    "db:filtering",
+    "db:joins",
     "Separate input filtering from conditions on grouped results.",
   ],
   "db:subqueries": [
-    "db:joins",
+    "db:aggregation",
     "Compare an existence test with a join that can multiply matches.",
   ],
   "db:cte": [
@@ -285,7 +286,7 @@ export const foundations: Record<string, [string, string]> = {
     "Trace a process requesting a privileged service.",
   ],
   "os:scheduling": [
-    "os:threads",
+    "os:threads,os:syscalls",
     "Identify runnable threads before comparing scheduling choices.",
   ],
   "os:context": [
@@ -305,7 +306,7 @@ export const foundations: Record<string, [string, string]> = {
     "Check the page table entry before deciding whether a fault is legal.",
   ],
   "os:memory-mapping": [
-    "os:paging",
+    "os:paging,os:files",
     "Mark which pages of a mapped file are actually resident.",
   ],
   "os:files": [
@@ -338,7 +339,7 @@ export const foundations: Record<string, [string, string]> = {
     "Explain how a signal can interrupt a waiting system call.",
   ],
   "os:containers": [
-    "os:processes",
+    "os:processes,os:vm",
     "Identify which view of process resources is isolated.",
   ],
   "os:observability": [
@@ -349,7 +350,7 @@ export const foundations: Record<string, [string, string]> = {
     "os:deadlock,os:observability",
     "Distinguish a wait cycle from CPU saturation using execution observations.",
   ],
-  "net:dns": ["net:url", "A resolver needs the hostname parsed from the URL."],
+  "net:dns": ["net:url,net:ip", "A resolver needs the hostname parsed from the URL."],
   "net:dns-cache": [
     "net:dns",
     "Trace which resolver answer can be reused before expiry.",
@@ -363,7 +364,7 @@ export const foundations: Record<string, [string, string]> = {
     "Mark the address bits that determine prefix membership.",
   ],
   "net:lan": ["net:ip", "Distinguish the target IP from the local next hop."],
-  "net:nat": ["net:ip", "Track which source address a gateway rewrites."],
+  "net:nat": ["net:ip,net:lan", "Track which source address a gateway rewrites."],
   "net:transport": [
     "net:ip",
     "Separate host addressing from application endpoint selection.",
@@ -377,7 +378,7 @@ export const foundations: Record<string, [string, string]> = {
     "Trace acknowledgements and missing sequence ranges.",
   ],
   "net:tls": [
-    "net:tcp",
+    "net:tcp,net:http",
     "Place the secure handshake relative to the underlying connection.",
   ],
   "net:http": ["net:url", "Map the parsed authority and path to a request."],
@@ -406,7 +407,7 @@ export const foundations: Record<string, [string, string]> = {
     "Separate waiting for a connection from waiting for an application response.",
   ],
   "net:net-interview": [
-    "net:dns,net:tls,net:http",
+    "net:dns,net:tls,net:http,net:timeouts,net:load-balancing",
     "Explain name resolution, secure setup and request handling in order.",
   ],
   "spring:boot": [
@@ -434,7 +435,7 @@ export const foundations: Record<string, [string, string]> = {
     "Resolve a setting when two environments supply different values.",
   ],
   "spring:mvc": [
-    "spring:boot,net:http",
+    "spring:boot,spring:autoconfig,net:http",
     "Trace an HTTP request from bootstrapped application to controller.",
   ],
   "spring:validation": [
@@ -442,11 +443,11 @@ export const foundations: Record<string, [string, string]> = {
     "Identify the bound argument checked before handler logic.",
   ],
   "spring:errors": [
-    "spring:mvc",
+    "spring:validation",
     "Follow a controller exception into response mapping.",
   ],
   "spring:service": [
-    "spring:mvc,spring:di",
+    "spring:mvc,spring:di,spring:errors",
     "Trace a controller call into an injected business service.",
   ],
   "spring:transactions": [
@@ -458,7 +459,7 @@ export const foundations: Record<string, [string, string]> = {
     "Compare joining an existing transaction with obtaining a separate one.",
   ],
   "spring:repositories": [
-    "spring:service,hibernate:queries",
+    "spring:transactions,hibernate:queries",
     "Identify which persistence operations the service delegates.",
   ],
   "spring:pagination": [
@@ -522,7 +523,7 @@ export const foundations: Record<string, [string, string]> = {
     "Check startup and readiness before sending traffic to a new instance.",
   ],
   "spring:security-testing": [
-    "spring:testing,spring:security-boundary",
+    "spring:integration-tests,spring:security-filters",
     "Test permitted and denied paths through the real request boundary.",
   ],
   "spring:spring-interview": [
@@ -530,7 +531,7 @@ export const foundations: Record<string, [string, string]> = {
     "Defend input validation, duplicate handling and observability together.",
   ],
   "hibernate:entities": [
-    "db:relational",
+    "db:relational,db:transactions",
     "Map a row key to the identity of a persistent object.",
   ],
   "hibernate:context": [
@@ -566,11 +567,11 @@ export const foundations: Record<string, [string, string]> = {
     "Count queries issued when traversal encounters unloaded associations.",
   ],
   "hibernate:fetch-pagination": [
-    "hibernate:n-plus-one",
+    "hibernate:n-plus-one,hibernate:queries,db:pagination",
     "Compare row multiplication with issuing a separate query per parent.",
   ],
   "hibernate:queries": [
-    "hibernate:context",
+    "hibernate:context,db:filtering",
     "Determine whether query results share managed identity.",
   ],
   "hibernate:locking": [
@@ -599,11 +600,11 @@ export const foundations: Record<string, [string, string]> = {
     "Assign each required decision to an owner.",
   ],
   "lld:value-objects": [
-    "oop:object-contracts",
+    "lld:responsibilities,oop:object-contracts",
     "Decide which values are interchangeable as map keys.",
   ],
   "lld:boundaries": [
-    "oop:dependency-direction",
+    "lld:responsibilities,oop:dependency-direction",
     "Identify the side that owns an abstraction.",
   ],
   "lld:uml": [
@@ -639,7 +640,7 @@ export const foundations: Record<string, [string, string]> = {
     "Represent a requested transition and its replay semantics.",
   ],
   "lld:repository": [
-    "lld:boundaries",
+    "lld:boundaries,lld:value-objects",
     "Design a persistence port independent of the storage adapter.",
   ],
   "lld:errors": [
@@ -683,7 +684,7 @@ export const foundations: Record<string, [string, string]> = {
     "Assign authority for each required state change.",
   ],
   "hld:balancing": [
-    "net:load-balancing",
+    "hld:estimation,net:load-balancing",
     "Trace how a routing choice distributes requests across replicas.",
   ],
   "hld:scaling": [
@@ -699,7 +700,7 @@ export const foundations: Record<string, [string, string]> = {
     "Trace stale values through an update and cache refill.",
   ],
   "hld:cdn": [
-    "net:http-cache",
+    "hld:cache,net:http-cache",
     "Decide which response an edge location may reuse.",
   ],
   "hld:partitioning": [
@@ -807,7 +808,7 @@ export const foundations: Record<string, [string, string]> = {
     "Size a workload using its runtime resource constraints.",
   ],
   "devops:orchestration": [
-    "devops:compute",
+    "devops:compute,devops:networking,devops:config",
     "Assign workload instances to available compute capacity.",
   ],
   "devops:probes": [

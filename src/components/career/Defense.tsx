@@ -1,3 +1,4 @@
+import { ProjectDefenseEvidence } from "./InterviewPreparation";
 import {SqlLaunch} from "../postgres/Launch";
 import {Coding} from "../code/Launch";
 import { isCapstoneRound } from "../../api/career/contract";
@@ -454,6 +455,7 @@ export function DefenseRound({
       </h3>
       {r.project && <p>Private project · {v.items.find(i => i.id === r.project)?.values.Name}.
         Identify one relevant artifact and distinguish your contribution from the hypothetical scenario.</p>}
+      {r.project && <ProjectDefenseEvidence project={r.project} stages={v.studios?.[r.project]?.stages??[]}/>}
       {d.external && <Brief r={r} />}
       {r.finished&&<SqlLaunch topic={key}/>}{a&&key.startsWith("frontend:")&&<Coding topic={key}/>}{d.external&&a&&key.startsWith("lld:")&&<Coding only={key==="lld:requirements"?"desk-kit":key==="lld:reservation"?"desk-hold":"desk-"+key.slice(4)}/>}
       {d.external && a && key.startsWith("hld:") && <Suspense fallback={null}><InterviewEstimate topic={key}/></Suspense>}
@@ -627,7 +629,7 @@ export function DefenseRound({
             {result.pending && <a href={"#career/planner?task=defense/" + r.id}>Plan five minutes for this gap</a>}
             <a href={"#knowledge/" + key}>Concept evidence</a>
             <a href="#knowledge?filter=revision">Revision checks</a>
-            <a href="#tutor">Study Tutor</a>
+            <a href={"#tutor?skill="+encodeURIComponent(key)+"&round="+r.id}>Study Tutor</a>
             {(result.lab || key.startsWith("dsa:")) && <a href={result.lab ? "#engineering/" + result.lab : "#dsa/mixed"}>
               {result.lab ? "Related engineering lab" : "Mixed DSA practice"}
             </a>}

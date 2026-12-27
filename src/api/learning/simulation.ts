@@ -6,10 +6,10 @@ export const simulations:Record<string,string[]> = {
   "os:faults":["FIFO","LRU","Optimal"],
   "os:paging":["TLB hit","Resident miss","Demand fault","Invalid page"],
   "os:sync":["Overlapping reads","Critical section"],
-  "os:deadlock":["Inverted order","Ordered locks"],
+  "os:deadlock":["Inverted order","Ordered locks","Safe allocation","Unsafe allocation"],
   "net:dns":["Cold","Warm","Expired","Negative hit"],
   "net:tcp":["Delivered","Lost first range"],
-  "net:net-interview":["Healthy","DNS failure","Refusal","Connect timeout","Drain B","No ready targets","Invalid response","Upstream timeout","CPU queue","Pool exhausted","Slow disk","Lost response"]
+  "net:net-interview":["Healthy","DNS failure","Refusal","Connect timeout","Drain B","No ready targets","Invalid response","Upstream timeout","CPU queue","Pool exhausted","Slow disk","Lost response","TLS identity mismatch","Stale HTTP variant","Backend commit after gateway timeout"]
 };
 for(const [to,from] of Object.entries({
   "os:context":"os:scheduling","os:threads":"os:sync","net:dns-cache":"net:dns",
@@ -51,9 +51,9 @@ export function decodeSimulation(id:string,value:number){
     model==="os:faults"?!/^[0-9]{1,10}$/.test(input):input!=="")return;
   const bounds:Record<string,[number,number]>={
     "os:scheduling":[31,3],"os:faults":[input.length,input.length],
-    "os:paging":[scenario===0?2:3,3],"os:sync":[4,3],"os:deadlock":[scenario?7:4,2],
+    "os:paging":[scenario===0?2:3,3],"os:sync":[4,3],"os:deadlock":[[4,7,3,2][scenario],2],
     "net:dns":[scenario===0||scenario===2?4:1,4],"net:tcp":[scenario?8:7,4],
-    "net:net-interview":[[10,2,3,3,10,4,5,5,10,7,10,11][scenario],5]
+    "net:net-interview":[[10,2,3,3,10,4,5,5,10,7,10,11,3,6,10][scenario],5]
   };
   const [last,choices]=bounds[model];
   if(index>last || prediction>choices)return;

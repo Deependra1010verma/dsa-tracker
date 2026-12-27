@@ -10,7 +10,7 @@ const groups = {
   },
   database: {
     H_ONLY:
-      "^(web|bug)-(service|transactions|propagation|repositories|pagination|integration-tests|idempotency|spring-interview|proxy|version|audit|products|library|reserve|subscription)$",
+      "^(web|bug)-(service|transactions|propagation|repositories|pagination|integration-tests|idempotency|spring-interview|proxy|version|audit|products|library|reserve|subscription|receipt-batch|receipt-correction)$",
     BOOT_GATES: "1",
   },
   incidents: { H_ONLY: "^bug-(fanout|detached|recursion|unique)$" },

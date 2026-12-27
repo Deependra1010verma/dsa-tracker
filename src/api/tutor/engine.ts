@@ -1,3 +1,6 @@
+import { journey } from "../learning/catalog.js";
+import { topicProgress } from "../learning/progress.js";
+import { stages, assessedSkill } from "../theory/assessmentPolicy.js";
 import { activeDelivery, phases } from "../career/engagement.js";
 import {defenseView} from "../career/defense.js";
 import {workItems} from "../career/center.js";
@@ -19,7 +22,6 @@ import { project } from "../dsaChallenge/deck.js";
 import { mixedRef, stageOf } from "../dsaChallenge/mixed.js";
 import { classify, matchesFamily } from "../dsaChallenge/classification.js";
 import { delay, isPilotRef } from "../theory/javaPilot.js";
-import { caseFile } from "../theory/javaFeedback.js";
 import catalog from "./catalog.js";
 import { studyDayKey } from "../studyCalendar.js";
 import { summarizePractice } from "../practiceEvidence.js";
@@ -845,60 +847,39 @@ export function recommend(
     }
     const [path, concept] = episodeMap[row._id];
     if (isPilotRef(row._id)) {
-      if (row.pilot) {
-        const due = new Date(
-          Date.parse(row.pilot.repair?.at??row.pilot.initial.at) + delay,
-        ).toISOString();
-        for (const t of [row.pilot.initial,row.pilot.repair, row.pilot.delayed])
-          if (t && today(t.at)) {
-            summary.objective++;
-            if (t.first.assisted) summary.assisted++;
-            else summary.transfer++;
-            if (t === row.pilot.delayed) summary.delayed++;
-          }
-        if (!row.pilot.delayed) {
-          upcoming(
-            "Delayed transfer · " + objectiveMap.get(concept)?.name,
-            due,
-          );
-          if (Date.parse(due) <= +now)
-            cards.push({
-              key: "pilot/" + row._id,
-              target: "concept/" + concept,
-              domain: "theory",
-              mode: "recall",
-              minutes: 8,
-              category: "due",
-              due,
-              title: "Delayed transfer · " + objectiveMap.get(concept)?.name,
-              source: row._id + " / " + row.revision,
-              reason:
-                "Seven days have passed since your last check. Open the delayed check before reviewing the example.",
-              objective: "Trace a changed scenario without help.",
-              produces: "A separate first response and confidence report.",
-              destination: { kind: "theory", hash: "#theory/" + path },
-            });
+      const topic = journey.topics.get(concept ?? "");
+      if (row.pilot && topic) {
+        const progress = topicProgress(topic,row,input.java.find(x=>x._id==="java-equality@1")??null,+now,
+          [...(input.implementations??[]),...(input.sqlWork??[])]);
+        for (const stage of stages) {
+          const attempt = row.pilot[stage];
+          if (!attempt || !today(attempt.at)) continue;
+          summary.objective++;
+          if (attempt.first.assisted) summary.assisted++;
+          else if (assessedSkill(row._id,stage,attempt.caseVersion)) summary.transfer++;
+          if (stage==="delayed" || stage==="retention") summary.delayed++;
+        }
+        const stage = progress.freshCheck ? "repair" : progress.reviewStep;
+        const guided = progress.needsReassessment || progress.latestRecallNeedsReview || !!progress.nextRecoveryAt;
+        const action = stage ?? (guided ? "trace" : undefined);
+        const due = progress.retentionAt ?? progress.nextRecoveryAt ??
+          (!row.pilot.delayed ? new Date(Date.parse(row.pilot.repair?.at??row.pilot.initial.at)+delay).toISOString():undefined);
+        if (due) upcoming("Next assessment · " + topic.title,due);
+        if (action) {
+          const step = topic.steps.find(x=>x.id===action);
+          if (step) cards.push({
+            key: progress.revisionDue ? "pilot/"+row._id : "question/"+row._id+"/"+action, target:"concept/"+topic.id, knowledge:topic.id,
+            domain:"theory", mode:stage ? "recall":"practice", minutes:8,
+            category:progress.revisionDue?"due":"practice",
+            ...(progress.revisionDue && due ? {due}:{}),
+            title:topic.title+" · "+step.title, source:row._id+" / "+row.revision,
+            reason:stage?"Transfer check · A fresh or scheduled check is available.":"Transfer check · Review the original skill before reassessment.",
+            objective:"Explain the original mechanism in context.",
+            produces:stage?"An independent first response":"A guided trace and a return to the topic.",
+            destination:{kind:"theory",hash:step.route.replace(topic.route+"/","#learn/topic/"+topic.id+"/")},
+          });
         }
       }
-      const result = caseFile(
-        row._id,
-        row.pilot?.repair && (!row.pilot.delayed || row.pilot.repair.at >= row.pilot.delayed.at)
-          ? "repair" : row.pilot?.delayed ? "delayed" : "initial",
-        row,
-        +now,
-      );
-      if (
-        result?.review &&
-        result.saved &&
-        (!result.review.outcome || !result.review.reason)
-      )
-        theory(
-          concept,
-          "practice",
-          "Transfer check · " + (result.review.revisit || result.review.detail),
-          row._id + " / " + row.revision,
-          result.saved.at,
-        );
       continue;
     }
     const c = objectiveMap.get(concept);

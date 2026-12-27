@@ -1,5 +1,9 @@
 import { sqlCases } from "../learning/sql.js";
 export const extra = [
+  ["inspection", "first-filter-1", "Independent transfer · Unweighed parcels"],
+  ["inspection-return", "first-filter-1", "Delayed · Sensor exception queue"],
+  ["delivery-match", "first-join-1", "Independent transfer · Successful deliveries"],
+  ["delivery-match-return", "first-join-1", "Delayed · Desk visits by date"],
   ["sell-through", "aggregation-1", "Product sell-through"],
   ["net", "windows-2", "Cashflow with refunds"],
   ["salary", "windows-1", "Second distinct salary"],
@@ -28,9 +32,23 @@ export const tasks = [
   }),
 ];
 export const paths = [
+  ["pg17-first-filter-1@1", "inspection", "inspection-return"],
+  ["pg17-first-join-1@1", "delivery-match", "delivery-match-return"],
   ["pg17-windows-1@1", "leaders", "staff-return"],
   ["pg17-db-interview-2@1", "dispatch", "delivery-return"],
 ];
+export const gradingEdition = (id: string) => ["pg17-joins-1@1", "churn", "latest"].includes(id) ? 2 : undefined;
+export const planExperiments = {
+  "pg17-query-plan-1@1": {
+    query:"SELECT count(*) FROM catalog WHERE active AND region=2",
+    index:"create index active_regions on catalog(region) where active",
+  },
+  "pg17-b-tree-1@1": {
+    query:"SELECT id FROM catalog WHERE name='item-420'",
+    index:"create index catalog_name_order on catalog using btree(name)",
+  },
+} as const;
+export const planExperiment = (id: string) => planExperiments[id as keyof typeof planExperiments];
 export const modes = [
   "run",
   "submit",
@@ -67,6 +85,7 @@ export type Attempt = {
   image: string;
   result: Pick<Outcome, "status" | "ms">;
   signature: string;
+  edition?: 2;
 };
 export type Book = {
   id: string;

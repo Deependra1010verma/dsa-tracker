@@ -1,6 +1,7 @@
 import {isLab} from "../engineering/contract.js";
 import { mixedRef } from "../dsaChallenge/mixed.js";
 import { isPilotRef, delay, type Pilot } from "./javaPilot.js";
+import { caseVersion, stages, type Stage } from "./assessmentPolicy.js";
 import { canRepair,caseFile } from "./javaFeedback.js";
 import { isActivity, validAnswers, updateVisual } from "./visualRecall.js";
 import { recommendTheory } from "./recommend.js";
@@ -75,8 +76,9 @@ export function applyProgress(
     if (stage === "delayed" && (!saved || +now < Date.parse(saved.repair && !saved.delayed ? saved.repair.at : saved.initial.at) + delay)) return null;
     const previous = saved?.[stage];
     if (first) {
-      if (previous) return null;
-      const attempt = { first, at };
+      const version = caseVersion(ref,stage);
+      if (previous || action.caseVersion !== version || !caseFile(ref,stage,current,+now)) return null;
+      const attempt = { first, at, ...(version ? {caseVersion:version} : {}) };
       pilot = saved ? { ...saved, [stage]: attempt } : { initial: attempt };
     } else {
       if (!previous || !saved || previous.after !== undefined) return null;
@@ -136,9 +138,9 @@ export function theoryRoutes(memory: () => boolean) {
   });
   routes.get("/:edition/transfer/:stage", async (request, response) => {
     const { edition, stage } = request.params;
-    if (!isPilotRef(edition) || (stage !== "initial" && stage !== "delayed" && stage!=="repair")) return void response.sendStatus(404);
+    if (!isPilotRef(edition) || !stages.includes(stage as Stage)) return void response.sendStatus(404);
     const row = memory() ? memoryTheory.get(edition) : await TheoryProgress.findById(edition).lean();
-    const file = caseFile(edition, stage, row, Date.now());
+    const file = caseFile(edition, stage as Stage, row, Date.now());
     if (!file) return void response.sendStatus(404);
     response.json(file);
   });

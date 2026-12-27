@@ -1,6 +1,6 @@
 {
   "learnerExecution": {
-    "contracts": 127,
+    "contracts": 129,
     "objectives": 30,
     "inventory": "docs/spring-execution-coverage.json"
   },
@@ -77,20 +77,20 @@
   "after": {
     "topics": 30,
     "runtimeTopics": 30,
-    "questions": 247,
-    "families": 130,
+    "questions": 309,
+    "families": 131,
     "byType": {
       "application": {
         "questions": 1,
         "families": 1
       },
       "assessment": {
-        "questions": 90,
+        "questions": 120,
         "families": 30
       },
       "coding": {
-        "questions": 54,
-        "families": 54
+        "questions": 56,
+        "families": 55
       },
       "debugging": {
         "questions": 53,
@@ -105,8 +105,8 @@
         "families": 31
       },
       "revision": {
-        "questions": 2,
-        "families": 2
+        "questions": 32,
+        "families": 32
       }
     }
   },
@@ -118,7 +118,7 @@
         "families": 19
       },
       "after": {
-        "questions": 43,
+        "questions": 55,
         "families": 22
       }
     },
@@ -129,8 +129,8 @@
         "families": 34
       },
       "after": {
-        "questions": 62,
-        "families": 35
+        "questions": 80,
+        "families": 36
       }
     },
     {
@@ -140,7 +140,7 @@
         "families": 15
       },
       "after": {
-        "questions": 36,
+        "questions": 44,
         "families": 19
       }
     },
@@ -151,7 +151,7 @@
         "families": 45
       },
       "after": {
-        "questions": 106,
+        "questions": 130,
         "families": 57
       }
     }
@@ -184,7 +184,7 @@
           "boot35-boot@1"
         ]
       },
-      "questions": 6,
+      "questions": 8,
       "families": [
         "boot35-boot@1",
         "flow.springBoot@1",
@@ -192,7 +192,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -204,6 +204,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -222,6 +226,9 @@
         "flow.springBoot@1/repair",
         "flow.springBoot@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
       ],
@@ -250,7 +257,7 @@
           "boot35-di@1"
         ]
       },
-      "questions": 7,
+      "questions": 9,
       "families": [
         "boot35-di@1",
         "engineering.wiring@1",
@@ -259,7 +266,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -275,6 +282,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -294,6 +305,9 @@
         "flow.springDi@1/repair",
         "flow.springDi@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.missingDependency"
       ],
@@ -321,7 +335,7 @@
           "boot35-beans@1"
         ]
       },
-      "questions": 6,
+      "questions": 8,
       "families": [
         "boot35-beans@1",
         "flow.springBeans@1",
@@ -329,7 +343,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -341,6 +355,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -359,6 +377,9 @@
         "flow.springBeans@1/repair",
         "flow.springBeans@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderFixtureTest.beanWiringLifecycleScopesMigrationAndExactVersions"
       ],
@@ -388,7 +409,7 @@
           "boot35-ops-fallback@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-autoconfig@1",
         "boot35-ops-fallback@1",
@@ -397,7 +418,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -409,6 +430,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -435,6 +460,9 @@
         "flow.springAutoconfig@1/repair",
         "flow.springAutoconfig@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "TheorySpringTest.backoff"
       ],
@@ -463,7 +491,7 @@
           "boot35-ops-budget@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-configuration@1",
         "boot35-ops-budget@1",
@@ -472,7 +500,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -484,6 +512,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -510,6 +542,9 @@
         "flow.springConfiguration@1/repair",
         "flow.springConfiguration@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "TheorySpringTest.cliWinsAndReadinessFollowsRunner",
         "TheorySpringTest.invalidLimit"
@@ -539,7 +574,7 @@
           "boot35-ops-ports@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-ops-ports@1",
         "boot35-profiles@1",
@@ -548,7 +583,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -560,6 +595,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -587,6 +626,9 @@
         "flow.springProfiles@1/repair",
         "flow.springProfiles@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "RolloutTest.profiles"
       ],
@@ -599,6 +641,7 @@
       "module": "spring/requests",
       "prerequisites": [
         "spring:boot",
+        "spring:autoconfig",
         "net:http"
       ],
       "difficulty": "practical",
@@ -615,7 +658,7 @@
           "boot35-mvc@1"
         ]
       },
-      "questions": 7,
+      "questions": 9,
       "families": [
         "boot35-mvc@1",
         "flow.springMvc@1",
@@ -624,7 +667,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -640,8 +683,8 @@
           "families": 1
         },
         "revision": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         }
       },
       "exercises": [
@@ -659,6 +702,9 @@
         "flow.springMvc@1/repair",
         "flow.springMvc@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.contract"
       ],
@@ -686,7 +732,7 @@
           "boot35-validation@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-validation@1",
         "engineering.boundary@1",
@@ -696,7 +742,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -712,6 +758,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -731,6 +781,9 @@
         "flow.springValidation@1/repair",
         "flow.springValidation@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderMvcSliceTest.rejectReceipt"
       ],
@@ -742,7 +795,7 @@
       "title": "Consistent HTTP errors",
       "module": "spring/requests",
       "prerequisites": [
-        "spring:mvc"
+        "spring:validation"
       ],
       "difficulty": "practical",
       "material": {
@@ -758,7 +811,7 @@
           "boot35-errors@1"
         ]
       },
-      "questions": 7,
+      "questions": 9,
       "families": [
         "boot35-errors@1",
         "engineering.checkout@1",
@@ -767,7 +820,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -783,6 +836,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -802,6 +859,9 @@
         "flow.springErrors@1/repair",
         "flow.springErrors@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.contract"
       ],
@@ -814,7 +874,8 @@
       "module": "spring/requests",
       "prerequisites": [
         "spring:mvc",
-        "spring:di"
+        "spring:di",
+        "spring:errors"
       ],
       "difficulty": "practical",
       "material": {
@@ -831,7 +892,7 @@
           "boot35-ops-saga@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-ops-saga@1",
         "boot35-service@1",
@@ -840,7 +901,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -852,6 +913,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -878,6 +943,9 @@
         "flow.springService@1/repair",
         "flow.springService@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.rollbackAndCapacity"
       ],
@@ -910,7 +978,7 @@
           "boot35-transactions-proxy@1"
         ]
       },
-      "questions": 12,
+      "questions": 16,
       "families": [
         "boot35-transactions-proxy@1",
         "boot35-transactions@1",
@@ -919,6 +987,7 @@
         "engineering.wiring@1",
         "flow.springTransactions@1",
         "order-service.recall@1/interview",
+        "spring-receipt@1",
         "spring:transactions"
       ],
       "byType": {
@@ -927,12 +996,12 @@
           "families": 1
         },
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
-          "questions": 2,
-          "families": 2
+          "questions": 4,
+          "families": 3
         },
         "debugging": {
           "questions": 2,
@@ -945,6 +1014,10 @@
         "interview": {
           "questions": 2,
           "families": 2
+        },
+        "revision": {
+          "questions": 1,
+          "families": 1
         }
       },
       "exercises": [
@@ -970,6 +1043,9 @@
         "flow.springTransactions@1/repair",
         "flow.springTransactions@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.deferredFailure"
       ],
@@ -997,7 +1073,7 @@
           "boot35-propagation@1"
         ]
       },
-      "questions": 6,
+      "questions": 8,
       "families": [
         "boot35-propagation@1",
         "flow.springPropagation@1",
@@ -1005,7 +1081,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1017,6 +1093,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1036,6 +1116,9 @@
         "flow.springPropagation@1/repair",
         "flow.springPropagation@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderFixtureTest.transactionalResultsMatchLearnerFixture"
       ],
@@ -1047,7 +1130,7 @@
       "title": "Spring Data JPA and migrations",
       "module": "spring/requests",
       "prerequisites": [
-        "spring:service",
+        "spring:transactions",
         "hibernate:queries"
       ],
       "difficulty": "practical",
@@ -1065,7 +1148,7 @@
           "boot35-repositories-version@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-repositories-version@1",
         "boot35-repositories@1",
@@ -1074,7 +1157,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1086,6 +1169,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1113,6 +1200,9 @@
         "flow.springRepositories@1/repair",
         "flow.springRepositories@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.staleWrite"
       ],
@@ -1141,7 +1231,7 @@
           "boot35-pagination@1"
         ]
       },
-      "questions": 6,
+      "questions": 8,
       "families": [
         "boot35-pagination@1",
         "flow.springPagination@1",
@@ -1149,7 +1239,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1161,6 +1251,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1180,6 +1274,9 @@
         "flow.springPagination@1/repair",
         "flow.springPagination@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.contract"
       ],
@@ -1208,7 +1305,7 @@
           "boot35-ops-identity@1"
         ]
       },
-      "questions": 11,
+      "questions": 13,
       "families": [
         "boot35-ops-identity@1",
         "boot35-security-boundary@1",
@@ -1219,7 +1316,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1235,6 +1332,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1260,6 +1361,9 @@
         "flow.springSecurityBoundary@1/repair",
         "flow.springSecurityBoundary@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.contract",
         "OperationsTest.bearerAccess"
@@ -1292,7 +1396,7 @@
           "boot35-ops-jwt@1"
         ]
       },
-      "questions": 9,
+      "questions": 11,
       "families": [
         "boot35-ops-jwt@1",
         "boot35-security-filters@1",
@@ -1302,7 +1406,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1318,6 +1422,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1345,6 +1453,9 @@
         "flow.springSecurityFilters@1/repair",
         "flow.springSecurityFilters@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderFixtureTest.requestAndSecurityCasesMatchLearnerFixture",
         "OperationsTest.bearerAccess"
@@ -1378,7 +1489,7 @@
           "boot35-ops-preflight@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-cors@1",
         "boot35-ops-preflight@1",
@@ -1387,7 +1498,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1399,6 +1510,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1426,6 +1541,9 @@
         "flow.springCors@1/repair",
         "flow.springCors@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.browserPolicy"
       ],
@@ -1457,7 +1575,7 @@
           "boot35-ops-desk@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-csrf@1",
         "boot35-ops-desk@1",
@@ -1466,7 +1584,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1478,6 +1596,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1505,6 +1627,9 @@
         "flow.springCsrf@1/repair",
         "flow.springCsrf@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.browserPolicy",
         "OperationsTest.sessionEnds"
@@ -1536,7 +1661,7 @@
           "boot35-testing@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-testing@1",
         "engineering.rollback@1",
@@ -1546,7 +1671,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1562,6 +1687,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1581,6 +1710,9 @@
         "flow.springTesting@1/repair",
         "flow.springTesting@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderMvcSliceTest.conversionAndValidationRejectBeforeTheService"
       ],
@@ -1608,7 +1740,7 @@
           "boot35-integration-tests@1"
         ]
       },
-      "questions": 6,
+      "questions": 8,
       "families": [
         "boot35-integration-tests@1",
         "flow.springIntegrationTests@1",
@@ -1616,7 +1748,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1628,6 +1760,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1647,6 +1783,9 @@
         "flow.springIntegrationTests@1/repair",
         "flow.springIntegrationTests@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.race"
       ],
@@ -1675,7 +1814,7 @@
           "boot35-ops-health@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-actuator@1",
         "boot35-ops-health@1",
@@ -1684,7 +1823,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1696,6 +1835,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1723,6 +1866,9 @@
         "flow.springActuator@1/repair",
         "flow.springActuator@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.probes"
       ],
@@ -1755,7 +1901,7 @@
           "boot35-ops-pool@1"
         ]
       },
-      "questions": 10,
+      "questions": 12,
       "families": [
         "boot35-metrics@1",
         "boot35-ops-latency@1",
@@ -1765,7 +1911,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1777,6 +1923,10 @@
           "families": 3
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1813,6 +1963,9 @@
         "flow.springMetrics@1/repair",
         "flow.springMetrics@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.telemetry",
         "OperationsTest.downstream",
@@ -1847,7 +2000,7 @@
           "boot35-ops-queue@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-async@1",
         "boot35-ops-queue@1",
@@ -1856,7 +2009,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1868,6 +2021,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1895,6 +2052,9 @@
         "flow.springAsync@1/repair",
         "flow.springAsync@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.saturation"
       ],
@@ -1927,7 +2087,7 @@
           "boot35-ops-poison@1"
         ]
       },
-      "questions": 10,
+      "questions": 12,
       "families": [
         "boot35-events@1",
         "boot35-ops-kafka@1",
@@ -1937,7 +2097,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -1949,6 +2109,10 @@
           "families": 3
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -1985,6 +2149,9 @@
         "flow.springEvents@1/repair",
         "flow.springEvents@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.relay"
       ],
@@ -2017,7 +2184,7 @@
           "boot35-ops-redis@1"
         ]
       },
-      "questions": 10,
+      "questions": 12,
       "families": [
         "boot35-cache@1",
         "boot35-ops-edits@1",
@@ -2027,7 +2194,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2039,6 +2206,10 @@
           "families": 3
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -2075,6 +2246,9 @@
         "flow.springCache@1/repair",
         "flow.springCache@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "TheorySpringTest.lateFillAndExceptionalCompletion",
         "OperationsTest.versionAndCache",
@@ -2111,7 +2285,7 @@
           "boot35-ops-client@1"
         ]
       },
-      "questions": 9,
+      "questions": 11,
       "families": [
         "boot35-ops-client@1",
         "boot35-resilience@1",
@@ -2121,7 +2295,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2137,6 +2311,10 @@
           "families": 1
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -2164,6 +2342,9 @@
         "flow.springResilience@1/repair",
         "flow.springResilience@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OperationsTest.downstream"
       ],
@@ -2194,7 +2375,7 @@
           "boot35-idempotency@1"
         ]
       },
-      "questions": 11,
+      "questions": 13,
       "families": [
         "boot35-idempotency@1",
         "engineering.client@1",
@@ -2207,7 +2388,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2227,8 +2408,8 @@
           "families": 1
         },
         "revision": {
-          "questions": 1,
-          "families": 1
+          "questions": 2,
+          "families": 2
         }
       },
       "exercises": [
@@ -2246,6 +2427,9 @@
         "flow.springIdempotency@1/repair",
         "flow.springIdempotency@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.race"
       ],
@@ -2275,7 +2459,7 @@
           "boot35-ops-drain@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-deployment@1",
         "boot35-ops-drain@1",
@@ -2284,7 +2468,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2296,6 +2480,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -2322,6 +2510,9 @@
         "flow.springDeployment@1/repair",
         "flow.springDeployment@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "RolloutTest.drain"
       ],
@@ -2336,8 +2527,8 @@
       "title": "Authorization regression tests",
       "module": "spring/operations",
       "prerequisites": [
-        "spring:testing",
-        "spring:security-boundary"
+        "spring:integration-tests",
+        "spring:security-filters"
       ],
       "difficulty": "advanced",
       "material": {
@@ -2354,7 +2545,7 @@
           "boot35-ops-owner@1"
         ]
       },
-      "questions": 8,
+      "questions": 10,
       "families": [
         "boot35-ops-owner@1",
         "boot35-security-testing@1",
@@ -2363,7 +2554,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2375,6 +2566,10 @@
           "families": 2
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -2402,6 +2597,9 @@
         "flow.springSecurityTesting@1/repair",
         "flow.springSecurityTesting@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "OrderFixtureTest.ownedResourceValidationAndKeyScope",
         "OperationsTest.bearerAccess",
@@ -2439,7 +2637,7 @@
           "boot35-ops-handoff@1"
         ]
       },
-      "questions": 10,
+      "questions": 12,
       "families": [
         "boot35-ops-handoff@1",
         "boot35-spring-interview-audit@1",
@@ -2449,7 +2647,7 @@
       ],
       "byType": {
         "assessment": {
-          "questions": 3,
+          "questions": 4,
           "families": 1
         },
         "coding": {
@@ -2461,6 +2659,10 @@
           "families": 3
         },
         "interview": {
+          "questions": 1,
+          "families": 1
+        },
+        "revision": {
           "questions": 1,
           "families": 1
         }
@@ -2494,6 +2696,9 @@
         "flow.springSpringInterview@1/repair",
         "flow.springSpringInterview@1/delayed"
       ],
+      "freshRecovery": true,
+      "repairAligned": true,
+      "delayedAligned": true,
       "verification": [
         "ReceiptApiTest.contract",
         "OperationsTest.relay",

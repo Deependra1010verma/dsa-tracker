@@ -31,7 +31,7 @@ import mongoose from "mongoose";
 const port = process.env.DSA_TEST_MONGO_PORT;
 assert.match(port ?? "", /^\d{1,5}$/);
 const name = "studio_" + randomUUID().replaceAll("-", "");
-process.env.MONGODB_URI = "mongodb://127.0.0.1:" + port + "/" + name;
+process.env.MONGODB_URI = "mongodb://127.0.0.1:" + port + "/" + name + "?directConnection=true";
 const { default: app } = await import("../dist/api/index.js");
 
 const server = app.listen(0, "127.0.0.1");

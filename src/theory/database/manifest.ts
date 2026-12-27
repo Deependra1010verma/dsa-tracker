@@ -5,11 +5,11 @@ export const databaseTracks = [
     25,
     `
 relational|Relations and keys|Identify candidate primary and foreign keys in a small schema|infographic|foundation|
-constraints|Constraints and integrity|Place uniqueness and validity checks at a durable boundary|code|practical|relational
 filtering|Filtering and SQL nulls|Predict WHERE behavior under three-valued logic|code|foundation|relational
-joins|Joins and join cardinality|Predict multiplicity and preserve unmatched rows when intended|simulation|practical|relational
-aggregation|Grouping and aggregates|Separate row filters from group filters|code|practical|filtering
-subqueries|Subqueries and EXISTS|Choose a correlated or set-based existence check|comparison|practical|joins
+constraints|Safe writes and constraints|Insert, update and delete at the intended row grain|code|practical|filtering
+joins|Joins and join cardinality|Predict multiplicity and preserve unmatched rows when intended|simulation|practical|filtering,constraints
+aggregation|Grouping and aggregates|Separate row filters from group filters|code|practical|joins
+subqueries|Subqueries and EXISTS|Choose a correlated or set-based existence check|comparison|practical|aggregation
 cte|CTEs and recursion|Trace a base case and recursive expansion|trace|advanced|subqueries
 windows|Window functions|Compute rank and running totals without collapsing rows|simulation|practical|aggregation
 normalization|Normalization and anomalies|Explain when repetition creates a write anomaly|story|practical|relational
@@ -36,7 +36,7 @@ db-interview|Database design interview|Defend a schema and a concurrency strateg
     "Hibernate",
     16,
     `
-entities|Entities and identity|Distinguish row identity from entity instances|comparison|foundation|db:relational
+entities|Entities and identity|Distinguish row identity from entity instances|comparison|foundation|db:relational,db:transactions
 context|Persistence context|Trace management and identity inside a session|trace|practical|entities
 states|Entity lifecycle states|Identify transient managed detached and removed instances|simulation|practical|context
 flush|Dirty checking and flushing|Explain when a managed mutation reaches SQL|trace|practical|states
@@ -44,9 +44,9 @@ transactions|Hibernate transaction boundaries|Separate flush from commit and rol
 associations|Association ownership|Identify which side controls the foreign-key change|simulation|practical|entities
 cascade|Cascade and orphan removal|Predict which dependent entities are persisted or deleted|simulation|advanced|associations
 fetch|Lazy and eager fetching|Choose observation points for relationship loads|comparison|practical|context,associations
+queries|Projection and query design|Choose entity loading or projections for a report|code|practical|context,db:filtering
 n-plus-one|N plus one queries|Diagnose query amplification and choose a bounded fetch strategy|simulation|advanced|fetch
-fetch-pagination|Collections and pagination|Avoid incompatible fetch strategies with paged roots|story|advanced|n-plus-one
-queries|Projection and query design|Choose entity loading or projections for a report|code|practical|context
+fetch-pagination|Collections and pagination|Avoid incompatible fetch strategies with paged roots|story|advanced|n-plus-one,queries,db:pagination
 locking|Optimistic concurrency|Detect a stale write with a versioned entity|simulation|advanced|transactions
 batching|Batch writes and memory|Bound managed state during large imports|trace|advanced|flush
 cache|Session and shared caches|Explain scope and invalidation responsibilities|comparison|advanced|context

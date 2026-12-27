@@ -1042,6 +1042,286 @@
       "aliases": [],
       "classification": "subjective design review",
       "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRequirements@1/reassessment",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRequirements@1/retention",
+      "topic": "lld:requirements",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldResponsibilities@1/reassessment",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldResponsibilities@1/retention",
+      "topic": "lld:responsibilities",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldValueObjects@1/reassessment",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldValueObjects@1/retention",
+      "topic": "lld:value-objects",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldBoundaries@1/reassessment",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldBoundaries@1/retention",
+      "topic": "lld:boundaries",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldUml@1/reassessment",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldUml@1/retention",
+      "topic": "lld:uml",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldStrategy@1/reassessment",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldStrategy@1/retention",
+      "topic": "lld:strategy",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldFactory@1/reassessment",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldFactory@1/retention",
+      "topic": "lld:factory",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldAdapter@1/reassessment",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldAdapter@1/retention",
+      "topic": "lld:adapter",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldDecorator@1/reassessment",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldDecorator@1/retention",
+      "topic": "lld:decorator",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldObserver@1/reassessment",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldObserver@1/retention",
+      "topic": "lld:observer",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldState@1/reassessment",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldState@1/retention",
+      "topic": "lld:state",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldCommands@1/reassessment",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldCommands@1/retention",
+      "topic": "lld:commands",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRepository@1/reassessment",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRepository@1/retention",
+      "topic": "lld:repository",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldErrors@1/reassessment",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldErrors@1/retention",
+      "topic": "lld:errors",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldConcurrency@1/reassessment",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldConcurrency@1/retention",
+      "topic": "lld:concurrency",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldTesting@1/reassessment",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldTesting@1/retention",
+      "topic": "lld:testing",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldReservation@1/reassessment",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldReservation@1/retention",
+      "topic": "lld:reservation",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldScheduler@1/reassessment",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldScheduler@1/retention",
+      "topic": "lld:scheduler",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRefactoring@1/reassessment",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldRefactoring@1/retention",
+      "topic": "lld:refactoring",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldLldInterview@1/reassessment",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
+    },
+    {
+      "id": "flow.lldLldInterview@1/retention",
+      "topic": "lld:lld-interview",
+      "aliases": [],
+      "classification": "unsupported for execution",
+      "reason": "Existing reasoning, interview or assessment prompt has no source contract."
     }
   ],
   "additional": [
@@ -1231,7 +1511,7 @@
     "families": 46
   },
   "after": {
-    "questions": 149,
+    "questions": 189,
     "families": 85
   },
   "previousExternalRounds": 2,
@@ -1243,6 +1523,7 @@
       "prerequisites": [
         "oop:constructors"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1261,6 +1542,7 @@
       "prerequisites": [
         "lld:requirements"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1278,8 +1560,10 @@
       "title": "Identity and equality",
       "level": "practical",
       "prerequisites": [
+        "lld:responsibilities",
         "oop:object-contracts"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1297,8 +1581,10 @@
       "title": "Ports and dependency direction",
       "level": "practical",
       "prerequisites": [
+        "lld:responsibilities",
         "oop:dependency-direction"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1318,6 +1604,7 @@
       "prerequisites": [
         "lld:responsibilities"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1338,6 +1625,7 @@
       "prerequisites": [
         "lld:responsibilities"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1357,6 +1645,7 @@
       "prerequisites": [
         "lld:value-objects"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1379,6 +1668,7 @@
       "prerequisites": [
         "lld:boundaries"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1399,6 +1689,7 @@
       "prerequisites": [
         "lld:strategy"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1418,6 +1709,7 @@
       "prerequisites": [
         "lld:responsibilities"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1437,6 +1729,7 @@
       "prerequisites": [
         "lld:requirements"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1456,6 +1749,7 @@
       "prerequisites": [
         "lld:state"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1474,8 +1768,10 @@
       "title": "Design the repository around use cases",
       "level": "practical",
       "prerequisites": [
-        "lld:boundaries"
+        "lld:boundaries",
+        "lld:value-objects"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1495,6 +1791,7 @@
       "prerequisites": [
         "lld:requirements"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1515,6 +1812,7 @@
         "lld:state",
         "java:atomicity"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1533,6 +1831,7 @@
       "prerequisites": [
         "lld:boundaries"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1553,6 +1852,7 @@
         "lld:state",
         "lld:concurrency"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1577,6 +1877,7 @@
         "lld:state",
         "java:executors"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1596,6 +1897,7 @@
         "lld:testing",
         "lld:responsibilities"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -1616,6 +1918,7 @@
         "lld:reservation",
         "lld:scheduler"
       ],
+      "freshRecovery": true,
       "required": [
         "check"
       ],
@@ -2049,7 +2352,7 @@
       "families": 2
     },
     "assessment": {
-      "questions": 60,
+      "questions": 80,
       "families": 20
     },
     "coding": {
@@ -2065,8 +2368,8 @@
       "families": 21
     },
     "revision": {
-      "questions": 2,
-      "families": 2
+      "questions": 22,
+      "families": 22
     }
   },
   "java21": {

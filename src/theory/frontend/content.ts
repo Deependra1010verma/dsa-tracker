@@ -183,7 +183,7 @@ export const frontendConcepts = [
       "Validate once at the boundary and keep downstream functions typed in terms of the resulting contract.",
     mistake: "An as expression neither converts nor checks data.",
     interview: "Where does TypeScript learn that a network value is a number?",
-    prerequisites: [],
+    prerequisites: ["frontend:closures"],
     sources: [
       [
         "Reference",
@@ -441,7 +441,7 @@ export const frontendConcepts = [
       "The use client directive does not make the initial page client-rendered only.",
     interview:
       "When is rendered HTML visible before an interactive control works?",
-    prerequisites: ["frontend:state"],
+    prerequisites: ["frontend:state", "frontend:rendering"],
     sources: [
       [
         "Reference",
@@ -574,7 +574,7 @@ export const frontendConcepts = [
       "Snapshot markup alone does not prove keyboard behavior or state recovery.",
     interview:
       "Which test would catch success shown before the server confirms a save?",
-    prerequisites: ["frontend:forms", "frontend:races"],
+    prerequisites: ["frontend:forms", "frontend:focus", "frontend:races"],
     sources: [["Reference", "https://playwright.dev/docs/test-assertions"]],
     diagram: {
       labels: ["Layer", "Observation", "Remaining gap"],

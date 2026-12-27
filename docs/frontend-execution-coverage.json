@@ -3,7 +3,7 @@
   "previous": 38,
   "after": 52,
   "existingBackend": 355,
-  "questions": 128,
+  "questions": 176,
   "previousQuestions": 125,
   "counting": "Each executable is counted once. Guided repairs, interviews and hub links share IDs. Eligibility does not establish mastery.",
   "original": [
@@ -730,6 +730,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendForms@1/reassessment",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendForms@1/retention",
+          "family": "flow.frontendForms@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -792,6 +806,20 @@
           "family": "flow.frontendResponsive@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendResponsive@1/reassessment",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendResponsive@1/retention",
+          "family": "flow.frontendResponsive@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -872,6 +900,20 @@
           "kind": "application",
           "category": "application",
           "links": []
+        },
+        {
+          "id": "flow.frontendFocus@1/reassessment",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendFocus@1/retention",
+          "family": "flow.frontendFocus@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -933,6 +975,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendClosures@1/reassessment",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendClosures@1/retention",
+          "family": "flow.frontendClosures@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -983,6 +1039,20 @@
           "family": "flow.frontendEventLoop@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEventLoop@1/reassessment",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEventLoop@1/retention",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1047,13 +1117,29 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendPromises@1/reassessment",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPromises@1/retention",
+          "family": "flow.frontendPromises@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
     {
       "id": "frontend:narrowing",
       "title": "TypeScript narrowing and runtime validation",
-      "prerequisites": [],
+      "prerequisites": [
+        "frontend:closures"
+      ],
       "coverage": "selected executable behavior",
       "simulation": [
         "Boundary",
@@ -1095,6 +1181,20 @@
           "family": "flow.frontendNarrowing@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNarrowing@1/reassessment",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNarrowing@1/retention",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1159,6 +1259,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendUnions@1/reassessment",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendUnions@1/retention",
+          "family": "flow.frontendUnions@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1205,6 +1319,20 @@
           "family": "flow.frontendRendering@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRendering@1/reassessment",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRendering@1/retention",
+          "family": "flow.frontendRendering@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1268,6 +1396,20 @@
           "family": "flow.frontendHttpCache@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendHttpCache@1/reassessment",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendHttpCache@1/retention",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1334,6 +1476,20 @@
           "family": "flow.frontendStorage@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendStorage@1/reassessment",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendStorage@1/retention",
+          "family": "flow.frontendStorage@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1410,6 +1566,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendState@1/reassessment",
+          "family": "flow.frontendState@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendState@1/retention",
+          "family": "flow.frontendState@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1485,6 +1655,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendEffects@1/reassessment",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendEffects@1/retention",
+          "family": "flow.frontendEffects@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1554,6 +1738,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendKeys@1/reassessment",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendKeys@1/retention",
+          "family": "flow.frontendKeys@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1617,6 +1815,20 @@
           "family": "flow.frontendArchitecture@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendArchitecture@1/reassessment",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendArchitecture@1/retention",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1692,6 +1904,20 @@
           "kind": "application",
           "category": "application",
           "links": []
+        },
+        {
+          "id": "flow.frontendRaces@1/reassessment",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendRaces@1/retention",
+          "family": "flow.frontendRaces@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1699,7 +1925,8 @@
       "id": "frontend:next-rendering",
       "title": "Next.js rendering and hydration",
       "prerequisites": [
-        "frontend:state"
+        "frontend:state",
+        "frontend:rendering"
       ],
       "coverage": "selected executable behavior",
       "simulation": [
@@ -1738,6 +1965,20 @@
           "family": "flow.frontendNextRendering@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRendering@1/reassessment",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRendering@1/retention",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1787,6 +2028,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendNextCache@1/reassessment",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextCache@1/retention",
+          "family": "flow.frontendNextCache@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1833,6 +2088,20 @@
           "family": "flow.frontendNextRouting@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRouting@1/reassessment",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendNextRouting@1/retention",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -1907,6 +2176,20 @@
           "kind": "application",
           "category": "application",
           "links": []
+        },
+        {
+          "id": "flow.frontendPerformance@1/reassessment",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendPerformance@1/retention",
+          "family": "flow.frontendPerformance@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1955,6 +2238,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendSecurity@1/reassessment",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendSecurity@1/retention",
+          "family": "flow.frontendSecurity@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -1963,6 +2260,7 @@
       "title": "Testing frontend behavior",
       "prerequisites": [
         "frontend:forms",
+        "frontend:focus",
         "frontend:races"
       ],
       "coverage": "selected executable behavior",
@@ -2011,6 +2309,20 @@
           "family": "decision/v1/frontend:testing",
           "kind": "application",
           "category": "application",
+          "links": []
+        },
+        {
+          "id": "flow.frontendTesting@1/reassessment",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendTesting@1/retention",
+          "family": "flow.frontendTesting@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]
@@ -2071,6 +2383,20 @@
           "kind": "assessment",
           "category": "protected reasoning",
           "links": []
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/reassessment",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/retention",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "revision",
+          "category": "revision",
+          "links": []
         }
       ]
     },
@@ -2118,6 +2444,20 @@
           "family": "flow.frontendDebugging@1",
           "kind": "assessment",
           "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendDebugging@1/reassessment",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment",
+          "category": "protected reasoning",
+          "links": []
+        },
+        {
+          "id": "flow.frontendDebugging@1/retention",
+          "family": "flow.frontendDebugging@1",
+          "kind": "revision",
+          "category": "revision",
           "links": []
         }
       ]

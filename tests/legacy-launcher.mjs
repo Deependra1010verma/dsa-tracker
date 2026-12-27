@@ -1,3 +1,4 @@
+import {caseVersion} from "../src/api/theory/assessmentPolicy.ts";
 import { destination } from "./fixtures/context-navigation.mjs";
 // Exercise the owner's actual npm command against a separately bound temporary checkout.
 import assert from "node:assert/strict";
@@ -21,6 +22,7 @@ try {
   await copyFile("scripts/dev.mjs",path.join(dir,"scripts/dev.mjs"));
   await cp("src",path.join(dir,"src"),{recursive:true});
   await copyFile("scripts/private-assessments.ts",path.join(dir,"scripts/private-assessments.ts"));
+  await copyFile("scripts/public-lessons.ts",path.join(dir,"scripts/public-lessons.ts"));
   await copyFile("vite.config.ts",path.join(dir,"vite.config.ts"));
   for(const name of ["package.json","node_modules","index.html"])
     await symlink(path.join(root,name),path.join(dir,name));
@@ -64,9 +66,12 @@ try {
           const blocked=await fetch(base.slice(0,-4)+"/src/api/theory/"+source+".ts"+suffix);
           assert.equal(blocked.status,403);
         }
-        assert.deepEqual(Object.keys(await readCase()).sort(),["prompt","revision"]);
+        const initial=await readCase();
+        const version=caseVersion(edition,"initial");
+        assert.equal(initial.caseVersion,version);
+        assert.deepEqual(Object.keys(initial).sort(),version?["caseVersion","prompt","revision"]:["prompt","revision"]);
         const submit = n => request(endpoint,"PUT",{operation:randomUUID(),expected:null,change:{transfer:{
-          stage:"initial",first:{prediction:n,mechanism:n,before:0,assisted:false,explanation:"Disposable concurrent response "+n}
+          stage:"initial",caseVersion:version,first:{prediction:n,mechanism:n,before:0,assisted:false,explanation:"Disposable concurrent response "+n}
         }}});
         const writes=await Promise.all([submit(0),submit(1)]);
         assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);

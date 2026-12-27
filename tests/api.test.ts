@@ -1677,6 +1677,12 @@ test("discovery only serves authorized title projections and home only interpret
  for(const p of index.problems)assert.deepEqual(Object.keys(p).sort(),["id","key","set","title"]);
  const before=await(await request("/career")).json();
  const home=await(await request("/career/home")).json();assert.ok(Array.isArray(home.blocks));assert.equal(home.items,undefined);assert.equal(home.rounds,undefined);
+ const today=await(await request("/career/home?view=today")).json();
+ assert.equal(today.decision.weeklyDeferred,true);
+ assert.deepEqual(today.decision.plan[0]?.card,home.decision.plan[0]?.card);
+ assert.deepEqual(today.decision.skills,[]);
+ assert.equal(today.decision.context,undefined);
+ assert.ok(JSON.stringify(today).length<JSON.stringify(home).length);
  assert.equal((await(await request("/career")).json()).revision,before.revision);
 });
 

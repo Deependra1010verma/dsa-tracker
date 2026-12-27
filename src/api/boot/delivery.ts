@@ -167,6 +167,7 @@ for (const seed of ["events", "kafka", "poison", "redelivery", "refund"]) {
       return [
         probe("POST", path, null, 204, null, {
           broker,
+          ...(!publish ? {offset:dead ? 1 : 2} : {}),
           post: dead
             ? ""
             : `insert into events values('${id}','${kind}');` +

@@ -1,6 +1,6 @@
 import express from "express";
 import { JavaContainer } from "./sandbox.js";
-import { validSource, pilots, type Job, type Result } from "./contract.js";
+import { validSource, gradingEdition, pilots, type Job, type Result } from "./contract.js";
 import { validPreferenceVersion } from "../studyPreferences.js";
 
 const key = process.env.CAREER_WORKER_TOKEN ?? "";
@@ -40,7 +40,7 @@ app.post("/", (req, res) => {
   if (
     !job ||
     !validPreferenceVersion(job.op) ||
-    job.edition !== 1 ||
+    job.edition !== gradingEdition(job.id) ||
     job.runtime !== "java21" ||
     !["run", "custom", "compile", "submit"].includes(job.mode) ||
     !pilots.some(([id]) => id === job.id) ||

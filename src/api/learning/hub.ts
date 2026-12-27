@@ -4,7 +4,7 @@ import type { Level } from "./journey.js";
 export type Item = {
   id:string; family:string; topic:string; title:string; kind:string; level:Level;
   variation:string; minutes:number; route:string; roles:string[];
-  engine:"frontend"|"delivery"|"architecture"|"pattern"|"systems"|"spring"|"orm"|"sql"|"lesson"|"career"|"interview"|"key"|"transfer"|"engineering"|"decision"|"external"|"visual"|"episode";
+  engine:"frontend"|"delivery"|"architecture"|"pattern"|"systems"|"spring"|"orm"|"sql"|"foundation"|"java-practical"|"lesson"|"career"|"interview"|"key"|"transfer"|"engineering"|"decision"|"external"|"visual"|"episode";
   aliases?:string[]; prerequisites?:string[]; company?:import("./questions.js").CompanySource;
 };
 export type Entry = {source:string; at?:string; outcome:string; label:string; confidence?:string; response?:string; explanation?:string; counted:boolean};

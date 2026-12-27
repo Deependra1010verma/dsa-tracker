@@ -4,7 +4,7 @@
     "families": 49
   },
   "after": {
-    "questions": 128,
+    "questions": 176,
     "families": 66
   },
   "topics": [
@@ -47,6 +47,16 @@
           "id": "flow.frontendForms@1/delayed",
           "family": "flow.frontendForms@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendForms@1/reassessment",
+          "family": "flow.frontendForms@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendForms@1/retention",
+          "family": "flow.frontendForms@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Amount validation",
@@ -97,6 +107,16 @@
           "id": "flow.frontendResponsive@1/delayed",
           "family": "flow.frontendResponsive@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendResponsive@1/reassessment",
+          "family": "flow.frontendResponsive@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendResponsive@1/retention",
+          "family": "flow.frontendResponsive@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Responsive inventory",
@@ -150,6 +170,16 @@
           "id": "decision/v1/frontend:focus",
           "family": "decision/v1/frontend:focus",
           "kind": "application"
+        },
+        {
+          "id": "flow.frontendFocus@1/reassessment",
+          "family": "flow.frontendFocus@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendFocus@1/retention",
+          "family": "flow.frontendFocus@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Accessible navigation dialog",
@@ -199,6 +229,16 @@
           "id": "flow.frontendClosures@1/delayed",
           "family": "flow.frontendClosures@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendClosures@1/reassessment",
+          "family": "flow.frontendClosures@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendClosures@1/retention",
+          "family": "flow.frontendClosures@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Keyboard autocomplete",
@@ -237,6 +277,16 @@
           "id": "flow.frontendEventLoop@1/delayed",
           "family": "flow.frontendEventLoop@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEventLoop@1/reassessment",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEventLoop@1/retention",
+          "family": "flow.frontendEventLoop@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -286,6 +336,16 @@
           "id": "flow.frontendPromises@1/delayed",
           "family": "flow.frontendPromises@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPromises@1/reassessment",
+          "family": "flow.frontendPromises@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPromises@1/retention",
+          "family": "flow.frontendPromises@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Debounced directory search",
@@ -297,7 +357,9 @@
     {
       "id": "frontend:narrowing",
       "title": "TypeScript narrowing and runtime validation",
-      "prerequisites": [],
+      "prerequisites": [
+        "frontend:closures"
+      ],
       "controls": [
         "Boundary",
         "Value"
@@ -322,6 +384,16 @@
           "id": "flow.frontendNarrowing@1/delayed",
           "family": "flow.frontendNarrowing@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNarrowing@1/reassessment",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNarrowing@1/retention",
+          "family": "flow.frontendNarrowing@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -371,6 +443,16 @@
           "id": "flow.frontendUnions@1/delayed",
           "family": "flow.frontendUnions@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendUnions@1/reassessment",
+          "family": "flow.frontendUnions@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendUnions@1/retention",
+          "family": "flow.frontendUnions@1",
+          "kind": "revision"
         }
       ],
       "implementation": "API summary dashboard",
@@ -409,6 +491,16 @@
           "id": "flow.frontendRendering@1/delayed",
           "family": "flow.frontendRendering@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRendering@1/reassessment",
+          "family": "flow.frontendRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRendering@1/retention",
+          "family": "flow.frontendRendering@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -456,6 +548,16 @@
           "id": "flow.frontendHttpCache@1/delayed",
           "family": "flow.frontendHttpCache@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendHttpCache@1/reassessment",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendHttpCache@1/retention",
+          "family": "flow.frontendHttpCache@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Paged activity stream",
@@ -504,6 +606,16 @@
           "id": "flow.frontendStorage@1/delayed",
           "family": "flow.frontendStorage@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendStorage@1/reassessment",
+          "family": "flow.frontendStorage@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendStorage@1/retention",
+          "family": "flow.frontendStorage@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Multi-step contact form",
@@ -553,6 +665,16 @@
           "id": "flow.frontendState@1/delayed",
           "family": "flow.frontendState@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendState@1/reassessment",
+          "family": "flow.frontendState@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendState@1/retention",
+          "family": "flow.frontendState@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Shopping cart",
@@ -605,6 +727,16 @@
           "id": "flow.frontendEffects@1/delayed",
           "family": "flow.frontendEffects@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEffects@1/reassessment",
+          "family": "flow.frontendEffects@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendEffects@1/retention",
+          "family": "flow.frontendEffects@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Notification center",
@@ -657,6 +789,16 @@
           "id": "flow.frontendKeys@1/delayed",
           "family": "flow.frontendKeys@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendKeys@1/reassessment",
+          "family": "flow.frontendKeys@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendKeys@1/retention",
+          "family": "flow.frontendKeys@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Nested discussion",
@@ -708,6 +850,16 @@
           "id": "flow.frontendArchitecture@1/delayed",
           "family": "flow.frontendArchitecture@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendArchitecture@1/reassessment",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendArchitecture@1/retention",
+          "family": "flow.frontendArchitecture@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Sortable receipt table",
@@ -762,6 +914,16 @@
           "id": "decision/v1/frontend:races",
           "family": "decision/v1/frontend:races",
           "kind": "application"
+        },
+        {
+          "id": "flow.frontendRaces@1/reassessment",
+          "family": "flow.frontendRaces@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendRaces@1/retention",
+          "family": "flow.frontendRaces@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Optimistic review toggle",
@@ -775,7 +937,8 @@
       "id": "frontend:next-rendering",
       "title": "Next.js rendering and hydration",
       "prerequisites": [
-        "frontend:state"
+        "frontend:state",
+        "frontend:rendering"
       ],
       "controls": [
         "Module",
@@ -801,6 +964,16 @@
           "id": "flow.frontendNextRendering@1/delayed",
           "family": "flow.frontendNextRendering@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRendering@1/reassessment",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRendering@1/retention",
+          "family": "flow.frontendNextRendering@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -839,6 +1012,16 @@
           "id": "flow.frontendNextCache@1/delayed",
           "family": "flow.frontendNextCache@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextCache@1/reassessment",
+          "family": "flow.frontendNextCache@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextCache@1/retention",
+          "family": "flow.frontendNextCache@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -876,6 +1059,16 @@
           "id": "flow.frontendNextRouting@1/delayed",
           "family": "flow.frontendNextRouting@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRouting@1/reassessment",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendNextRouting@1/retention",
+          "family": "flow.frontendNextRouting@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -928,6 +1121,16 @@
           "id": "decision/v1/frontend:performance",
           "family": "decision/v1/frontend:performance",
           "kind": "application"
+        },
+        {
+          "id": "flow.frontendPerformance@1/reassessment",
+          "family": "flow.frontendPerformance@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendPerformance@1/retention",
+          "family": "flow.frontendPerformance@1",
+          "kind": "revision"
         }
       ],
       "implementation": "Stop redundant row renders",
@@ -968,6 +1171,16 @@
           "id": "flow.frontendSecurity@1/delayed",
           "family": "flow.frontendSecurity@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendSecurity@1/reassessment",
+          "family": "flow.frontendSecurity@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendSecurity@1/retention",
+          "family": "flow.frontendSecurity@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -980,6 +1193,7 @@
       "title": "Testing frontend behavior",
       "prerequisites": [
         "frontend:forms",
+        "frontend:focus",
         "frontend:races"
       ],
       "controls": [
@@ -1011,6 +1225,16 @@
           "id": "decision/v1/frontend:testing",
           "family": "decision/v1/frontend:testing",
           "kind": "application"
+        },
+        {
+          "id": "flow.frontendTesting@1/reassessment",
+          "family": "flow.frontendTesting@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendTesting@1/retention",
+          "family": "flow.frontendTesting@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -1052,6 +1276,16 @@
           "id": "flow.frontendApiRecovery@1/delayed",
           "family": "flow.frontendApiRecovery@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/reassessment",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendApiRecovery@1/retention",
+          "family": "flow.frontendApiRecovery@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,
@@ -1095,6 +1329,16 @@
           "id": "flow.frontendDebugging@1/delayed",
           "family": "flow.frontendDebugging@1",
           "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendDebugging@1/reassessment",
+          "family": "flow.frontendDebugging@1",
+          "kind": "assessment"
+        },
+        {
+          "id": "flow.frontendDebugging@1/retention",
+          "family": "flow.frontendDebugging@1",
+          "kind": "revision"
         }
       ],
       "implementation": null,

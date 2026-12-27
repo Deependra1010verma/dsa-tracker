@@ -1,3 +1,6 @@
+import { bootChains } from "../boot/catalog.js";
+import { chains as persistenceChains } from "../persistence/catalog.js";
+import {practicalTrackFor, type PracticalTrack} from "../learning/advancedJavaPractice.js";
 import { createHash, createHmac } from "node:crypto";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
 import {
@@ -5,6 +8,7 @@ import {
   reviews,
   allPilots as pilots,
   validSource,
+  gradingEdition,
   type Attempt,
   type Notebook,
   type Code,
@@ -126,7 +130,7 @@ export function validBooks(rows?: Notebook[]) {
                   typeof a.withinTime === "boolean") &&
               validSource(a.source, b.id.startsWith("ui-")) &&
               a.hash === hash(a.source) &&
-              a.edition === 1 &&
+              (a.edition === 1 || a.edition === gradingEdition(b.id)) &&
               hex(a.signature) &&
               typeof a.image === "string" &&
               /^sha256:[a-f0-9]{64}$/.test(a.image) &&
@@ -211,15 +215,21 @@ export function designPasses(rows: Notebook[], id: Code, owner: string) {
   );
 }
 export function designDue(rows: Notebook[], id: Code, owner: string) {
+  const track = [...persistenceChains, ...bootChains.filter(([id])=>id==="web-transactions")].find(([, changed]) => changed === id);
+  const base = track ? designPasses(rows, track[0], owner) : undefined;
   const times = designPasses(rows, id, owner)
-    .filter((a) => !a.assisted && a.previous)
+    .filter((a) => !a.assisted && a.previous &&
+      (!base || base.some((first) => first.op === a.previous && first.at <= a.at)))
     .map((a) => Date.parse(a.at));
   return reviews[id] && times.length ? Math.min(...times) + 604800000 : undefined;
 }
 export function signals(raw: string[] | undefined, owner: string) {
   const notebooks = books(raw),
     stage = progress(notebooks, owner);
+
   return notebooks.map((b) => {
+    const track = practicalTrackFor(b.id);
+    const ranking = track && practicalTrackProgress(notebooks,owner,track);
     const rows = b.history.filter((a) => trusted(owner, b.id, a));
 
     const failures = rows.filter((a) =>
@@ -279,12 +289,16 @@ export function signals(raw: string[] | undefined, owner: string) {
       changed:
         (b.id.startsWith("change-desk-") ||
           !!reviews[b.id] ||
+          b.id === track?.transfer ||
           b.id === "solo" ||
           b.id === "transfer") &&
         passed.some((a) => !a.assisted),
-      transfer: b.id === "transfer" && !!stage.due,
-      reviewDue: b.id === "transfer" && !stage.retained ? stage.due : undefined,
-      retained: b.id === "recall" && stage.retained,
+      transfer: b.id === track?.transfer ? !!ranking?.transfer : b.id === "transfer" && !!stage.due,
+      reviewDue: b.id === track?.transfer && !designPasses(notebooks,track.delayed,owner).some(a=>!a.assisted && a.previous===ranking?.transfer?.op)
+        ? ranking?.due : b.id === "transfer" && !stage.retained ? stage.due : undefined,
+      retained: b.id === track?.delayed
+        ? !!ranking?.due && checked.some(a=>!a.assisted && a.previous===ranking?.transfer?.op && Date.parse(a.at)>=ranking.due!)
+        : b.id === "recall" && stage.retained,
       runs: rows.filter((a) => ["sample", "ran", "wrong", "accepted"].includes(a.result.status))
         .length,
       ...(b.id.startsWith("ui-")
@@ -329,4 +343,12 @@ export function signals(raw: string[] | undefined, owner: string) {
       repeats: failures.filter((a) => a.result.status === last?.result.status).length,
     };
   });
+}
+
+export function practicalTrackProgress(rows:Notebook[],owner:string,track:PracticalTrack) {
+  const original = designPasses(rows,track.base,owner).filter(a=>a.edition===gradingEdition(track.base)).at(-1);
+  const transfer = designPasses(rows,track.transfer,owner)
+    .filter(attempt=>!attempt.assisted && original && attempt.previous===original.op && Date.parse(attempt.at)>=Date.parse(original.at)).at(-1);
+  const due = transfer ? Date.parse(transfer.at)+604800000 : undefined;
+  return {original,transfer,due};
 }

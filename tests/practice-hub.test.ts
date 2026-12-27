@@ -29,7 +29,7 @@ const now=new Date("2026-12-01T00:00:00Z");
 const base:Evidence={problems:[],java:[],interviews:[],theory:[],preferences:null};
 const question=lessonQuestion(javaEqualityRef,"hash-contract",0);
 test("public inventory reconciles lesson variants, native aliases, cases, labs and every topic without keys",()=>{
-  assert.equal(inventory.size,2070);
+  assert.equal(inventory.size,2612);
   for(const id of ["focus","testing","performance"]) assert.equal(inventory.get("decision/v1/frontend:"+id)?.topic,"frontend:"+id);
   for(const q of canonical.values()) assert.ok(inventory.has(q.id));
   for(const key of bank.keys()) assert.ok(inventory.has(key));

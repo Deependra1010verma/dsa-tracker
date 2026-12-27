@@ -36,7 +36,7 @@ export function AppHero({
         <h1>{heading}</h1>
       </div>}
       <div className="head-actions">
-        <button className="finder-launch" onClick={onFind} aria-label="Search workspace">Search <kbd>⌘/Ctrl K</kbd></button>
+        <button className="finder-launch" onClick={onFind}>Search <span className="search-scope">workspace</span> <kbd aria-hidden="true">⌘/Ctrl K</kbd></button>
         <button className="finder-launch" onClick={onTutor} aria-label="Open Study Tutor">Tutor</button>
         <ThemeSwitch />
         <details className="workspace-menu">

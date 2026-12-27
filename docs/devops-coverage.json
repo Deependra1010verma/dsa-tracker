@@ -4,7 +4,7 @@
     "families": 51
   },
   "after": {
-    "questions": 135,
+    "questions": 175,
     "families": 71
   },
   "topics": [
@@ -22,9 +22,11 @@
       "checks": [
         "flow.devopsGit@1/initial",
         "flow.devopsGit@1/repair",
-        "flow.devopsGit@1/delayed"
+        "flow.devopsGit@1/delayed",
+        "flow.devopsGit@1/reassessment",
+        "flow.devopsGit@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "devops:git",
         "ops-git@1",
@@ -49,9 +51,11 @@
       "checks": [
         "flow.devopsBuild@1/initial",
         "flow.devopsBuild@1/repair",
-        "flow.devopsBuild@1/delayed"
+        "flow.devopsBuild@1/delayed",
+        "flow.devopsBuild@1/reassessment",
+        "flow.devopsBuild@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "devops:build",
         "ops-build@1",
@@ -75,9 +79,11 @@
       "checks": [
         "flow.devopsCi@1/initial",
         "flow.devopsCi@1/repair",
-        "flow.devopsCi@1/delayed"
+        "flow.devopsCi@1/delayed",
+        "flow.devopsCi@1/reassessment",
+        "flow.devopsCi@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "devops:ci",
         "ops-ci@1",
@@ -113,9 +119,11 @@
       "checks": [
         "flow.devopsDeployment@1/initial",
         "flow.devopsDeployment@1/repair",
-        "flow.devopsDeployment@1/delayed"
+        "flow.devopsDeployment@1/delayed",
+        "flow.devopsDeployment@1/reassessment",
+        "flow.devopsDeployment@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "devops:deployment",
         "ops-deployment@1",
@@ -139,9 +147,11 @@
       "checks": [
         "flow.devopsContainers@1/initial",
         "flow.devopsContainers@1/repair",
-        "flow.devopsContainers@1/delayed"
+        "flow.devopsContainers@1/delayed",
+        "flow.devopsContainers@1/reassessment",
+        "flow.devopsContainers@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:containers",
         "ops-containers@1",
@@ -174,9 +184,11 @@
       "checks": [
         "flow.devopsImageSecurity@1/initial",
         "flow.devopsImageSecurity@1/repair",
-        "flow.devopsImageSecurity@1/delayed"
+        "flow.devopsImageSecurity@1/delayed",
+        "flow.devopsImageSecurity@1/reassessment",
+        "flow.devopsImageSecurity@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:image-security",
         "ops-image-security@1",
@@ -209,9 +221,11 @@
       "checks": [
         "flow.devopsNetworking@1/initial",
         "flow.devopsNetworking@1/repair",
-        "flow.devopsNetworking@1/delayed"
+        "flow.devopsNetworking@1/delayed",
+        "flow.devopsNetworking@1/reassessment",
+        "flow.devopsNetworking@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:networking",
         "ops-networking@1",
@@ -244,9 +258,11 @@
       "checks": [
         "flow.devopsConfig@1/initial",
         "flow.devopsConfig@1/repair",
-        "flow.devopsConfig@1/delayed"
+        "flow.devopsConfig@1/delayed",
+        "flow.devopsConfig@1/reassessment",
+        "flow.devopsConfig@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "devops:config",
         "ops-config@1",
@@ -270,9 +286,11 @@
       "checks": [
         "flow.devopsIam@1/initial",
         "flow.devopsIam@1/repair",
-        "flow.devopsIam@1/delayed"
+        "flow.devopsIam@1/delayed",
+        "flow.devopsIam@1/reassessment",
+        "flow.devopsIam@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:iam",
         "ops-iam@1",
@@ -295,9 +313,11 @@
       "checks": [
         "flow.devopsStorage@1/initial",
         "flow.devopsStorage@1/repair",
-        "flow.devopsStorage@1/delayed"
+        "flow.devopsStorage@1/delayed",
+        "flow.devopsStorage@1/reassessment",
+        "flow.devopsStorage@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "devops:storage",
         "ops-storage@1",
@@ -321,9 +341,11 @@
       "checks": [
         "flow.devopsCompute@1/initial",
         "flow.devopsCompute@1/repair",
-        "flow.devopsCompute@1/delayed"
+        "flow.devopsCompute@1/delayed",
+        "flow.devopsCompute@1/reassessment",
+        "flow.devopsCompute@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:compute",
         "ops-compute@1",
@@ -343,7 +365,9 @@
       "id": "devops:orchestration",
       "title": "Follow a request to a changing fleet",
       "prerequisites": [
-        "devops:compute"
+        "devops:compute",
+        "devops:networking",
+        "devops:config"
       ],
       "level": "interview-essential",
       "lab": "Review a pending Deployment",
@@ -355,9 +379,11 @@
       "checks": [
         "flow.devopsOrchestration@1/initial",
         "flow.devopsOrchestration@1/repair",
-        "flow.devopsOrchestration@1/delayed"
+        "flow.devopsOrchestration@1/delayed",
+        "flow.devopsOrchestration@1/reassessment",
+        "flow.devopsOrchestration@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:orchestration",
         "ops-orchestration@1",
@@ -388,9 +414,11 @@
       "checks": [
         "flow.devopsProbes@1/initial",
         "flow.devopsProbes@1/repair",
-        "flow.devopsProbes@1/delayed"
+        "flow.devopsProbes@1/delayed",
+        "flow.devopsProbes@1/reassessment",
+        "flow.devopsProbes@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "devops:probes",
         "ops-probes@1",
@@ -425,9 +453,11 @@
       "checks": [
         "flow.devopsRelease@1/initial",
         "flow.devopsRelease@1/repair",
-        "flow.devopsRelease@1/delayed"
+        "flow.devopsRelease@1/delayed",
+        "flow.devopsRelease@1/reassessment",
+        "flow.devopsRelease@1/retention"
       ],
-      "questions": 10,
+      "questions": 12,
       "families": [
         "devops:release",
         "ops-release@1",
@@ -464,9 +494,11 @@
       "checks": [
         "flow.devopsIac@1/initial",
         "flow.devopsIac@1/repair",
-        "flow.devopsIac@1/delayed"
+        "flow.devopsIac@1/delayed",
+        "flow.devopsIac@1/reassessment",
+        "flow.devopsIac@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:iac",
         "ops-iac@1",
@@ -490,9 +522,11 @@
       "checks": [
         "flow.devopsObservability@1/initial",
         "flow.devopsObservability@1/repair",
-        "flow.devopsObservability@1/delayed"
+        "flow.devopsObservability@1/delayed",
+        "flow.devopsObservability@1/reassessment",
+        "flow.devopsObservability@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:observability",
         "ops-observability@1",
@@ -516,9 +550,11 @@
       "checks": [
         "flow.devopsIncident@1/initial",
         "flow.devopsIncident@1/repair",
-        "flow.devopsIncident@1/delayed"
+        "flow.devopsIncident@1/delayed",
+        "flow.devopsIncident@1/reassessment",
+        "flow.devopsIncident@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "devops:incident",
         "ops-incident@1",
@@ -543,9 +579,11 @@
       "checks": [
         "flow.devopsBackup@1/initial",
         "flow.devopsBackup@1/repair",
-        "flow.devopsBackup@1/delayed"
+        "flow.devopsBackup@1/delayed",
+        "flow.devopsBackup@1/reassessment",
+        "flow.devopsBackup@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:backup",
         "ops-backup@1",
@@ -569,9 +607,11 @@
       "checks": [
         "flow.devopsCost@1/initial",
         "flow.devopsCost@1/repair",
-        "flow.devopsCost@1/delayed"
+        "flow.devopsCost@1/delayed",
+        "flow.devopsCost@1/reassessment",
+        "flow.devopsCost@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:cost",
         "ops-cost@1",
@@ -603,9 +643,11 @@
       "checks": [
         "flow.devopsDevopsInterview@1/initial",
         "flow.devopsDevopsInterview@1/repair",
-        "flow.devopsDevopsInterview@1/delayed"
+        "flow.devopsDevopsInterview@1/delayed",
+        "flow.devopsDevopsInterview@1/reassessment",
+        "flow.devopsDevopsInterview@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "devops:devops-interview",
         "ops-devops-interview@1",
@@ -619,7 +661,7 @@
       "families": 21
     },
     "assessment": {
-      "questions": 60,
+      "questions": 80,
       "families": 20
     },
     "debugging": {
@@ -635,8 +677,8 @@
       "families": 21
     },
     "revision": {
-      "questions": 2,
-      "families": 2
+      "questions": 22,
+      "families": 22
     }
   },
   "simulationPaths": 9,

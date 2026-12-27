@@ -38,7 +38,7 @@ export function AuthView({
         <section className="login-intro">
           <p className="overline">Interview preparation</p>
           <h1>
-            Your next lesson,
+            Your next lesson,{" "}
             <br />
             in focus.
           </h1>

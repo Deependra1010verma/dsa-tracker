@@ -1,3 +1,7 @@
+import { receiptTransfers } from "../boot/catalog.js";
+import { jdbcPilot, jdbcTransfers } from "../persistence/catalog.js";
+import { advancedJavaPilots } from "./advancedJavaPractice.js";
+import { foundationPilots } from "./javaFoundations.js";
 import {machineFor} from "../career/machineIndex.js";
 import {sqlSteps} from "./sql.js";
 import { journey } from "./catalog.js";
@@ -27,17 +31,25 @@ function add(item:Item) {
   inventory.set(item.id,item);
 }
 export const careerRoute=(key:string)=>"#career/interviews/practice/"+key;
+const foundations = new Map([...foundationPilots,...advancedJavaPilots].map(item=>[String(item[2]),item]));
 const keyIds=new Map(keyTasks.map(t=>[labQuestion(t[0]),t]));
 const numbers=new Map<string,number>();
 for(const q of new Set(canonical.values())) {
   const {id,family,topic,kind,level,variation}=q;
-  const item={id,family,topic,kind,level,variation,roles:q.roles,minutes:sizes[kind]??4,
-    ...(q.company?{company:q.company}:{})};
   const t=journey.topics.get(topic)!;
+  const item={id,family,topic,kind,level,variation,roles:q.roles,minutes:sizes[kind]??4,
+    ...(q.prerequisites.length > t.prereqs.length ? {prerequisites:q.prerequisites} : {}),
+    ...(q.company?{company:q.company}:{})};
   const key=keyIds.get(id);
   const lab=labOf(family);
   const [ref]=family.split("/");
-  if(/^(pg17|orm66|boot35|systems|pattern|arch|ops|ui)-/.test(family)) {
+  const foundation = foundations.get(id);
+  const jdbc = [jdbcPilot,...jdbcTransfers].find(row=>row[2]===id);
+  const receipt = receiptTransfers.find(row=>row[2]===id);
+  if(receipt) add({...item,engine:"spring",title:receipt[3],route:"#learn/topic/spring:transactions/overview/reference"});
+  else if (jdbc) add({...item, engine:"orm", title:jdbc[3],route:"#learn/topic/db:transactions/overview/reference"});
+  else if (foundation) add({...item,engine:foundation[0].startsWith("foundation-")?"foundation":"java-practical",title:foundation[3],route:"#learn/topic/"+topic+"/"+foundation[0]+"/reference"});
+  else if(/^(pg17|orm66|boot35|systems|pattern|arch|ops|ui)-/.test(family)) {
     const task=sqlSteps(topic).find(s=>s.question===id)!;
     add({...item,engine:family.startsWith("ui-")?"frontend":family.startsWith("ops-")?"delivery":family.startsWith("arch-")?"architecture":family.startsWith("pattern-")?"pattern":family.startsWith("systems-")?"systems":family.startsWith("boot35-")?"spring":family.startsWith("orm66-")?"orm":"sql",title:task.label,route:"#learn/topic/"+topic+"/"+task.step+"/reference"});
   } else if (key) add({...item,engine:"key",title:key[1],route:labPath+key[0]+"/reference"});
@@ -103,6 +115,14 @@ for(const ref of Object.keys(editions) as EpisodeRef[]) {
   }
 }
 export const standaloneTopics=[...nodes.values()].filter(n=>/^(project|behavior):/.test(n.id)).map(n=>({id:n.id,title:n.name}));
+for(const t of journey.topics.values()) for (const stage of ["reassessment","retention"] as const) {
+  const step = t.steps.find(s=>s.id===stage);
+  if(!step) continue;
+  const id = t.edition+"/"+stage;
+  add({ id, family:t.edition, topic:t.id, engine:"transfer", title:step.title,
+    level:t.level, kind:stage==="retention"?"revision":"assessment",
+    variation:"changed case", roles, minutes:8, route:"#learn/topic/"+t.id+"/transfer/"+stage+"/reference" });
+}
 export const visibleItems=[...inventory.values()];
 
 

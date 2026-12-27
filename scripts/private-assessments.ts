@@ -11,6 +11,8 @@ export const privateModules = [
   "dsaChallenge/rotationFeedback", "dsaChallenge/mixedFeedback", "dsaChallenge/deck", "dsaChallenge/content", "dsaChallenge/expanded", "dsaChallenge/session",
   "engineering/judgment","engineering/work","engineering/operations","engineering/backend","engineering/investigations","engineering/production","engineering/cases","engineering/service","engineering/routes","engineering/projection",
   "knowledge/catalog","knowledge/curriculum","knowledge/episodes","knowledge/evidence","knowledge/reason","knowledge/map",
+  "theory/reassessment", "theory/foundationCases", "theory/advancedCases", "theory/runtimeCases",
+  "theory/persistenceRecovery", "theory/springRecovery", "theory/systemsRecovery", "theory/designRecovery", "theory/frontendRecovery",
   "theory/sqlFixtures","theory/*Feedback", "auth",
 ];
 // The development frontend shares a checkout with compiled API files and operator evidence.

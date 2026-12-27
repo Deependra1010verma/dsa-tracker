@@ -10,11 +10,12 @@ import {productionChecks} from "../src/api/theory/productionFeedback";
 import {ormExamples} from "../src/api/theory/ormFeedback";
 import {probes} from "../src/api/theory/repairFeedback";
 import {flowChecks} from "../src/api/theory/flowFeedback";
+import { hasRecovery, caseVersion, assessedSkill } from "../src/api/theory/assessmentPolicy";
 import {isStudioRef} from "../src/api/theory/javaPilot";
 import {databaseConcepts} from "../src/theory/database/content";
 
 const rows=visibleItems.filter(q=>q.topic.startsWith("hibernate:"));
-const before=rows.filter(q=>q.engine!=="orm" && q.topic!=="hibernate:pool" && !(q.engine==="transfer" && q.id.endsWith("/repair")));
+const before=rows.filter(q=>q.engine!=="orm" && q.topic!=="hibernate:pool" && !(q.engine==="transfer" && /(?:repair|reassessment|retention)$/.test(q.id)));
 const identities=before.map(q=>[q.id,q.family,q.topic]).sort();
 assert.equal(createHash("sha256").update(JSON.stringify(identities)).digest("hex"),
   "e92e3dd36213188b16e592138328b5439f980c0c7b9b40cd92226f85305c64cb");
@@ -54,27 +55,31 @@ const coverage=topics.map(t=>{
     new Set(prompts.map(p=>p?.prompt.question)).size!==3) gaps.push("Distinct protected assessment sequence");
   assert.deepEqual(gaps,[],id);
   return {id,title:lesson.name,material:{diagram:lesson.diagram.labels,lesson:lesson.lesson,pitfall:lesson.pitfall,interview:lesson.interview},module:t.module,prerequisites:t.prereqs,difficulty:t.level,...count(questions),byType:byType(questions),
-    practical,assessment:stages,revision:["quick",stages[2]],gaps,status:gaps.length?"Partial":"Complete"};
+    practical,assessment:stages,
+    freshRecovery:hasRecovery(t.edition),
+    alignedRepair:!!assessedSkill(t.edition,"repair",caseVersion(t.edition,"repair")),
+    alignedDelayed:!!assessedSkill(t.edition,"delayed",caseVersion(t.edition,"delayed")),
+    revision:["quick",stages[2]],gaps,status:gaps.length?"Partial":"Complete"};
 });
 import {ormPilots,chains} from "../src/api/persistence/catalog";
 import {programs,cases} from "../src/api/persistence/cases";
-import {validSource} from "../src/api/execution/contract";
-const assignments=ormPilots.map(([id,topic,question,title])=>{
+import { gradingEdition, validSource } from "../src/api/execution/contract";
+const assignments=ormPilots.filter(([,topic])=>topic.startsWith("hibernate:")).map(([id,topic,question,title])=>{
  const lab=cases.get(id.slice(4))!,task=programs.get(id)!;
  assert.ok(validSource(task.starter)&&validSource({...task.starter,files:task.reference}),id);
  assert.ok(task.checks.length>=2&&canonical.has(question)&&seen.has(topic),id);
  const family=chains.find(c=>c.some(x=>x===id));
- return {id,title,topic,question,stage:id.startsWith("fix-")?"guided repair":family?.[2]===id?"seven-day":family?.[1]===id?"transfer":"implementation",datasets:task.checks.length,readRange:lab.reads,requiredStatement:lab.writes,rollback:lab.rollback,prerequisites:topics.find(t=>t.id===topic)!.prereqs};
+ return {id,title,topic,question,edition:gradingEdition(id),stage:id.startsWith("fix-")?"guided repair":family?.[2]===id?"seven-day":family?.[1]===id?"transfer":"implementation",datasets:task.checks.length,readRange:lab.reads,requiredStatement:lab.writes,rollback:lab.rollback,prerequisites:topics.find(t=>t.id===topic)!.prereqs};
 });
 const questions=rows.map(q=>({id:q.id,topic:q.topic,kind:q.kind,category:({assessment:"protected concept check",engineering:"engineering reasoning",interview:"interview reasoning",coding:"executable implementation",debugging:"paired executable repair"} as Record<string,string>)[q.kind],contracts:assignments.filter(a=>a.question===q.id).map(a=>a.id)}));
-assert.equal(questions.length,104);
+assert.equal(questions.length,136);
 assert.equal(questions.filter(q=>q.contracts.length).length,36);
 assert.equal(new Set(assignments.map(a=>a.id)).size,47);
-assert.equal(programs.size,47);
+assert.equal(programs.size,50);
 const executionFile="docs/hibernate-execution-coverage.json";
 const report=JSON.stringify({crossLayer:{matrix:"spring-execution-coverage.json",contention:["web-edits","web-allocation","web-payment"],evidence:"Two HTTP requests and PostgreSQL lock waits. The Spring JDBC variants do not establish Hibernate proxy or entity lifecycle behavior.",learner:"PostgreSQL query, transaction and row outcomes with sampled session peaks. Samples cannot establish lease timing.",
  referenceOnly:{ReceiptPersistenceTest:["callbackBoundaries","lifecycle","deferredCommit","boundedImport","reading","batching","capacity"],OperationsTest:["versionAndCache","crossInstanceCache"]},
- pending:["Direct observation of learner JVM callbacks, retained heap, JDBC batch calls and cache statistics","Multi-node coherence"]},before:0,after:assignments.length,objectives:coverage.length,authorDemonstrations:excerpts.size,chains,questions,assignments},null,2)+"\n";
+ pending:["Direct observation of learner JVM callbacks, retained heap, JDBC batch calls and cache statistics","Multi-node coherence"]},before:0,after:assignments.length,objectives:coverage.length,authorDemonstrations:excerpts.size,chains:chains.filter(([id])=>id!=="orm-jdbc"),questions,assignments},null,2)+"\n";
 if(process.argv.includes("--check"))assert.equal(readFileSync(executionFile,"utf8"),report);
 else writeFileSync(executionFile,report);
 const matrix={

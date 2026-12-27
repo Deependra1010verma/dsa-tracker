@@ -59,3 +59,8 @@
 }
 
 .hub-search input::placeholder {color:var(--muted);opacity:1}
+.hub-current,.hub-count { scroll-margin-top: 5rem }
+@media(max-width:690px) {
+  .hub nav button,.hub .hub-toggle,.hub .hub-star { min-height:44px }
+  .hub .hub-toggle { overflow-wrap:anywhere }
+}

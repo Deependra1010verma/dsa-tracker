@@ -170,6 +170,8 @@ export function canFinish(ref: EpisodeRef, position: Position) {
         (position.scene === "trace" &&
           (position.frame === "render" || position.frame === "failed"));
 }
+import { caseVersion, type Stage } from "./assessmentPolicy.js";
+
 export type Change = {
   position?: Position | null;
   finish?: true;
@@ -177,7 +179,7 @@ export type Change = {
   recall?: Record<string, string>;
   revealRecall?: true;
   visual?: RecallAction;
-  transfer?: { stage: "initial" | "delayed" | "repair"; first?: Prediction; after?: number };
+  transfer?: { stage: Stage; caseVersion?: 2; first?: Prediction; after?: number };
 };
 export type Write = {
   expected: string | null;
@@ -234,8 +236,10 @@ export function validWrite(ref: EpisodeRef, value: unknown): value is Write {
   if (isPilotRef(ref)) {
     const entry = change.transfer;
     return only(change, ["transfer"]) && object(entry) &&
-      (entry.stage === "initial" || entry.stage === "delayed" || entry.stage==="repair" && !!repairTopic(ref)) &&
-      ((only(entry, ["stage","first"]) && validPrediction(entry.first)) ||
+      (entry.stage === "initial" || entry.stage === "delayed" || entry.stage==="repair" && !!repairTopic(ref) ||
+        (entry.stage==="reassessment" || entry.stage==="retention") && !!caseVersion(ref,entry.stage)) &&
+      ((only(entry, ["stage","first","caseVersion"]) &&
+         (entry.caseVersion === undefined || entry.caseVersion === caseVersion(ref,entry.stage)) && validPrediction(entry.first)) ||
        (only(entry, ["stage","after"]) && choice(entry.after)));
   }
   if (Object.hasOwn(change, "visual")) {
@@ -313,17 +317,23 @@ export function validProgress(value: unknown): value is Progress {
   if(value.mixed!==undefined)return false;
   if (isPilotRef(_id)) {
     const data = value.pilot;
-    function validAttempt(item: unknown): item is Attempt {
-      return object(item) && only(item, ["first","at","after"]) && validPrediction(item.first) &&
+    function validAttempt(item: unknown, stage: Stage): item is Attempt {
+      return object(item) && only(item, ["first","at","after","caseVersion"]) &&
+        (item.caseVersion === undefined || item.caseVersion === caseVersion(_id,stage)) && validPrediction(item.first) &&
         iso(item.at) && item.at <= String(updatedAt) && (item.after === undefined || choice(item.after));
     }
     return value.visual === undefined && value.completedAt === undefined &&
       value.recallExposedAt === undefined && !Object.keys(value.predictions).length &&
-      object(data) && only(data, ["initial","delayed","repair"]) && validAttempt(data.initial) &&
-      (data.repair===undefined || (!!repairTopic(_id) && validAttempt(data.repair) && data.repair.at>=data.initial.at)) &&
-      (data.delayed === undefined || (validAttempt(data.delayed) &&
+      object(data) && only(data, ["initial","delayed","repair","reassessment","retention"]) && validAttempt(data.initial,"initial") &&
+      (data.repair===undefined || (!!repairTopic(_id) && validAttempt(data.repair,"repair") && data.repair.at>=data.initial.at)) &&
+      (data.delayed === undefined || (validAttempt(data.delayed,"delayed") &&
         Date.parse(data.delayed.at) >= Date.parse(data.initial.at) + delay &&
-        (!data.repair || data.repair.at>=data.delayed.at || Date.parse(data.delayed.at)>=Date.parse(data.repair.at)+delay)));
+        (!data.repair || data.repair.at>=data.delayed.at || Date.parse(data.delayed.at)>=Date.parse(data.repair.at)+delay))) &&
+      (data.reassessment === undefined || (validAttempt(data.reassessment,"reassessment") &&
+        data.reassessment.caseVersion===2 && validAttempt(data.repair,"repair") && validAttempt(data.delayed,"delayed") &&
+        Date.parse(data.reassessment.at) >= Math.max(Date.parse(data.repair.at),Date.parse(data.delayed.at)) + 86400000)) &&
+      (data.retention === undefined || (validAttempt(data.retention,"retention") && data.retention.caseVersion===2 &&
+        validAttempt(data.reassessment,"reassessment") && Date.parse(data.retention.at)>=Date.parse(data.reassessment.at)+delay));
   }
   if (value.pilot !== undefined) return false;
   const edition = recallEdition(_id);

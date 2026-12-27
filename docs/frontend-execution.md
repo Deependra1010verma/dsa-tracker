@@ -115,3 +115,9 @@ The 1366, 820 and 390 px layouts passed the workspace checks. The dark editor gu
 ## Remaining acceptance
 
 Verify native browser zoom, assistive technology and a second browser engine manually. Keep the outstanding Next.js server topics, broader individual transfer and elapsed retention evidence, remote isolation and [backend production requirements](backend-closure.md#remaining-requirements) open. The synthetic incidents are available to 49M.1 for customer clarification, recovery and handoff practice.
+
+## Stable sort grading edition 2
+
+The table-architecture assignment grades the full row order after sorting in both directions, including equal values. The disposable worker accepted the reference and a different stable implementation and rejected reversed ties. Keep the existing pinned-build workflow and rebuild the browser worker image before grading this edition. The capability label `careeros.stable-sort=1` identifies the newer grader. Other assignments still support their existing worker images.
+
+The frontend review ran reference submissions for 45 standalone and seven connected browser contracts. The latter used disposable Spring and PostgreSQL. The two separate support-desk assessments retain the runtime evidence recorded in the FDE closure. Next.js hosted behavior and release accessibility on a second browser remain open.

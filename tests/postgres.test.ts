@@ -1,17 +1,18 @@
+import {makeBackup, decodeBackup} from "../src/api/backup";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { compare } from "../src/api/postgres/engine";
 import { lessons } from "../src/api/postgres/cases";
-import { paths, tasks, type Attempt } from "../src/api/postgres/contract";
+import { gradingEdition, paths, tasks, type Attempt } from "../src/api/postgres/contract";
 import { sign, signals, validDb } from "../src/api/postgres/records";
 import { validHub } from "../src/api/learning/hubStore";
 import { inventory } from "../src/api/learning/practiceCatalog";
 import { LocalPostgres } from "../src/api/postgres/provider";
 test("all writing paths have a public identity, a second dataset and teaching", () => {
-  assert.equal(tasks.length, 53);
+  assert.equal(tasks.length, 61);
   assert.equal(lessons.size, tasks.length);
-  assert.equal(tasks.filter((t) => t.id.startsWith("pg17-")).length, 34);
+  assert.equal(tasks.filter((t) => t.id.startsWith("pg17-")).length, 38);
   assert.equal(new Set(tasks.map((t) => t.topic)).size, 25);
   for (const t of tasks) {
     assert.equal(inventory.get(t.question)?.topic, t.topic);
@@ -21,6 +22,31 @@ test("all writing paths have a public identity, a second dataset and teaching", 
     );
   }
 });
+test("changed SQL editions preserve legacy receipts and bind new grading editions", () => {
+  const previous = process.env.CAREER_RECEIPT_KEY;
+  process.env.CAREER_RECEIPT_KEY = randomBytes(32).toString("hex");
+  try {
+    const id = "pg17-joins-1@1";
+    const a: Attempt = {
+      op: randomUUID(), at: new Date().toISOString(), mode:"submit", source:"select 1",
+      assisted:false, image:"sha256:"+"1".repeat(64), result:{status:"passed",ms:2}, signature:"",
+    };
+    a.signature = sign("learner",id,a);
+    const raw = () => [JSON.stringify({id,version:randomUUID(),source:a.source,hint:0,history:[a]})];
+    assert.ok(validDb(raw()));
+    assert.equal(signals(raw(),"learner")[0].independent,true);
+    assert.equal(gradingEdition(id),2);
+    a.edition=2;
+    assert.equal(signals(raw(),"learner")[0].independent,false);
+    a.signature=sign("learner",id,a);
+    assert.ok(validDb(raw()));
+    assert.equal(signals(raw(),"learner")[0].independent,true);
+  } finally {
+    if(previous)process.env.CAREER_RECEIPT_KEY=previous;
+    else delete process.env.CAREER_RECEIPT_KEY;
+  }
+});
+
 test("Postgres row comparison preserves nulls, bag multiplicity, precision and instants", () => {
   function rows(values: (string | null)[], oid = 25) {
     return {
@@ -76,6 +102,13 @@ test("SQL credit requires signed unassisted transfer before a fresh seven-day su
       const raw = [start, change, finish];
       assert.ok(validHub({ _id: "bank", version: randomUUID(), marks: [], postgres: raw }));
       assert.ok(signals(raw, "one")[2].retained);
+    const backup = makeBackup({
+      topics:[],problems:[],activities:[],notes:[],archives:[],preferences:[],learning:[],
+      interviews:[],theory:[],tutor:[],career:[],practice:[{_id:"bank",version:randomUUID(),marks:[],postgres:raw}],
+    },"memory",{version:5});
+    const restored = decodeBackup(JSON.parse(JSON.stringify(backup)),"memory").practice![0].postgres;
+    assert.ok(signals(restored,"one")[2].retained);
+    assert.ok(signals(restored,"unrelated").every(row=>!row.independent && !row.retained));
       assert.ok(!signals(raw, "two")[2].retained);
       assert.ok(!signals([start, change, entry(c, today + 604799999)], "one")[2].retained);
       assert.ok(!signals([start, entry(b, today, true), finish], "one")[2].retained);

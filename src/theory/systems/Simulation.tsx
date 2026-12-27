@@ -53,7 +53,7 @@ export default function Simulation({topic}:{topic:string}){
       <small>Step {index+1} of {steps.length}</small>
       <h2>{event}</h2>
       {index>0 && (run ? <Gantt run={{...run,slots:run.slots.slice(0,index)}} active={index-1}/> :
-        model==="os:deadlock"? <StoryDiagram diagram={lockDiagram(lockTrace(!!scenario)[index-1])}/> :
+        model==="os:deadlock" && scenario<2? <StoryDiagram diagram={lockDiagram(lockTrace(!!scenario)[index-1])}/> :
         model==="os:paging" && final? <StoryDiagram diagram={memoryDiagram(scenario,final && scenario===2)}/> :
         <div className="sim-strip">{steps.slice(1,index+1).map(([label],i)=><span key={i} aria-current={i+1===index?"step":undefined}>{label}</span>)}</div>)}
       <strong>{state}</strong><p>{reason}</p>
@@ -75,6 +75,10 @@ export default function Simulation({topic}:{topic:string}){
       <p>{question}</p>
       {options.map((name,i)=><div key={name}><b>{name}</b><pre>{runModel(topic,i,input).summary}</pre></div>)}
     </details>
+    {model==="net:net-interview" && <details><summary>What to inspect before assigning a cause</summary>
+      <p>Match request IDs at the browser, edge and service. Read timing and state at the first boundary whose expected event is absent. Record the exact status producer. Check the receipt ledger separately when a response was lost.</p>
+      <p>This is a synthetic timeline. The course loopback fixture measures refusal and timeouts on loopback. DNS, TLS, scheduler and device events in this model are illustrative.</p>
+    </details>}
     {model==="net:net-interview" && <p><a href="#learn/topic/spring:spring-interview/request/reference">Inspect Spring and SQL</a> · <a href="#career/projects/receipts">Receipt project</a></p>}
     {model==="net:net-interview" && final && <p><a href={"#learn/topic/"+topic+"/systems-"+topic.replace(":","-")+"-debug"+(hash.endsWith("/reference")?"/reference":"")}>Investigate a new failure →</a></p>}
     <a href={"#learn/topic/"+topic+(ops?"/ops-"+topic.slice(7):"/systems-"+topic.replace(":","-"))+"-write"+(hash.endsWith("/reference")?"/reference":"")}>Work through a case →</a>

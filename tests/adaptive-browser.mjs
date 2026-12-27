@@ -53,6 +53,7 @@ async function open(width, hash) {
 }
 assert.ok(port);
 const { TheoryProgress } = await import("../dist/api/theory/progress.js");
+const { caseVersion } = await import("../dist/api/theory/assessmentPolicy.js");
 const { caseFile } = await import("../dist/api/theory/javaFeedback.js");
 const { journey } = await import("../dist/api/learning/catalog.js");
 const topic = "java:types",
@@ -69,7 +70,7 @@ function correct(stage) {
   for (let i = 0; i < 9; i++) {
     const pair = [i % 3, Math.floor(i / 3)],
       at = "2020-01-01T00:00:00Z";
-    const a = { first: first(...pair), at };
+    const a = { first: first(...pair), at, caseVersion: caseVersion(ref, stage) };
     const { review } = caseFile(
       ref,
       stage,
@@ -177,6 +178,7 @@ try {
   const progress = await (await d.request.get(base + "api/learning/journey/java")).json();
   assert.equal(progress.summaries[topic].masteryEvidence, true);
   await p.goto(base + "#career/planner");
+  await p.getByText("Daily recommendation and roadmap").click();
   await p.getByText("Roadmap priorities and targets").click();
   await p.getByRole("combobox", { name: "Priority", exact: true }).selectOption("db");
   await buttons(p, "Save priorities").click();

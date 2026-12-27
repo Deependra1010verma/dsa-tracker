@@ -35,17 +35,27 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
           await c.query("select tablename from pg_tables where schemaname='public' order by 1")
         ).rows.map((x) => String(x.tablename));
         if (!tables.every((t) => /^[a-z_]+$/.test(t))) throw Error("Unexpected schema");
-        const snapshot = async () =>
-          Promise.all(
-            tables.map(async (t) => {
-              const q = await c.query(
-                "select count(*) n,md5(string_agg(v,'|' order by v)) digest,left(string_agg(left(v,140),',') filter(where rn<=3),320) preview from (select row_to_json(x)::text v,row_number() over(order by row_to_json(x)::text) rn from " +
-                  t +
-                  " x) a",
-              );
-              return { table: t, ...q.rows[0] };
-            }),
-          );
+        // Failed transactions can consume identity values. Preserve existing identities and
+        // compare newly inserted JDBC dispatches by their business columns.
+        const originalDispatch = lab.checkLeases
+          ? (await c.query("select coalesce(max(id),0)::text as id from dispatches")).rows[0].id
+          : undefined;
+        const snapshot = async () => {
+          const state = [];
+          for (const table of tables) {
+            const generated = table === "dispatches" && originalDispatch !== undefined;
+            const observation = generated
+              ? "(case when x.id>$1::bigint then to_jsonb(x)-'id' else to_jsonb(x) end)::text"
+              : "row_to_json(x)::text";
+            const result = await c.query(
+              "select count(*) n,md5(string_agg(v,'|' order by v)) digest,left(string_agg(left(v,140),',') filter(where rn<=3),320) preview from (select v,row_number() over(order by v) rn from (select " +
+                observation + " as v from " + table + " x) rendered) a",
+              generated ? [originalDispatch] : [],
+            );
+            state.push({ table, ...result.rows[0] });
+          }
+          return state;
+        };
         const before = await snapshot();
         await c.query("begin;" + row.post);
         const expected = await snapshot();
@@ -60,7 +70,7 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
             password + "\n" + [row.t, row.r, row.n].join(" "),
             signal,
             name,
-            driver(extra, lab.key === "shared", job.mode === "custom"),
+            driver(extra, lab.key === "shared", job.mode === "custom", !!lab.checkLeases),
           )
           .finally(monitor.stop);
         if (signal.aborted) return { status: "cancelled" };
@@ -73,6 +83,7 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
         if (job.mode === "compile" && result.status === "ran") return { status: "compiled" };
         if (job.mode === "compile" || !["ran", "runtime"].includes(result.status)) return result;
         const after = await snapshot();
+        // External observation is separate from the pool checks inside the Java process.
         const stats = (
           await c.query(
             "select left(query,600) sql,calls,rows from metrics.pg_stat_statements where userid='learner'::regrole order by calls desc limit 128",
@@ -109,6 +120,7 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
             " · rollbacks " +
             (counts.rollback ?? 0),
           ...[monitor.report(), interpretation[lab.key]].filter(Boolean),
+          ...(lab.checkLeases ? ["Independent PostgreSQL snapshot after Java returned. JDBC judge checked pool checkout and auto-commit reset."] : []),
           ...lines.slice(0, 5),
           "Before · first three rows per table",
           show(before),
@@ -118,7 +130,9 @@ async function trial(job: Job, lab: Lab, row: Case, signal: AbortSignal): Promis
           .join("\n")
           .slice(0, 4096);
         if (job.mode === "custom" || result.status !== "ran") return result;
-        const group = !match
+        const group = lab.checkLeases && /^(Connection still checked out|Pool lease did not reset)$/.test(result.stdout ?? "")
+            ? "Connection ownership"
+          : !match
           ? "Committed rows"
           : !compare(result.stdout ?? "", row.want)
             ? "Returned value"

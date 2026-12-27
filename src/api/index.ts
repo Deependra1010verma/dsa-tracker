@@ -1,3 +1,5 @@
+import {advancedJavaPilots, practicalTracks} from "./learning/advancedJavaPractice.js";
+import {practicalTrackProgress} from "./execution/records.js";
 import {blank as blankCareer} from "./career/contract.js";
 import {dsaInterviewRef} from "./interview/contract.js";
 import {sqlCard} from "./theory/sqlFeedback.js";
@@ -71,7 +73,7 @@ import type { Progress as TheoryRecord } from "./theory/contract.js";
 import { interviewRoutes, memoryInterviews } from "./interview/routes.js";
 import { InterviewError, type InterviewRecord } from "./interview/record.js";
 import { isLearningReference, learningReferences, javaEqualityRef, type LearningReference } from "./learning/identity.js";
-import { LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
+import { lessonResponse, LearningError, recordLearning, validAttemptInput, validReviewInput, type LearningRecord } from "./learning/record.js";
 import { Activity, Problem, Topic, topicSeeds, GeneralNoteModelExport, DeletedProblem, StudyPreferenceModel } from "./models.js";
 import { problemSeeds } from "./seed.js";
 import { problemSeeds2, topicSeeds2 } from "./seed2.js";
@@ -2844,22 +2846,28 @@ app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
   const subject = journey.subjects.find(s => s.id === req.params.area);
   if (!subject && req.params.area !== "all") { res.status(404).json({ message: "Unknown subject." }); return; }
   const topics = subject ? subject.modules.flatMap(m => m.topics) : [...journey.topics.values()];
-  const ids = topics.map(t => t.edition);
+  const prerequisites = subject?.id === "java" || subject?.id === "oop"
+    ? journey.path(topics.flatMap(t=>t.prereqs)).map(id=>journey.topics.get(id)!).filter(t=>t.subject!==subject.id)
+    : [];
+  const summarized = [...topics,...prerequisites];
+  const ids = summarized.map(t => t.edition);
   const [records, written, attempts, goals] = await Promise.all([
     storageMode === "memory" ? ids.flatMap(id => memoryTheory.get(id) ?? [])
-      : TheoryProgress.find({ _id: { $in: ids } }).select("_id pilot.repair.at pilot.repair.first.prediction pilot.repair.first.mechanism pilot.repair.first.assisted pilot.initial.at pilot.initial.first.prediction pilot.initial.first.mechanism pilot.initial.first.assisted pilot.delayed.at pilot.delayed.first.prediction pilot.delayed.first.mechanism pilot.delayed.first.assisted").lean<TheoryRecord[]>(),
+      : TheoryProgress.find({ _id: { $in: ids } }).select(["_id", ...["initial","repair","delayed","reassessment","retention"].flatMap(stage=>["at","caseVersion","first.prediction","first.mechanism","first.assisted"].map(field=>"pilot."+stage+"."+field))].join(" ")).lean<TheoryRecord[]>(),
     subject && subject.id !== "java" ? null : storageMode === "memory" ? memoryLearning.get(javaEqualityRef) ?? null
       : LearningModel.findById(javaEqualityRef).select("_id attempts.exerciseId attempts.seed attempts.at attempts.evidence nextReviewAt keyWork.id keyWork.at keyWork.kind keyWork.verdict").lean<LearningRecord>(),
-    subject && !["db","hibernate","spring","os","net","lld","hld","devops","frontend"].includes(subject.id) ? null : storageMode==="memory" ? memoryHub.get("bank") :
-      HubModel.findById("bank").select(subject&&subject.id!=="db"?"sql.id":"sql.id postgres").lean<Pick<Hub,"sql"|"postgres">>(),
+    storageMode==="memory" ? memoryHub.get("bank") :
+      HubModel.findById("bank").select("sql.id postgres code").lean<Pick<Hub,"sql"|"postgres"|"code">>(),
     subject ? undefined : loadCareerState().then(s=>s?.roadmap),
   ]);
   const sqlTopics=new Set(attempts?.sql?.map(a=>inventory.get(a.id)?.topic));
-  for(const activity of dbSignals(attempts?.postgres,draftScope))if(activity.runs)sqlTopics.add(activity.topic);
+  const databaseEvidence = dbSignals(attempts?.postgres,draftScope);
+  const implementationEvidence = signals(attempts?.code,draftScope);
+  for(const activity of databaseEvidence)if(activity.runs)sqlTopics.add(activity.topic);
   const now = Date.now();
   const byEdition = new Map(records.map(r => [r._id, r]));
-  const summaries = Object.fromEntries(topics.flatMap(t => {
-    const status = topicProgress(t, byEdition.get(t.edition), written, now);
+  const summaries = Object.fromEntries(summarized.flatMap(t => {
+    const status = topicProgress(t, byEdition.get(t.edition), written, now,[...databaseEvidence,...implementationEvidence]);
     if(sqlTopics.has(t.id)) status.practiced=true;
     return subject || status.practiced || status.revisionDue ? [[t.id, status]] : [];
   }));
@@ -2882,7 +2890,7 @@ app.get("/api/learning/:ref", asyncHandler(async (req, res) => {
     res.json({ summary: summary ? { nextReviewAt: summary.nextReviewAt, version: summary.version } : null });
     return;
   }
-  res.json({ record: await learningRecord(ref) });
+  res.json(lessonResponse(ref, await learningRecord(ref)));
 }));
 app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
   const { ref, action } = req.params;
@@ -2898,10 +2906,10 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
     for (let retry = 0; retry < 6; retry++) {
       const current = storageMode === "memory" ? memoryLearning.get(ref) ?? null : await learningRecord(ref);
       const next = recordLearning(current, action, input as Parameters<typeof recordLearning>[2], now, res.locals.studyTimeZone, ref);
-      if (next === current) { res.json({ record: current }); return; }
+      if (next === current) { res.json(lessonResponse(ref, current)); return; }
       if (storageMode === "memory") {
         memoryLearning.set(ref, next);
-        res.json({ record: next }); return;
+        res.json(lessonResponse(ref, next)); return;
       }
       const saved = current
         ? await LearningModel.findOneAndUpdate({ _id: ref, version: current.version }, {
@@ -2912,7 +2920,7 @@ app.post("/api/learning/:ref/:action", asyncHandler(async (req, res) => {
           if ((error as { code?: number }).code === 11000) return null;
           throw error;
         });
-      if (saved) { res.json({ record: saved }); return; }
+      if (saved) { res.json(lessonResponse(ref, saved)); return; }
     }
     throw new LearningError("Study evidence changed in another session. Retry the same submission.", 409);
   } catch (error) {
@@ -3003,7 +3011,7 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
       LearningModel.find(selected?{_id:javaRef as LearningReference}:{}).select(selected?"":"-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
     !want("transfer","visual","episode","engineering")?[]:mem?[...memoryTheory.values()].filter(r=>!r.mixed):
       TheoryProgress.find({mixed:{$exists:false},...(theoryRef?{_id:theoryRef as TheoryRecord["_id"]}:engine==="visual"?{"visual.edition":selected!.id.split("/")[0] as import("./theory/visualRecall.js").RecallEdition}:{})})
-        .select(selected?"":"-lab.journal -pilot.repair.first.explanation -pilot.initial.first.explanation -pilot.delayed.first.explanation")
+        .select(selected?"":"-lab.journal -pilot.repair.first.explanation -pilot.initial.first.explanation -pilot.delayed.first.explanation -pilot.reassessment.first.explanation -pilot.retention.first.explanation")
         .lean().then(rows=>rows.map(withTheoryMaps)),
     !want("interview","lesson")?[]:mem?[...memoryInterviews.values()]:
       InterviewModel.find({completion:{$ne:null},content:{$ne:dsaInterviewRef},...(selected?{questionIds:{$in:interviewIds}}:{})})
@@ -3031,7 +3039,24 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     }
   }
   history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
-  if(!selected) for(const book of books(state?.code)){
+  const codeBooks=books(state?.code);
+  if (!selected) for (const track of practicalTracks) {
+    const ranking = practicalTrackProgress(codeBooks,draftScope,track);
+    const states = [
+      [track.transfer,ranking.original ? undefined : "Pass the original exercise first.",undefined],
+      [track.delayed,!ranking.due ? "Pass the changed exercise independently first."
+        : ranking.due>Date.now() ? "Available after the scheduled delay." : undefined,ranking.due],
+    ] as const;
+    for (const [code,lock,due] of states) {
+      const id = advancedJavaPilots.find(p=>p[0]===code)![2];
+      if (lock || due) {
+        const status=summary.status[id]??={count:0};
+        if (lock) status.lock=lock;
+        if (due && due>Date.now()) status.due=new Date(due).toISOString();
+      }
+    }
+  }
+  if(!selected) for(const book of codeBooks){
     const question=javaPilots.find(p=>p[0]===book.id)![2];
     if(!inventory.has(question))continue;
     const status=summary.status[question]??={count:0};
@@ -3047,7 +3072,7 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     }
   }
   for(const pilot of javaPilots.filter(p=>p[2]===selected?.id.replace(/^((?:pattern|ui)-.+)\/debug$/,"$1/write"))){
-    const book=books(state?.code).find(b=>b.id===pilot[0]);
+    const book=codeBooks.find(b=>b.id===pilot[0]);
     for(const a of book?.history??[]){
       if(trusted(draftScope,pilot[0],a))history.push({source:a.op,at:a.at,label:(pilot[1].startsWith("frontend:")?"Chromium · ":pilot[1].startsWith("spring:")?"Spring Boot · ":pilot[1].startsWith("hibernate:")?"Hibernate · ":"Java 21 · ")+pilot[3]+" · "+a.mode+(a.assisted?" · assisted":""),outcome:codeLabels[a.result.status],counted:a.mode==="submit"&&!["cancelled","infrastructure"].includes(a.result.status)});
     }

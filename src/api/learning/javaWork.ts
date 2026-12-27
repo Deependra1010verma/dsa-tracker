@@ -32,7 +32,7 @@ export const work:Case[]=[
 {
  id:"revenue",topic:"java:collectors",ref:"java-collectors@1",title:"Reconcile order totals",
  bridge:"Ek customer ke kai orders hain. Pehle decide karo ki repeated key ka matlab duplicate hai ya naya amount.",
- brief:"Given record Order(String customer, long cents), implement static Map<String,Long> totals(List<Order> rows). Sum signed amounts per non-null customer, rejecting overflow on any intermediate sum. Process in input order.",
+ brief:"Given record Order(String customer, long cents), implement static Map<String,Long> totals(List<Order> rows). Customer IDs are non-null. Process signed amounts in input order, sum by customer and reject overflow on any intermediate sum.",
  hints:["Two-argument toMap rejects duplicate keys.","Use a sequential stream and supply an exact merge operation."],
  solution:`record Order(String customer, long cents) {}
 static Map<String,Long> totals(List<Order> rows) {
@@ -274,10 +274,15 @@ static boolean checkout(long cents, Payment port) {
 },{
  id:"meter",topic:"oop:classes",ref:"java-classes-and-records@1",title:"Isolate per-tenant counters",
  bridge:"Har tenant ka counter alag object mein rakho. Static field banaoge toh tenants ek doosre ka count badalenge.",
- brief:"Create class Meter with long record(int n) and long count(). Start at zero per instance. Reject negative inputs without mutation and detect overflow. One thread owns each instance.",
+ brief:"Create class Meter with long record(int n) and long count(). Use Meter() for a fresh zero total and Meter(long opening) to restore a nonnegative checkpoint. Reject negative opening values and increments with IllegalArgumentException. Throw ArithmeticException on overflow before changing the total. One thread owns each meter.",
  hints:["Write a test with two Meter instances.","Compute the next total with Math.addExact before storing it."],
  solution:`static final class Meter {
   private long total;
+  Meter() { this(0); }
+  Meter(long opening) {
+    if (opening < 0) throw new IllegalArgumentException();
+    total = opening;
+  }
   long record(int n) {
     if (n < 0) throw new IllegalArgumentException();
     return total = Math.addExact(total, n);

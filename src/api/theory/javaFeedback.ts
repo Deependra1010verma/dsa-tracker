@@ -1,3 +1,5 @@
+import { assessedSkill, caseVersion, type Stage } from "./assessmentPolicy.js";
+import { recoveryDue, retentionDue, revisedCase } from "./reassessment.js";
 import {productionChecks} from "./productionFeedback.js";
 import {probes} from "./repairFeedback.js";
 import {repairTopic} from "./javaPilot.js";
@@ -180,12 +182,13 @@ export function canRepair(ref:TransferRef,row:Progress|null|undefined,now:number
   const stage=pilot.delayed && Date.parse(pilot.delayed.at)<=now ? "delayed":"initial";
   if(stage==="initial" && now>=Date.parse(pilot.initial.at)+delay) return false;
   const a=pilot[stage]!;
-  const [p,m]=bank[ref][stage].key;
-  return Date.parse(a.at)<=now && (a.first.assisted || a.first.prediction!==p || a.first.mechanism!==m);
+  const review = caseFile(ref, stage, row, now)?.review;
+  return Date.parse(a.at)<=now && (a.first.assisted || !review?.outcome || !review.reason ||
+    !assessedSkill(ref,stage,a.caseVersion));
 }
 export function caseFile(
   ref: TransferRef,
-  stage: "initial" | "delayed" | "repair",
+  stage: Stage,
   row: Progress | null | undefined,
   now: number,
 ): CaseFile | undefined {
@@ -194,11 +197,16 @@ export function caseFile(
   const due = start && Date.parse(start) + delay;
   if (stage === "delayed" && (!due || now < due)) return;
   if(stage==="repair" && !pilot?.repair && !canRepair(ref,row,now)) return;
-  const entry=stage==="repair"?probes[repairTopic(ref)??""]:bank[ref][stage];
+  const extraDue = stage==="reassessment" ? recoveryDue(ref,pilot) : stage==="retention" ? retentionDue(pilot) : undefined;
+  if ((stage==="reassessment" || stage==="retention") && (!extraDue || now<extraDue)) return;
+  const saved = pilot?.[stage];
+  const version = saved ? saved.caseVersion : caseVersion(ref,stage);
+  const entry = version === 2 ? revisedCase(ref, stage) :
+    stage==="repair" ? probes[repairTopic(ref)??""] :
+    stage==="initial" || stage==="delayed" ? bank[ref][stage] : undefined;
   if(!entry) return;
   const {prompt,key,detail,hints}=entry;
-  const saved = row?.pilot?.[stage];
-  const file: CaseFile = { prompt, revision: row?.revision ?? null };
+  const file: CaseFile = { prompt, revision: row?.revision ?? null, ...(version ? {caseVersion:version}:{} ) };
   if (!saved) return file;
   const outcome = key[0] === saved.first.prediction;
   const reason = key[1] === saved.first.mechanism;

@@ -1782,7 +1782,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
     tutor_challenge: "Pattern practice",
     theory: "Theory Studio",
     general_notes: "Study notes",
-    revision: "Revision",
+    revision: location.hash === "#activity" ? "Activity" : "Revision",
   };
   const heading = overviewOpen ? "DSA overview" :
     bookmarkPage ? "Bookmarks" :
@@ -1870,7 +1870,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
             const next = pinned ? pins.filter(href => href !== page) : [...pins, page];
             writeLocal(localKey("navigation-pins"), next);
             setPins(next);
-          }} pinned={pinned} onFind={()=>setFinding(true)} showProblemActions={!focusedEvidence && selectedTopic !== "mixed_practice" && !activeProblem && !(["practice","settings","home","knowledge","engineering"].includes(selectedTopic)) && !selectedTopic.startsWith("career_") && !selectedTopic.startsWith("tutor") && !javaActive && !interviewActive && !theoryActive} onBackup={()=>setBackupOpen(true)}
+          }} pinned={pinned} onFind={()=>setFinding(true)} showProblemActions={!focusedEvidence && selectedTopic !== "mixed_practice" && !activeProblem && !(["practice","settings","home","knowledge","engineering","general_notes"].includes(selectedTopic)) && !selectedTopic.startsWith("career_") && !selectedTopic.startsWith("tutor") && !javaActive && !interviewActive && !theoryActive} onBackup={()=>setBackupOpen(true)}
           heading={course ? "Learn" : heading}
           editMode={editMode}
           exportingData={exportingData}

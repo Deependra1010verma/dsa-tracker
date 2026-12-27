@@ -6,8 +6,8 @@ export const designTracks = [
     `
 requirements|Use cases and invariants|Turn a vague feature into observable behavior and invariants|story|foundation|oop:constructors
 responsibilities|Responsibilities and collaboration|Place decisions with the object that owns the required state|flow|practical|requirements
-value-objects|Entities and value objects|Choose equality and mutation rules for domain values|comparison|practical|oop:object-contracts
-boundaries|Ports and adapters|Isolate infrastructure at replaceable boundaries|flow|practical|oop:dependency-direction
+value-objects|Entities and value objects|Choose equality and mutation rules for domain values|comparison|practical|responsibilities,oop:object-contracts
+boundaries|Ports and adapters|Isolate infrastructure at replaceable boundaries|flow|practical|responsibilities,oop:dependency-direction
 uml|Useful class and sequence diagrams|Sketch ownership and message order for one workflow|infographic|foundation|responsibilities
 strategy|Strategy and policy objects|Vary an algorithm independently of its caller|code|practical|responsibilities
 factory|Factories and construction|Collect invariant-preserving construction logic at one boundary|code|practical|value-objects
@@ -16,7 +16,7 @@ decorator|Decorator and middleware|Layer behavior with explicit ordering and out
 observer|Observer and event delivery|Explain removal ordering and ownership of subscribers|simulation|advanced|responsibilities
 state|State machines|Encode legal transitions and reject invalid events|simulation|practical|requirements
 commands|Commands and replay|Model an operation with inputs and explicit outcomes|code|advanced|state
-repository|Repository abstraction|Name the collection operations required by domain policy|code|practical|boundaries
+repository|Repository abstraction|Name the collection operations required by domain policy|code|practical|boundaries,value-objects
 errors|Domain error contracts|Explain when a typed outcome or exception is appropriate|comparison|practical|requirements
 concurrency|Concurrent domain objects|Locate synchronization around an invariant|simulation|advanced|state,java:atomicity
 testing|Testable designs|Choose seams for time and nondeterministic dependencies|story|practical|boundaries
@@ -35,11 +35,11 @@ requirements|Functional and reliability requirements|Choose measurable limits an
 estimation|Capacity estimation|Approximate peak load and storage from stated assumptions|code|practical|requirements
 apis|API contracts and compatibility|Define stable resources and evolvable request shapes|code|practical|requirements
 ownership|Service and data ownership|Identify a single owner for each mutable invariant|flow|practical|requirements
-balancing|Routing and load balancing|Choose balancing boundaries across a fleet|infographic|practical|net:load-balancing
+balancing|Routing and load balancing|Choose balancing boundaries across a fleet|infographic|practical|estimation,net:load-balancing
 scaling|Vertical and horizontal scaling|Identify which bottleneck each scaling strategy addresses|comparison|practical|estimation
 cache|Cache placement|Pick a cache boundary and freshness policy|simulation|practical|ownership
 invalidation|Cache invalidation and stampedes|Explain stale-read and synchronized-expiry behavior|simulation|advanced|cache
-cdn|CDNs and edge delivery|Move cacheable responses near users while protecting private data|flow|practical|net:http-cache
+cdn|CDNs and edge delivery|Move cacheable responses near users while protecting private data|flow|practical|cache,net:http-cache
 partitioning|Data partitioning|Choose a key and detect hotspots|simulation|advanced|ownership
 replication|Replication and consistency|Choose a reader's freshness boundary under lag|simulation|advanced|db:replication
 multi-region|Multi-region placement|Compare cost latency and failure isolation across regions|comparison|advanced|replication

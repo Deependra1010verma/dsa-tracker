@@ -106,6 +106,7 @@ try {
   const springDesign = process.argv.includes("--spring-design-only");
   const architecture = process.argv.includes("--architecture-only");
   const frontend = process.argv.includes("--frontend-only");
+  const affectedOnly = process.argv.includes("--affected-only");
   if (frontend || architecture || springDesign || process.argv.includes("--systems-only")) {
     for (const [page,subject,id] of (frontend ? [[first,"frontend","forms"],[second,"frontend","forms"]] : architecture ? [[first,"hld","requirements"],[second,"devops","git"]] : springDesign ? [[first,"spring","boot"],[second,"lld","requirements"]] : [[first,"os","processes"],[second,"net","layers"]])) {
       await open(page,"/#theory/"+subject);
@@ -135,7 +136,7 @@ try {
     } else if (architecture) {
       await checkDesignPaths({first,second,base,button});
       await checkDevopsPaths({first,second,base,button});
-      await checkEveryConcept(first,base,button);
+      if(!affectedOnly)await checkEveryConcept(first,base,button);
     } else if (springDesign) {
       await checkSpringPath({first,second,base,button});
       await checkDesignPaths({first,second,base,button});

@@ -4,7 +4,7 @@ export const lldTeaching:Record<string,{en:string;hi:string}>={
     "hi": "Pehle successful aur refused request ka result likho. Speed ke liye load aur percentile bhi poochho."
   },
   "lld:responsibilities": {
-    "en": "Single responsibility means one coherent reason to change. Split a renewal policy from PDF rendering. Keep rules that change together in one owner.",
+    "en": "Single responsibility means one coherent reason to change. Split a renewal policy from PDF rendering. Keep rules that change together in one owner to improve cohesion. Pass the renderer an immutable receipt value so it does not depend on the mutable renewal workflow. This lowers coupling between decisions that change for different reasons.",
     "hi": "Loan ki limit badle toh PDF renderer kyun badle? Dono ke change alag hain."
   },
   "lld:value-objects": {
@@ -20,7 +20,7 @@ export const lldTeaching:Record<string,{en:string;hi:string}>={
     "hi": "Kaun kisko own karta hai aur pehle kaunsi call hoti hai, dono alag views hain."
   },
   "lld:strategy": {
-    "en": "Open/closed design keeps the charge use case stable while adding a verified payment adapter. Register a strategy at the boundary. Keep a small switch if the set is closed and unlikely to change.",
+    "en": "Open/closed design keeps the charge use case stable while adding a verified payment adapter. Inject a strategy to compose the workflow with its fee rule. Use inheritance only where every subtype preserves the base behavior and the shared workflow is genuinely stable. Keep a small switch if the set is closed and unlikely to change.",
     "hi": "Har nayi payment method ke liye checkout edit karna padta hai toh rule ko alag karo."
   },
   "lld:factory": {
@@ -48,7 +48,7 @@ export const lldTeaching:Record<string,{en:string;hi:string}>={
     "hi": "Wahi key par payload badla hai toh use nayi request mat samjho."
   },
   "lld:repository": {
-    "en": "Expose a use-case operation such as reserveIfFree. A generic load and save pair leaves atomicity to every caller. Test both real and in-memory adapters against one behavioral contract.",
+    "en": "Expose a use-case operation such as reserveIfFree. A generic load and save pair leaves atomicity to every caller. For a read list, scope owner and state before a stable cursor and limit. Use a dedicated read projection when the write model is a poor fit. Compare real and in-memory adapters with one behavioral contract.",
     "hi": "Read aur write alag calls mein karoge toh beech mein doosra caller aa sakta hai."
   },
   "lld:errors": {

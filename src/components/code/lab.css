@@ -223,3 +223,11 @@
 }
 .java-work .cm-editor .cm-lineNumbers {color:#4c5664}
 [data-theme="dark"] .java-work .cm-editor .cm-lineNumbers {color:#cad3df}
+.java-work .jump-editor { display: none }
+.java-work .code-grid > * { min-width: 0; overflow-wrap: anywhere }
+.java-work .code-actions select { max-width: 100% }
+@media(max-width: 800px) {
+  .java-work .jump-editor { display: block; margin-block: .5rem; color: var(--accent) }
+  .java-work :is(button,select,summary) { min-height: 44px }
+  .java-work .cm-editor { font-size: 16px }
+}

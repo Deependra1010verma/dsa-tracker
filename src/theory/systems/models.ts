@@ -191,6 +191,23 @@ export function lockTrace(consistent: boolean) {
   });
 }
 
+// This teaching fixture uses one resource type and known maximum additional needs.
+export function allocationTrace(
+  available: number,
+  claims: readonly { id: string; held: number; need: number }[],
+) {
+  const remaining = [...claims];
+  const steps: {id:string; before:number; after:number; need:number}[] = [];
+  while(remaining.length) {
+    const index=remaining.findIndex(task=>task.need<=available);
+    if(index<0)break;
+    const [task]=remaining.splice(index,1);
+    steps.push({id:task.id,before:available,after:available+task.held,need:task.need});
+    available+=task.held;
+  }
+  return {steps, safe:remaining.length===0, available, pending:remaining.map(task=>task.id)};
+}
+
 export const stages = ["DNS", "TCP", "TLS", "HTTP", "Application"] as const;
 export type Stage = (typeof stages)[number];
 export const incidents = {

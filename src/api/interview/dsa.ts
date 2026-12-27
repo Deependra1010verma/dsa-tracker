@@ -30,7 +30,7 @@ const scenarios = [
     title: "Shared recording booth",
     practice: "Non-overlapping Intervals",
     brief:
-      "Reserve one booth for the greatest number of equally valuable recording slots. Each request has an ID and a fixed start and end. Touching slots are compatible. Return the IDs you accept.",
+      "Reserve one booth for the greatest number of equally valuable recording slots. Each request has an ID and a fixed start strictly before its end. Touching slots are compatible. Return the IDs you accept.",
     invariant:
       "Replacing the first compatible slot with one finishing earlier cannot invalidate any later reservation.",
     cases:
@@ -48,6 +48,12 @@ const scenarios = [
       "Test zero budget, all equal codes, distinct codes, and two equally long windows.",
   },
 ] as const;
+const costs: Record<string,string> = {
+  relay: "Define V stations and E directed links. Adjacency lists take O(V+E) space. In a heap implementation that reinserts improved arrivals, up to O(E+1) queue entries can be live and the heap work is O((E+1) log(E+2)). Add the graph and result traversal separately.",
+  shifts: "The recurrence processes n jobs in O(n) time. Pay alone can use O(1) working state. Reconstructing chosen indices typically keeps O(n) predecessor decisions, plus the returned indices.",
+  rooms: "Sorting by finish takes O(n log n) comparisons and the greedy scan O(n). Report auxiliary sorting and output storage separately for the implementation chosen.",
+  stream: "Each index enters and leaves the window at most once, so expected time is O(n) with expected constant-time frequency updates. Auxiliary storage depends on live keys. Return indices without copying a slice.",
+};
 const phases = [
   [
     "clarify",
@@ -105,8 +111,7 @@ export const dsaBank = new Map(
           id === "cases"
             ? s.cases
             : id === "cost"
-              ? "Check the dominant operation and the largest live data structure. " +
-                s.invariant
+              ? costs[s.id]
               : s.invariant,
         followUps: [
           s.cases,

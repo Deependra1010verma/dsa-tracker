@@ -61,7 +61,7 @@ test("course recommendations distinguish assisted work, review due, completion a
   assert.equal(statusLabel(completed),"Independently assessed");
   assert.equal(recommendation(topic,completed).href,startTopic("java:comparators"));
   assert.match(recommendation(topic,{...completed,reviewStep:"delayed",revisionDue:true}).href,/transfer\/delayed$/);
-  assert.equal(statusLabel({...completed,masteryEvidence:true}),"Retained");
+  assert.equal(statusLabel({...completed,masteryEvidence:true}),"Delayed concept match");
   const subject=journey.subjects[0];
   const rows=Object.fromEntries(subject.modules.flatMap(m=>m.topics.map(t=>[t.id,completed])));
   assert.ok(standing(subject,rows).complete);

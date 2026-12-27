@@ -4,7 +4,7 @@
     "families": 67
   },
   "after": {
-    "questions": 171,
+    "questions": 221,
     "families": 101
   },
   "objectives": [
@@ -16,9 +16,11 @@
       "checks": [
         "flow.hldRequirements@1/initial",
         "flow.hldRequirements@1/repair",
-        "flow.hldRequirements@1/delayed"
+        "flow.hldRequirements@1/delayed",
+        "flow.hldRequirements@1/reassessment",
+        "flow.hldRequirements@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:requirements",
         "flow.hldRequirements@1",
@@ -37,9 +39,11 @@
       "checks": [
         "flow.hldEstimation@1/initial",
         "flow.hldEstimation@1/repair",
-        "flow.hldEstimation@1/delayed"
+        "flow.hldEstimation@1/delayed",
+        "flow.hldEstimation@1/reassessment",
+        "flow.hldEstimation@1/retention"
       ],
-      "questions": 4,
+      "questions": 6,
       "families": [
         "hld:estimation",
         "flow.hldEstimation@1"
@@ -55,9 +59,11 @@
       "checks": [
         "flow.hldApis@1/initial",
         "flow.hldApis@1/repair",
-        "flow.hldApis@1/delayed"
+        "flow.hldApis@1/delayed",
+        "flow.hldApis@1/reassessment",
+        "flow.hldApis@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "hld:apis",
         "flow.hldApis@1",
@@ -75,9 +81,11 @@
       "checks": [
         "flow.hldOwnership@1/initial",
         "flow.hldOwnership@1/repair",
-        "flow.hldOwnership@1/delayed"
+        "flow.hldOwnership@1/delayed",
+        "flow.hldOwnership@1/reassessment",
+        "flow.hldOwnership@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:ownership",
         "arch-ownership@1",
@@ -90,14 +98,17 @@
       "title": "Pick the right routing boundary",
       "level": "practical",
       "prerequisites": [
+        "hld:estimation",
         "net:load-balancing"
       ],
       "checks": [
         "flow.hldBalancing@1/initial",
         "flow.hldBalancing@1/repair",
-        "flow.hldBalancing@1/delayed"
+        "flow.hldBalancing@1/delayed",
+        "flow.hldBalancing@1/reassessment",
+        "flow.hldBalancing@1/retention"
       ],
-      "questions": 4,
+      "questions": 6,
       "families": [
         "hld:balancing",
         "flow.hldBalancing@1"
@@ -113,9 +124,11 @@
       "checks": [
         "flow.hldScaling@1/initial",
         "flow.hldScaling@1/repair",
-        "flow.hldScaling@1/delayed"
+        "flow.hldScaling@1/delayed",
+        "flow.hldScaling@1/reassessment",
+        "flow.hldScaling@1/retention"
       ],
-      "questions": 4,
+      "questions": 6,
       "families": [
         "hld:scaling",
         "flow.hldScaling@1"
@@ -131,9 +144,11 @@
       "checks": [
         "flow.hldCache@1/initial",
         "flow.hldCache@1/repair",
-        "flow.hldCache@1/delayed"
+        "flow.hldCache@1/delayed",
+        "flow.hldCache@1/reassessment",
+        "flow.hldCache@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:cache",
         "arch-cache@1",
@@ -151,9 +166,11 @@
       "checks": [
         "flow.hldInvalidation@1/initial",
         "flow.hldInvalidation@1/repair",
-        "flow.hldInvalidation@1/delayed"
+        "flow.hldInvalidation@1/delayed",
+        "flow.hldInvalidation@1/reassessment",
+        "flow.hldInvalidation@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "hld:invalidation",
         "arch-invalidation@1",
@@ -167,14 +184,17 @@
       "title": "Cache closer to the reader",
       "level": "practical",
       "prerequisites": [
+        "hld:cache",
         "net:http-cache"
       ],
       "checks": [
         "flow.hldCdn@1/initial",
         "flow.hldCdn@1/repair",
-        "flow.hldCdn@1/delayed"
+        "flow.hldCdn@1/delayed",
+        "flow.hldCdn@1/reassessment",
+        "flow.hldCdn@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:cdn",
         "arch-cdn@1",
@@ -192,9 +212,11 @@
       "checks": [
         "flow.hldPartitioning@1/initial",
         "flow.hldPartitioning@1/repair",
-        "flow.hldPartitioning@1/delayed"
+        "flow.hldPartitioning@1/delayed",
+        "flow.hldPartitioning@1/reassessment",
+        "flow.hldPartitioning@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:partitioning",
         "arch-partitioning@1",
@@ -212,9 +234,11 @@
       "checks": [
         "flow.hldReplication@1/initial",
         "flow.hldReplication@1/repair",
-        "flow.hldReplication@1/delayed"
+        "flow.hldReplication@1/delayed",
+        "flow.hldReplication@1/reassessment",
+        "flow.hldReplication@1/retention"
       ],
-      "questions": 4,
+      "questions": 6,
       "families": [
         "hld:replication",
         "flow.hldReplication@1"
@@ -230,9 +254,11 @@
       "checks": [
         "flow.hldMultiRegion@1/initial",
         "flow.hldMultiRegion@1/repair",
-        "flow.hldMultiRegion@1/delayed"
+        "flow.hldMultiRegion@1/delayed",
+        "flow.hldMultiRegion@1/reassessment",
+        "flow.hldMultiRegion@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:multi-region",
         "arch-multi-region@1",
@@ -250,9 +276,11 @@
       "checks": [
         "flow.hldQueues@1/initial",
         "flow.hldQueues@1/repair",
-        "flow.hldQueues@1/delayed"
+        "flow.hldQueues@1/delayed",
+        "flow.hldQueues@1/reassessment",
+        "flow.hldQueues@1/retention"
       ],
-      "questions": 12,
+      "questions": 14,
       "families": [
         "hld:queues",
         "arch-queues@1",
@@ -276,9 +304,11 @@
       "checks": [
         "flow.hldStreaming@1/initial",
         "flow.hldStreaming@1/repair",
-        "flow.hldStreaming@1/delayed"
+        "flow.hldStreaming@1/delayed",
+        "flow.hldStreaming@1/reassessment",
+        "flow.hldStreaming@1/retention"
       ],
-      "questions": 9,
+      "questions": 11,
       "families": [
         "hld:streaming",
         "arch-streaming@1",
@@ -299,9 +329,11 @@
       "checks": [
         "flow.hldOutbox@1/initial",
         "flow.hldOutbox@1/repair",
-        "flow.hldOutbox@1/delayed"
+        "flow.hldOutbox@1/delayed",
+        "flow.hldOutbox@1/reassessment",
+        "flow.hldOutbox@1/retention"
       ],
-      "questions": 10,
+      "questions": 12,
       "families": [
         "hld:outbox",
         "arch-outbox@1",
@@ -322,9 +354,11 @@
       "checks": [
         "flow.hldSagas@1/initial",
         "flow.hldSagas@1/repair",
-        "flow.hldSagas@1/delayed"
+        "flow.hldSagas@1/delayed",
+        "flow.hldSagas@1/reassessment",
+        "flow.hldSagas@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:sagas",
         "arch-sagas@1",
@@ -342,9 +376,11 @@
       "checks": [
         "flow.hldRateLimit@1/initial",
         "flow.hldRateLimit@1/repair",
-        "flow.hldRateLimit@1/delayed"
+        "flow.hldRateLimit@1/delayed",
+        "flow.hldRateLimit@1/reassessment",
+        "flow.hldRateLimit@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:rate-limit",
         "arch-rate-limit@1",
@@ -363,9 +399,11 @@
       "checks": [
         "flow.hldOverload@1/initial",
         "flow.hldOverload@1/repair",
-        "flow.hldOverload@1/delayed"
+        "flow.hldOverload@1/delayed",
+        "flow.hldOverload@1/reassessment",
+        "flow.hldOverload@1/retention"
       ],
-      "questions": 6,
+      "questions": 8,
       "families": [
         "hld:overload",
         "flow.hldOverload@1",
@@ -383,9 +421,11 @@
       "checks": [
         "flow.hldReliability@1/initial",
         "flow.hldReliability@1/repair",
-        "flow.hldReliability@1/delayed"
+        "flow.hldReliability@1/delayed",
+        "flow.hldReliability@1/reassessment",
+        "flow.hldReliability@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "hld:reliability",
         "arch-reliability@1",
@@ -405,9 +445,11 @@
       "checks": [
         "flow.hldObservability@1/initial",
         "flow.hldObservability@1/repair",
-        "flow.hldObservability@1/delayed"
+        "flow.hldObservability@1/delayed",
+        "flow.hldObservability@1/reassessment",
+        "flow.hldObservability@1/retention"
       ],
-      "questions": 8,
+      "questions": 10,
       "families": [
         "hld:observability",
         "arch-observability@1",
@@ -427,9 +469,11 @@
       "checks": [
         "flow.hldDisasterRecovery@1/initial",
         "flow.hldDisasterRecovery@1/repair",
-        "flow.hldDisasterRecovery@1/delayed"
+        "flow.hldDisasterRecovery@1/delayed",
+        "flow.hldDisasterRecovery@1/reassessment",
+        "flow.hldDisasterRecovery@1/retention"
       ],
-      "questions": 4,
+      "questions": 6,
       "families": [
         "hld:disaster-recovery",
         "flow.hldDisasterRecovery@1"
@@ -446,9 +490,11 @@
       "checks": [
         "flow.hldFeed@1/initial",
         "flow.hldFeed@1/repair",
-        "flow.hldFeed@1/delayed"
+        "flow.hldFeed@1/delayed",
+        "flow.hldFeed@1/reassessment",
+        "flow.hldFeed@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:feed",
         "arch-feed@1",
@@ -467,9 +513,11 @@
       "checks": [
         "flow.hldStorage@1/initial",
         "flow.hldStorage@1/repair",
-        "flow.hldStorage@1/delayed"
+        "flow.hldStorage@1/delayed",
+        "flow.hldStorage@1/reassessment",
+        "flow.hldStorage@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:storage",
         "arch-storage@1",
@@ -488,9 +536,11 @@
       "checks": [
         "flow.hldNotifications@1/initial",
         "flow.hldNotifications@1/repair",
-        "flow.hldNotifications@1/delayed"
+        "flow.hldNotifications@1/delayed",
+        "flow.hldNotifications@1/reassessment",
+        "flow.hldNotifications@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:notifications",
         "arch-notifications@1",
@@ -510,9 +560,11 @@
       "checks": [
         "flow.hldHldInterview@1/initial",
         "flow.hldHldInterview@1/repair",
-        "flow.hldHldInterview@1/delayed"
+        "flow.hldHldInterview@1/delayed",
+        "flow.hldHldInterview@1/reassessment",
+        "flow.hldHldInterview@1/retention"
       ],
-      "questions": 7,
+      "questions": 9,
       "families": [
         "hld:hld-interview",
         "arch-hld-interview@1",

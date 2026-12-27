@@ -43,7 +43,7 @@ const scoped = visibleItems.filter((i) => journey.topics.has(i.topic));
 const items = scoped.filter((i) => i.topic.startsWith("frontend:"));
 const originalItems = items.filter(
   (i) =>
-    ![
+    !/\/(reassessment|retention)$/.test(i.id) && ![
       "decision/v1/frontend:focus",
       "decision/v1/frontend:testing",
       "decision/v1/frontend:performance",

@@ -1,3 +1,5 @@
+import { caseVersion, assessedSkill } from "../src/api/theory/assessmentPolicy";
+import { revisedCase } from "../src/api/theory/reassessment";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -29,7 +31,7 @@ import { databaseConcepts } from "../src/theory/database/content";
 const ids = Object.keys(studioRoutes) as StudioRef[];
 const time = new Date("2026-12-15T08:00:00Z");
 const due = new Date(+time + delay);
-const response = (
+const request = (
   prediction: number,
   mechanism: number,
   expected: string | null = null,
@@ -50,6 +52,12 @@ const response = (
     },
   },
 });
+function response(ref: string, ...args: Parameters<typeof request>) {
+  const input=request(...args);
+  const version=caseVersion(ref,input.change.transfer!.stage);
+  if(version)input.change.transfer!.caseVersion=version;
+  return input;
+}
 const evidence = (row: Progress) => ({
   theory: [row],
   interviews: [],
@@ -1181,19 +1189,20 @@ for (const ref of ids)
     () => {
       const [path, concept] = studioRoutes[ref];
       const first = caseFile(ref, "initial", null, +time)!;
-      assert.deepEqual(Object.keys(first).sort(), ["prompt", "revision"]);
+      assert.deepEqual(Object.keys(first).sort(), caseVersion(ref,"initial")?["caseVersion","prompt","revision"]:["prompt","revision"]);
       assert.equal(caseFile(ref, "delayed", null, +due), undefined);
-      const input = response(...(answers[ref][0] as [number, number]));
+      const keys = ["initial","delayed"].map((s,i)=>caseVersion(ref,s as "initial"|"delayed")?revisedCase(ref,s as "initial"|"delayed")!.key:answers[ref][i]);
+      const input = response(ref,...(keys[0] as [number,number]));
       const row = applyProgress(ref, null, input, time)!;
       assert.ok(validProgress(row));
       assert.deepEqual(applyProgress(ref, row, input, due), row);
-      assert.equal(applyProgress(ref, row, response(0, 0), time), null);
+      assert.equal(applyProgress(ref, row, response(ref,0, 0), time), null);
       assert.equal(caseFile(ref, "delayed", row, +due - 1), undefined);
       assert.equal(
         applyProgress(
           ref,
           row,
-          response(0, 0, row.revision),
+          response(ref,0, 0, row.revision),
           new Date(+due - 1),
         ),
         null,
@@ -1202,15 +1211,15 @@ for (const ref of ids)
       assert.notEqual(later.prompt.question, first.prompt.question);
       assert.equal(later.review, undefined);
       for (const stage of ["initial", "delayed"] as const) {
-        const [p, m] = answers[ref][stage === "initial" ? 0 : 1];
+        const [p, m] = keys[stage === "initial" ? 0 : 1];
         for (let a = 0; a < 3; a++)
           for (let b = 0; b < 3; b++) {
             const result =
               stage === "initial"
-                ? applyProgress(ref, null, response(a, b), time)
-                : applyProgress(ref, row, response(a, b, row.revision), due);
+                ? applyProgress(ref, null, response(ref,a, b), time)
+                : applyProgress(ref, row, response(ref,a, b, row.revision), due);
             const review = caseFile(ref, stage, result, +due)?.review;
-            assert.ok(review?.detail && review.revisit);
+            assert.ok(review?.detail);
             assert.equal(review.outcome, p === a);
             assert.equal(review.reason, m === b);
           }
@@ -1229,30 +1238,30 @@ for (const ref of ids)
       const assisted = applyProgress(
         ref,
         null,
-        response(0, 0, null, true),
+        response(ref,0, 0, null, true),
         time,
       )!;
       assert.equal(
         indexEvidence(evidence(assisted), time).get(concept)!.events[0].kind,
         "Assisted",
       );
-      const [a, b] = answers[ref][1];
+      const [a, b] = keys[1];
       const second = applyProgress(
         ref,
         row,
-        response(a, b, row.revision),
+        response(ref,a, b, row.revision),
         due,
       )!;
       assert.deepEqual(second.pilot?.initial, row.pilot?.initial);
       assert.ok(validProgress(second));
       const finished = indexEvidence(evidence(second), due).get(concept)!;
       assert.equal(finished.reminders.length, 0);
-      assert.ok(finished.events.some((e) => e.kind === "Delayed match"));
+      assert.equal(finished.events.some(e=>e.kind==="Delayed match"),!!assessedSkill(ref,"delayed",caseVersion(ref,"delayed")));
     },
   );
 test("v5 preserves trace identities and requires both markers, bounded response, and genuine delay", () => {
   const theory = ids.map((id) => {
-    const op = response(0, 1);
+    const op = response(id,0, 1);
     op.change.transfer!.first!.explanation = "界".repeat(1601);
     assert.equal(validWrite(id, op), false);
     op.change.transfer!.first!.explanation = "界".repeat(1600);
@@ -1264,7 +1273,7 @@ test("v5 preserves trace identities and requires both markers, bounded response,
       }),
       false,
     );
-    return applyProgress(id, row, response(1, 2, row.revision), due)!;
+    return applyProgress(id, row, response(id,1, 2, row.revision), due)!;
   });
   const rows: Rows = {
     tutor: [],

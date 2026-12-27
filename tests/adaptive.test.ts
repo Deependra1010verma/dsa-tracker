@@ -1,3 +1,4 @@
+import {caseVersion} from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -56,6 +57,7 @@ function answer(
         change: {
           transfer: {
             stage,
+            ...(caseVersion(t.edition,stage) ? {caseVersion:2 as const}:{}),
             first: {
               prediction: i % 3,
               mechanism: Math.floor(i / 3),
@@ -85,7 +87,7 @@ test("fresh learner, diagnostic placement, new priority and missing prerequisite
   const sql = answer("db:relational", null, "initial", base, true);
   const result = run(s, [java, sql]);
   assert.equal(result.plan[0].href, "#learn/topic/db:relational/transfer/repair");
-  assert.equal(result.summary[0].complete, 1);
+  assert.equal(result.summary[0].complete, 0);
   assert.equal(result.summary[2].complete, 0);
   assert.equal(result.week.matched, 1);
 });
@@ -94,11 +96,11 @@ test("delayed misses, assisted repair, exhaustion and prerequisite detours", () 
     t = journey.topics.get(id)!;
   const initial = answer(id, null, "initial", base);
   const status = (x: Progress, n: number) => stateOf(topicProgress(t, x, null, n));
-  assert.equal(status(initial, base + delay - 1), "Independently demonstrated");
+  assert.equal(status(initial, base + delay - 1), "Concept matched");
   assert.equal(status(initial, base + delay), "Retention due");
   const missed = answer(id, initial, "delayed", base + delay, true);
   const fixed = answer(id, missed, "repair", base + delay + 1);
-  assert.equal(status(fixed, base + delay + 1), "Independently demonstrated");
+  assert.equal(status(fixed, base + delay + 1), "Concept matched");
   assert.equal(run(blank(), [fixed], base + delay + 2).summary[0].retained, 0);
   const assisted = answer(id, null, "initial", base, true);
   const exhausted = answer(id, assisted, "repair", base + 1, true);

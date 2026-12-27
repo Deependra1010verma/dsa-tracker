@@ -1,6 +1,7 @@
 import {studioRoutes,type StudioRef} from "../src/api/theory/javaPilot";
 import {transition} from "../src/api/engineering/service";
 import {advance} from "../src/api/dsaChallenge/deck";
+import {caseVersion} from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
@@ -68,7 +69,7 @@ test("mixed-generation records restore exactly at three transfer boundaries and 
     // Match mongoRows ascending _id export order, including the mixed deck above.
     for(const edition of [...(Object.keys(studioRoutes) as StudioRef[]).sort(),"java.snapshot@1"] as const) rows.theory.push(applyProgress(edition, null, {
       expected:null,operation:randomUUID(),
-      change:{transfer:{stage:"initial",first:{prediction:1,mechanism:0,assisted:false,before:0,explanation:"Synthetic backup check"}}}
+      change:{transfer:{stage:"initial",...(caseVersion(edition,"initial")?{caseVersion:2 as const}:{}),first:{prediction:1,mechanism:0,assisted:false,before:0,explanation:"Synthetic backup check"}}}
     },new Date(0))!);
     const session=randomUUID();
     rows.career=[{_id:"career@1",events:[
@@ -82,7 +83,7 @@ test("mixed-generation records restore exactly at three transfer boundaries and 
     assert.equal(Buffer.byteLength(JSON.stringify(file)),size);
     if(size>3_800_000) assert.throws(()=>decodeBackup(file,"mongo"),/transfer limit/);
     const incoming=decodeBackup(file,"mongo",size);
-    await mongoose.connect("mongodb://127.0.0.1:"+port+"/historical_"+randomUUID().replaceAll("-",""));
+    await mongoose.connect("mongodb://127.0.0.1:"+port+"/historical_"+randomUUID().replaceAll("-","")+"?directConnection=true");
     try {
       const db=mongoose.connection.db!;
       const preview=await planMongoRestore(incoming,size);

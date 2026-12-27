@@ -225,7 +225,8 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
   const scenario=workFor(lessonRef,id);
   const coding=scenario && question.mode==="response";
   const follow=scenario && (coding?"change-"+scenario.id:id.startsWith("change-")?"repair-"+scenario.id:null);
-  const solutionSource = question.solutionSource ?? (id === "remove-bug" ? question.source : undefined);
+  const feedback = learning.feedback?.[id+"/"+seed];
+  const solutionSource = feedback?.solutionSource;
   const slot = draftSlot("learning:" + lessonRef + ":" + id + ":" + seed);
   const [draft, setDraft] = useState(() => readLocal<{ answer: string; operationId?: string }>(slot) ?? { answer: "" });
   const [busy, setBusy] = useState(false);
@@ -308,7 +309,7 @@ function AttemptForm({ lessonRef, id, seed, learning }: {
     {saved && <section className="java-evidence" role="status">
       <h3>{draft.answer ? "Previous result · " + evidenceLabel[saved.evidence] : evidenceLabel[saved.evidence] + " · Saved attempt"}</h3>
       <details><summary>Saved response</summary><pre className="java-output">{saved.answer}</pre></details>
-      <p>{question.explanation ?? (saved.evidence === "ungraded" ? "You can compare this response with the interview rubric." : "This is your own assessment against the rubric.")}</p>
+      <p>{feedback?.explanation ?? (saved.evidence === "ungraded" ? "You can compare this response with the interview rubric." : "This is your own assessment against the rubric.")}</p>
       {lessonRef===javaEqualityRef && id==="key-interview" && <details className="java-details">
         <summary>Compare an interview answer and three follow-ups</summary>
         <p>I’d key the receipt by immutable tenant and external request ID. Display name belongs in the value. I’d test retries with separately constructed keys, a rename, two tenants and a deliberate collision.</p>
@@ -413,12 +414,12 @@ function Review({ lessonRef, learning, now, timeZone, onPractice }: {
     {record?.nextReviewAt && <p>{new Date(record.nextReviewAt) <= now ? "Due since " : "Next review "} <time dateTime={record.nextReviewAt}>{displayTime(record.nextReviewAt)}</time></p>}
     {question && <div className="java-recap">
       <h3>Recall prompt</h3>
-      <p>{question.recallPrompt}</p>
+      <p>{anchor && learning.feedback?.[anchor.exerciseId+"/"+anchor.seed]?.recallPrompt}</p>
       {standardLessonByRef.has(lessonRef) ? <p>Explain the rule in your own words and give a counterexample to the common misconception.</p> : <>
         <p>Explain your answer, its cost and one case where your choice changes.</p>
         <details className="java-details"><summary>Show a hint</summary><p>Name the required operations first. Think about what determines identity and what must happen to iteration order.</p></details>
       </>}
-      <details className="java-details"><summary>Check your reasoning</summary><p>{question.recallAnswer}</p></details>
+      <details className="java-details"><summary>Check your reasoning</summary><p>{anchor && learning.feedback?.[anchor.exerciseId+"/"+anchor.seed]?.recallAnswer}</p></details>
     </div>}
     {(pending || (anchor && !reviewedToday)) && <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <label htmlFor={outcomeId}>Recall outcome</label><select id={outcomeId} value={pending?.outcome ?? outcome} disabled={busy || Boolean(pending)}

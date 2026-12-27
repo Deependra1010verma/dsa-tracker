@@ -39,7 +39,7 @@ const examples:Record<string,{task:string;fault:string;repair:string;body:string
     "fault": "A large bill wraps into a negative amount. What check belongs at the boundary?",
     "repair": "Use checked arithmetic and verify the vendor saw no call on overflow.",
     "body": "interface Bill{void charge(int units);} record VendorAdapter(IntConsumer vendor) implements Bill{public void charge(int n){if(n<0)throw new IllegalArgumentException();vendor.accept(Math.multiplyExact(100,n));}}",
-    "test": "var calls=new ArrayList<Integer>();new VendorAdapter(calls::add).charge(3);assert calls.equals(List.of(300));"
+    "test": "var calls=new ArrayList<Integer>();var adapter=new VendorAdapter(calls::add);adapter.charge(3);try{adapter.charge(Integer.MAX_VALUE);throw new AssertionError();}catch(ArithmeticException ok){}assert calls.equals(List.of(300));"
   },
   "pattern-bridge@1": {
     "task": "Compose urgent and normal alerts with a sink.",
@@ -81,7 +81,7 @@ const examples:Record<string,{task:string;fault:string;repair:string;body:string
     "fault": "Access is revoked after proxy construction but a cached boolean still grants reads. Fix it.",
     "repair": "Evaluate current policy per request and test denial after a previous success.",
     "body": "record Guard(BooleanSupplier allowed,Supplier<String> source) implements Supplier<String>{public String get(){if(!allowed.getAsBoolean())throw new SecurityException();return source.get();}}",
-    "test": "try{new Guard(()->false,()->\"private\").get();throw new AssertionError();}catch(SecurityException ok){}"
+    "test": "boolean[] allowed={true};var guard=new Guard(()->allowed[0],()->\"private\");assert guard.get().equals(\"private\");allowed[0]=false;try{guard.get();throw new AssertionError();}catch(SecurityException ok){}"
   },
   "pattern-strategy@1": {
     "task": "Inject a percentage fee in cents.",
@@ -116,7 +116,7 @@ const examples:Record<string,{task:string;fault:string;repair:string;body:string
     "fault": "A subclass bypasses a mandatory check by overriding the entry point. What changes?",
     "repair": "Make the template final and override only the conversion hook. Verify the hook is never called for invalid input.",
     "body": "abstract static class Load{final int parse(String s){if(s.isBlank())throw new IllegalArgumentException();return convert(s.trim());}abstract int convert(String s);}",
-    "test": "var loader=new Load(){int convert(String s){return Integer.parseInt(s);}};assert loader.parse(\" 4 \")==4;"
+    "test": "int[] calls={0};var loader=new Load(){int convert(String s){calls[0]++;return Integer.parseInt(s);}};assert loader.parse(\" 4 \")==4;try{loader.parse(\" \");throw new AssertionError();}catch(IllegalArgumentException ok){}assert calls[0]==1;"
   },
   "pattern-chain-of-responsibility@1": {
     "task": "Return the index of the first failing predicate.",

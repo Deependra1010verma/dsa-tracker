@@ -129,10 +129,19 @@ export async function grade({
       assert.equal(calls.filter((x) => x === "Paid").length, 1);
       break;
     case "architecture": {
-      check("Toggle amount order, filter and show an empty result");
+      const refs = async () => Promise.all((await p.getByRole("row").all()).slice(1)
+        .map(row=>row.getByRole("cell").first().innerText()));
+      const header = p.getByRole("columnheader", { name: "Amount" });
+      check("Keep equal amounts in input order when changing sort direction");
       await click("Amount");
-      await attr(p.getByRole("columnheader", { name: "Amount" }), "aria-sort", "descending");
-      assert.equal(await p.getByRole("row").nth(1).getByRole("cell").first().innerText(), "B");
+      await attr(header, "aria-sort", "descending");
+      assert.deepEqual(await refs(), ["B","A","C"]);
+      if (h) {
+        await click("Amount");
+        await attr(header, "aria-sort", "ascending");
+        assert.deepEqual(await refs(), ["A","C","B"]);
+      }
+      check("Filter the sorted rows and show an empty result");
       await field("Filter").fill(h ? "c" : "a");
       assert.equal(await p.getByRole("row").count(), 2);
       await text(h ? "C" : "A");

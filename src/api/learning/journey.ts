@@ -1,3 +1,6 @@
+import { advancedJavaPilots } from "./advancedJavaPractice.js";
+import { foundationPilots, foundationSteps, type FoundationTopic } from "./javaFoundations.js";
+import {hasRecovery} from "../theory/assessmentPolicy.js";
 import {designTopics} from "./designTrace.js";
 import {simulations} from "./simulation.js";
 import {incidentTopics} from "./incidents.js";
@@ -61,11 +64,20 @@ function sequence(t: TopicSource) {
   function exercise(id: string, kind: StepKind, title: string, required = true) {
     add(id, kind, title, native + "/Practice/" + id + "/0", required ? "attempt" : "optional", id);
   }
-  add("concept", "concept", "Understand the rule", base + "/overview");
+  const foundations = foundationSteps[t.id as FoundationTopic];
+  if (foundations) {
+    for (const [i, [id, title]] of foundations.entries())
+      add(i === 0 ? "concept" : "begin-" + id, "concept", title, base + (i === 0 ? "/overview" : "/begin-" + id));
+  } else {
+    add("concept", "concept", "Understand the rule", base + "/overview");
+  }
   if (t.id === hashMap) {
     add("identity", "concept", "Compare two tenant keys", native + "/Learn/0");
     add("worked", "worked-example", "Walk through a collision", native + "/Learn/1");
     add("mutation", "experiment", "Change a customer key after insertion", native + "/Learn/2");
+  }
+  for (const [code, topic, questionId, title] of [...foundationPilots,...advancedJavaPilots]) {
+    if (topic === t.id) steps.push({id:code,kind:"coding",title,route:base+"/"+code,criterion:"optional",questionId});
   }
   if (t.watch) {
     const player = t.watch === "episode" ? "#theory/isolation" : base;
@@ -94,11 +106,15 @@ function sequence(t: TopicSource) {
   add("question", "theory", "Write an interview answer", "#career/interviews/practice/" + t.id);
   if (t.id === hashMap) add("bank", "interview", "Open the timed Collections bank", "#learn/interview/" + capstoneRef);
   add("check", "assessment", "Take the independent check", base + "/transfer", "independent");
-  if(/^(java|oop|db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(t.id) && t.id!==hashMap) add("repair","assessment","Fresh independent case",base+"/transfer/repair");
+  if(/^(java|oop|db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(t.id)) add("repair","assessment","Fresh independent case",base+"/transfer/repair");
   if (t.application) add("apply", "application", "Investigate a service case", "#engineering/" + t.application.lab);
   add("quick", "revision", "Recall the rule", base + "/quick");
   if (t.id === hashMap) add("review", "revision", "Review a saved attempt", native + "/Review");
   add("delayed", "revision", "Seven-day follow-up", base + "/transfer/delayed");
+  if (hasRecovery(t.edition)) {
+    add("reassessment", "assessment", "Fresh reassessment", base + "/transfer/reassessment");
+    add("retention", "revision", "Reassessment follow-up", base + "/transfer/retention");
+  }
   return steps;
 }
 
@@ -151,7 +167,7 @@ export function buildJourney(source: SubjectSource[], expected: Iterable<string>
   }
   topics.forEach(t => visit(t.id));
   topics.forEach(t => {
-    if (t.prereqs.some(p => order.get(p)! >= order.get(t.id)!)) throw Error("Prerequisite order " + t.id);
+    if (t.prereqs.some(p => topics.get(p)!.subject === t.subject && order.get(p)! >= order.get(t.id)!)) throw Error("Prerequisite order " + t.id);
   });
   function path(milestones: readonly string[]) {
     const ordered = new Set<string>();

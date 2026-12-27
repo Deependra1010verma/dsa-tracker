@@ -28,8 +28,9 @@ export function observeSessions(c: Client, enabled: boolean) {
       }, 80)
     : undefined;
   return {
-    stop() {
+    async stop() {
       clearInterval(timer);
+      await pending;
     },
     report() {
       return samples
@@ -50,7 +51,7 @@ export const interpretation: Record<string, string> = {
     "A repeated find in one context can reuse the managed object. Clearing the context forces another load.",
   flush: "Flush sends pending SQL. Check the final row to see whether the transaction committed.",
   transactions:
-    "A statement can affect a row and still roll back. Compare transaction counts with the committed rows.",
+    "A statement can affect a row and still roll back. Compare learner SELECTs, updates and rollback with the committed rows. The grader checks observed statements and state without inferring the exact Java call sequence.",
   batching:
     "PostgreSQL counts statements. The trusted ten-row reference uses three JDBC batches of up to four. Your batch count is not observable here.",
   pool: "Connected sessions include idle pool connections. The reference exhausts two leases and verifies recovery after release.",

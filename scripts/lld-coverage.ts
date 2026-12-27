@@ -1,3 +1,4 @@
+import { hasRecovery } from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import {readFileSync,writeFileSync} from "node:fs";
 import {journey} from "../src/api/learning/catalog";
@@ -14,17 +15,17 @@ import {designPilots,followUps,delayedDesign} from "../src/api/execution/contrac
 import {machineRuntime} from "../src/api/career/machineContract";
 
 const items=visibleItems.filter(q=>q.topic.startsWith("lld:"));
-const old=items.filter(q=>q.engine!=="pattern" && !q.id.endsWith("/repair") && !(q.engine==="external" && machineBriefs[q.topic]));
+const old=items.filter(q=>q.engine!=="pattern" && !/\/(repair|reassessment|retention)$/.test(q.id) && !(q.engine==="external" && machineBriefs[q.topic]));
 const count=(rows:typeof items)=>({questions:rows.length,families:new Set(rows.map(q=>q.family)).size});
 const before=count(old),after=count(items);
 assert.deepEqual(before,{questions:67,families:46});
-assert.deepEqual(after,{questions:149,families:85});
+assert.deepEqual(after,{questions:189,families:85});
 const topics=[...journey.topics.values()].filter(t=>t.subject==="lld").map(t=>{
  const rows=items.filter(q=>q.topic===t.id);
  const remediation=t.edition+"/repair";
  assert.ok(lldTeaching[t.id]?.hi && probes[t.id] && rows.some(q=>q.id===remediation));
  return {id:t.id,title:t.title,level:t.level,prerequisites:t.prereqs,
-  required:t.steps.filter(s=>s.criterion!=="optional").map(s=>s.id),remediation,javaTrace:designTopics.includes(t.id),
+  freshRecovery:hasRecovery(t.edition),required:t.steps.filter(s=>s.criterion!=="optional").map(s=>s.id),remediation,javaTrace:designTopics.includes(t.id),
   families:[...new Set(rows.map(q=>q.family))]};
 });
 assert.equal(topics.length,20);

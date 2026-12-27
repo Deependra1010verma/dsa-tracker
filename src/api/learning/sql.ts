@@ -1,8 +1,12 @@
 // Stable public identities. Append new cases without renumbering existing editions.
 export const sqlCases = [
+  {"id":"pg17-first-select-1@1","topic":"db:relational","title":"Select columns from one table","seed":"supplies"},
   {"id":"pg17-relational-1@1","topic":"db:relational","title":"Trace reporting lines","seed":"team"},
+  {"id":"pg17-first-write-1@1","topic":"db:constraints","title":"Maintain three inventory rows","seed":"supplies"},
   {"id":"pg17-constraints-1@1","topic":"db:constraints","title":"Reject a reused payment identity","seed":"pay"},
+  {"id":"pg17-first-filter-1@1","topic":"db:filtering","title":"Build a restock shortlist","seed":"supplies"},
   {"id":"pg17-filtering-1@1","topic":"db:filtering","title":"Normalize a daily export","seed":"shop"},
+  {"id":"pg17-first-join-1@1","topic":"db:joins","title":"Keep branches without shipments","seed":"branches"},
   {"id":"pg17-joins-1@1","topic":"db:joins","title":"Count without losing customers","seed":"shop"},
   {"id":"pg17-aggregation-1@1","topic":"db:aggregation","title":"Audit high-volume buyers","seed":"shop"},
   {"id":"pg17-subqueries-1@1","topic":"db:subqueries","title":"Find inactive accounts","seed":"shop"},

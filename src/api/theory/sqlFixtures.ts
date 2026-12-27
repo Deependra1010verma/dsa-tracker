@@ -5,6 +5,10 @@ import {schemas,problems} from "./sqlFeedback.js";
 // Never send reference text to the runner as part of a learner submission.
 type Variant=[edge:string,mutation:string,expected:string[]];
 const variants:Record<string,Variant>={
+  "first-select-1":["Repeated aisle and earlier SKU","INSERT INTO supplies VALUES('0','west',NULL)",["0,west","A,east","B,east","C,west","D,east","E,west"]],
+  "first-filter-1":["Unknown and exclusive threshold","UPDATE supplies SET qty=9 WHERE sku IN ('A','C'); INSERT INTO supplies VALUES('F','west',3)",["E,0","B,NULL"]],
+  "first-write-1":["Other rows have the same initial quantity","INSERT INTO supplies VALUES('K','west',8),('L','west',2)",["A,6","B,NULL","C,2","E,0","K,8","L,2","N,5"]],
+  "first-join-1":["Same shipment counts on different branches","DELETE FROM shipments WHERE id IN (10,11); INSERT INTO shipments VALUES(14,2)",["1,NULL","2,12","2,14","3,NULL"]],
   "relational-1":["Two employees named Ada","INSERT INTO staff VALUES(6,'Ada',2,'B',10)",["Ada,NULL","Bo,Ada","Cy,Ada","Di,Bo","Eli,NULL","Ada,Bo"]],
   "constraints-1":["Target already has tenant 3","INSERT INTO payments VALUES(3,'A',50)",["1,A,100","2,A,60","3,A,50"]],
   "filtering-1":["Exclusive date boundary","DELETE FROM orders WHERE day BETWEEN '2026-01-02' AND '2026-01-03'",[]],

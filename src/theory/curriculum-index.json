@@ -16,22 +16,16 @@
         "interactive": false
       },
       {
-        "id": "java:reference-copy",
-        "name": "Aliasing and pass by value",
-        "title": "Aliasing and pass by value",
-        "interactive": true
-      },
-      {
         "id": "java:method-calls",
         "name": "Methods and return values",
         "title": "Calls and return values",
         "interactive": false
       },
       {
-        "id": "java:null",
-        "name": "Null and boxing",
-        "title": "Null and boxing",
-        "interactive": false
+        "id": "java:reference-copy",
+        "name": "Aliasing and pass by value",
+        "title": "Aliasing and pass by value",
+        "interactive": true
       },
       {
         "id": "java:strings",
@@ -43,6 +37,12 @@
         "id": "java:string-building",
         "name": "Building strings",
         "title": "Building strings",
+        "interactive": false
+      },
+      {
+        "id": "java:null",
+        "name": "Null and boxing",
+        "title": "Null and boxing",
         "interactive": false
       },
       {
@@ -232,12 +232,6 @@
         "interactive": false
       },
       {
-        "id": "oop:records",
-        "name": "Records and defensive copying",
-        "title": "Records and defensive copies",
-        "interactive": true
-      },
-      {
         "id": "oop:interfaces",
         "name": "Interface contracts",
         "title": "Interface contracts",
@@ -286,6 +280,12 @@
         "interactive": false
       },
       {
+        "id": "oop:records",
+        "name": "Records and defensive copying",
+        "title": "Records and defensive copies",
+        "interactive": true
+      },
+      {
         "id": "oop:dependency-direction",
         "name": "Dependency direction",
         "title": "Dependency direction and SOLID",
@@ -316,15 +316,15 @@
         "interactive": false
       },
       {
-        "id": "db:constraints",
-        "name": "Constraints and integrity",
-        "title": "Constraints that guard data",
-        "interactive": false
-      },
-      {
         "id": "db:filtering",
         "name": "Filtering and SQL nulls",
         "title": "Filters, NULL and ordering",
+        "interactive": false
+      },
+      {
+        "id": "db:constraints",
+        "name": "Safe writes and constraints",
+        "title": "Constraints that guard data",
         "interactive": false
       },
       {
@@ -472,15 +472,15 @@
         "interactive": false
       },
       {
-        "id": "os:threads",
-        "name": "Threads and shared memory",
-        "title": "Threads and shared memory",
-        "interactive": false
-      },
-      {
         "id": "os:syscalls",
         "name": "System calls and privilege",
         "title": "User mode, kernel mode and syscalls",
+        "interactive": false
+      },
+      {
+        "id": "os:threads",
+        "name": "Threads and shared memory",
+        "title": "Threads and shared memory",
         "interactive": false
       },
       {
@@ -550,15 +550,15 @@
         "interactive": true
       },
       {
-        "id": "os:ipc",
-        "name": "Interprocess communication",
-        "title": "Pipes, sockets and shared memory",
-        "interactive": false
-      },
-      {
         "id": "os:io",
         "name": "Blocking and nonblocking I/O",
         "title": "Blocking and readiness-driven I/O",
+        "interactive": false
+      },
+      {
+        "id": "os:ipc",
+        "name": "Interprocess communication",
+        "title": "Pipes, sockets and shared memory",
         "interactive": false
       },
       {
@@ -604,18 +604,6 @@
         "interactive": false
       },
       {
-        "id": "net:dns",
-        "name": "DNS resolver path",
-        "title": "DNS resolver path",
-        "interactive": false
-      },
-      {
-        "id": "net:dns-cache",
-        "name": "DNS cache and negative answers",
-        "title": "DNS caching and negative answers",
-        "interactive": false
-      },
-      {
         "id": "net:ip",
         "name": "IP and routing",
         "title": "IP addresses, routers and routing",
@@ -640,6 +628,18 @@
         "interactive": false
       },
       {
+        "id": "net:dns",
+        "name": "DNS resolver path",
+        "title": "DNS resolver path",
+        "interactive": false
+      },
+      {
+        "id": "net:dns-cache",
+        "name": "DNS cache and negative answers",
+        "title": "DNS caching and negative answers",
+        "interactive": false
+      },
+      {
         "id": "net:transport",
         "name": "TCP versus UDP",
         "title": "TCP versus UDP",
@@ -658,15 +658,15 @@
         "interactive": false
       },
       {
-        "id": "net:tls",
-        "name": "TLS and HTTPS identity",
-        "title": "HTTPS and TLS identity",
-        "interactive": false
-      },
-      {
         "id": "net:http",
         "name": "HTTP requests and responses",
         "title": "HTTP semantics, cookies and sessions",
+        "interactive": false
+      },
+      {
+        "id": "net:tls",
+        "name": "TLS and HTTPS identity",
+        "title": "HTTPS and TLS identity",
         "interactive": false
       },
       {
@@ -766,6 +766,12 @@
         "interactive": false
       },
       {
+        "id": "hibernate:queries",
+        "name": "Projection and query design",
+        "title": "JPQL entities and projections",
+        "interactive": false
+      },
+      {
         "id": "hibernate:n-plus-one",
         "name": "N plus one queries",
         "title": "One Request, 101 Queries",
@@ -775,12 +781,6 @@
         "id": "hibernate:fetch-pagination",
         "name": "Collections and pagination",
         "title": "Collection fetch with paging",
-        "interactive": false
-      },
-      {
-        "id": "hibernate:queries",
-        "name": "Projection and query design",
-        "title": "JPQL entities and projections",
         "interactive": false
       },
       {

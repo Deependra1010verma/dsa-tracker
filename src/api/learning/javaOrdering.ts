@@ -236,7 +236,7 @@ export function orderingExercise(id: typeof orderingExerciseIds[number], seed: n
   switch (id) {
     case "natural-order": return {
       title: "Concept · Default ticket order", mode: "choice",
-      prompt: "Ticket has one natural order and two alternate report orders. Which design lets sort(null) use the default while keeping report rules separate?",
+      prompt: "Ticket has one natural order and two alternate report orders. Which design lets tickets.sort(null) use the default while keeping report rules separate?",
       options: ["Comparable for the default, separate comparators for reports", "One compareTo that reads the current report setting", "Override equals to sort each report"],
       expected: "Comparable for the default, separate comparators for reports",
       explanation: "Comparable supplies natural order. Each report passes its own comparator without changing the ticket type's default. The example sorts the tickets as [8, 14].",

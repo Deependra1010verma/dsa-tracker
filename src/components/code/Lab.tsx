@@ -1,3 +1,4 @@
+import { practicalTrackFor } from "../../api/learning/advancedJavaPractice";
 import { useEffect, useRef, useState } from "react";
 import {
   labels,
@@ -302,7 +303,13 @@ export default function Lab({
         </p>
       )}
       {view && local && source ? (
-        <div className="code-grid">
+        <>
+        <button type="button" className="jump-editor" onClick={event=>{
+            const editor=event.currentTarget.parentElement?.querySelector<HTMLElement>(".cm-content");
+            editor?.focus();
+            editor?.scrollIntoView({block:"center"});
+          }}>Jump to editor ↓</button>
+          <div className="code-grid">
           <aside>
             <details open>
               <summary>Requirements</summary>
@@ -329,6 +336,7 @@ export default function Lab({
                 </div>
               )}
               <p>{view.format}</p>
+              {view.sample[0] && <>
               <strong>
                 {browser
                   ? "Public interaction"
@@ -337,6 +345,7 @@ export default function Lab({
                     : "Sample input"}
               </strong>
               {browser ? <p>{view.sample[0]}</p> : <pre tabIndex={0}>{view.sample[0]}</pre>}
+              </>}
               {!browser && (
                 <>
                   <strong>Expected output</strong>
@@ -801,7 +810,7 @@ export default function Lab({
               >
                 {view.next === "transfer"
                   ? "Try independent reconciliation"
-                  : view.next === "recall"
+                  : (view.next === "recall" || view.next === practicalTrackFor(view.next)?.delayed)
                     ? "Start delayed revision"
                     : view.next === "testkit"
                       ? "Test a defective budget"
@@ -869,6 +878,7 @@ export default function Lab({
             </details>
           </section>
         </div>
+        </>
       ) : (
         !message && <p role="status">Opening files…</p>
       )}

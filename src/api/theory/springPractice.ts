@@ -48,8 +48,8 @@ export const springPractice:Record<string,{request:string;answer:string;measurem
     "answer": "Call a separate public @Transactional(propagation=REQUIRES_NEW) method. With both outer leases held, a third lease allows one inner scope to progress if there is no lock dependency. Verify committed audit and rolled-back receipt separately."
   },
   "boot35-repositories@1": {
-    "request": "Declare a derived tenant and ref lookup and an explicit minimum-amount query returning ReceiptView. State which fields should be selected.",
-    "answer": "Use Optional<ReceiptView> findByTenantAndRef(String tenant,String ref) and a constructor expression selecting r.ref, r.cents, r.memo with tenant and lower bound parameters. Keep conversion inside the service."
+    "request": "The Receipt model has direct properties tenant and ref. Declare a derived lookup, then an explicit minimum-amount query returning ReceiptView. How would the lookup change if tenant and ref were inside an embedded id?",
+    "answer": "Use findByTenantAndRef for direct properties or findById_TenantAndId_Ref for an embedded id. Use a JPQL constructor expression selecting ref, cents and memo with tenant and lower-bound parameters. Return a DTO before leaving the service boundary."
   },
   "boot35-pagination@1": {
     "request": "Implement GET /receipts?min=100&size=1&order=desc for tenant-local references A and B worth 100 and C worth 50. Predict pages zero and one.",

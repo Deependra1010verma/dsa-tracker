@@ -70,7 +70,7 @@ export const deliveryFeedback: Record<
   "ops-networking@1": {
     setup:
       "The public load balancer answers but targets fail TCP health checks. The app listens on 127.0.0.1:8080 in a separate network namespace.",
-    task: "Draw DNS, edge, routing, target and database hops. Identify a minimal bind and firewall change plus an external denial check.",
+    task: "Draw DNS, edge, routing, target and database hops. Identify a minimal bind and firewall change and a denial check from a simulated client outside the allowed group.",
     answer:
       "Bind the container app to its interface. Permit only the load balancer on the app port and only the app group on the DB port. Test target health, a permitted request and direct DB denial.",
     fault:
@@ -134,10 +134,10 @@ export const deliveryFeedback: Record<
   },
   "ops-probes@1": {
     setup:
-      "Startup takes 70 seconds. Liveness starts immediately with three 10-second failures. Readiness also depends on the database.",
+      "Startup takes 70 seconds. A probe begins immediately, repeats every 10 seconds and restarts after three consecutive liveness failures. Readiness also depends on the database.",
     task: "Write distinct probe paths and startup timing. Compare the contract with the packaged endpoint checks.",
     answer:
-      "Use startup against liveness with a 90-second nominal window. Gate traffic with readiness. Keep transient DB outages out of liveness. Check restart count and healthy endpoint membership separately.",
+      "Use a startup probe on the startup or liveness endpoint with failureThreshold 9 and periodSeconds 10. Allow margin and check actual timing. Until startup succeeds, liveness and readiness do not run. Gate traffic with readiness afterward. Keep transient DB outages out of liveness. Check restart count and healthy endpoint membership separately.",
     fault:
       "The last termination says OOMKilled. Heap peaks at 420 MiB with 160 MiB native usage under a 512 MiB limit. Will a longer startup probe solve it?",
     repair:

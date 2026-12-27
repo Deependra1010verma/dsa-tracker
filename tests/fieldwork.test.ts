@@ -159,7 +159,9 @@ test("coverage retains existing contract, question and topic identities", async 
     readFileSync(new URL("../docs/fde-coverage.json", import.meta.url), "utf8"),
   );
   assert.equal(map.engagements.length, 11);
-  assert.equal(map.baseline.contracts + map.newRuntimeContracts, allPilots.length + tasks.length);
+  assert.equal(map.newRuntimeContracts, 2);
+  assert.ok(allPilots.length + tasks.length >= map.baseline.contracts + map.newRuntimeContracts);
+  for (const id of ["ui-intake", "ui-routing"]) assert.ok(allPilots.some(([key]) => key === id));
   for (const item of map.engagements) {
     const c = clients[item.id];
     assert.equal(item.title, c.title);

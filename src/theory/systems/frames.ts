@@ -1,6 +1,6 @@
 import {deliveryTrace} from "../devops/frames";
 import {modelFor,simulations} from "../../api/learning/simulation";
-import {schedule,lockTrace,translate,accesses,tcpAck} from "./models";
+import {schedule,lockTrace,allocationTrace,translate,accesses,tcpAck} from "./models";
 
 type Frame=[event:string,state:string,reason:string];
 export function replacement(input:string,policy:number){
@@ -33,14 +33,28 @@ export function replacement(input:string,policy:number){
 function route(s:number):Frame[]{
   const steps:Frame[]=[];
   const add=(...row:Frame)=>steps.push(row);
-  add("Browser","POST /receipts · A · 100 cents","One authenticated buyer, fresh connection. Follow the first attempt.");
+  add("Browser",s===13?"GET /receipt-status/A · Accept-Language: hi":"POST /receipts · A · 100 cents",
+    "One authenticated buyer, fresh connection. Follow the first attempt.");
   if(s===1)return [...steps,["Resolver","SERVFAIL · no socket","No address returned. Compare authority and resolver health before inspecting Spring."]];
   add("DNS","receipts.example → 192.0.2.8","Synthetic answer for the ingress. No network requests are sent.");
   if(s===2 || s===3)return [...steps,s===2?["TCP","SYN → RST · refused","Check listener and active rejection. There was a reply."]:["TCP","SYN → silence · timeout","No SYN-ACK before deadline. Loss, filtering or an unresponsive peer remain possible."]];
+  if(s===12)return [...steps,["TCP and TLS","SYN / SYN-ACK / ACK · TLS reference name mismatch","The certificate can chain to a trusted issuer and still fail service identity. No HTTP request was sent in this trace."]];
   add("TCP and TLS","Established → identity accepted","Fresh HTTPS transport in this simplified model. Application authentication is separate.");
   if(s===5)return [...steps,["Ingress","503 · zero ready targets","Both readiness checks failed. Check probe paths before assuming a capacity problem."]];
   add("Reverse proxy",s===4?"B draining · A → A → A":"Both ready · B → A → B", "Round robin starts with B. The first assignment carries A’s receipt. The next two illustrate unrelated arrivals.");
   if(s===6)return [...steps,["Upstream parser","502 · malformed status line","Invalid upstream framing. Check protocol and port. No valid Spring response observed."]];
+  if(s===13)return [...steps,
+    ["Edge HTTP cache","GET /receipt-status/A · Accept-Language: hi","The response uses an HTTP cache in this synthetic scenario."],
+    ["Browser response","200 · Age: 42 · wrong language","Compare response selection and Vary. A valid 200 does not establish that the cache selected the correct variant."]];
+  if(s===14){
+    add("Gateway deadline","504 · 500 ms","The gateway sent its timeout response. It cannot establish the transaction outcome.");
+    add("OS and JVM worker","Ready → running · late dispatch","Correlate worker ID, queue delay and the request ID before blaming PostgreSQL.");
+    add("Spring controller","Valid DTO → service proxy","The client-facing connection ended. This synthetic service does not cancel the in-flight transaction.");
+    add("Repository → PostgreSQL","INSERT receipt and outbox · COMMIT 560 ms","The independent scoped ledger contains one receipt and one pending delivery.");
+    add("Browser retry","Same key and payload","The service deduplicates this identical replay under the original key. Resolve the original transaction before making another write.");
+    add("Response","200 · one receipt, one job","The service returns the stored result through the proxy.");
+    return steps;
+  }
   if(s===7)return [...steps,["Upstream deadline","504 · 500 ms elapsed","Gateway timed out waiting. Backend completion remains unknown. Reconcile A before retrying."]];
   add("JVM worker",s===8?"Runnable · 320 ms wait":"Runnable · 2 ms wait",s===8?"The group exhausted its CPU quota. Compare throttled time with monitor waits.":"The scheduler dispatches a platform worker before controller execution.");
   add("Spring MVC","BUYER → valid DTO → service","Security and validation succeed. The service proxy begins a transaction.");
@@ -95,6 +109,16 @@ export function runModel(id:string,s:number,input:string):{steps:Frame[];summary
     summary=end.physical===null?"Invalid access":end.frame+" × 4096 + "+end.offset+" = "+end.physical;
     assumption="4 KiB pages. Fixed mappings and a free frame for demand loading.";
     question="Will address "+item.address+" resolve? Preserve the offset.";
+  }else if(model==="os:deadlock" && s>=2){
+    const claims=[{id:"A",held:2,need:2},{id:"B",held:1,need:1}];
+    const result=allocationTrace(s===2?1:0,claims);
+    add("Initial resources","Free "+(s===2?1:0)+" · A holds 2, needs up to 2 more · B holds 1, needs up to 1 more","The requests are declared maximum remaining needs, not claims that both are currently blocked.");
+    for(const step of result.steps)add(step.id+" can finish","Free "+step.before+" → "+step.after,"Temporarily grant "+step.need+", then release that grant and the resources already held.");
+    if(!result.safe)add("No safe sequence","Pending "+result.pending.join(", "),"No task can receive its full remaining claim. Unsafe means no guaranteed completion order under these declared maxima.");
+    assumption="One resource type, fixed maximum claims, and tasks release resources on finishing.";
+    question="Is there a safe order that covers all declared claims?";
+    choices=["Safe","Unsafe"];expected=result.safe?"Safe":"Unsafe";
+    summary=result.safe?"Safe order: "+result.steps.map(step=>step.id).join(" → "):"Unsafe under the stated claims. This is not proof of a current deadlock.";
   }else if(model==="os:deadlock"){
     for(const f of lockTrace(!!s)){
       const edges=[...Object.entries(f.owners).map(([l,w])=>l+" → "+w),...Object.entries(f.waiting).map(([w,l])=>w+" → "+l)];
@@ -140,7 +164,7 @@ export function runModel(id:string,s:number,input:string):{steps:Frame[];summary
   }else{
     steps.push(...route(s));
     choices=["Before HTTP","Gateway","Application pool","Successful response","Reconciled retry"];
-    expected=choices[[3,0,0,0,3,1,1,1,3,2,3,4][s]];
+    expected=choices[[3,0,0,0,3,1,1,1,3,2,3,4,0,3,4][s]];
 
     question="Where does the trace end? Identify the cause of any delay and rule out a competing explanation.";
     summary=steps.at(-1)![1];assumption="Synthetic receipt timeline with one changed condition. Timings and gateway policies are illustrative.";

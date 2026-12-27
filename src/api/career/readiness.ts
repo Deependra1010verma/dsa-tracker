@@ -72,6 +72,8 @@ const areas: Area[] = [
     "Clarify the customer impact and acceptance test",
   ],
 ];
+// The catalog is static. Session evidence and recommendations remain request-local.
+const pools=new Map<Area[1],Item[]>();
 export function readiness(
   input: Evidence,
   status: Record<string, Status>,
@@ -80,7 +82,8 @@ export function readiness(
   now: Date,
 ) {
   const skills = areas.map(([name, match, href, gap]) => {
-    const pool = visibleItems.filter(match);
+    const pool = pools.get(match) ?? visibleItems.filter(match);
+    pools.set(match,pool);
     const count = (filter: (s: Status) => boolean) =>
       new Set(pool.filter((i) => status[i.id] && filter(status[i.id])).map((i) => i.family)).size;
     const weak = pool.filter((i) => status[i.id]?.weak);

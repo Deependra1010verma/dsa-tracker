@@ -29,7 +29,8 @@ function save(row:LearningRecord|null,data:KeyInput,at=now) {
 test("every published case binds a single canonical item, with protected marking and no initial solutions",()=>{
   const index=questionIndex(journey.topics);
   const items=[...new Set(index.values())].filter(q=>q.topic===topic.id);
-  assert.equal(items.length,37);
+  assert.equal(items.length,38);
+  assert.equal(items.find(q=>q.id===topic.edition+"/repair")?.protected,true);
   assert.equal(new Set(items.map(q=>q.family)).size,15);
   for(const [id,,,kind,level] of keyTasks){
     const question=index.get(labQuestion(id))!;
@@ -115,8 +116,8 @@ test("protected repair stays locked until a miss, then requires a new unaided re
   assert.ok(!status(save(assisted,answer("recall"),now+delay),now+delay).masteryEvidence);
   const final=save(fresh,answer("recall"),now+delay);
   assert.ok(!validKeyWork(final));
-  assert.ok(validKeyWork(final,record) && status(final,now+delay).masteryEvidence);
-  assert.ok(!status(final,now+delay-1).masteryEvidence);
+  assert.ok(validKeyWork(final,record) && status(final,now+delay).keyLabRetained);
+  assert.ok(!status(final,now+delay-1).keyLabRetained);
 });
 test("reported Java never grants mastery, v5 preserves independent evidence and rejects altered verdicts",()=>{
   const report=save(null,{...input("build","report"),result:"passed",text:"synthetic",log:"reported",help:false});

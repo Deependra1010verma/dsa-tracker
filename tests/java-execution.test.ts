@@ -1,9 +1,14 @@
+import {makeBackup, decodeBackup} from "../src/api/backup";
+import { practicalTracks } from "../src/api/learning/advancedJavaPractice";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
-import { pilots, validSource, type Attempt } from "../src/api/execution/contract";
+import { gradingEdition, pilots, validSource, type Attempt, type Code } from "../src/api/execution/contract";
 import {
   books,
+  receipt,
+  practicalTrackProgress,
+  designDue,
   validStoredBooks,
   sign,
   trusted,
@@ -71,6 +76,13 @@ test("v5 code envelopes preserve names and bind results to source, mode, owner, 
       code = [JSON.stringify({ id: "fake", hint: 0, history: [a], source, version })];
     assert.ok(validHub({ _id: "bank", version, marks: [], code }));
     assert.ok(signals(code, "one")[0].independent);
+    const backup = makeBackup({
+      topics:[],problems:[],activities:[],notes:[],archives:[],preferences:[],learning:[],
+      interviews:[],theory:[],tutor:[],career:[],practice:[{_id:"bank",version:randomUUID(),marks:[],code}],
+    },"memory",{version:5});
+    const restored = decodeBackup(JSON.parse(JSON.stringify(backup)),"memory").practice![0].code;
+    assert.ok(signals(restored,"one")[0].independent);
+    assert.ok(signals(restored,"unrelated").every(row=>!row.independent && !row.retained));
     assert.equal(signals(code, "two")[0].passed, 0);
     assert.deepEqual(books(code)[0].source, source);
     assert.ok(!trusted("one", "load", a));
@@ -244,6 +256,132 @@ test("LLD delayed credit requires a signed independent change and a fresh pass a
       !check(base.replace('"withinTime":true', '"withinTime":false'), fresh)[1].designRetained,
     );
     assert.ok(!check(base, fresh.replace("Regression", "Edited"))[1].designRetained);
+  } finally {
+    if (old) process.env.CAREER_RECEIPT_KEY = old;
+    else delete process.env.CAREER_RECEIPT_KEY;
+  }
+});
+
+test("JDBC and Spring delayed transfer require signed linked unaided results", async () => {
+  const { programs:persistence } = await import("../src/api/persistence/cases");
+  const { programs:spring } = await import("../src/api/boot/cases");
+  const priorKey=process.env.CAREER_RECEIPT_KEY;
+  process.env.CAREER_RECEIPT_KEY=randomBytes(32).toString("hex");
+  try {
+    const start=Date.UTC(2026,11,1), day=86400000, owner="persistence-learner";
+    const attempt=(id:Code,time:number,previous?:string,assisted=false,edition=gradingEdition(id))=>{
+      const source=(persistence.get(id)??spring.get(id))!.starter;
+      const a:Attempt={op:randomUUID(),at:new Date(time).toISOString(),source,hash:hash(source),
+        mode:"submit",assisted,edition,image:"sha256:"+"c".repeat(64),result:{status:"accepted"},signature:"",
+        ...(previous?{previous}:{}),
+      };
+      a.signature=sign(owner,id,a);
+      return {id,version:randomUUID(),source,hint:0,history:[a]};
+    };
+    for(const [base, changed, delayed] of [
+      ["orm-jdbc","orm-jdbc-batch","orm-jdbc-retry"],
+      ["web-transactions","web-receipt-batch","web-receipt-correction"],
+    ] as const) {
+      const original=attempt(base,start,undefined,false,1);
+      const raw=[original,attempt(changed,start+day,original.history[0].op)];
+      assert.ok(validStoredBooks(raw.map(row=>JSON.stringify(row))));
+      const due=designDue(raw,changed,owner)!;
+      assert.equal(due,start+8*day);
+      assert.equal(designDue(raw,changed,"other-owner"),undefined);
+      assert.equal(designDue(raw.slice(1),changed,owner),undefined);
+      const helped=attempt(changed,start+day,original.history[0].op,true);
+      assert.equal(designDue([original,helped],changed,owner),undefined);
+      const wrongParent=attempt(changed,start+day,randomUUID());
+      assert.equal(designDue([original,wrongParent],changed,owner),undefined);
+      const retentionAt=(time:number,assisted=false)=>
+        signals([...raw,attempt(delayed,time,undefined,assisted)].map(row=>JSON.stringify(row)),owner).at(-1)?.designRetained;
+      assert.equal(retentionAt(due-1),false);
+      assert.equal(retentionAt(due,true),false);
+      assert.equal(retentionAt(due),true);
+    }
+  } finally {
+    if(priorKey)process.env.CAREER_RECEIPT_KEY=priorKey;
+    else delete process.env.CAREER_RECEIPT_KEY;
+  }
+});
+
+test("changed Java implementations and seven-day transfer use signed, linkable evidence", () => {
+  const previousKey=process.env.CAREER_RECEIPT_KEY;
+  process.env.CAREER_RECEIPT_KEY=randomBytes(32).toString("hex");
+  try {
+    const today=Date.UTC(2026,10,1);
+    const day=86400000;
+    const owner="ranking-learner";
+    const entry=(id:Code,time:number,previous?:string,assisted=false,edition=gradingEdition(id))=>{
+      const source=spec(id).starter;
+      const attempt:Attempt={
+        op:randomUUID(),source,hash:hash(source),mode:"submit",assisted,result:{status:"accepted"},
+        edition,at:new Date(time).toISOString(),signature:"",image:"sha256:"+"b".repeat(64),...(previous?{previous}:{}),
+      };
+      attempt.signature=sign(owner,id,attempt);
+      return {attempt, raw:JSON.stringify({id,version:randomUUID(),source,hint:0,history:[attempt]})};
+    };
+    for (const track of practicalTracks) {
+      const original=entry(track.base,today,undefined,true);
+      const change=entry(track.transfer,today+day,original.attempt.op);
+      const due=today+8*day;
+      const checked=(raw:string[],scope=owner)=>practicalTrackProgress(books(raw),scope,track);
+      assert.equal(checked([original.raw,change.raw]).due,due);
+      assert.equal(checked([original.raw,change.raw],"another").due,undefined);
+      const helped=entry(track.transfer,today+day,original.attempt.op,true);
+      assert.equal(checked([original.raw,helped.raw]).due,undefined);
+      const wrongParent=entry(track.transfer,today+day,randomUUID());
+      assert.equal(checked([original.raw,wrongParent.raw]).due,undefined);
+      const retained=(at:number,previous:string,assisted=false)=>{
+        const fresh=entry(track.delayed,at,previous,assisted);
+        return signals([original.raw,change.raw,fresh.raw],owner).at(-1)?.retained;
+      };
+      assert.ok(retained(due,change.attempt.op));
+      assert.equal(retained(due-1,change.attempt.op),false);
+      assert.equal(retained(due,randomUUID()),false);
+      assert.equal(retained(due,change.attempt.op,true),false);
+    }
+    for (const id of ["sum","java-inventory-race","meter","recall","publish","capacity","reader","freeze","rank","load"] as const) {
+      const legacy=entry(id,today,undefined,false,1);
+      const improved=entry(id,today+day);
+      assert.ok(validStoredBooks([legacy.raw]) && validStoredBooks([improved.raw]));
+      assert.ok(trusted(owner,id,legacy.attempt) && trusted(owner,id,improved.attempt));
+      assert.equal(receipt(id,legacy.attempt).testEdition,"java21/1");
+      assert.equal(receipt(id,improved.attempt).testEdition,"java21/2");
+      assert.equal(trusted(owner,id,{...legacy.attempt,edition:2}),false);
+    }
+  } finally {
+    if(previousKey) process.env.CAREER_RECEIPT_KEY=previousKey;
+    else delete process.env.CAREER_RECEIPT_KEY;
+  }
+});
+
+test("Two Sum edition 2 compares mathematical sums and preserves signed edition 1 history", () => {
+  const task = spec("sum");
+  assert.equal(gradingEdition("sum"), 2);
+  for (const [line, expected] of [task.sample, ...task.checks]) {
+    const [target, ...values] = line.split(" ").map(Number);
+    const pairs = values.flatMap((x, i) =>
+      values.flatMap((y, j) => i < j && x + y === target ? [i + " " + j] : []));
+    assert.ok(pairs.length <= 1);
+    assert.equal(expected, pairs[0] ?? "-1");
+  }
+  const old = process.env.CAREER_RECEIPT_KEY;
+  process.env.CAREER_RECEIPT_KEY = randomBytes(32).toString("hex");
+  try {
+    const source = task.starter;
+    const attempt: Attempt = {
+      source, hash: hash(source), edition: 1, mode: "submit", op: randomUUID(),
+      at: new Date().toISOString(), assisted: false, result: { status: "accepted" },
+      image: "sha256:" + "a".repeat(64), signature: "",
+    };
+    attempt.signature = sign("original", "sum", attempt);
+    const code = [JSON.stringify({id:"sum", hint:0, source, history:[attempt], version:randomUUID()})];
+    assert.ok(validStoredBooks(code));
+    const restored = books(code)[0].history[0];
+    assert.ok(trusted("original","sum",restored));
+    assert.ok(!trusted("other","sum",restored));
+    assert.ok(!trusted("original","sum",{...restored,edition:2}));
   } finally {
     if (old) process.env.CAREER_RECEIPT_KEY = old;
     else delete process.env.CAREER_RECEIPT_KEY;

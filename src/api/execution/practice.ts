@@ -67,18 +67,24 @@ try{c.send(a[1]);System.out.print(out);}catch(Exception e){System.out.print((e==
   );
   exercise(
     "reader",
-    "Text or FAIL to simulate read and close exceptions. Observe the first line and closure or primary and suppressed messages.",
+    "Text, FAIL (read and close fail), or CLOSE (only close fails). The driver observes failure identity, suppression and exactly one close.",
     `static String header(BufferedReader owned) throws IOException {
   return owned.readLine();
 }`,
-    `class ReaderProbe extends BufferedReader {
-boolean closed;ReaderProbe(){super(new StringReader(input));}
-public String readLine()throws IOException{if(input.equals("FAIL"))throw new IOException("read");return super.readLine();}
-public void close()throws IOException{closed=true;super.close();if(input.equals("FAIL"))throw new IOException("close");}}
-var r=new ReaderProbe();try{System.out.print(Main.header(r)+" "+r.closed);}catch(IOException e){System.out.print(e.getMessage()+" "+Arrays.toString(e.getSuppressed()));}`,
-    ["ID\nnext", "ID true"],
-    ["", "null true"],
-    ["FAIL", "read [java.io.IOException: close]"],
+    `var readError=new IOException("read"); var closeError=new IOException("close");
+class ReaderProbe extends BufferedReader {
+  int closures;
+  ReaderProbe(){super(new StringReader(input));}
+  public String readLine()throws IOException{if(input.equals("FAIL"))throw readError;return super.readLine();}
+  public void close()throws IOException{closures++;super.close();if(input.equals("FAIL")||input.equals("CLOSE"))throw closeError;}
+}
+var r=new ReaderProbe();
+try { System.out.print(Main.header(r)+" "+r.closures); }
+catch(IOException e){System.out.print(e.getMessage()+" "+(e==readError||e==closeError)+" "+Arrays.asList(e.getSuppressed()).contains(closeError)+" "+r.closures);}`,
+    ["ID\nnext", "ID 1"],
+    ["", "null 1"],
+    ["FAIL", "read true true 1"],
+    ["CLOSE", "close true false 1"],
   );
   exercise(
     "evict",
@@ -219,16 +225,39 @@ try{var c=Main.discover(input.equals("local")?Plugin.class.getName():input,Judge
   );
   exercise(
     "meter",
-    "Signed int increments. Observe each new total or rejection, final count and a separate meter.",
+    "Signed int increments, or AT followed by a nonnegative long opening total and signed int increments. Observe outcomes, final count and a fresh zero meter.",
     `static class Meter {
-  long total;
-  long record(int n){return total+=n;}
-  long count(){return total;}
+  private long total;
+  Meter() { this(0); }
+  Meter(long opening) { total = opening; }
+  long record(int n) { return total += n; }
+  long count() { return total; }
 }`,
-    `var m=new Main.Meter();var q=new Scanner(input);var results=new ArrayList<Object>();while(q.hasNext()){try{results.add(m.record(q.nextInt()));}catch(IllegalArgumentException e){results.add("invalid");}}System.out.print(results+" "+m.count()+" "+new Main.Meter().count());`,
+    `var q = new Scanner(input);
+Main.Meter meter;
+if (q.hasNext("AT")) {
+  q.next();
+  meter = new Main.Meter(q.nextLong());
+} else {
+  meter = new Main.Meter();
+}
+var results = new ArrayList<Object>();
+while (q.hasNextInt()) {
+  int change = q.nextInt();
+  try {
+    results.add(meter.record(change));
+  } catch (ArithmeticException e) {
+    results.add("overflow");
+  } catch (IllegalArgumentException e) {
+    results.add("invalid");
+  }
+}
+System.out.print(results + " " + meter.count() + " " + new Main.Meter().count());`,
     ["3 -1", "[3, invalid] 3 0"],
     ["", "[] 0 0"],
     ["2147483647 2", "[2147483647, 2147483649] 2147483649 0"],
+    ["AT -1", "invalid"],
+    ["AT 9223372036854775806 1 1 0 -1", "[9223372036854775807, overflow, 9223372036854775807, invalid] 9223372036854775807 0"],
   );
 
   exercise(
@@ -307,16 +336,28 @@ static Comparator<Ticket> rank() {
     ["0:2:b 0:2:a 0:1:z 0:2:a", "[z, a, b]"],
     ["-2147483648:0:x 2147483647:1:y", "[y, x]"],
     ["1:9223372036854775807:A 1:-1:Z", "[Z, A]"],
+    ["2:0:X 1:0:X 1:0:A", "[X, A, X]"],
   );
   exercise(
     "freeze",
-    "Tokens for one list under key a. NULL encodes null. Caller clears both inputs and tries to edit both levels.",
+    "Tokens for one list under key a. NULL inserts a null element; NULL_KEY and NULL_LIST test invalid map entries. The caller edits the input and attempts writes through the result.",
     `static Map<String,List<String>> freeze(Map<String,List<String>> input) {
   return Map.copyOf(input);
 }`,
-    `var values=new ArrayList<>(new Scanner(input).tokens().map(x->x.equals("NULL")?null:x).toList());var src=new HashMap<String,List<String>>();src.put("a",values);var frozen=Main.freeze(src);values.clear();src.clear();try{frozen.put("b",List.of());}catch(UnsupportedOperationException ignored){}try{frozen.get("a").add("edit");}catch(UnsupportedOperationException ignored){}System.out.print(new TreeMap<>(frozen));`,
+    `var values=new ArrayList<>(new Scanner(input).tokens().map(x->x.equals("NULL")?null:x).toList());
+var src=new HashMap<String,List<String>>();
+src.put(input.equals("NULL_KEY")?null:"a",input.equals("NULL_LIST")?null:values);
+var before=new ArrayList<>(values);
+var frozen=Main.freeze(src);
+if(src.size()!=1||!before.equals(src.get("a"))||!before.equals(values)){System.out.print("modified input");return;}
+values.clear(); src.clear();
+try{frozen.put("b",List.of());System.out.print("mutable map");return;}catch(UnsupportedOperationException expected){}
+try{frozen.get("a").add("edit");System.out.print("mutable list");return;}catch(UnsupportedOperationException expected){}
+System.out.print(new TreeMap<>(frozen));`,
     ["b a", "{a=[b, a]}"],
     ["NULL", "null"],
+    ["NULL_KEY", "null"],
+    ["NULL_LIST", "null"],
     ["", "{a=[]}"],
   );
   exercise(
@@ -399,10 +440,15 @@ static Comparator<Ticket> rank() {
   Map<String,String> read(){return current;}
 }`,
     `var routes=new Main.Routes();var before=routes.read();var next=new HashMap<String,String>();next.put("a",input.equals("NULL")?null:input);routes.replace(next);next.clear();
-try(var pool=Executors.newVirtualThreadPerTaskExecutor()){var result=pool.submit(routes::read).get(2,TimeUnit.SECONDS);try{result.put("edit","1");}catch(UnsupportedOperationException ignored){}System.out.print(before+" "+new TreeMap<>(result));}`,
-    ["north", "{} {a=north}"],
+try(var pool=Executors.newVirtualThreadPerTaskExecutor()){var result=pool.submit(routes::read).get(2,TimeUnit.SECONDS);
+boolean immutable=false;
+try { result.put("edit","1"); } catch(UnsupportedOperationException expected) { immutable=true; }
+if (!immutable) { System.out.print("mutable"); return; }
+var replacement=new HashMap<String,String>(); replacement.put("b","second"); routes.replace(replacement);
+System.out.print(before+" "+new TreeMap<>(result)+" "+new TreeMap<>(routes.read()));}`,
+    ["north", "{} {a=north} {b=second}"],
     ["NULL", "null"],
-    ["south", "{} {a=south}"],
+    ["south", "{} {a=south} {b=second}"],
   );
   exercise(
     "bounds",
@@ -566,7 +612,11 @@ var a=pool.submit(()->{try{return Main.query(slots,()->{entered.countDown();bloc
 try{if(!entered.await(1,TimeUnit.SECONDS))throw new TimeoutException();
 var b=pool.submit(()->Main.query(slots,()->2));
 try{System.out.print(b.get(1,TimeUnit.SECONDS));}catch(ExecutionException e){System.out.print(e.getCause() instanceof TimeoutException);}
-}finally{a.cancel(true);if(!exited.await(1,TimeUnit.SECONDS))throw new TimeoutException();block.countDown();}
+}finally{
+  a.cancel(true);
+  try { if(!exited.await(1,TimeUnit.SECONDS)) throw new TimeoutException(); }
+  finally { block.countDown(); }
+}
 System.out.print(" "+a.isCancelled());}
 }else{try{System.out.print(Main.query(slots,()->{System.out.print(slots.availablePermits()+" ");if(input.equals("FAIL"))throw new IOException();return Integer.valueOf(input);}));}catch(IOException e){System.out.print("failed");}}
 System.out.print(" "+slots.availablePermits());`,

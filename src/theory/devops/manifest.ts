@@ -14,7 +14,7 @@ config|Config and secrets|Separate configuration inputs from distributable artif
 iam|Cloud identity and access|Grant a workload only the permissions needed for its resources|story|practical|networking
 storage|Cloud storage choices|Choose block object or file storage for a workload|comparison|practical|networking
 compute|VM container and serverless choices|Choose an execution model from workload boundaries|comparison|practical|containers
-orchestration|Orchestration and service discovery|Trace a request through a stable service to a changing workload|trace|practical|compute
+orchestration|Orchestration and service discovery|Trace a request through a stable service to a changing workload|trace|practical|compute,networking,config
 probes|Startup readiness and liveness|Choose probe semantics for startup and serving|simulation|advanced|orchestration
 release|Rolling canary and blue-green releases|Choose exposure and rollback controls for a risky change|simulation|advanced|deployment,probes
 iac|Infrastructure as code|Plan and review drift and change authority|story|practical|config

@@ -12,7 +12,7 @@ import {positionFor} from "../src/api/learning/position";
 import {stepLink} from "../src/theory/courseModel";
 
 test("SQL identities agree across the course, practice, saved position and author fixtures",()=>{
-  assert.equal(sqlCases.length,34);
+  assert.equal(sqlCases.length,38);
   const seen=new Set<string>();
   for(const topic of journey.topics.values()) if(topic.subject==="db") {
     const steps=sqlSteps(topic.id);
@@ -37,7 +37,7 @@ test("SQL identities agree across the course, practice, saved position and autho
       }
     }
   }
-  assert.equal(seen.size,68);
+  assert.equal(seen.size,76);
   assert.equal(sqlCard("pg17-joins-1@1/write/extra",null),undefined);
 });
 

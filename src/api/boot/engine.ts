@@ -240,7 +240,7 @@ export async function trial(
                 "select left(query,450) sql,calls,rows from metrics.pg_stat_statements where userid='learner'::regrole order by calls desc limit 128",
               )
             ).rows;
-            let reads = 0,
+            let mutations = 0, affected = 0, reads = 0,
               writes = 0,
               rollback = 0,
               commits = 0;
@@ -254,9 +254,14 @@ export async function trial(
               if (/^commit/i.test(sql)) commits += +row.calls;
               if (
                 !/\b(entries|events|lines)\b/i.test(sql) ||
-                !/^(select|insert|update|delete|with)\b/i.test(sql)
+                !/^(select|insert|update|delete|merge|with)\b/i.test(sql)
               )
                 continue;
+              if (/^(insert|update|delete|merge)\b/i.test(sql) ||
+                  /^with\b.*\b(?:insert into|update [\w."]+ set|delete from|merge into)\b/i.test(sql)) {
+                mutations += +row.calls;
+                affected += +row.rows;
+              }
               if (/^(select|with)/i.test(sql)) reads += +row.calls;
               else writes += +row.calls;
               queries.push(row.calls + " × " + sql + " · rows " + row.rows);
@@ -292,6 +297,9 @@ export async function trial(
                                 : p.max !== undefined &&
                                     ((p.max > 0 && reads === 0) || reads > p.max)
                                   ? "Read budget"
+                                  : (p.minWrites !== undefined && mutations < p.minWrites) ||
+                                      (p.affectedWrites !== undefined && affected !== p.affectedWrites)
+                                    ? "Expected application writes"
                                   : p.rollback && !rollback
                                     ? "Rollback"
                                     : undefined;

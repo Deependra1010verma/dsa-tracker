@@ -1,3 +1,4 @@
+import { stages, assessedSkill } from "../theory/assessmentPolicy.js";
 import { activeDelivery, phases } from "./engagement.js";
 import { readiness } from "./readiness.js";
 import { dayOffset, localDate, windows, road, limit } from "./calendar.js";
@@ -6,9 +7,8 @@ import type { Evidence } from "../tutor/engine.js";
 import type { Card, Session } from "../tutor/contract.js";
 import { diagnostic, type Recovery } from "../learning/recovery.js";
 import { journey } from "../learning/catalog.js";
-import { topicProgress, type TopicProgress } from "../learning/progress.js";
+import type { TopicProgress } from "../learning/progress.js";
 import type { Topic } from "../learning/journey.js";
-import { javaEqualityRef } from "../learning/identity.js";
 import { inventory, visibleItems, studyKeys } from "../learning/practiceCatalog.js";
 import type { Hub, Status } from "../learning/hub.js";
 import type { Position } from "../learning/position.js";
@@ -60,11 +60,12 @@ export function capacity(s: State, now: Date) {
   };
 }
 export function stateOf(p: TopicProgress, opened = false) {
+  if (p.needsReassessment || p.latestRecallNeedsReview || p.nextCheck==="reassessment") return "Needs repair";
   if (p.masteryEvidence && !p.concerns.length) return "Retained";
   if (p.repairExhausted || p.freshCheck || p.repairTask || p.concerns.length) return "Needs repair";
   if (p.revisionDue) return "Retention due";
   if (p.retry === "matched" || p.initial === "matched" || p.delayed === "matched")
-    return "Independently demonstrated";
+    return "Concept matched";
   if (p.practiced) return "Practiced";
   return opened ? "Started" : "Unseen";
 }
@@ -109,6 +110,7 @@ export function adaptive(
   cards: Card[],
   active?: Card,
   selection?: { minutes: number; day: string; focus: string; includeReserved?: boolean },
+  compactHome = false,
 ) {
   const {
       day,
@@ -150,8 +152,8 @@ export function adaptive(
     week = (at?: string) =>
       !!at && Date.parse(at) <= +now && localDate(new Date(at), s.availability.zone) >= recent;
   const rows = new Map(e.theory.map((x) => [x._id, x])),
-    written = e.java.find((x) => x._id === javaEqualityRef) ?? null;
-  const { status } = practiceEvidence({ ...e, career: s }, history, now, undefined, hub?.sql);
+    progressByTopic = new Map<string,TopicProgress>();
+  const { status } = practiceEvidence({ ...e, career: s }, history, now, undefined, hub?.sql,progressByTopic);
   const byTopic = new Map<string, Array<[string, Status]>>();
   for (const [id, v] of Object.entries(status)) {
     const item = inventory.get(id);
@@ -163,7 +165,7 @@ export function adaptive(
   const cursorId = cursor?.hash.split("/")[2];
   const results = topics.map((t) => {
     const row = rows.get(t.edition),
-      p = topicProgress(t, row, written, +now),
+      p = progressByTopic.get(t.id)!,
       bank = byTopic.get(t.id) ?? [];
     if (bank.some(([id, v]) => v.count && inventory.get(id)?.engine !== "transfer"))
       p.practiced = true;
@@ -181,7 +183,7 @@ export function adaptive(
     };
   });
   const done = new Set(
-    results.filter((r) => r.p.complete && r.state !== "Needs repair").map((r) => r.t.id),
+    results.filter((r) => r.p.conceptual || r.p.complete).map((r) => r.t.id),
   );
   const ready = (t: Topic) => t.prereqs.every((x) => done.has(x));
   const byId = new Map(results.map((x) => [x.t.id, x]));
@@ -293,13 +295,13 @@ export function adaptive(
       );
       repair.push({ ...task, recovery: candidate, href: task.href + "/reference", topic: t.id });
     }
-    const id = p.freshCheck ? "repair" : p.repairTask ? "lab-" + p.repairTask : "trace";
+    const id = p.nextCheck ?? (p.freshCheck ? "repair" : p.repairTask ? "lab-" + p.repairTask : p.reviewStep ?? "trace");
     repair.push(
       step(
         t,
         id,
         "Repair",
-        p.repairExhausted
+        p.repairExhausted && !p.nextCheck
           ? "Fresh checks exhausted. Trace a changed input for practice only."
           : p.initial === "assisted"
             ? "Help was used. Try a changed case unaided."
@@ -622,7 +624,7 @@ export function adaptive(
         .map((x) => x.t.title)
         .slice(0, 2),
       demonstrated: list.filter(
-        (x) => x.state === "Independently demonstrated" || x.state === "Retained",
+        (x) => x.state === "Concept matched" || x.state === "Retained",
       ).length,
       next: next?.title,
       href: next ? route(next, "concept") : "#learn/subject/" + id,
@@ -662,7 +664,7 @@ export function adaptive(
           ],
         ].filter((x): x is [string, string] => !!x[1])
       : [];
-  const skills = selection ? [] : readiness(e, status, done, week, now);
+  const skills = selection || compactHome ? [] : readiness(e, status, done, week, now);
   const outstanding = results.filter(
     (x) => !x.p.complete && x.t.subject !== "frontend" && x.t.subject !== "devops",
   );
@@ -683,9 +685,11 @@ export function adaptive(
   const estimate = outstanding.length * 10 + due.length * 5 + weak.length * 5;
   const weekly = results.flatMap(({ t, p }) => {
     const pilot = rows.get(t.edition)?.pilot;
-    return (["initial", "repair", "delayed"] as const)
-      .filter((k) => week(pilot?.[k]?.at))
-      .map((k) => ({ k, outcome: k === "repair" ? p.retry : p[k] }));
+    return stages.filter(k=>week(pilot?.[k]?.at)).map(k=>{
+      const outcome=k==="repair"?p.retry:p[k];
+      return { k, outcome: outcome==="matched" && !assessedSkill(t.edition,k,pilot?.[k]?.caseVersion)
+        ? "related practice" : outcome };
+    });
   });
   return {
     day,
@@ -722,11 +726,11 @@ export function adaptive(
     },
     week: {
       since: recent,
-      forgotten: weekly.filter((x) => x.k === "delayed" && x.outcome === "missed").length,
+      forgotten: weekly.filter((x) => (x.k === "delayed" || x.k === "retention") && x.outcome === "missed").length,
       assisted: weekly.filter((x) => x.outcome === "assisted").length,
       matched: weekly.filter((x) => x.outcome === "matched").length,
       attempts: weekly.length,
-      delayed: weekly.filter((x) => x.k === "delayed" && x.outcome === "matched").length,
+      delayed: weekly.filter((x) => (x.k === "delayed" || x.k === "retention") && x.outcome === "matched").length,
       practice: new Set(hub?.sql?.filter((a) => week(a.at)).map((a) => inventory.get(a.id)?.family))
         .size,
       dsa: new Set(e.weekActivity?.filter((a) => week(a.at)).map((a) => a.id)).size,

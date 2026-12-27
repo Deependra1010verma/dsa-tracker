@@ -200,3 +200,59 @@ body:has(.course-drawer) {overflow:hidden}
 .key-reading p,.key-reading dd {margin:12px 0;line-height:1.65}
 .key-reading dt {font-weight:650}
 .key-reading pre {white-space:pre-wrap;background:var(--panel-2);padding:14px;border-radius:7px}
+
+.foundation-lesson {
+  max-width: 68ch;
+}
+.foundation-lesson > p + p {
+  margin-top: .6rem;
+}
+.foundation-lesson h2 {
+  margin-top: 1.1rem;
+}
+.foundation-lesson li {
+  margin-block: .6rem;
+}
+.foundation-lesson pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+.foundation-disclosure {
+  border-top: 1px solid var(--line);
+  padding: .8rem 0;
+}
+.foundation-disclosure summary {
+  cursor: pointer;
+}
+.foundation-disclosure label {
+  display: block;
+  margin-top: .75rem;
+}
+.foundation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.foundation-controls button {
+  min-height: 2.75rem;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+}
+.foundation-controls button:not(:disabled):hover {
+  background: var(--panel-2);
+}
+.foundation-controls button:disabled {
+  color: var(--muted);
+  opacity: .65;
+}
+.course-content :is(p,li) { line-height:1.65 }
+.course-content p[lang="hi-Latn"] { margin-block:.8rem }
+.course-content pre { font-size:.93rem; line-height:1.55; max-width:100%; overflow:auto; tab-size:4 }
+.course-content details[open] > summary { margin-bottom:.65rem }
+.course-reader :is(h2,h3,summary) { overflow-wrap:anywhere }
+.course-content .foundation-lesson p { max-width:70ch }

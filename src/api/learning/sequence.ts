@@ -2,21 +2,23 @@
 import type { SubjectSource } from "./journey.js";
 export const sequence: SubjectSource[] = [
   {"id":"java","title":"Core Java","entry":"java:types","modules":[
-    {"id":"java/values","title":"Values and object state","topics":[
+    {"id":"java/values","title":"Programming foundations","topics":[
       {"id":"java:types","title":"Primitive values and references","prereqs":[],"level":"foundation","edition":"flow.copies@1","watch":null,"application":{"lab":"patchwork","relationship":"direct"}},
       {"id":"java:scope","title":"Variables and scope","prereqs":["java:types"],"level":"foundation","edition":"flow.block@1","watch":null,"application":{"lab":"runtime","relationship":"related"}},
-      {"id":"java:reference-copy","title":"Aliasing and pass by value","prereqs":["java:types"],"level":"practical","edition":"java.alias@1","watch":"inline"},
-      {"id":"java:method-calls","title":"Calls and return values","prereqs":["java:scope","java:reference-copy"],"level":"foundation","edition":"flow.calls@1","watch":null,"application":{"lab":"tracework","relationship":"direct"}},
-      {"id":"java:null","title":"Null and boxing","prereqs":["java:types"],"level":"practical","edition":"flow.unbox@1","watch":null,"application":{"lab":"evolve","relationship":"transfer"}}
+      {"id":"java:method-calls","title":"Calls and return values","prereqs":["java:scope"],"level":"foundation","edition":"flow.calls@1","watch":null,"application":{"lab":"tracework","relationship":"direct"}},
+      {"id":"java:reference-copy","title":"Aliasing and pass by value","prereqs":["java:method-calls"],"level":"practical","edition":"java.alias@1","watch":"inline"}
     ]},
     {"id":"java/strings","title":"Strings and contracts","topics":[
-      {"id":"java:strings","title":"String identity and equality","prereqs":["java:types"],"level":"practical","edition":"flow.text@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}},
-      {"id":"java:string-building","title":"Building strings","prereqs":["java:strings"],"level":"practical","edition":"flow.publishText@1","watch":null,"application":{"lab":"runtime","relationship":"related"}}
+      {"id":"java:strings","title":"String identity and equality","prereqs":["java:reference-copy"],"level":"practical","edition":"flow.text@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}},
+      {"id":"java:string-building","title":"Building strings","prereqs":["java:strings"],"level":"practical","edition":"flow.publishText@1","watch":null,"application":{"lab":"runtime","relationship":"related"}},
+      {"id":"java:null","title":"Null and boxing","prereqs":["java:string-building"],"level":"practical","edition":"flow.unbox@1","watch":null,"application":{"lab":"evolve","relationship":"transfer"}},
+      {"id":"java:exceptions","title":"Exception contracts","prereqs":["java:method-calls"],"level":"practical","edition":"flow.causes@1","watch":null,"application":{"lab":"decode","relationship":"direct"}},
+      {"id":"java:resources","title":"Resource ownership","prereqs":["java:exceptions"],"level":"practical","edition":"flow.cleanup@1","watch":null,"application":{"lab":"decode","relationship":"related"}}
     ]},
     {"id":"java/collections","title":"Collections and functional data flow","topics":[
-      {"id":"java:generics","title":"Generics and wildcards","prereqs":["java:types"],"level":"practical","edition":"flow.bounds@1","watch":null,"application":{"lab":"tracework","relationship":"related"}},
+      {"id":"java:generics","title":"Generics and wildcards","prereqs":["java:null","oop:records","oop:interfaces","java:exceptions"],"level":"practical","edition":"flow.bounds@1","watch":null,"application":{"lab":"tracework","relationship":"related"}},
       {"id":"java:collections","title":"Collection selection and ArrayList","prereqs":["java:generics"],"level":"practical","edition":"flow.containers@1","watch":null,"application":{"lab":"delivery","relationship":"transfer"}},
-      {"id":"java:equality","title":"HashMap lookup and collisions","prereqs":["java:collections"],"level":"practical","edition":"flow.keys@1","watch":"inline","application":{"lab":"delivery","relationship":"transfer"}},
+      {"id":"java:equality","title":"HashMap lookup and collisions","prereqs":["java:collections","oop:object-contracts"],"level":"practical","edition":"flow.keys@1","watch":"inline","application":{"lab":"delivery","relationship":"transfer"}},
       {"id":"java:comparators","title":"Comparator contracts","prereqs":["java:collections"],"level":"practical","edition":"flow.ordering@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}},
       {"id":"java:views","title":"Views and copies","prereqs":["java:collections"],"level":"practical","edition":"flow.sharing@1","watch":null,"application":{"lab":"tracework","relationship":"related"}},
       {"id":"java:iteration","title":"Iteration and mutation","prereqs":["java:collections"],"level":"practical","edition":"flow.cursor@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
@@ -26,19 +28,17 @@ export const sequence: SubjectSource[] = [
       {"id":"java:collectors","title":"Collectors and duplicate keys","prereqs":["java:streams"],"level":"practical","edition":"flow.collect@1","watch":null,"application":{"lab":"delivery","relationship":"transfer"}}
     ]},
     {"id":"java/runtime","title":"Runtime, failure and concurrency","topics":[
-      {"id":"java:exceptions","title":"Exception contracts","prereqs":["java:method-calls"],"level":"practical","edition":"flow.causes@1","watch":null,"application":{"lab":"decode","relationship":"direct"}},
-      {"id":"java:resources","title":"Resource ownership","prereqs":["java:exceptions"],"level":"practical","edition":"flow.cleanup@1","watch":null,"application":{"lab":"decode","relationship":"related"}},
+      {"id":"java:framing","title":"Bounded log and CSV decoding","prereqs":["java:resources","java:strings"],"level":"advanced","edition":"java.framing@1","watch":null},
+      {"id":"java:filecommit","title":"Channels and safe file publication","prereqs":["java:framing"],"level":"advanced","edition":"java.filecommit@1","watch":null},
       {"id":"java:class-loading","title":"From JDK to JVM execution","prereqs":["java:method-calls"],"level":"advanced","edition":"flow.init@1","watch":null,"application":{"lab":"canary","relationship":"transfer"}},
-      {"id":"java:reachability","title":"Garbage collection and reachability","prereqs":["java:reference-copy"],"level":"advanced","edition":"flow.roots@1","watch":null,"application":{"lab":"runtime","relationship":"direct"}},
-      {"id":"java:memory-model","title":"Visibility and happens-before","prereqs":["java:reference-copy"],"level":"advanced","edition":"java.publish@1","watch":"inline"},
+      {"id":"java:reachability","title":"Garbage collection and reachability","prereqs":["java:reference-copy","java:class-loading"],"level":"advanced","edition":"flow.roots@1","watch":null,"application":{"lab":"runtime","relationship":"direct"}},
+      {"id":"java:memory-model","title":"Visibility and happens-before","prereqs":["java:reference-copy","java:class-loading"],"level":"advanced","edition":"java.publish@1","watch":"inline"},
       {"id":"java:atomicity","title":"Two threads, one counter","prereqs":["java:memory-model"],"level":"advanced","edition":"java.reserve@1","watch":"inline"},
-      {"id":"java:executors","title":"Executors and futures","prereqs":["java:resources"],"level":"practical","edition":"flow.future@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
+      {"id":"java:executors","title":"Executors and futures","prereqs":["java:resources","java:atomicity"],"level":"practical","edition":"flow.future@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
       {"id":"java:cancellation","title":"Cancellation and virtual threads","prereqs":["java:executors"],"level":"advanced","edition":"flow.cancel@1","watch":null,"application":{"lab":"cascade","relationship":"transfer"}}
     ]},
     {"id":"java/production","title":"Production Java","topics":[
       {"id":"java:stores","title":"Array stores and API boundaries","prereqs":["java:generics","java:reference-copy"],"level":"advanced","edition":"java.stores@1","watch":null},
-      {"id":"java:framing","title":"Bounded log and CSV decoding","prereqs":["java:resources","java:strings"],"level":"advanced","edition":"java.framing@1","watch":null},
-      {"id":"java:filecommit","title":"Channels and safe file publication","prereqs":["java:framing"],"level":"advanced","edition":"java.filecommit@1","watch":null},
       {"id":"java:jupiter","title":"JUnit lifecycle and boundary tests","prereqs":["java:exceptions","java:method-calls"],"level":"advanced","edition":"java.jupiter@1","watch":null},
       {"id":"java:doubles","title":"Test doubles and flaky failures","prereqs":["java:jupiter","java:executors"],"level":"advanced","edition":"java.doubles@1","watch":null},
       {"id":"java:incident","title":"Stack traces and blocked requests","prereqs":["java:executors","java:exceptions"],"level":"advanced","edition":"java.incident@1","watch":null},
@@ -48,23 +48,23 @@ export const sequence: SubjectSource[] = [
     ]}
   ]},
   {"id":"oop","title":"OOPs","entry":"oop:classes","modules":[
-    {"id":"oop/objects","title":"OOP · Values and object state","topics":[
+    {"id":"oop/objects","title":"OOP · Programming foundations","topics":[
       {"id":"oop:classes","title":"Classes and instances","prereqs":["java:types"],"level":"foundation","edition":"flow.instances@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
       {"id":"oop:constructors","title":"Construction and invariants","prereqs":["oop:classes"],"level":"practical","edition":"flow.creation@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
-      {"id":"oop:encapsulation","title":"Encapsulation and access","prereqs":["oop:classes"],"level":"practical","edition":"flow.balance@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}},
-      {"id":"oop:records","title":"Records and defensive copies","prereqs":["oop:constructors"],"level":"practical","edition":"java.snapshot@1","watch":"inline"}
+      {"id":"oop:encapsulation","title":"Encapsulation and access","prereqs":["oop:classes"],"level":"practical","edition":"flow.balance@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}}
     ]},
     {"id":"oop/contracts","title":"OOP · Strings and contracts","topics":[
-      {"id":"oop:object-contracts","title":"Object equality contracts","prereqs":["oop:classes"],"level":"practical","edition":"flow.identity@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}}
+      {"id":"oop:object-contracts","title":"Object equality contracts","prereqs":["oop:classes"],"level":"practical","edition":"flow.identity@1","watch":null,"application":{"lab":"reviewwork","relationship":"transfer"}},
+      {"id":"oop:records","title":"Records and defensive copies","prereqs":["oop:constructors","oop:object-contracts"],"level":"practical","edition":"java.snapshot@1","watch":"inline"}
     ]},
     {"id":"oop/design","title":"OOP · Object design and interviews","topics":[
       {"id":"oop:interfaces","title":"Interface contracts","prereqs":["oop:classes"],"level":"practical","edition":"flow.promise@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
-      {"id":"oop:composition","title":"Composition versus inheritance","prereqs":["oop:interfaces"],"level":"practical","edition":"flow.decorate@1","watch":"inline","application":{"lab":"cascade","relationship":"transfer"}},
+      {"id":"oop:composition","title":"Composition versus inheritance","prereqs":["oop:interfaces","oop:records"],"level":"practical","edition":"flow.decorate@1","watch":"inline","application":{"lab":"cascade","relationship":"transfer"}},
       {"id":"oop:inheritance","title":"Inheritance and substitutability","prereqs":["oop:interfaces"],"level":"practical","edition":"flow.subtype@1","watch":null,"application":{"lab":"evolve","relationship":"transfer"}},
       {"id":"oop:dispatch","title":"Overloading and overriding","prereqs":["oop:inheritance"],"level":"advanced","edition":"flow.dispatch@1","watch":"inline","application":{"lab":"tracework","relationship":"transfer"}},
       {"id":"oop:abstract-types","title":"Interfaces versus abstract classes","prereqs":["oop:interfaces","oop:inheritance"],"level":"practical","edition":"flow.lifecycle@1","watch":null,"application":{"lab":"decode","relationship":"transfer"}},
       {"id":"oop:enum-models","title":"Enums and domain states","prereqs":["oop:constructors"],"level":"practical","edition":"flow.states@1","watch":null,"application":{"lab":"evolve","relationship":"transfer"}},
-      {"id":"oop:sealed-models","title":"Sealed result hierarchies","prereqs":["oop:interfaces"],"level":"advanced","edition":"flow.variants@1","watch":null,"application":{"lab":"canary","relationship":"transfer"}},
+      {"id":"oop:sealed-models","title":"Sealed result hierarchies","prereqs":["oop:interfaces","oop:records"],"level":"advanced","edition":"flow.variants@1","watch":null,"application":{"lab":"canary","relationship":"transfer"}},
       {"id":"oop:dependency-direction","title":"Dependency direction and SOLID","prereqs":["oop:composition"],"level":"advanced","edition":"flow.ports@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
       {"id":"oop:behavior-refactor","title":"Cohesion and behavior-preserving refactoring","prereqs":["oop:encapsulation","oop:composition"],"level":"practical","edition":"flow.metrics@1","watch":null,"application":{"lab":"integrate","relationship":"transfer"}},
       {"id":"oop:model-interview","title":"Review a shipment delivery model","prereqs":["oop:constructors","oop:abstract-types"],"level":"advanced","edition":"flow.duplicates@1","watch":null,"application":{"lab":"delivery","relationship":"transfer"}}
@@ -73,11 +73,11 @@ export const sequence: SubjectSource[] = [
   {"id":"db","title":"DBMS and SQL","entry":"db:relational","modules":[
     {"id":"db/queries","title":"Data shape and query results","topics":[
       {"id":"db:relational","title":"Keys and relationships","prereqs":[],"level":"foundation","edition":"flow.members@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
-      {"id":"db:constraints","title":"Constraints that guard data","prereqs":["db:relational"],"level":"practical","edition":"flow.guard@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
       {"id":"db:filtering","title":"Filters, NULL and ordering","prereqs":["db:relational"],"level":"foundation","edition":"flow.nulls@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
-      {"id":"db:joins","title":"Where Did That Row Come From?","prereqs":["db:relational"],"level":"practical","edition":"flow.outer@1","watch":"inline","application":{"lab":"grain","relationship":"related"}},
-      {"id":"db:aggregation","title":"Grouping and HAVING","prereqs":["db:filtering"],"level":"practical","edition":"flow.groups@1","watch":null,"application":{"lab":"grain","relationship":"direct"}},
-      {"id":"db:subqueries","title":"Subqueries and EXISTS","prereqs":["db:joins"],"level":"practical","edition":"flow.anti@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
+      {"id":"db:constraints","title":"Constraints that guard data","prereqs":["db:filtering"],"level":"practical","edition":"flow.guard@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
+      {"id":"db:joins","title":"Where Did That Row Come From?","prereqs":["db:filtering","db:constraints"],"level":"practical","edition":"flow.outer@1","watch":"inline","application":{"lab":"grain","relationship":"related"}},
+      {"id":"db:aggregation","title":"Grouping and HAVING","prereqs":["db:joins"],"level":"practical","edition":"flow.groups@1","watch":null,"application":{"lab":"grain","relationship":"direct"}},
+      {"id":"db:subqueries","title":"Subqueries and EXISTS","prereqs":["db:aggregation"],"level":"practical","edition":"flow.anti@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
       {"id":"db:cte","title":"CTEs, recursion and views","prereqs":["db:subqueries"],"level":"advanced","edition":"flow.reporting@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
       {"id":"db:windows","title":"Window functions","prereqs":["db:aggregation"],"level":"practical","edition":"flow.frames@1","watch":null,"application":{"lab":"grain","relationship":"related"}},
       {"id":"db:normalization","title":"Normalization and functional dependencies","prereqs":["db:relational"],"level":"practical","edition":"flow.facts@1","watch":null,"application":{"lab":"grain","relationship":"related"}}
@@ -104,9 +104,9 @@ export const sequence: SubjectSource[] = [
   {"id":"os","title":"Operating Systems","entry":"os:processes","modules":[
     {"id":"os/execution","title":"CPU, execution and I/O","topics":[
       {"id":"os:processes","title":"Processes and address spaces","prereqs":[],"level":"foundation","edition":"flow.forked@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
-      {"id":"os:threads","title":"Threads and shared memory","prereqs":["os:processes"],"level":"foundation","edition":"flow.stacks@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
       {"id":"os:syscalls","title":"User mode, kernel mode and syscalls","prereqs":["os:processes"],"level":"foundation","edition":"flow.kernel@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
-      {"id":"os:scheduling","title":"Who Gets the CPU Next?","prereqs":["os:threads"],"level":"practical","edition":"flow.quantum@1","watch":"inline","application":{"lab":"tail","relationship":"transfer"}},
+      {"id":"os:threads","title":"Threads and shared memory","prereqs":["os:processes"],"level":"foundation","edition":"flow.stacks@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
+      {"id":"os:scheduling","title":"Who Gets the CPU Next?","prereqs":["os:threads","os:syscalls"],"level":"practical","edition":"flow.quantum@1","watch":"inline","application":{"lab":"tail","relationship":"transfer"}},
       {"id":"os:context","title":"Context switching","prereqs":["os:scheduling"],"level":"practical","edition":"flow.resume@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
       {"id":"os:files","title":"Descriptors and ownership","prereqs":["os:syscalls"],"level":"foundation","edition":"flow.handles@1","watch":null,"application":{"lab":"checkout","relationship":"transfer"}},
       {"id":"os:filesystem","title":"Files, directories and metadata","prereqs":["os:files"],"level":"practical","edition":"flow.pathname@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
@@ -118,11 +118,11 @@ export const sequence: SubjectSource[] = [
       {"id":"os:vm","title":"Virtual memory and segmentation","prereqs":["os:processes"],"level":"foundation","edition":"flow.spaces@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
       {"id":"os:paging","title":"Where Is My Memory?","prereqs":["os:vm"],"level":"advanced","edition":"flow.offset@1","watch":"inline","application":{"lab":"runtime","relationship":"transfer"}},
       {"id":"os:faults","title":"Page faults and replacement","prereqs":["os:paging"],"level":"advanced","edition":"flow.repair@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
-      {"id":"os:memory-mapping","title":"Mapped files and page cache","prereqs":["os:paging"],"level":"advanced","edition":"flow.mapping@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
+      {"id":"os:memory-mapping","title":"Mapped files and page cache","prereqs":["os:paging","os:files"],"level":"advanced","edition":"flow.mapping@1","watch":null,"application":{"lab":"runtime","relationship":"transfer"}},
       {"id":"os:sync","title":"Mutexes, semaphores and critical sections","prereqs":["os:threads"],"level":"practical","edition":"flow.permit@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
       {"id":"os:conditions","title":"Condition variables and predicates","prereqs":["os:sync"],"level":"advanced","edition":"flow.predicate@1","watch":null,"application":{"lab":"progress","relationship":"related"}},
       {"id":"os:deadlock","title":"Waiting Forever","prereqs":["os:sync"],"level":"advanced","edition":"flow.orderLocks@1","watch":"inline","application":{"lab":"progress","relationship":"direct"}},
-      {"id":"os:containers","title":"Namespaces and control groups","prereqs":["os:processes"],"level":"practical","edition":"flow.quota@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
+      {"id":"os:containers","title":"Namespaces and control groups","prereqs":["os:processes","os:vm"],"level":"practical","edition":"flow.quota@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"os:observability","title":"Diagnose CPU, memory and I/O","prereqs":["os:scheduling","os:vm","os:io"],"level":"practical","edition":"flow.sample@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"os:os-interview","title":"Debug a slow concurrent service","prereqs":["os:deadlock","os:observability"],"level":"advanced","edition":"flow.workers@1","watch":null,"application":{"lab":"progress","relationship":"related"}}
     ]}
@@ -131,31 +131,31 @@ export const sequence: SubjectSource[] = [
     {"id":"net/transport","title":"Links, routing and transport","topics":[
       {"id":"net:layers","title":"Network layers and encapsulation","prereqs":[],"level":"foundation","edition":"flow.envelope@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:url","title":"URLs and origins","prereqs":[],"level":"foundation","edition":"flow.origin@1","watch":null,"application":{"lab":"boundary","relationship":"transfer"}},
-      {"id":"net:dns","title":"DNS resolver path","prereqs":["net:url"],"level":"practical","edition":"flow.resolver@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
-      {"id":"net:dns-cache","title":"DNS caching and negative answers","prereqs":["net:dns"],"level":"practical","edition":"flow.negative@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:ip","title":"IP addresses, routers and routing","prereqs":["net:layers"],"level":"foundation","edition":"flow.route@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:cidr","title":"CIDR and subnet boundaries","prereqs":["net:ip"],"level":"practical","edition":"flow.bits@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:lan","title":"Switches, MAC addresses and ARP","prereqs":["net:ip"],"level":"practical","edition":"flow.neighbor@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
-      {"id":"net:nat","title":"DHCP, NAT and port mappings","prereqs":["net:ip"],"level":"practical","edition":"flow.translate@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
+      {"id":"net:nat","title":"DHCP, NAT and port mappings","prereqs":["net:ip","net:lan"],"level":"practical","edition":"flow.translate@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
+      {"id":"net:dns","title":"DNS resolver path","prereqs":["net:url","net:ip"],"level":"practical","edition":"flow.resolver@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
+      {"id":"net:dns-cache","title":"DNS caching and negative answers","prereqs":["net:dns"],"level":"practical","edition":"flow.negative@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:transport","title":"TCP versus UDP","prereqs":["net:ip"],"level":"practical","edition":"flow.deliveryMode@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:tcp","title":"TCP establishment and termination","prereqs":["net:transport"],"level":"practical","edition":"flow.halfClose@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:tcp-loss","title":"Reliability, flow and congestion control","prereqs":["net:tcp"],"level":"advanced","edition":"flow.gap@1","watch":null,"application":{"lab":"transport","relationship":"related"}}
     ]},
     {"id":"net/web","title":"Web requests and diagnosis","topics":[
-      {"id":"net:tls","title":"HTTPS and TLS identity","prereqs":["net:tcp"],"level":"practical","edition":"flow.peer@1","watch":null,"application":{"lab":"transport","relationship":"direct"}},
       {"id":"net:http","title":"HTTP semantics, cookies and sessions","prereqs":["net:url"],"level":"foundation","edition":"flow.session@1","watch":null,"application":{"lab":"boundary","relationship":"related"}},
+      {"id":"net:tls","title":"HTTPS and TLS identity","prereqs":["net:tcp","net:http"],"level":"practical","edition":"flow.peer@1","watch":null,"application":{"lab":"transport","relationship":"direct"}},
       {"id":"net:http-cache","title":"HTTP freshness and validation","prereqs":["net:http"],"level":"practical","edition":"flow.validate@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
       {"id":"net:http-versions","title":"HTTP versions and multiplexing","prereqs":["net:tcp","net:http"],"level":"advanced","edition":"flow.multiplex@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:proxies","title":"Forward and reverse proxies","prereqs":["net:http"],"level":"practical","edition":"flow.hop@1","watch":null,"application":{"lab":"transport","relationship":"related"}},
       {"id":"net:load-balancing","title":"Load balancing and health","prereqs":["net:proxies"],"level":"advanced","edition":"flow.balanceLoad@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"net:websocket","title":"WebSocket and server-sent events","prereqs":["net:http"],"level":"practical","edition":"flow.events@1","watch":null,"application":{"lab":"delivery","relationship":"transfer"}},
       {"id":"net:timeouts","title":"Timeouts, deadlines and retries","prereqs":["net:http","net:tcp"],"level":"practical","edition":"flow.deadline@1","watch":null,"application":{"lab":"cascade","relationship":"related"}},
-      {"id":"net:net-interview","title":"Why Is the Website Not Opening?","prereqs":["net:dns","net:tls","net:http"],"level":"advanced","edition":"flow.boundaryTrace@1","watch":"inline","application":{"lab":"transport","relationship":"related"}}
+      {"id":"net:net-interview","title":"Why Is the Website Not Opening?","prereqs":["net:dns","net:tls","net:http","net:timeouts","net:load-balancing"],"level":"advanced","edition":"flow.boundaryTrace@1","watch":"inline","application":{"lab":"transport","relationship":"related"}}
     ]}
   ]},
   {"id":"hibernate","title":"Hibernate","entry":"hibernate:entities","modules":[
     {"id":"hibernate/mapping","title":"Mapping, ownership and lifecycle","topics":[
-      {"id":"hibernate:entities","title":"Entity mapping and identifiers","prereqs":["db:relational"],"level":"foundation","edition":"flow.generated@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:entities","title":"Entity mapping and identifiers","prereqs":["db:relational","db:transactions"],"level":"foundation","edition":"flow.generated@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
       {"id":"hibernate:context","title":"The persistence context","prereqs":["hibernate:entities"],"level":"practical","edition":"flow.context@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
       {"id":"hibernate:states","title":"The Journey of a Hibernate Entity","prereqs":["hibernate:context"],"level":"practical","edition":"flow.detached@1","watch":"inline","application":{"lab":"fetching","relationship":"related"}},
       {"id":"hibernate:flush","title":"Dirty checking and flushing","prereqs":["hibernate:states"],"level":"practical","edition":"flow.flush@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
@@ -165,9 +165,9 @@ export const sequence: SubjectSource[] = [
     ]},
     {"id":"hibernate/reads","title":"Reads, concurrency and operations","topics":[
       {"id":"hibernate:fetch","title":"Fetch timing and query shape","prereqs":["hibernate:context","hibernate:associations"],"level":"practical","edition":"flow.lazy@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:queries","title":"JPQL entities and projections","prereqs":["hibernate:context","db:filtering"],"level":"practical","edition":"flow.tuples@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
       {"id":"hibernate:n-plus-one","title":"One Request, 101 Queries","prereqs":["hibernate:fetch"],"level":"advanced","edition":"flow.fanout@1","watch":"inline","application":{"lab":"fetching","relationship":"direct"}},
-      {"id":"hibernate:fetch-pagination","title":"Collection fetch with paging","prereqs":["hibernate:n-plus-one"],"level":"advanced","edition":"flow.parentPage@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
-      {"id":"hibernate:queries","title":"JPQL entities and projections","prereqs":["hibernate:context"],"level":"practical","edition":"flow.tuples@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
+      {"id":"hibernate:fetch-pagination","title":"Collection fetch with paging","prereqs":["hibernate:n-plus-one","hibernate:queries","db:pagination"],"level":"advanced","edition":"flow.parentPage@1","watch":null,"application":{"lab":"fetching","relationship":"related"}},
       {"id":"hibernate:locking","title":"Optimistic and pessimistic locking","prereqs":["hibernate:transactions"],"level":"advanced","edition":"flow.stale@1","watch":null,"application":{"lab":"progress","relationship":"transfer"}},
       {"id":"hibernate:batching","title":"Bulk writes and persistence-context size","prereqs":["hibernate:flush"],"level":"advanced","edition":"flow.chunks@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"hibernate:cache","title":"First-level and second-level caches","prereqs":["hibernate:context"],"level":"advanced","edition":"flow.layers@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
@@ -185,13 +185,13 @@ export const sequence: SubjectSource[] = [
       {"id":"spring:profiles","title":"Profiles and environments","prereqs":["spring:configuration"],"level":"practical","edition":"flow.springProfiles@1","watch":null,"application":{"lab":"wiring","relationship":"related"}}
     ]},
     {"id":"spring/requests","title":"Requests, layers and persistence","topics":[
-      {"id":"spring:mvc","title":"The Journey of an API Request","prereqs":["spring:boot","net:http"],"level":"practical","edition":"flow.springMvc@1","watch":"inline","application":{"lab":"boundary","relationship":"related"}},
+      {"id":"spring:mvc","title":"The Journey of an API Request","prereqs":["spring:boot","spring:autoconfig","net:http"],"level":"practical","edition":"flow.springMvc@1","watch":"inline","application":{"lab":"boundary","relationship":"related"}},
       {"id":"spring:validation","title":"Why Was My Request Rejected?","prereqs":["spring:mvc"],"level":"practical","edition":"flow.springValidation@1","watch":"inline","application":{"lab":"boundary","relationship":"related"}},
-      {"id":"spring:errors","title":"Consistent HTTP errors","prereqs":["spring:mvc"],"level":"practical","edition":"flow.springErrors@1","watch":null,"application":{"lab":"decode","relationship":"transfer"}},
-      {"id":"spring:service","title":"Controller, service and repository boundaries","prereqs":["spring:mvc","spring:di"],"level":"practical","edition":"flow.springService@1","watch":null,"application":{"lab":"ticket","relationship":"transfer"}},
+      {"id":"spring:errors","title":"Consistent HTTP errors","prereqs":["spring:validation"],"level":"practical","edition":"flow.springErrors@1","watch":null,"application":{"lab":"decode","relationship":"transfer"}},
+      {"id":"spring:service","title":"Controller, service and repository boundaries","prereqs":["spring:mvc","spring:di","spring:errors"],"level":"practical","edition":"flow.springService@1","watch":null,"application":{"lab":"ticket","relationship":"transfer"}},
       {"id":"spring:transactions","title":"The Transaction That Did Not Roll Back","prereqs":["spring:service","db:transactions","hibernate:transactions"],"level":"advanced","edition":"flow.springTransactions@1","watch":"inline","application":{"lab":"rollback","relationship":"related"}},
       {"id":"spring:propagation","title":"Transaction propagation","prereqs":["spring:transactions"],"level":"advanced","edition":"flow.springPropagation@1","watch":null,"application":{"lab":"rollback","relationship":"related"}},
-      {"id":"spring:repositories","title":"Spring Data JPA and migrations","prereqs":["spring:service","hibernate:queries"],"level":"practical","edition":"flow.springRepositories@1","watch":null,"application":{"lab":"fetching","relationship":"transfer"}},
+      {"id":"spring:repositories","title":"Spring Data JPA and migrations","prereqs":["spring:transactions","hibernate:queries"],"level":"practical","edition":"flow.springRepositories@1","watch":null,"application":{"lab":"fetching","relationship":"transfer"}},
       {"id":"spring:pagination","title":"Stable pagination and sorting","prereqs":["spring:repositories","db:pagination"],"level":"practical","edition":"flow.springPagination@1","watch":null,"application":{"lab":"report","relationship":"transfer"}}
     ]},
     {"id":"spring/security","title":"Security at the request boundary","topics":[
@@ -211,7 +211,7 @@ export const sequence: SubjectSource[] = [
       {"id":"spring:resilience","title":"Time budgets and retry choices","prereqs":["net:timeouts","spring:service"],"level":"advanced","edition":"flow.springResilience@1","watch":null,"application":{"lab":"cascade","relationship":"direct"}},
       {"id":"spring:idempotency","title":"One Request, Two Orders?","prereqs":["spring:transactions"],"level":"advanced","edition":"flow.springIdempotency@1","watch":"inline","application":{"lab":"replay","relationship":"direct"}},
       {"id":"spring:deployment","title":"Packaging and graceful shutdown","prereqs":["spring:boot","spring:actuator"],"level":"practical","edition":"flow.springDeployment@1","watch":null,"application":{"lab":"dock","relationship":"transfer"}},
-      {"id":"spring:security-testing","title":"Authorization regression tests","prereqs":["spring:testing","spring:security-boundary"],"level":"advanced","edition":"flow.springSecurityTesting@1","watch":null,"application":{"lab":"access","relationship":"related"}},
+      {"id":"spring:security-testing","title":"Authorization regression tests","prereqs":["spring:integration-tests","spring:security-filters"],"level":"advanced","edition":"flow.springSecurityTesting@1","watch":null,"application":{"lab":"access","relationship":"related"}},
       {"id":"spring:spring-interview","title":"Design an observable order API","prereqs":["spring:idempotency","spring:metrics","spring:validation","spring:pagination","spring:integration-tests","hibernate:orm-interview"],"level":"advanced","edition":"flow.springSpringInterview@1","watch":null,"application":{"lab":"checkout","relationship":"transfer"}}
     ]}
   ]},
@@ -219,8 +219,8 @@ export const sequence: SubjectSource[] = [
     {"id":"lld/domain","title":"Model the domain","topics":[
       {"id":"lld:requirements","title":"Start with an invariant","prereqs":["oop:constructors"],"level":"foundation","edition":"flow.lldRequirements@1","watch":null,"application":{"lab":"ticket","relationship":"transfer"}},
       {"id":"lld:responsibilities","title":"Give each decision an owner","prereqs":["lld:requirements"],"level":"practical","edition":"flow.lldResponsibilities@1","watch":null,"application":{"lab":"evolve","relationship":"transfer"}},
-      {"id":"lld:value-objects","title":"Identity and equality","prereqs":["oop:object-contracts"],"level":"practical","edition":"flow.lldValueObjects@1","watch":null,"application":{"lab":"patchwork","relationship":"transfer"}},
-      {"id":"lld:boundaries","title":"Ports and dependency direction","prereqs":["oop:dependency-direction"],"level":"practical","edition":"flow.lldBoundaries@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}},
+      {"id":"lld:value-objects","title":"Identity and equality","prereqs":["lld:responsibilities","oop:object-contracts"],"level":"practical","edition":"flow.lldValueObjects@1","watch":null,"application":{"lab":"patchwork","relationship":"transfer"}},
+      {"id":"lld:boundaries","title":"Ports and dependency direction","prereqs":["lld:responsibilities","oop:dependency-direction"],"level":"practical","edition":"flow.lldBoundaries@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}},
       {"id":"lld:uml","title":"Read class and sequence views","prereqs":["lld:responsibilities"],"level":"foundation","edition":"flow.lldUml@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}}
     ]},
     {"id":"lld/patterns","title":"Choose patterns by change","topics":[
@@ -233,7 +233,7 @@ export const sequence: SubjectSource[] = [
     {"id":"lld/behavior","title":"Prove the critical behaviour","topics":[
       {"id":"lld:state","title":"Model transitions explicitly","prereqs":["lld:requirements"],"level":"practical","edition":"flow.lldState@1","watch":null,"application":{"lab":"ticket","relationship":"transfer"}},
       {"id":"lld:commands","title":"Commands, outcomes and replays","prereqs":["lld:state"],"level":"advanced","edition":"flow.lldCommands@1","watch":null,"application":{"lab":"replay","relationship":"transfer"}},
-      {"id":"lld:repository","title":"Design the repository around use cases","prereqs":["lld:boundaries"],"level":"practical","edition":"flow.lldRepository@1","watch":null,"application":{"lab":"grain","relationship":"transfer"}},
+      {"id":"lld:repository","title":"Design the repository around use cases","prereqs":["lld:boundaries","lld:value-objects"],"level":"practical","edition":"flow.lldRepository@1","watch":null,"application":{"lab":"grain","relationship":"transfer"}},
       {"id":"lld:errors","title":"Design usable failure outcomes","prereqs":["lld:requirements"],"level":"practical","edition":"flow.lldErrors@1","watch":null,"application":{"lab":"decode","relationship":"transfer"}},
       {"id":"lld:concurrency","title":"Put synchronization around the invariant","prereqs":["lld:state","java:atomicity"],"level":"advanced","edition":"flow.lldConcurrency@1","watch":null,"application":{"lab":"counter","relationship":"transfer"}},
       {"id":"lld:testing","title":"Substitute time and external work","prereqs":["lld:boundaries"],"level":"practical","edition":"flow.lldTesting@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
@@ -249,11 +249,11 @@ export const sequence: SubjectSource[] = [
       {"id":"hld:estimation","title":"Estimate with units","prereqs":["hld:requirements"],"level":"practical","edition":"flow.hldEstimation@1","watch":null,"application":{"lab":"tail","relationship":"related"}},
       {"id":"hld:apis","title":"Make contracts evolvable","prereqs":["hld:requirements"],"level":"practical","edition":"flow.hldApis@1","watch":null,"application":{"lab":"evolve","relationship":"direct"}},
       {"id":"hld:ownership","title":"Assign data and invariants to owners","prereqs":["hld:requirements"],"level":"practical","edition":"flow.hldOwnership@1","watch":null,"application":{"lab":"delivery","relationship":"related"}},
-      {"id":"hld:balancing","title":"Pick the right routing boundary","prereqs":["net:load-balancing"],"level":"practical","edition":"flow.hldBalancing@1","watch":null,"application":{"lab":"tail","relationship":"related"}},
+      {"id":"hld:balancing","title":"Pick the right routing boundary","prereqs":["hld:estimation","net:load-balancing"],"level":"practical","edition":"flow.hldBalancing@1","watch":null,"application":{"lab":"tail","relationship":"related"}},
       {"id":"hld:scaling","title":"Can Your Server Survive the Traffic?","prereqs":["hld:estimation"],"level":"practical","edition":"flow.hldScaling@1","watch":"inline","application":{"lab":"tail","relationship":"related"}},
       {"id":"hld:cache","title":"Choose a caching boundary","prereqs":["hld:ownership"],"level":"practical","edition":"flow.hldCache@1","watch":null,"application":{"lab":"freshness","relationship":"related"}},
       {"id":"hld:invalidation","title":"The Cache That Lied","prereqs":["hld:cache"],"level":"advanced","edition":"flow.hldInvalidation@1","watch":"inline","application":{"lab":"freshness","relationship":"direct"}},
-      {"id":"hld:cdn","title":"Cache closer to the reader","prereqs":["net:http-cache"],"level":"practical","edition":"flow.hldCdn@1","watch":null,"application":{"lab":"freshness","relationship":"related"}}
+      {"id":"hld:cdn","title":"Cache closer to the reader","prereqs":["hld:cache","net:http-cache"],"level":"practical","edition":"flow.hldCdn@1","watch":null,"application":{"lab":"freshness","relationship":"related"}}
     ]},
     {"id":"hld/delivery","title":"Data and delivery","topics":[
       {"id":"hld:partitioning","title":"Partition for ownership and access","prereqs":["hld:ownership"],"level":"advanced","edition":"flow.hldPartitioning@1","watch":null,"application":{"lab":"tail","relationship":"related"}},
@@ -291,7 +291,7 @@ export const sequence: SubjectSource[] = [
       {"id":"devops:iam","title":"Give each workload the right identity","prereqs":["devops:networking"],"level":"practical","edition":"flow.devopsIam@1","watch":null,"application":{"lab":"access","relationship":"transfer"}},
       {"id":"devops:storage","title":"Choose storage by access pattern","prereqs":["devops:networking"],"level":"practical","edition":"flow.devopsStorage@1","watch":null,"application":{"lab":"rollout","relationship":"related"}},
       {"id":"devops:compute","title":"Choose an execution and ownership model","prereqs":["devops:containers"],"level":"practical","edition":"flow.devopsCompute@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
-      {"id":"devops:orchestration","title":"Follow a request to a changing fleet","prereqs":["devops:compute"],"level":"practical","edition":"flow.devopsOrchestration@1","watch":null,"application":{"lab":"dock","relationship":"related"}},
+      {"id":"devops:orchestration","title":"Follow a request to a changing fleet","prereqs":["devops:compute","devops:networking","devops:config"],"level":"practical","edition":"flow.devopsOrchestration@1","watch":null,"application":{"lab":"dock","relationship":"related"}},
       {"id":"devops:probes","title":"Kubernetes: Why Did My Application Restart?","prereqs":["devops:orchestration"],"level":"advanced","edition":"flow.devopsProbes@1","watch":"inline","application":{"lab":"dock","relationship":"direct"}}
     ]},
     {"id":"devops/recovery","title":"Observe, recover and operate","topics":[
@@ -312,7 +312,7 @@ export const sequence: SubjectSource[] = [
       {"id":"frontend:closures","title":"JavaScript closures and references","prereqs":[],"level":"practical","edition":"flow.frontendClosures@1","watch":null,"application":{"lab":"patchwork","relationship":"transfer"}},
       {"id":"frontend:event-loop","title":"Event loop and asynchronous ordering","prereqs":["frontend:closures"],"level":"practical","edition":"flow.frontendEventLoop@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"frontend:promises","title":"Promises and cancellation","prereqs":["frontend:event-loop"],"level":"practical","edition":"flow.frontendPromises@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
-      {"id":"frontend:narrowing","title":"TypeScript narrowing and runtime validation","prereqs":[],"level":"practical","edition":"flow.frontendNarrowing@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}},
+      {"id":"frontend:narrowing","title":"TypeScript narrowing and runtime validation","prereqs":["frontend:closures"],"level":"practical","edition":"flow.frontendNarrowing@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}},
       {"id":"frontend:unions","title":"TypeScript state unions and generics","prereqs":["frontend:narrowing"],"level":"practical","edition":"flow.frontendUnions@1","watch":null,"application":{"lab":"tracework","relationship":"transfer"}},
       {"id":"frontend:rendering","title":"Rendering and layout dependencies","prereqs":["frontend:event-loop"],"level":"practical","edition":"flow.frontendRendering@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"frontend:http-cache","title":"Browser requests and HTTP caching","prereqs":["net:http-cache"],"level":"practical","edition":"flow.frontendHttpCache@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
@@ -322,12 +322,12 @@ export const sequence: SubjectSource[] = [
       {"id":"frontend:keys","title":"React reconciliation and keys","prereqs":["frontend:state"],"level":"practical","edition":"flow.frontendKeys@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
       {"id":"frontend:architecture","title":"React state ownership and URL state","prereqs":["frontend:state","frontend:keys"],"level":"practical","edition":"flow.frontendArchitecture@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
       {"id":"frontend:races","title":"React request races and cancellation","prereqs":["frontend:effects","frontend:promises"],"level":"practical","edition":"flow.frontendRaces@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
-      {"id":"frontend:next-rendering","title":"Next.js rendering and hydration","prereqs":["frontend:state"],"level":"practical","edition":"flow.frontendNextRendering@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
+      {"id":"frontend:next-rendering","title":"Next.js rendering and hydration","prereqs":["frontend:state","frontend:rendering"],"level":"practical","edition":"flow.frontendNextRendering@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
       {"id":"frontend:next-cache","title":"Next.js caching and revalidation","prereqs":["frontend:next-rendering","frontend:http-cache"],"level":"practical","edition":"flow.frontendNextCache@1","watch":null,"application":{"lab":"freshness","relationship":"transfer"}},
       {"id":"frontend:next-routing","title":"Next.js routing and loading boundaries","prereqs":["frontend:next-rendering"],"level":"practical","edition":"flow.frontendNextRouting@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
       {"id":"frontend:performance","title":"Frontend performance and interaction latency","prereqs":["frontend:rendering"],"level":"practical","edition":"flow.frontendPerformance@1","watch":null,"application":{"lab":"tail","relationship":"transfer"}},
       {"id":"frontend:security","title":"Frontend security boundaries","prereqs":["frontend:narrowing","spring:security-boundary"],"level":"practical","edition":"flow.frontendSecurity@1","watch":null,"application":{"lab":"access","relationship":"transfer"}},
-      {"id":"frontend:testing","title":"Testing frontend behavior","prereqs":["frontend:forms","frontend:races"],"level":"practical","edition":"flow.frontendTesting@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
+      {"id":"frontend:testing","title":"Testing frontend behavior","prereqs":["frontend:forms","frontend:focus","frontend:races"],"level":"practical","edition":"flow.frontendTesting@1","watch":null,"application":{"lab":"testwork","relationship":"transfer"}},
       {"id":"frontend:api-recovery","title":"API integration and draft recovery","prereqs":["frontend:races","frontend:http-cache","spring:idempotency"],"level":"practical","edition":"flow.frontendApiRecovery@1","watch":null,"application":{"lab":"client","relationship":"transfer"}},
       {"id":"frontend:debugging","title":"Frontend debugging and evidence","prereqs":["frontend:api-recovery","frontend:performance"],"level":"practical","edition":"flow.frontendDebugging@1","watch":null,"application":{"lab":"client","relationship":"transfer"}}
     ]}

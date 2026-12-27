@@ -2,7 +2,7 @@
 export default [
  {
   "id": "java:types",
-  "prompt": "Explain what is copied by assigning an int and by assigning an ArrayList.",
+  "prompt": "Explain what is copied by assigning an int and by assigning an array reference.",
   "referenceText": "A primitive variable holds a value such as 7. A reference variable holds a reference to an object or null. Assignment copies the value on either side of this distinction.",
   "level": "foundation",
   "route": "#theory/java/java:types",
@@ -19,34 +19,23 @@ export default [
   ]
  },
  {
-  "id": "java:reference-copy",
-  "prompt": "Predict what the caller observes after the callee appends and then reassigns its parameter.",
-  "referenceText": "Call adjust(order) and Java copies the reference value into copy. An add through copy mutates the shared list. Setting copy to a new list changes only that local variable.",
-  "level": "practical",
-  "route": "#theory/java/java:reference-copy",
-  "prereqs": [
-   "java:types"
-  ]
- },
- {
   "id": "java:method-calls",
-  "prompt": "Show how a method can offer a replacement without mutating the caller's original list.",
-  "referenceText": "The call initializes parameters using argument values. To replace an order list, return the replacement and assign it in the caller. The conceptual method frame models active invocation state.",
+  "prompt": "Explain how a fee calculation can return a new amount while leaving its input variable unchanged.",
+  "referenceText": "A call initializes parameters from argument values. A conceptual frame holds the current invocation state. Return the new amount and assign it explicitly in the caller.",
   "level": "foundation",
   "route": "#theory/java/java:method-calls",
   "prereqs": [
-   "java:scope",
-   "java:reference-copy"
+   "java:scope"
   ]
  },
  {
-  "id": "java:null",
-  "prompt": "Where can a null from Map.get fail even when you never write a dot call?",
-  "referenceText": "Boxing converts a primitive to a wrapper reference. Unboxing an Integer null fails. A nullable Integer can express absence while int cannot.",
+  "id": "java:reference-copy",
+  "prompt": "Predict what the caller observes after the callee updates slot zero and then reassigns its parameter.",
+  "referenceText": "Call edit(counts) and Java copies the reference value into copy. Writing copy[0] mutates the shared array. Setting copy to a new array changes only that local variable.",
   "level": "practical",
-  "route": "#theory/java/java:null",
+  "route": "#theory/java/java:reference-copy",
   "prereqs": [
-   "java:types"
+   "java:method-calls"
   ]
  },
  {
@@ -56,7 +45,7 @@ export default [
   "level": "practical",
   "route": "#theory/java/java:strings",
   "prereqs": [
-   "java:types"
+   "java:reference-copy"
   ]
  },
  {
@@ -67,6 +56,16 @@ export default [
   "route": "#theory/java/java:string-building",
   "prereqs": [
    "java:strings"
+  ]
+ },
+ {
+  "id": "java:null",
+  "prompt": "Why can converting a nullable Integer to int fail before a method starts?",
+  "referenceText": "Boxing converts a primitive to a wrapper reference. Unboxing an Integer null fails. A nullable Integer can express absence while int cannot.",
+  "level": "practical",
+  "route": "#theory/java/java:null",
+  "prereqs": [
+   "java:string-building"
   ]
  },
  {
@@ -96,7 +95,10 @@ export default [
   "level": "practical",
   "route": "#theory/java/java:generics",
   "prereqs": [
-   "java:types"
+   "java:null",
+   "oop:records",
+   "oop:interfaces",
+   "java:exceptions"
   ]
  },
  {
@@ -116,7 +118,8 @@ export default [
   "level": "practical",
   "route": "#theory/java/java:equality",
   "prereqs": [
-   "java:collections"
+   "java:collections",
+   "oop:object-contracts"
   ]
  },
  {
@@ -207,7 +210,8 @@ export default [
   "level": "advanced",
   "route": "#theory/java/java:reachability",
   "prereqs": [
-   "java:reference-copy"
+   "java:reference-copy",
+   "java:class-loading"
   ]
  },
  {
@@ -217,7 +221,8 @@ export default [
   "level": "advanced",
   "route": "#theory/java/java:memory-model",
   "prereqs": [
-   "java:reference-copy"
+   "java:reference-copy",
+   "java:class-loading"
   ]
  },
  {
@@ -237,7 +242,8 @@ export default [
   "level": "practical",
   "route": "#theory/java/java:executors",
   "prereqs": [
-   "java:resources"
+   "java:resources",
+   "java:atomicity"
   ]
  },
  {
@@ -285,7 +291,7 @@ export default [
  {
   "id": "java:jupiter",
   "prompt": "What minimal examples distinguish a negative amount, a valid zero and a cap breach, and which mutant does each kill?",
-  "referenceText": "JUnit Jupiter discovers @Test methods. The default creates a new instance per invocation. @BeforeEach prepares fixtures and @AfterEach releases them, including for each @ParameterizedTest row. Use @CsvSource for input and expected values. Compare expected then actual with assertEquals. Scope assertThrows narrowly and inspect its returned exception. Keep shared @BeforeAll setup static under the default lifecycle.",
+  "referenceText": "Test negative input for the specified exception and unchanged balance; test zero for success and unchanged balance; test above-cap input for refusal and unchanged balance. These cases catch missing negative validation, a mistaken zero rejection and a refusal that still charges. Add the exact positive cap to catch an exclusive comparison. Start each case with fresh state.",
   "level": "advanced",
   "route": "#theory/java/java:jupiter",
   "prereqs": [
@@ -307,7 +313,7 @@ export default [
  {
   "id": "java:incident",
   "prompt": "How would you distinguish a slow dependency from a worker awaiting its own queued child?",
-  "referenceText": "Read each Caused by and suppressed exception. Break on the throw, inspect the local row, index and caller before changing code. Shrink to one failing input. For a hang, capture repeated jcmd PID Thread.print -l snapshots on a synthetic platform pool. Match the waiter to its owner, queue depth and lack of completions. For virtual threads use Thread.dump_to_file -format=json with a new file name.",
+  "referenceText": "Compare thread snapshots with queue and downstream evidence. A worker waiting for its own submitted child holds the only worker slot while the child remains queued on that executor. A slow dependency has an active I/O or driver wait and should correlate with downstream timing. Reproduce the stuck path using a bounded fixture and record how the correction changes queue completion.",
   "level": "advanced",
   "route": "#theory/java/java:incident",
   "prereqs": [
@@ -328,8 +334,8 @@ export default [
  },
  {
   "id": "java:capacity",
-  "prompt": "How many concurrent queries can a service sustain with eight connections at 40 ms per query, and what makes that estimate optimistic?",
-  "referenceText": "A platform thread typically occupies an OS thread. Java 21 virtual threads run on carriers and can unmount during supported blocking I/O. They improve waiting capacity, not CPU throughput. Limit admission and guard a smaller connection pool with timed permits. Set a query deadline too. Future.get timeout only stops waiting. Request cancellation, propagate interruption and release only acquired permits in finally. Close the executor after workers exit.",
+  "prompt": "With eight dedicated connections and 40 ms of connection occupancy per query, what are the ideal concurrency cap and throughput ceiling? Why will measured throughput differ?",
+  "referenceText": "Eight dedicated connections cap active queries at eight. At 40 ms occupancy, ideal steady-state throughput is 8 / 0.040 = 200 queries per second if all slots stay busy and no other bottleneck intervenes. Variance, acquisition delay, database contention and application overhead lower sustainable capacity. Bound admission and query deadlines independently.",
   "level": "advanced",
   "route": "#theory/java/java:capacity",
   "prereqs": [
@@ -340,7 +346,7 @@ export default [
  {
   "id": "java:receiptbatch",
   "prompt": "If the provider accepted a receipt just before a timeout, how would you reconcile without delivering twice?",
-  "referenceText": "Extend the Core Java receipt service with a batch boundary. First frame and validate a restricted CSV, then claim the first valid ID in encounter order. Dispatch only unique receipts through a bounded window. Reconcile results by source line. Separate invalid input, duplicate identity, failed delivery and unknown remote outcomes. Test with a deterministic fake before connecting any live service.",
+  "referenceText": "Keep the original tenant, receipt ID and payload fingerprint. Persist an UNKNOWN outcome, query provider status when available or retry with the same idempotency key under the provider contract, and record the reconciled result. A timeout confirms the local wait ended. It does not prove remote rollback. Preserve pending work across restarts.",
   "level": "advanced",
   "route": "#theory/java/java:receiptbatch",
   "prereqs": [
@@ -383,16 +389,6 @@ export default [
   ]
  },
  {
-  "id": "oop:records",
-  "prompt": "How would you adapt the snapshot if each list element were a mutable object?",
-  "referenceText": "A final record component fixes the reference. For a receipt that must retain its original stages, copy the list structure in the compact constructor. String elements are immutable.",
-  "level": "practical",
-  "route": "#theory/java/oop:records",
-  "prereqs": [
-   "oop:constructors"
-  ]
- },
- {
   "id": "oop:interfaces",
   "prompt": "What behavior must a fake sender preserve so a passing test is meaningful?",
   "referenceText": "An interface exposes the operations and behavior callers can depend on. Document outcomes, error semantics and ownership. A fake can implement the same contract to test the orchestration.",
@@ -409,7 +405,8 @@ export default [
   "level": "practical",
   "route": "#theory/java/oop:composition",
   "prereqs": [
-   "oop:interfaces"
+   "oop:interfaces",
+   "oop:records"
   ]
  },
  {
@@ -460,7 +457,8 @@ export default [
   "level": "advanced",
   "route": "#theory/java/oop:sealed-models",
   "prereqs": [
-   "oop:interfaces"
+   "oop:interfaces",
+   "oop:records"
   ]
  },
  {
@@ -471,6 +469,17 @@ export default [
   "route": "#theory/java/oop:object-contracts",
   "prereqs": [
    "oop:classes"
+  ]
+ },
+ {
+  "id": "oop:records",
+  "prompt": "How would you adapt the snapshot if each list element were a mutable object?",
+  "referenceText": "A final record component fixes the reference. For a receipt that must retain its original stages, copy the list structure in the compact constructor. String elements are immutable.",
+  "level": "practical",
+  "route": "#theory/java/oop:records",
+  "prereqs": [
+   "oop:constructors",
+   "oop:object-contracts"
   ]
  },
  {
@@ -514,16 +523,6 @@ export default [
   "prereqs": []
  },
  {
-  "id": "db:constraints",
-  "prompt": "Where should you reject a missing SKU, a duplicate SKU and a negative quantity?",
-  "referenceText": "Use primary and unique constraints for identity, foreign keys for references, and CHECK plus NOT NULL where a value is required. Keep important invariants in the database even when an API validates inputs too.",
-  "level": "practical",
-  "route": "#theory/db/db:constraints",
-  "prereqs": [
-   "db:relational"
-  ]
- },
- {
   "id": "db:filtering",
   "prompt": "Why can a filter using NOT omit rows whose quantity is unknown?",
   "referenceText": "SQL comparisons involving NULL normally produce UNKNOWN. Use IS NULL to detect absence, and PostgreSQL IS NOT DISTINCT FROM for null-safe equality. End ordered reports with a tie-breaker such as id and specify NULL placement where it matters.",
@@ -534,13 +533,24 @@ export default [
   ]
  },
  {
+  "id": "db:constraints",
+  "prompt": "Where should you reject a missing SKU, a duplicate SKU and a negative quantity?",
+  "referenceText": "Use primary and unique constraints for identity, foreign keys for references, and CHECK plus NOT NULL where a value is required. Keep important invariants in the database even when an API validates inputs too.",
+  "level": "practical",
+  "route": "#theory/db/db:constraints",
+  "prereqs": [
+   "db:filtering"
+  ]
+ },
+ {
   "id": "db:joins",
   "prompt": "Predict the rows when a finance team has no staff and one staff member has no team.",
   "referenceText": "INNER returns matched pairs. LEFT keeps unmatched rows from the left, RIGHT keeps those on the right, and FULL keeps unmatched rows from both. The ON condition determines matches before NULL extension.",
   "level": "practical",
   "route": "#theory/db/db:joins",
   "prereqs": [
-   "db:relational"
+   "db:filtering",
+   "db:constraints"
   ]
  },
  {
@@ -550,7 +560,7 @@ export default [
   "level": "practical",
   "route": "#theory/db/db:aggregation",
   "prereqs": [
-   "db:filtering"
+   "db:joins"
   ]
  },
  {
@@ -560,7 +570,7 @@ export default [
   "level": "practical",
   "route": "#theory/db/db:subqueries",
   "prereqs": [
-   "db:joins"
+   "db:aggregation"
   ]
  },
  {
@@ -763,21 +773,21 @@ export default [
   "prereqs": []
  },
  {
-  "id": "os:threads",
-  "prompt": "Which states does a second thread share when it handles the next request?",
-  "referenceText": "Threads in a process normally share code, heap and open descriptors. They carry their own registers, instruction pointer and stack. Concurrent read-modify-write sequences can race even if each individual read or write is safe.",
-  "level": "foundation",
-  "route": "#theory/os/os:threads",
-  "prereqs": [
-   "os:processes"
-  ]
- },
- {
   "id": "os:syscalls",
   "prompt": "Trace read on an empty pipe and explain when the caller can sleep.",
   "referenceText": "A system call is a controlled entry to kernel services. For a read, the kernel checks the descriptor and caller's access, then may return bytes, block, or report an error. Libraries can wrap calls or implement work entirely in user space. The kernel manages CPU time, memory protection and devices. A syscall requests a synchronous service. A device interrupt can arrive asynchronously while unrelated code is running.",
   "level": "foundation",
   "route": "#theory/os/os:syscalls",
+  "prereqs": [
+   "os:processes"
+  ]
+ },
+ {
+  "id": "os:threads",
+  "prompt": "Which states does a second thread share when it handles the next request?",
+  "referenceText": "Threads in a process normally share code, heap and open descriptors. They carry their own registers, instruction pointer and stack. Concurrent read-modify-write sequences can race even if each individual read or write is safe.",
+  "level": "foundation",
+  "route": "#theory/os/os:threads",
   "prereqs": [
    "os:processes"
   ]
@@ -789,7 +799,8 @@ export default [
   "level": "practical",
   "route": "#theory/os/os:scheduling",
   "prereqs": [
-   "os:threads"
+   "os:threads",
+   "os:syscalls"
   ]
  },
  {
@@ -839,7 +850,8 @@ export default [
   "level": "advanced",
   "route": "#theory/os/os:memory-mapping",
   "prereqs": [
-   "os:paging"
+   "os:paging",
+   "os:files"
   ]
  },
  {
@@ -893,6 +905,16 @@ export default [
   ]
  },
  {
+  "id": "os:io",
+  "prompt": "How would a server handle a nonblocking socket that becomes unreadable after an event?",
+  "referenceText": "A blocking descriptor can park a caller until data or an error. Nonblocking reads can report that no data is ready. A readiness mechanism such as epoll lets one thread monitor multiple Linux descriptors. Events can become stale, so handle EAGAIN.",
+  "level": "practical",
+  "route": "#theory/os/os:io",
+  "prereqs": [
+   "os:files"
+  ]
+ },
+ {
   "id": "os:ipc",
   "prompt": "What makes shared memory a poor default for two independent services?",
   "referenceText": "A pipe connects endpoints for bytes. Sockets can communicate locally or across a network. Shared memory avoids copying between address spaces for the shared region, but participants need a synchronization and ownership protocol.",
@@ -900,16 +922,6 @@ export default [
   "route": "#theory/os/os:ipc",
   "prereqs": [
    "os:processes",
-   "os:files"
-  ]
- },
- {
-  "id": "os:io",
-  "prompt": "How would a server handle a nonblocking socket that becomes unreadable after an event?",
-  "referenceText": "A blocking descriptor can park a caller until data or an error. Nonblocking reads can report that no data is ready. A readiness mechanism such as epoll lets one thread monitor multiple Linux descriptors. Events can become stale, so handle EAGAIN.",
-  "level": "practical",
-  "route": "#theory/os/os:io",
-  "prereqs": [
    "os:files"
   ]
  },
@@ -930,7 +942,8 @@ export default [
   "level": "practical",
   "route": "#theory/os/os:containers",
   "prereqs": [
-   "os:processes"
+   "os:processes",
+   "os:vm"
   ]
  },
  {
@@ -973,26 +986,6 @@ export default [
   "prereqs": []
  },
  {
-  "id": "net:dns",
-  "prompt": "Who follows the referrals in a cold case and when can that work be avoided?",
-  "referenceText": "The Journey's cold case walks delegations through root and top-level domain servers to the authority. The recursive resolver returns an answer to the stub. A real browser may use a different resolver arrangement or cached records.",
-  "level": "practical",
-  "route": "#theory/net/net:dns",
-  "prereqs": [
-   "net:url"
-  ]
- },
- {
-  "id": "net:dns-cache",
-  "prompt": "An old hostname continues returning NXDOMAIN after deployment. What records and TTLs would you check?",
-  "referenceText": "Positive answers have TTLs. Authoritative negative answers can be cached under negative caching rules. An existing name with no record of the requested type is distinct from a name that does not exist and a temporary failure.",
-  "level": "practical",
-  "route": "#theory/net/net:dns-cache",
-  "prereqs": [
-   "net:dns"
-  ]
- },
- {
   "id": "net:ip",
   "prompt": "Given a default route, a /16 and a matching /24, which route is preferred and why?",
   "referenceText": "A router matches a destination against its routing information and forwards via a next hop. Longer matching prefixes are more specific, while routing protocols or configuration populate candidates. Link addressing changes as packets cross different links. IPv4 has 32 address bits and IPv6 has 128. An IPv6 /64 leaves 64 bits outside the prefix. On Ethernet IPv6 uses Neighbor Discovery instead of IPv4 ARP.",
@@ -1029,7 +1022,29 @@ export default [
   "level": "practical",
   "route": "#theory/net/net:nat",
   "prereqs": [
+   "net:ip",
+   "net:lan"
+  ]
+ },
+ {
+  "id": "net:dns",
+  "prompt": "Who follows the referrals in a cold case and when can that work be avoided?",
+  "referenceText": "The Journey's cold case walks delegations through root and top-level domain servers to the authority. The recursive resolver returns an answer to the stub. A real browser may use a different resolver arrangement or cached records.",
+  "level": "practical",
+  "route": "#theory/net/net:dns",
+  "prereqs": [
+   "net:url",
    "net:ip"
+  ]
+ },
+ {
+  "id": "net:dns-cache",
+  "prompt": "An old hostname continues returning NXDOMAIN after deployment. What records and TTLs would you check?",
+  "referenceText": "Positive answers have TTLs. Authoritative negative answers can be cached under negative caching rules. An existing name with no record of the requested type is distinct from a name that does not exist and a temporary failure.",
+  "level": "practical",
+  "route": "#theory/net/net:dns-cache",
+  "prereqs": [
+   "net:dns"
   ]
  },
  {
@@ -1063,16 +1078,6 @@ export default [
   ]
  },
  {
-  "id": "net:tls",
-  "prompt": "A TCP handshake completed but TLS rejected the name. What does that tell you about each layer?",
-  "referenceText": "TLS 1.3 negotiates keys and authenticates its peer according to the handshake and validation policy. In ordinary HTTPS, check certificate trust and the requested service identity. Established keys protect later application traffic; successful TCP alone provides neither property.",
-  "level": "practical",
-  "route": "#theory/net/net:tls",
-  "prereqs": [
-   "net:tcp"
-  ]
- },
- {
   "id": "net:http",
   "prompt": "What happens to login state when an HTTP connection is replaced but a valid session cookie is still sent?",
   "referenceText": "HTTP methods, status codes, headers and representations describe an exchange independently of transport. A server can issue Set-Cookie and a client can send a scoped Cookie on later requests. An application may use a cookie as a session identifier to look up server-side state. CORS controls browser response sharing across origins. Some requests first need a successful OPTIONS preflight. Server authorization still applies to every request.",
@@ -1080,6 +1085,17 @@ export default [
   "route": "#theory/net/net:http",
   "prereqs": [
    "net:url"
+  ]
+ },
+ {
+  "id": "net:tls",
+  "prompt": "A TCP handshake completed but TLS rejected the name. What does that tell you about each layer?",
+  "referenceText": "TLS 1.3 negotiates keys and authenticates its peer according to the handshake and validation policy. In ordinary HTTPS, check certificate trust and the requested service identity. Established keys protect later application traffic; successful TCP alone provides neither property.",
+  "level": "practical",
+  "route": "#theory/net/net:tls",
+  "prereqs": [
+   "net:tcp",
+   "net:http"
   ]
  },
  {
@@ -1106,7 +1122,7 @@ export default [
  {
   "id": "net:proxies",
   "prompt": "Where should you look for a 503 if a reverse proxy and origin log requests separately?",
-  "referenceText": "A forward proxy represents clients to destinations, often enforcing client egress policy. A reverse proxy fronts origin services, routing requests and optionally terminating TLS. With termination there can be a separate downstream connection and identity policy.",
+  "referenceText": "A forward proxy represents clients to destinations, often enforcing client egress policy. A reverse proxy fronts origin services, routing requests and optionally terminating TLS. With termination the hop to the origin can use a separate upstream connection and identity policy.",
   "level": "practical",
   "route": "#theory/net/net:proxies",
   "prereqs": [
@@ -1153,7 +1169,9 @@ export default [
   "prereqs": [
    "net:dns",
    "net:tls",
-   "net:http"
+   "net:http",
+   "net:timeouts",
+   "net:load-balancing"
   ]
  },
  {
@@ -1163,7 +1181,8 @@ export default [
   "level": "foundation",
   "route": "#theory/hibernate/hibernate:entities",
   "prereqs": [
-   "db:relational"
+   "db:relational",
+   "db:transactions"
   ]
  },
  {
@@ -1239,6 +1258,17 @@ export default [
   ]
  },
  {
+  "id": "hibernate:queries",
+  "prompt": "Choose a query style for rendering a report versus editing purchase state.",
+  "referenceText": "JPQL names entity types and mapped attributes. Select managed entities for a transactional edit. Select scalar or DTO projections when a read report only needs certain fields. A fetch join initializes an association on the selected entity.",
+  "level": "practical",
+  "route": "#theory/hibernate/hibernate:queries",
+  "prereqs": [
+   "hibernate:context",
+   "db:filtering"
+  ]
+ },
+ {
   "id": "hibernate:n-plus-one",
   "prompt": "Show how you would measure an N+1 issue and choose between fetch join, batching and projection.",
   "referenceText": "In Hibernate 6.6.15.Final with batching and shared caches disabled, the verified fixture loads 100 parents and touches each lazy collection. It emits 101 SELECTs. A bounded collection fetch join emits 1. A query projection also emits 1 for this summary.",
@@ -1255,17 +1285,9 @@ export default [
   "level": "advanced",
   "route": "#theory/hibernate/hibernate:fetch-pagination",
   "prereqs": [
-   "hibernate:n-plus-one"
-  ]
- },
- {
-  "id": "hibernate:queries",
-  "prompt": "Choose a query style for rendering a report versus editing purchase state.",
-  "referenceText": "JPQL names entity types and mapped attributes. Select managed entities for a transactional edit. Select scalar or DTO projections when a read report only needs certain fields. A fetch join initializes an association on the selected entity.",
-  "level": "practical",
-  "route": "#theory/hibernate/hibernate:queries",
-  "prereqs": [
-   "hibernate:context"
+   "hibernate:n-plus-one",
+   "hibernate:queries",
+   "db:pagination"
   ]
  },
  {
@@ -1390,6 +1412,7 @@ export default [
   "route": "#theory/spring/spring:mvc",
   "prereqs": [
    "spring:boot",
+   "spring:autoconfig",
    "net:http"
   ]
  },
@@ -1410,7 +1433,7 @@ export default [
   "level": "practical",
   "route": "#theory/spring/spring:errors",
   "prereqs": [
-   "spring:mvc"
+   "spring:validation"
   ]
  },
  {
@@ -1421,7 +1444,8 @@ export default [
   "route": "#theory/spring/spring:service",
   "prereqs": [
    "spring:mvc",
-   "spring:di"
+   "spring:di",
+   "spring:errors"
   ]
  },
  {
@@ -1453,7 +1477,7 @@ export default [
   "level": "practical",
   "route": "#theory/spring/spring:repositories",
   "prereqs": [
-   "spring:service",
+   "spring:transactions",
    "hibernate:queries"
   ]
  },
@@ -1619,8 +1643,8 @@ export default [
   "level": "advanced",
   "route": "#theory/spring/spring:security-testing",
   "prereqs": [
-   "spring:testing",
-   "spring:security-boundary"
+   "spring:integration-tests",
+   "spring:security-filters"
   ]
  },
  {
@@ -1665,6 +1689,7 @@ export default [
   "level": "practical",
   "route": "#theory/lld/lld:value-objects",
   "prereqs": [
+   "lld:responsibilities",
    "oop:object-contracts"
   ]
  },
@@ -1675,6 +1700,7 @@ export default [
   "level": "practical",
   "route": "#theory/lld/lld:boundaries",
   "prereqs": [
+   "lld:responsibilities",
    "oop:dependency-direction"
   ]
  },
@@ -1765,7 +1791,8 @@ export default [
   "level": "practical",
   "route": "#theory/lld/lld:repository",
   "prereqs": [
-   "lld:boundaries"
+   "lld:boundaries",
+   "lld:value-objects"
   ]
  },
  {
@@ -1888,6 +1915,7 @@ export default [
   "level": "practical",
   "route": "#theory/hld/hld:balancing",
   "prereqs": [
+   "hld:estimation",
    "net:load-balancing"
   ]
  },
@@ -1928,6 +1956,7 @@ export default [
   "level": "practical",
   "route": "#theory/hld/hld:cdn",
   "prereqs": [
+   "hld:cache",
    "net:http-cache"
   ]
  },
@@ -2217,7 +2246,9 @@ export default [
   "level": "practical",
   "route": "#theory/devops/devops:orchestration",
   "prereqs": [
-   "devops:compute"
+   "devops:compute",
+   "devops:networking",
+   "devops:config"
   ]
  },
  {
@@ -2368,7 +2399,9 @@ export default [
   "referenceText": "A static assertion changes the compiler's view. A runtime guard establishes a property of the incoming value.",
   "level": "practical",
   "route": "#theory/frontend/frontend:narrowing",
-  "prereqs": []
+  "prereqs": [
+   "frontend:closures"
+  ]
  },
  {
   "id": "frontend:unions",
@@ -2469,7 +2502,8 @@ export default [
   "level": "practical",
   "route": "#theory/frontend/frontend:next-rendering",
   "prereqs": [
-   "frontend:state"
+   "frontend:state",
+   "frontend:rendering"
   ]
  },
  {
@@ -2522,6 +2556,7 @@ export default [
   "route": "#theory/frontend/frontend:testing",
   "prereqs": [
    "frontend:forms",
+   "frontend:focus",
    "frontend:races"
   ]
  },

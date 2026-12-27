@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 import { once } from "node:events";
 import { limits } from "../execution/sandbox.js";
 import {
+  gradingEdition,
   labels,
   validSource,
   type Job,
@@ -54,6 +55,10 @@ export function validActions(list: unknown) {
   );
 }
 let deliveryImage = "";
+let stableSortImage = "";
+export function supportsBrowserContract(id: string, image: string) {
+  return id !== "ui-architecture" || (!!image && image === stableSortImage);
+}
 export function supportsDelivery(image: string) {
   return !!image && image === deliveryImage;
 }
@@ -75,14 +80,15 @@ export async function available(enabled: boolean) {
         "image",
         "inspect",
         "--format",
-        '{{index .Config.Labels "careeros.browser"}} {{index .Config.Labels "careeros.delivery"}}',
+        '{{index .Config.Labels "careeros.browser"}} {{index .Config.Labels "careeros.delivery"}} {{index .Config.Labels "careeros.stable-sort"}}',
         image,
       ],
       { timeout: 3000 },
     );
-    const [edition, delivery] = stdout.trim().split(" ");
+    const [edition, delivery, stableSort] = stdout.trim().split(" ");
     if (edition !== "2") return "";
     deliveryImage = delivery === "1" ? image : "";
+    stableSortImage = stableSort === "1" ? image : "";
     expires = Date.now() + 15000;
     return (cached = image);
   } catch {
@@ -103,6 +109,7 @@ export async function execute(
   if (signal.aborted) return { status: "cancelled" };
   if (
     job.runtime !== "browser" ||
+    job.edition !== gradingEdition(job.id) ||
     !isBrowser(job.id) ||
     !validSource(job.source, true) ||
     (Object.keys(job.source.files).some((f) => deliveryPaths.includes(f)) &&
@@ -110,6 +117,7 @@ export async function execute(
         !deliveryPaths.every((f) => Object.hasOwn(job.source.files, f)))) ||
     !image ||
     (await available(true)) !== image ||
+    (job.mode === "submit" && !supportsBrowserContract(job.id,image)) ||
     (["ui-intake", "ui-routing"].includes(job.id) && !supportsDelivery(image))
   )
     return unavailable;

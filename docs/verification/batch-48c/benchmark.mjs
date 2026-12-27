@@ -87,6 +87,12 @@ if (process.argv.includes("--observe-home")) {
     (artifacts.homeTiming ??= []).push({ sample, profile: profile.id, ...await page.evaluate(() => window.homeTiming) });
     return { context, page, cdp };`);
 }
+if (process.argv.includes("--today-only")) insert('  await journey("today-to-dsa"', `
+  await goto("#theory/java/java:types");
+  await page.getByLabel("Concept", {exact:true}).waitFor();
+  await journey("return-to-today", () => goto("#home"), () => ready(".home-feature"));
+  assert.deepEqual(errors, []);
+  return { context, page, cdp };`);
 await writeFile(script, source);
 try {
   const child = spawn(process.execPath, [fileURLToPath(script), ...process.argv.slice(2)], { stdio: "inherit" });

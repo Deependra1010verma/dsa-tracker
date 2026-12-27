@@ -1,7 +1,7 @@
 import type { Client, QueryArrayResult } from "pg";
 import { isolated, setup } from "./container.js";
 import { lessons } from "./cases.js";
-import type { Job, Outcome, Table } from "./contract.js";
+import { planExperiment, type Job, type Outcome, type Table } from "./contract.js";
 import { sessions } from "./sessions.js";
 type Result = QueryArrayResult<(string | null)[]>;
 async function query(c: Client, text: string) {
@@ -183,20 +183,22 @@ export async function execute(job: Job, image: string, signal: AbortSignal): Pro
         return result("ran", { table: cap(t), init, query: Date.now() - started });
       }
       if (job.mode === "plan" || job.mode === "analyze" || job.mode === "compare") {
-        if (job.mode === "compare" && job.id === "pg17-query-plan-1@1") {
+        const experiment = planExperiment(job.id);
+        if (job.mode === "compare" && experiment) {
+          const explain = "EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) " + experiment.query;
           const before = (
             await query(
               c,
-              "EXPLAIN (ANALYZE,BUFFERS) SELECT count(*) FROM catalog WHERE active AND region=2",
+              explain,
             )
           ).table;
           await c.query(
-            "create index active_regions on catalog(region) where active; analyze catalog",
+            experiment.index + "; analyze catalog",
           );
           const after = (
             await query(
               c,
-              "EXPLAIN (ANALYZE,BUFFERS) SELECT count(*) FROM catalog WHERE active AND region=2",
+              explain,
             )
           ).table;
           return result("ran", {

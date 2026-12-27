@@ -1,3 +1,5 @@
+import { advancedJavaPilots } from "../api/learning/advancedJavaPractice";
+import { foundationPilots, foundationSteps, type FoundationTopic } from "../api/learning/javaFoundations";
 import {designTopics} from "../api/learning/designTrace";
 import {simulations} from "../api/learning/simulation";
 import {incidentTopics} from "../api/learning/incidents";
@@ -42,20 +44,24 @@ function valid(hash: string) {
   if (lessonPosition(hash) || interviewPosition(hash)) return true;
   const id = hash.split("/")[2];
   const base = hash.startsWith("#learn/topic/") ? courseTopic(id) : conceptRoute(id ?? "");
+  if (hash.startsWith(courseTopic(id)+"/begin-"))
+    return foundationSteps[id as FoundationTopic]?.some(([step])=>hash===courseTopic(id)+"/begin-"+step) ?? false;
+  if (/\/(?:foundation|java)-[a-z-]+$/.test(hash))
+    return [...foundationPilots,...advancedJavaPilots].some(([code,topic])=>topic===id && hash===courseTopic(id)+"/"+code);
   if(hash===courseTopic(id)+"/design") return designTopics.includes(id);
   if(hash===courseTopic(id)+"/simulate") return !!simulations[id]||id.startsWith("frontend:");
   if(hash.endsWith("/incident")) return incidentTopics.includes(id) && hash===courseTopic(id)+"/incident";
   if(hash.endsWith("/request")) return (id==="spring:mvc" || id==="spring:spring-interview") && hash===courseTopic(id)+"/request";
   if(/^(db|hibernate|spring|os|net|lld|hld|devops|frontend):/.test(id) && /^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(hash.split("/")[3])) return writtenPosition(hash,id);
   return !!id && /^[a-z]+:[a-z0-9-]+$/.test(id) && hash.startsWith(base) &&
-    /^(?:\/(?:overview|watch|explore|trace|quick|interview|transfer(?:\/(?:delayed|repair))?))?$/.test(hash.slice(base.length));
+    /^(?:\/(?:overview|watch|explore|trace|quick|interview|transfer(?:\/(?:delayed|repair|reassessment|retention))?))?$/.test(hash.slice(base.length));
 }
 export function continuation() {
   const cursor = devicePosition();
   return cursor && typeof cursor.title === "string" && typeof cursor.hash === "string" && valid(cursor.hash)
     ? cursor : undefined;
 }
-const activity = (hash:string) => /\/(Practice|Review|transfer|interview|quick|lab|(?:sql|orm|spring|systems|pattern|arch|ops|ui)-[a-z0-9-]+)(?:\/|$)/.test(hash);
+const activity = (hash:string) => /\/(Practice|Review|transfer|interview|quick|lab|(?:foundation|java|sql|orm|spring|systems|pattern|arch|ops|ui)-[a-z0-9-]+)(?:\/|$)/.test(hash);
 const lesson = (hash:string) => hash.split("/").slice(0,3).join("/");
 // Match the original visual and written URLs to the integrated course without losing a bookmark.
 export function canonicalPlace(hash:string) {

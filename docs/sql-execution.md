@@ -67,3 +67,10 @@ The startup samples include cache effects. No SQL worker is required at applicat
 
 [Schema](images/batch-49l1/schema.png) · [Failure](images/batch-49l1/failure.png) · [Correction](images/batch-49l1/success.png) · [Plan](images/batch-49l1/plan.png) · [Sessions](images/batch-49l1/sessions.png) · [Mobile](images/batch-49l1/mobile.png) · [Conflict](images/batch-49l1/mobile-conflict.png) · [Delayed](images/batch-49l1/delayed.png)
 
+
+
+## 49N.4 · Beginner execution and evidence
+
+The early runnable cases use a small supplies table for projection, filtering and scoped writes, followed by a branch-to-shipment join. Protected changes cover missing values, repeated keys, unmatched rows and writes that affect unintended rows. The inspection and delivery tracks add fresh SQL and a different seven-day transfer under the existing receipt policy. The JDBC lab uses the existing Java/PostgreSQL worker. Its fixtures test committed rows through a second connection.
+
+Learner SQL submissions for WAL, backup and replication check selected state or query results. Physical replay and recovery have separate author fixtures. B-tree and plan outcomes depend on data and configuration. The two-session lab can observe a real blocker and deadlock victim. A successful result-only lock submission does not establish that behavior. [PostgreSQL joins](https://www.postgresql.org/docs/17/queries-table-expressions.html) · [NULL comparisons](https://www.postgresql.org/docs/17/functions-comparison.html) · [Isolation](https://www.postgresql.org/docs/17/transaction-iso.html) · [Locks](https://www.postgresql.org/docs/17/explicit-locking.html) · [EXPLAIN](https://www.postgresql.org/docs/17/sql-explain.html) · [WAL](https://www.postgresql.org/docs/17/wal-intro.html)

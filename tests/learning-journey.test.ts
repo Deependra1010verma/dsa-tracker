@@ -14,6 +14,7 @@ import { topicProgress } from "../src/api/learning/progress";
 import { delay } from "../src/api/theory/javaPilot";
 import { validProgress, type Progress } from "../src/api/theory/contract";
 import { applyProgress } from "../src/api/theory/progress";
+import { caseVersion } from "../src/api/theory/assessmentPolicy";
 import { indexEvidence } from "../src/api/knowledge/evidence";
 import { setDraftScope } from "../src/utils/drafts";
 import { continuation, continueConcept, lessonPosition, lessonRoute, remember } from "../src/theory/continuation";
@@ -25,7 +26,7 @@ test("published order, subject exits, deep links and all five prerequisite bridg
   assert.equal(journey.subjects.length, 11);
   assert.equal(journey.topics.size, 249);
   assert.equal([...journey.topics.values()].filter(t => t.watch).length, 29);
-  assert.deepEqual(journey.path([keys.id]), ["java:types", "java:generics", "java:collections", hashMap]);
+  assert.deepEqual(journey.path([keys.id]), ["java:types", "java:scope", "java:method-calls", "java:reference-copy", "java:strings", "java:string-building", "java:null", "oop:classes", "oop:constructors", "oop:object-contracts", "oop:records", "oop:interfaces", "java:exceptions", "java:generics", "java:collections", hashMap]);
   assert.equal(keys.previous, "java:collections");
   assert.equal(keys.next, "java:comparators");
   assert.equal(keys.route, "#theory/java/java:equality");
@@ -153,7 +154,7 @@ function answer(current: Progress | null, at: number, assisted = false, matched 
   for (const prediction of [0,1,2]) for (const mechanism of [0,1,2]) {
     const first = { prediction, mechanism, before: 0, explanation: "Synthetic reasoning", assisted };
     const row = applyProgress(keys.edition, current, { expected: current?.revision ?? null,
-      operation: randomUUID(), change: { transfer: { stage, first } } }, new Date(at));
+      operation: randomUUID(), change: { transfer: { stage, first, caseVersion: caseVersion(keys.edition, stage) } } }, new Date(at));
     if (row && (topicProgress(keys, row, null, at)[stage] === (matched ? "matched" : "missed") || assisted)) return row;
   }
   return null;
@@ -164,7 +165,7 @@ test("HashMap completion, immutable first answers, assistance and the seven-day 
   const first = answer(null, now)!;
   assert.ok(validProgress(first));
   const early = topicProgress(keys, first, lesson, now);
-  assert.ok(early.complete && early.independentlyAssessed && !early.masteryEvidence);
+  assert.ok(!early.complete && early.historyComplete && early.independentlyAssessed && !early.masteryEvidence);
   assert.equal(topicProgress(keys, first, null, now + delay - 1).revisionDue, false);
   assert.equal(topicProgress(keys, first, lesson, now + delay).reviewStep, "delayed");
   assert.equal(answer(first, now + delay - 1), null);
@@ -187,4 +188,28 @@ test("a linked lab, wrong edition, exposure or unrelated lesson cannot complete 
   assert.ok(!none.practiced && !none.independentlyAssessed && !none.complete);
   const exposure = { ...answer(null, now)!, pilot: undefined, recallExposedAt: new Date(now).toISOString() };
   assert.equal(topicProgress(keys, exposure, null, now).practiced, false);
+});
+
+
+test("beginner chapters and Java exercises resolve in the course and synchronized position", async () => {
+  const { foundationPilots, foundationSteps } = await import("../src/api/learning/javaFoundations");
+  const { inventory } = await import("../src/api/learning/practiceCatalog");
+  const { positionFor } = await import("../src/api/learning/position");
+  for (const [id,chapters] of Object.entries(foundationSteps)) {
+    const topic = journey.topics.get(id)!;
+    assert.deepEqual(topic.steps.slice(0,chapters.length).map(step=>step.title),chapters.map(([,title])=>title));
+    for (const [i,[chapter]] of chapters.entries()) {
+      const hash = "#learn/topic/"+id+(i ? "/begin-"+chapter : "/overview");
+      assert.ok(positionFor({hash}),hash);
+      assert.equal(positionFor({hash,returnHash:hash}),undefined);
+    }
+    assert.equal(positionFor({hash:"#learn/topic/"+id+"/begin-unknown"}),undefined);
+  }
+  for (const [code,id,question] of foundationPilots) {
+    const exercise = "#learn/topic/"+id+"/"+code;
+    const back = "#learn/topic/"+id+"/overview";
+    assert.equal(inventory.get(question)?.route,exercise+"/reference");
+    assert.equal(positionFor({hash:exercise,returnHash:back})?.returnHash,back);
+    assert.equal(positionFor({hash:exercise+"/reference"}),undefined);
+  }
 });

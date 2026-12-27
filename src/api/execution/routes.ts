@@ -1,7 +1,8 @@
+import {practicalTrackFor} from "../learning/advancedJavaPractice.js";
 import {assessment,assignment} from "../browser/assessment.js";
 import { localAdmission } from "./admission.js";
 import { browserChains, isBrowser, isGuidedBrowser, connected } from "../browser/catalog.js";
-import { browserRunner, supportsDelivery, validActions } from "../browser/provider.js";
+import { browserRunner, supportsBrowserContract, supportsDelivery, validActions } from "../browser/provider.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -9,6 +10,7 @@ import { validPreferenceVersion as uuid } from "../studyPreferences.js";
 import { commitHub, loadHub } from "../learning/hubStore.js";
 import {
   allPilots as pilots,
+  gradingEdition,
   reviews,
   designPilots,
   validSource,
@@ -31,7 +33,7 @@ const bootRunner = new LocalPersistence(true);
 import { spec } from "./java.js";
 
 import type { Round } from "../career/contract.js";
-import { designPasses, designDue } from "./records.js";
+import { designPasses, designDue, practicalTrackProgress } from "./records.js";
 import { LocalWorker, type ExecutionProvider } from "./provider.js";
 import { preview, release } from "../browser/session.js";
 const previews = new Set<string>();
@@ -91,6 +93,7 @@ export function execution(
         : "";
     if (browser && image && connected(id) && !(await bootRunner.available(enabled))) image = "";
     if(blind&&!supportsDelivery(image))image=""
+    if(browser && (req.method === "GET" || req.body?.mode==="submit") && !supportsBrowserContract(id,image))image="";
     const row = await loadHub(mem);
     const notebooks = books(row?.code);
     const stage = progress(notebooks, owner);
@@ -105,6 +108,14 @@ export function execution(
             : "Complete independent refund reconciliation and return after seven days.",
       });
       return;
+    }
+    const track = practicalTrackFor(id);
+    const path = track && practicalTrackProgress(notebooks,owner,track);
+    if (id===track?.transfer && !path?.original) {
+      return void res.status(403).json({message:"Pass the original exercise first."});
+    }
+    if (id===track?.delayed && (!path?.due || Date.now()<path.due)) {
+      return void res.status(403).json({message:"Pass the changed exercise independently and return seven days later."});
     }
     const family = chains.find((c) => c[1] === id);
     const base = id==="ui-routing"?"ui-intake":family
@@ -228,7 +239,9 @@ export function execution(
             ? "Pass the base tests to unlock a customer change and carry your files forward. The combined solution is available after attempting the change."
             : undefined,
         next:
-          orm && accepted && chains.some((c) => c[0] === id)
+          id===track?.base && path?.original ? track?.transfer
+            : id===track?.transfer && path?.due && Date.now()>=path.due ? track.delayed
+            : orm && accepted && chains.some((c) => c[0] === id)
             ? chains.find((c) => c[0] === id)![1]
             : due && Date.now() >= due
               ? reviews[id]
@@ -254,7 +267,7 @@ export function execution(
                           : id === "once" && canReview
                             ? "rollup"
                             : undefined,
-        due: due
+        due: id===track?.transfer && path?.due ? new Date(path.due).toISOString() : due
           ? new Date(due).toISOString()
           : id === "transfer" && stage.due
             ? new Date(stage.due).toISOString()
@@ -318,7 +331,7 @@ export function execution(
         const image = await browserRunner.available(enabled);
         const result = await preview(
           scope,
-          { op, id, source, mode: "custom", runtime: "browser", edition: 1 },
+          { op, id, source, mode: "custom", runtime: "browser", edition: gradingEdition(id) },
           image,
           width,
           actions,
@@ -394,10 +407,11 @@ export function execution(
         id,
         source,
         mode,
-        edition: 1,
+        edition: gradingEdition(id),
         ...(id==="ui-routing"&&prior?{baseline:prior.source}:{}),
         runtime: browser ? "browser" : boot ? "spring" : orm ? "hibernate" : "java21",
       };
+      const linkedExercise = id===track?.transfer ? path?.original?.op : id===track?.delayed ? path?.transfer?.op : undefined;
       async function run() {
         let result = await localAdmission.run(
           browser ? "browser" : boot ? "spring" : orm ? "hibernate" : "java21",
@@ -413,13 +427,13 @@ export function execution(
         const attempt: Attempt = {
           op,
           source,
-          ...(prior ? { previous: prior.op } : {}),
+          ...(prior || linkedExercise ? { previous: prior?.op ?? linkedExercise } : {}),
           ...(active
             ? { round: active.id, withinTime: !!active.end && Date.now() <= Date.parse(active.end) }
             : {}),
           hash: hash(source),
           mode,
-          edition: 1,
+          edition: job.edition,
           at: new Date().toISOString(),
           image,
           assisted:
@@ -452,7 +466,7 @@ export function execution(
                 .filter(([f]) => f === (desk ? "project/Solution.java" : "Main.java"))
                 .every(([f, s]) => source.files[f]?.replace(/\s/g, "") === s.replace(/\s/g, ""))) ||
             (isDesign && !desk && !parent) ||
-            (["transfer", "recall"].includes(id) &&
+            (["transfer", "recall",track?.transfer,track?.delayed].includes(id) &&
               source.files["Main.java"].replace(/\s/g, "") ===
                 task.reference["Main.java"].replace(/\s/g, "")) ||
             book.hint > 0 ||

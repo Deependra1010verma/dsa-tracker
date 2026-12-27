@@ -130,3 +130,20 @@ for (const [subject, ids] of [
       }
     },
   );
+
+test("The receipt example keeps QPS, throughput, storage, latency and budget units separate", () => {
+  const dayCalls=864_000, peak=dayCalls/86_400*5;
+  const readFraction=.8, bytes=2000;
+  const originReads=peak*readFraction*(1-.75);
+  assert.equal(peak,50);
+  assert.equal(originReads,10);
+  assert.equal(peak*bytes*8/1_000_000,.8);
+  const writes=dayCalls*2/10;
+  assert.equal(writes*bytes/1_000_000_000,.3456);
+  assert.equal(writes*bytes*30*3/1_000_000_000,31.104);
+  const samples=[...Array(90).fill(10),...Array(10).fill(210)];
+  assert.equal(samples.reduce((a,b)=>a+b)/samples.length,30);
+  assert.equal(samples[Math.ceil(.95*samples.length)-1],210);
+  assert.equal(1_000_000*1/1000,1000);
+  assert.equal(30*24*60/1000,43.2);
+});

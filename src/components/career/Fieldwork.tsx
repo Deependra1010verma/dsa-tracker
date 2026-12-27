@@ -119,14 +119,15 @@ function Library({ v }: { v: View }) {
       <details>
         <summary>Before you start · 2027 and 2030</summary>
         <p>
-          For 2027, protect Java backend, DSA, machine coding and design practice. First explain a
-          scoped transaction, exercise it in PostgreSQL and recover a failed API call.{" "}
+          For 2027, focus on Java, DSA, SQL, Spring Boot, CS fundamentals, machine coding and LLD.
+          Build a small backend project and practice explaining your decisions. Start by tracing a
+          scoped transaction in PostgreSQL and recovering a failed API call.{" "}
           <a href="#learn/topic/frontend:api-recovery/overview">Review API recovery</a>.
         </p>
         <p>
-          For longer-term customer ownership, take one engagement through a change, defend it and
-          return for independent practice a week later. Use the projects context in Tutor to reserve
-          a short block.
+          For longer-term growth, add architecture, distributed systems, production ownership and
+          cloud. Applied AI and FDE build on those skills. When you are ready, take one engagement
+          through a requirement change, defend it and return for independent practice a week later.
         </p>
       </details>
       <Lessons />

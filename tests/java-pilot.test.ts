@@ -1,3 +1,4 @@
+import { caseVersion } from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -35,10 +36,11 @@ const entry = {
 const write = (
   expected: string | null = null,
   stage: "initial" | "delayed" = "initial",
+  id: PilotRef = ref,
 ): Write => ({
   operation: randomUUID(),
   expected,
-  change: { transfer: { stage, first: entry } },
+  change: { transfer: { stage, caseVersion: caseVersion(id, stage), first: entry } },
 });
 const ref = refs[0];
 const submitted = applyProgress(ref, null, write(), date)!;
@@ -121,16 +123,16 @@ test("undisclosed cases reveal no keys and exactly one pair matches per version 
   for (const id of refs) {
     assert.deepEqual(
       Object.keys(caseFile(id, "initial", null, +date)!).sort(),
-      ["prompt", "revision"],
+      caseVersion(id,"initial") ? ["caseVersion","prompt","revision"] : ["prompt","revision"],
     );
     for (const stage of ["initial", "delayed"] as const) {
       let matches = 0;
       for (let a = 0; a < 3; a++)
         for (let b = 0; b < 3; b++) {
-          const initial = applyProgress(id, null, write(), date)!;
+          const initial = applyProgress(id, null, write(null,"initial",id), date)!;
           const input = write(
             stage === "initial" ? null : initial.revision,
-            stage,
+            stage, id,
           );
           input.change.transfer!.first = {
             ...entry,
@@ -281,11 +283,23 @@ test("reviewed outcomes and causal mechanisms stay paired for all eight cases", 
       [0, 1],
     ],
   };
+  const current: Record<PilotRef, number[][]> = {
+    "java.alias@1": [[1,1],[0,0]],
+    "java.snapshot@1": [[2,0],[2,0]],
+    "java.publish@1": [[0,1],[0,2]],
+    "java.reserve@1": [[1,2],[2,1]],
+  };
   for (const id of refs) {
     let record: Progress | null = null;
     for (const stage of ["initial", "delayed"] as const) {
-      const [prediction, mechanism] = cases[id][stage === "initial" ? 0 : 1];
-      const input = write(record?.revision ?? null, stage);
+      const index = stage === "initial" ? 0 : 1;
+      const [prediction, mechanism] = current[id][index];
+      const legacy = cases[id].map(([prediction,mechanism],i)=>({
+        first:{...entry,prediction,mechanism},at:new Date(+date+i*delay).toISOString(),
+      }));
+      const old = caseFile(id,stage,{pilot:{initial:legacy[0],delayed:legacy[1]}} as Progress,+date+delay)?.review;
+      assert.ok(old?.outcome && old.reason,id+" legacy "+stage);
+      const input = write(record?.revision ?? null, stage, id);
       input.change.transfer!.first = { ...entry, prediction, mechanism };
       const now = new Date(+date + (stage === "initial" ? 0 : delay));
       record = applyProgress(id, record, input, now);

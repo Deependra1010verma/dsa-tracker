@@ -6,18 +6,20 @@ import { visibleItems, canonical } from "../src/api/learning/practiceCatalog";
 import type { Item } from "../src/api/learning/hub";
 import { sqlCases, sqlSteps } from "../src/api/learning/sql";
 import { sqlTeaching } from "../src/api/learning/sqlTeaching";
-import { tasks, paths } from "../src/api/postgres/contract";
+import { tasks, paths, gradingEdition } from "../src/api/postgres/contract";
 import { lessons } from "../src/api/postgres/cases";
 import { sqlFixture } from "../src/api/theory/sqlFixtures";
 import { problems } from "../src/api/theory/sqlFeedback";
 import { probes } from "../src/api/theory/repairFeedback";
 import { flowChecks } from "../src/api/theory/flowFeedback";
 import { isStudioRef } from "../src/api/theory/javaPilot";
+import { hasRecovery, assessedSkill, caseVersion } from "../src/api/theory/assessmentPolicy";
+import { jdbcPilot, jdbcTransfers } from "../src/api/persistence/catalog";
 import { databaseConcepts } from "../src/theory/database/content";
 
 const rows = visibleItems.filter((q) => q.topic.startsWith("db:"));
 const before = rows.filter(
-  (q) => q.engine !== "sql" && !(q.engine === "transfer" && q.id.endsWith("/repair")),
+  (q) => q.engine !== "sql" && !q.id.startsWith("jdbc@1/") && !(q.engine === "transfer" && /(?:repair|reassessment|retention)$/.test(q.id)),
 );
 const identities = before.map((q) => [q.id, q.family, q.topic]).sort();
 assert.equal(
@@ -36,7 +38,7 @@ const byType = (items: Item[]) =>
   );
 const topics = journey.subjects.find((s) => s.id === "db")!.modules.flatMap((m) => m.topics);
 assert.equal(topics.length, 25);
-assert.equal(sqlCases.length, 34);
+assert.equal(sqlCases.length, 38);
 const seen = new Set<string>();
 const coverage = topics.map((t) => {
   const id = t.id;
@@ -91,6 +93,11 @@ const coverage = topics.map((t) => {
     byType: byType(questions),
     practical,
     assessment: stages,
+    freshRecovery: hasRecovery(t.edition),
+    alignedRepair: !!assessedSkill(t.edition, "repair", caseVersion(t.edition, "repair")),
+    alignedDelayed: !!assessedSkill(t.edition, "delayed", caseVersion(t.edition, "delayed")),
+    signedDelayedSql: paths.some(([id]) => tasks.find((task) => task.id === id)?.topic === t.id),
+    jdbc: t.id === "db:transactions" ? [jdbcPilot[2], ...jdbcTransfers.map(row => row[2])] : undefined,
     revision: ["quick", stages[2]],
     gaps,
     status: gaps.length ? "Partial" : "Complete",
@@ -116,6 +123,7 @@ const runtime = tasks.map((t) => {
     ...t,
     kind,
     write: l.write,
+    gradingEdition: gradingEdition(t.id) ?? 1,
     ordering: l.unordered ? "multiset" : "ordered",
     datasets: l.setup.length,
   };
@@ -137,8 +145,8 @@ const questions = rows.map((q) => {
         : "No independent SQL result contract. Preserve its original assessment.",
   };
 });
-assert.equal(questions.length, 188);
-assert.equal(questions.filter((q) => q.adapter).length, 34);
+assert.equal(questions.length, 249);
+assert.equal(questions.filter((q) => q.adapter).length, 38);
 assert.equal(runtime.length, new Set(runtime.map((r) => r.id)).size);
 assert.equal(runtime.length, lessons.size);
 const counts = coverage.map((t) => ({
@@ -155,11 +163,13 @@ const execution = {
   questions,
   runtime,
   paths,
+  jdbc: [jdbcPilot,...jdbcTransfers].map(([id,,question])=>({id,question,runtime:"Java 21 and PostgreSQL 17",evidence:"Committed peer snapshot, returned values and post-operation pool checkout"})),
+  physicalRecovery: { evidence: "Earlier physical base, archive and named restore point before a delete", test: "tests/postgres-recovery-closure.sh", authorFixture: true },
   limitations: [
     "Synthetic single-node databases only",
     "Two-session traces are recorded executions with stepwise review",
     "Optimization, defense and design are not scored",
-    "Only two families have delayed executable transfer",
+    "Four families have signed seven-day executable transfer. No elapsed learner retention has been observed in this batch.",
   ],
 };
 const output = "docs/sql-execution-coverage.json",
@@ -171,7 +181,7 @@ const matrix = {
   scope:
     "PostgreSQL 17.12. Complete covers the teaching, SQL, debugging, interview, remediation and delayed-review material. No learner execution or mastery is inferred.",
   counting:
-    "Deduplicated Practice Hub identities. Families can span types. Debugging includes a changed requirement. The 34 write variants also have learner execution. Linked variations do not increase the question count.",
+    "Deduplicated Practice Hub identities. Families can span types. Debugging includes a changed requirement. The 38 SQL write variants also have learner execution. Linked variations do not increase the question count.",
   before: { topics: 25, ...count(before), byType: byType(before) },
   after: { topics: coverage.length, ...count(rows), byType: byType(rows) },
   verification: {
@@ -185,7 +195,9 @@ const matrix = {
   limitations: [
     "Standalone comparison answers remain ungraded. Only signed runtime submissions provide behavioral evidence.",
     "Replica routing by event ID is illustrative. Physical replay is tested separately by RecoveryLessonTest.",
-    "Connection pool sizing and cross-shard routing are scenarios. Live application adapter and load tests remain with 49H.2 and 49L.",
+    "The JDBC lab observes committed behavior. Exact connection ownership, batching and production pool sizing are taught but not inferred from the result.",
+    "WAL and recovery evidence comes from separate recovery fixtures. Outbox writes, reconciliation queries and replica routing models do not measure physical recovery.",
+    "Index DDL, results and measured author plans do not certify plan choice or performance in another environment.",
   ],
   topics: coverage,
 };

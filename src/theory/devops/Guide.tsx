@@ -1,3 +1,4 @@
+import EngineeringJourney from "../design/EngineeringJourney";
 import { delivery } from "../../api/learning/delivery";
 import { withDetour } from "../continuation";
 export const guidance: Record<string, { en: string; hi: string }> = {
@@ -18,7 +19,7 @@ export const guidance: Record<string, { en: string; hi: string }> = {
     hi: "Binary rollback se dropped column wapas nahi aata.",
   },
   "devops:containers": {
-    en: "A container shares the host kernel but has separate process and network views. A writable layer may survive stop and start. Replace the container and that layer disappears. A volume is no substitute for backup.",
+    en: "A container shares the host kernel but has separate process and network views. A writable layer may survive stop and start. Replace the container and that layer disappears. A named volume outlives a normal container replacement. Compose services normally resolve each other by service name on a shared network. Use a health check with service_healthy when startup must wait for database readiness, and still handle disconnects at runtime.",
     hi: "Container ke andar localhost usi container ko bolta hai.",
   },
   "devops:image-security": {
@@ -30,7 +31,7 @@ export const guidance: Record<string, { en: string; hi: string }> = {
     hi: "Route milne ka matlab permission milna nahi hai.",
   },
   "devops:config": {
-    en: "A service manager starts a process with its own account, environment and working directory. Directory execute allows traversal. Exported shell values reach child processes, not unrelated services. Avoid dumping the environment.",
+    en: "A service manager starts a process with its own account, environment and working directory. Directory execute allows traversal. Quote shell expansions such as '$LOG_DIR' when passing a path. Exported values reach child processes. A separate service needs its own injected configuration. Inspect required variable names and presence without printing values.",
     hi: "Terminal ki setting already running service tak nahi jaati.",
   },
   "devops:iam": {
@@ -46,7 +47,7 @@ export const guidance: Record<string, { en: string; hi: string }> = {
     hi: "App replicas badhe toh database connections bhi badhenge.",
   },
   "devops:orchestration": {
-    en: "A Deployment manages ReplicaSets, which maintain Pods. A Service resolves stable access to changing endpoints. Requests influence placement, limits bound usage. HPA depends on timely metrics.",
+    en: "Kubernetes controllers reconcile desired state through the API. The scheduler assigns Pods to nodes, where kubelets supervise them. A Deployment manages ReplicaSets and a Service routes to eligible endpoints. Requests influence placement and CPU utilization targets for HPA. CPU limits can throttle and memory limits can lead to OOM termination.",
     hi: "Do machines ki bachi CPU jod kar ek Pod schedule nahi hota.",
   },
   "devops:probes": {
@@ -122,7 +123,9 @@ export default function Guide({ topic }: { topic: string }) {
         <summary>Explain this in an interview</summary>
         <p>{lesson.en}</p>
         <p lang="hi-Latn">{lesson.hi}</p>
+        {topic==="devops:incident" && <p>Start with the deployed revision, process state and affected request IDs. A shell pipeline can hide an earlier failed command if only the last command's exit status is used. Check the producer exit status and stderr separately. Confirm both service traffic and queue recovery.</p>}
       </details>
+      {(topic==="devops:release" || topic==="devops:incident") && <EngineeringJourney/>}
       <p>
         <a href={withDetour("#learn/topic/" + topic + "/ops-" + lab.seed + "-write")}>{lab.title} →</a>
       </p>

@@ -1,3 +1,4 @@
+import {publicLessons,publicWork} from "./scripts/public-lessons";
 import { assessmentBoundary, privateFiles } from "./scripts/private-assessments";
 import { writtenRoutes } from "./src/theory/writtenRoutes";
 import { defineConfig } from "vite";
@@ -12,6 +13,8 @@ function packedRoutes(){
   return {
     name:"public-written-routes",
     load(id:string){
+      if(id.endsWith("/src/api/learning/lessons.ts"))return publicLessons();
+      if(id.endsWith("/src/api/learning/javaWork.ts"))return publicWork();
       if(id.endsWith("/src/theory/writtenRoutes.ts"))
         return "export const writtenRoutes="+JSON.stringify(writtenRoutes);
     }

@@ -2,9 +2,9 @@ import { springTrack } from "./manifest";
 import type { Diagram } from "../film/StoryDiagram";
 
 const boot = "https://docs.spring.io/spring-boot/3.5/reference/";
-const core = "https://docs.spring.io/spring-framework/reference/";
-const security = "https://docs.spring.io/spring-security/reference/servlet/";
-const data = "https://docs.spring.io/spring-data/jpa/reference/";
+const core = "https://docs.spring.io/spring-framework/reference/6.2/";
+const security = "https://docs.spring.io/spring-security/reference/6.5/servlet/";
+const data = "https://docs.spring.io/spring-data/jpa/reference/3.5/";
 const refs = {
   startup: ["Spring Boot 3.5 · Using Spring Boot", boot + "using/index.html"],
   scanning: [

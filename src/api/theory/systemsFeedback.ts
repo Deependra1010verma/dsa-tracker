@@ -148,7 +148,7 @@ export const systemsFeedback: Record<string,{request:string;answer:string;issue:
     "request": "Routes include default, 192.0.2.0/24 and 192.0.2.128/25. Where does .150 go? Contrast IPv6.",
     "answer": ".150 lies in 128–255 so /25 wins among eligible routes. IPv6 applies prefix matching to 128 bits and uses Neighbor Discovery rather than ARP.",
     "issue": "An AAAA answer works locally but the IPv6 service fails from another network while IPv4 succeeds.",
-    "repair": "Trace the selected family, IPv6 route, listener binding and return path in the fixture. Verify both families independently. Removing AAAA hides a routing problem."
+    "repair": "Trace the selected family, IPv6 route, listener binding and return path in the fixture. Verify both families independently. If IPv6 was published prematurely, withdrawing AAAA can mitigate impact while the listener or route is repaired."
   },
   "systems-net-cidr@1": {
     "request": "Find the IPv4 interval for 198.51.100.141/27 and split it into two equal subnets.",
@@ -172,7 +172,7 @@ export const systemsFeedback: Record<string,{request:string;answer:string;issue:
     "request": "Choose transport semantics for disposable positions and durable receipts.",
     "answer": "Drop stale positions with sequenced datagrams if loss is acceptable. Use reliable streams over TCP or QUIC for receipts plus durable application acknowledgments and retry identity.",
     "issue": "A team assumes TCP delivery proves a payment committed after a disconnect.",
-    "repair": "Compare transport ACKs with server commit and receipt lookup. Retry the same key and verify one durable record. A received byte is insufficient proof."
+    "repair": "Compare transport ACKs with server commit and receipt lookup. If the service guarantees atomic deduplication for the original key and payload, replay within that guarantee and verify one durable record. Otherwise reconcile the outcome before issuing another write. A received byte is insufficient proof."
   },
   "systems-net-tcp@1": {
     "request": "Client SYN 500, then 80 contiguous bytes and FIN. Compute the next ACK after each.",

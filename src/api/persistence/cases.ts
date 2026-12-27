@@ -150,6 +150,7 @@ labs.push(
     fault: tx(get + 'r.cents+=20;s.flush();return r.cents+":"+r.cents;'),
     cases: one((n) => n + ":" + n, undefined, 120),
     rollback: true,
+    reads: [3, 3],
     writes: "update",
   },
   {
@@ -172,7 +173,11 @@ labs.push(
       get + 'var first=r.jobs.removeFirst();first.receipt=null;s.flush();return ""+r.jobs.size();',
     ),
     fault: tx(get + 'r.jobs.clear();return "0";'),
-    cases: many("1", "1", "delete from dispatches where id=1;"),
+    cases: [
+      ...many("1", "1", "delete from dispatches where id=1;"),
+      scenario(fill + "insert into dispatches(tenant,ref) values(2,'R2'),(2,'R2');",
+        "2", "delete from dispatches where id=3;", 2, "R2", 60),
+    ],
     writes: "delete",
   },
   {
@@ -280,7 +285,7 @@ labs.push(
   },
   {
     key: "pool",
-    rule: "Occupy two connections. Catch the bounded third-checkout failure, then return timeout:recovered with the sum of receipt cents for tenant after recovery.",
+    rule: "Occupy two connections. Catch the bounded third-checkout failure, then return timeout:<sum of receipt cents for the given tenant> after recovery.",
     body: `boolean expired=false;
   try(var a=pool.getConnection();var b=pool.getConnection()){
    try(var third=pool.getConnection()){throw new AssertionError();}
@@ -309,6 +314,109 @@ labs.push(
     why: "Explain stale reads after native writes and the invalidation cost across replicas.",
   },
 );
+labs.push({
+  key:"jdbc",
+  checkLeases:true,
+  rule:"Use JDBC through pool. Read the source receipt (tenant, ref) using a prepared statement and ResultSet. If absent, return MISSING. Create a receipt with ref + '-copy' and cents from the source, then add one dispatch with the supplied amount as its state text. When amount is negative, deliberately roll back after inserting the copy and return REJECTED. On an existing copy return CONFLICT after rollback. On success commit both writes and return SAVED:<source cents>. Return borrowed resources on all paths.",
+  body:`try(var c=pool.getConnection()){
+    c.setAutoCommit(false);
+    try {
+      int value;
+      try(var lookup=c.prepareStatement("select cents from receipts where tenant=? and ref=?")){
+        lookup.setInt(1,tenant);lookup.setString(2,ref);
+        try(var rows=lookup.executeQuery()){
+          if(!rows.next()){c.rollback();return "MISSING";}
+          value=rows.getInt(1);
+        }
+      }
+      var copy=ref+"-copy";
+      try(var insert=c.prepareStatement("insert into receipts(tenant,ref,cents) values (?,?,?)")){
+        insert.setInt(1,tenant);insert.setString(2,copy);insert.setInt(3,value);insert.executeUpdate();
+      }
+      if(amount<0){c.rollback();return "REJECTED";}
+      try(var insert=c.prepareStatement("insert into dispatches(tenant,ref,state) values (?,?,?)")){
+        insert.setInt(1,tenant);insert.setString(2,copy);insert.setString(3,Integer.toString(amount));insert.executeUpdate();
+      }
+      c.commit();return "SAVED:"+value;
+    }catch(java.sql.SQLException e){
+      try{c.rollback();}catch(java.sql.SQLException cleanup){e.addSuppressed(cleanup);throw e;}
+      if("23505".equals(e.getSQLState()))return "CONFLICT";
+      throw e;
+    }
+  }`,
+  fault:'return "TODO";',
+  cases:[
+    scenario(rec(1,"A",74)+rec(2,"A",12),"SAVED:74",rec(1,"A-copy",74)+"insert into dispatches(tenant,ref,state) values(1,'A-copy','20');",1,"A",20),
+    scenario(rec(1,"A",93),"REJECTED","",1,"A",-1),
+    scenario(rec(2,"A",50),"MISSING","",1,"A",0),
+    scenario(rec(1,"A",31)+rec(1,"A-copy",45),"CONFLICT","",1,"A",0),
+    scenario(rec(1,"O''Neil",64),"SAVED:64",rec(1,"O''Neil-copy",64)+"insert into dispatches(tenant,ref,state) values(1,'O''Neil-copy','5');",1,"O'Neil",5),
+  ],
+  hint:"DataSource se connection lo aur apne scope mein close karo. Tenant aur ref ko ? placeholders mein bind karo.",
+  why:"JDBC owns the SQL and mapping. Use one transaction for both inserts and explicitly roll back on a rejected copy or SQL failure. A fresh session checks committed rows. Hibernate can move mapping boilerplate to the persistence context while the application still owns the unit of work.",
+});
+const queued = (key: string, state: string) =>
+  "insert into dispatches(tenant,ref,state) values(1,'" + key + "','" + state + "');";
+const jdbcBatchRule = "Use one JDBC transaction. Bind the tenant and ref in a PreparedStatement and batch one insert per supplied state. Commit all rows together. A NULL state violates the schema. On a failed batch roll back before returning an outcome. Close all owned resources. Report OK:<inserted count> or FAILED.";
+const batchMethod = `static int append(java.sql.Connection c,int tenant,String ref,String[] states)throws java.sql.SQLException {
+  try(var insert=c.prepareStatement("insert into dispatches(tenant,ref,state) values (?,?,?)")){
+    for(var state:states){
+      insert.setInt(1,tenant);insert.setString(2,ref);insert.setString(3,state);insert.addBatch();
+    }
+    int[] updates=insert.executeBatch();
+    for(int n:updates)if(n!=1&&n!=java.sql.Statement.SUCCESS_NO_INFO)throw new java.sql.SQLException("Batch did not insert a row");
+    return updates.length;
+  }
+ }
+ static void rollback(java.sql.Connection c,java.sql.SQLException cause)throws java.sql.SQLException {
+   try{c.rollback();}catch(java.sql.SQLException cleanup){cause.addSuppressed(cleanup);throw cause;}
+ }`;
+labs.push({
+  key:"jdbc-batch", checkLeases:true,
+  rule:jdbcBatchRule + " For positive amount, the states are 'review' then 'queued'. When amount is zero or negative, use 'review' then NULL to trigger a real constraint error. Treat only constraint failure as FAILED.",
+  body:`try(var c=pool.getConnection()){
+    c.setAutoCommit(false);
+    try {
+      int count=append(c,tenant,ref,new String[]{"review",amount>0?"queued":null});
+      c.commit();return "OK:"+count;
+    }catch(java.sql.SQLException error){
+      rollback(c,error);
+      if("23502".equals(error.getSQLState()))return "FAILED";
+      throw error;
+    }
+  }`,
+  helpers:batchMethod, fault:'return "FAILED";',
+  cases:[
+    scenario(rec(1,"R",45),"OK:2",queued("R","review")+queued("R","queued"),1,"R",2),
+    scenario(rec(1,"R",68)+rec(2,"R",40),"FAILED","",1,"R",0),
+    scenario(rec(1,"ALT",71),"OK:2",queued("ALT","review")+queued("ALT","queued"),1,"ALT",4),
+  ],
+  hint:"Har parameter set addBatch se queue karo. Error aaye toh clear result dekhne se pehle transaction rollback karo.",
+  why:"A batch may execute earlier rows before a later failure. Validate committed state separately, and propagate failures outside the specified constraint.",
+},{
+  key:"jdbc-retry", checkLeases:true,
+  rule:"For this incident, first try a JDBC batch containing 'prepare' then NULL, then roll back that whole transaction. Use a fresh lease to insert exactly one 'retry' dispatch if amount is positive. If amount is not positive, do not insert a retry. A separate successful query must count this receipt's dispatches after the retry decision. Return the count as a string. Preserve pre-existing dispatches and never commit 'prepare'.",
+  body:`try(var first=pool.getConnection()){
+    first.setAutoCommit(false);
+    try{append(first,tenant,ref,new String[]{"prepare",null});throw new AssertionError("expected rejected batch");}
+    catch(java.sql.SQLException e){rollback(first,e);if(!"23502".equals(e.getSQLState()))throw e;}
+  }
+  try(var retry=pool.getConnection()){
+    if(amount>0) append(retry,tenant,ref,new String[]{"retry"});
+    try(var read=retry.prepareStatement("select count(*) from dispatches where tenant=? and ref=?")){
+      read.setInt(1,tenant);read.setString(2,ref);
+      try(var result=read.executeQuery()){result.next();return result.getString(1);}
+    }
+  }`,
+  helpers:batchMethod, fault:'return "0";',
+  cases:[
+    scenario(rec(1,"R",42),"1",queued("R","retry"),1,"R",3),
+    scenario(rec(1,"R",42)+queued("R","existing"),"1","",1,"R",0),
+    scenario(rec(1,"ALT",51)+queued("ALT","existing")+rec(2,"ALT",6),"2",queued("ALT","retry"),1,"ALT",1),
+  ],
+  hint:"Rollback ke baad pehli lease close karo. Nayi lease mein sirf allowed retry likho.",
+  why:"The failed transaction must be rolled back before reuse. A fresh lease and the grader's independent committed snapshot distinguish old rows from retry effects.",
+});
 export const cases = new Map<string, Lab>();
 export const programs = new Map<string, Spec>();
 for (const l of [...labs, ...domains()]) {
@@ -355,7 +463,9 @@ for (const l of [...labs, ...domains()]) {
         (l.hint ? "" : ormExamples[base].request + " ") +
         l.rule,
       format:
-        "Implement Main.solve(f,pool,tenant,ref,amount). Sample input is tenant, ref, amount. Keep other rows unchanged. Use Checks.java for your own tests.",
+        l.key.startsWith("jdbc")
+          ? "Implement Main.solve(f,pool,tenant,ref,amount) using JDBC on pool. The existing runner supplies f, which this task does not use. Keep other rows unchanged."
+          : "Implement Main.solve(f,pool,tenant,ref,amount). Sample input is tenant, ref, amount. Keep other rows unchanged. Use Checks.java for your own tests.",
       sample: pair(seed),
       starter: { files: starter, input: pair(seed)[0] },
       reference: files(l.body),

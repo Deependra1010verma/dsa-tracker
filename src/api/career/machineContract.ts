@@ -74,7 +74,7 @@ export const codingContracts:Record<string,{choices:string[];contract:string[]}>
     ],
     "contract": [
       "boolean cash(int amount)",
-      "Replace the public entry with boolean cash(int id,int amount)"
+      "Add boolean cash(int id,int amount) and retain boolean cash(int amount) for legacy callers"
     ]
   },
   "lld:strategy": {

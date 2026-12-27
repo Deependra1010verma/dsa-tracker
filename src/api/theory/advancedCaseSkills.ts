@@ -1,0 +1,31 @@
+export const advancedCaseSkills = {
+  "flow.containers@1":"collection-selection",
+  "flow.ordering@1":"ordering-contract",
+  "flow.sharing@1":"snapshot-ownership",
+  "flow.cursor@1":"iterator-mutation",
+  "flow.capture@1":"lambda-capture",
+  "flow.optional@1":"optional-evaluation",
+  "flow.streams@1":"stream-lifecycle",
+  "flow.collect@1":"collection-duplicates",
+  "flow.causes@1":"exception-propagation",
+  "flow.cleanup@1":"resource-cleanup",
+  "flow.future@1":"executor-deadline-ownership",
+  "java.stores@1":"array-and-generic-safety",
+  "java.filecommit@1":"safe-file-publication",
+  "java.snapshot@1":"record-defensive-copy",
+  "flow.identity@1":"object-equality",
+  "flow.dispatch@1":"java-dispatch",
+  "flow.states@1":"enum-storage-identity",
+  "flow.metrics@1":"behavior-preserving-refactor",
+  "java.framing@1":"bounded-decoding",
+  "flow.promise@1":"interface-contract",
+  "flow.decorate@1":"composition",
+  "flow.subtype@1":"substitutability",
+  "flow.lifecycle@1":"abstract-lifecycle",
+  "flow.variants@1":"closed-domain-outcomes",
+  "flow.ports@1":"dependency-direction",
+  "flow.duplicates@1":"domain-identity",
+} as const;
+
+export const advancedInitial = new Set<string>(["java.filecommit@1","flow.metrics@1","flow.future@1"]);
+

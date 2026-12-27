@@ -785,50 +785,50 @@
   "modules": [
    {
     "module": "java/values",
-    "questions": 54,
-    "coding": 5,
+    "questions": 67,
+    "coding": 17,
     "extensions": 3
    },
    {
     "module": "java/strings",
-    "questions": 28,
-    "coding": 2,
+    "questions": 80,
+    "coding": 9,
     "extensions": 0
    },
    {
     "module": "java/collections",
-    "questions": 238,
-    "coding": 11,
+    "questions": 260,
+    "coding": 15,
     "extensions": 2
    },
    {
     "module": "java/runtime",
-    "questions": 135,
-    "coding": 8,
+    "questions": 141,
+    "coding": 14,
     "extensions": 0
    },
    {
     "module": "java/production",
-    "questions": 66,
-    "coding": 10,
+    "questions": 67,
+    "coding": 9,
     "extensions": 1
    },
    {
     "module": "oop/objects",
-    "questions": 43,
+    "questions": 33,
     "coding": 4,
     "extensions": 0
    },
    {
     "module": "oop/contracts",
-    "questions": 8,
-    "coding": 1,
+    "questions": 29,
+    "coding": 2,
     "extensions": 0
    },
    {
     "module": "oop/design",
-    "questions": 99,
-    "coding": 10,
+    "questions": 120,
+    "coding": 11,
     "extensions": 0
    }
   ],
@@ -898,38 +898,6 @@
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "java:reference-copy",
-    "topic": "java:reference-copy",
-    "module": "java/values",
-    "kind": "interview",
-    "category": "subjective",
-    "reason": "Spoken or written interview reasoning"
-   },
-   {
-    "id": "java.alias@1/repair",
-    "topic": "java:reference-copy",
-    "module": "java/values",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.alias@1/initial",
-    "topic": "java:reference-copy",
-    "module": "java/values",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.alias@1/delayed",
-    "topic": "java:reference-copy",
-    "module": "java/values",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
     "id": "java:method-calls",
     "topic": "java:method-calls",
     "module": "java/values",
@@ -962,32 +930,32 @@
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "java:null",
-    "topic": "java:null",
+    "id": "java:reference-copy",
+    "topic": "java:reference-copy",
     "module": "java/values",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
    },
    {
-    "id": "flow.unbox@1/repair",
-    "topic": "java:null",
+    "id": "java.alias@1/repair",
+    "topic": "java:reference-copy",
     "module": "java/values",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.unbox@1/initial",
-    "topic": "java:null",
+    "id": "java.alias@1/initial",
+    "topic": "java:reference-copy",
     "module": "java/values",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.unbox@1/delayed",
-    "topic": "java:null",
+    "id": "java.alias@1/delayed",
+    "topic": "java:reference-copy",
     "module": "java/values",
     "kind": "assessment",
     "category": "unsupported",
@@ -1052,6 +1020,102 @@
    {
     "id": "flow.publishText@1/delayed",
     "topic": "java:string-building",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java:null",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "interview",
+    "category": "subjective",
+    "reason": "Spoken or written interview reasoning"
+   },
+   {
+    "id": "flow.unbox@1/repair",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.unbox@1/initial",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.unbox@1/delayed",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java:exceptions",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "interview",
+    "category": "subjective",
+    "reason": "Spoken or written interview reasoning"
+   },
+   {
+    "id": "flow.causes@1/repair",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.causes@1/initial",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.causes@1/delayed",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java:resources",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "interview",
+    "category": "subjective",
+    "reason": "Spoken or written interview reasoning"
+   },
+   {
+    "id": "flow.cleanup@1/repair",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.cleanup@1/initial",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.cleanup@1/delayed",
+    "topic": "java:resources",
     "module": "java/strings",
     "kind": "assessment",
     "category": "unsupported",
@@ -1370,64 +1434,64 @@
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "java:exceptions",
-    "topic": "java:exceptions",
+    "id": "java:framing",
+    "topic": "java:framing",
     "module": "java/runtime",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
    },
    {
-    "id": "flow.causes@1/repair",
-    "topic": "java:exceptions",
+    "id": "java.framing@1/repair",
+    "topic": "java:framing",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.causes@1/initial",
-    "topic": "java:exceptions",
+    "id": "java.framing@1/initial",
+    "topic": "java:framing",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.causes@1/delayed",
-    "topic": "java:exceptions",
+    "id": "java.framing@1/delayed",
+    "topic": "java:framing",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "java:resources",
-    "topic": "java:resources",
+    "id": "java:filecommit",
+    "topic": "java:filecommit",
     "module": "java/runtime",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
    },
    {
-    "id": "flow.cleanup@1/repair",
-    "topic": "java:resources",
+    "id": "java.filecommit@1/repair",
+    "topic": "java:filecommit",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.cleanup@1/initial",
-    "topic": "java:resources",
+    "id": "java.filecommit@1/initial",
+    "topic": "java:filecommit",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "flow.cleanup@1/delayed",
-    "topic": "java:resources",
+    "id": "java.filecommit@1/delayed",
+    "topic": "java:filecommit",
     "module": "java/runtime",
     "kind": "assessment",
     "category": "unsupported",
@@ -1652,70 +1716,6 @@
    {
     "id": "java.stores@1/delayed",
     "topic": "java:stores",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java:framing",
-    "topic": "java:framing",
-    "module": "java/production",
-    "kind": "interview",
-    "category": "subjective",
-    "reason": "Spoken or written interview reasoning"
-   },
-   {
-    "id": "java.framing@1/repair",
-    "topic": "java:framing",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.framing@1/initial",
-    "topic": "java:framing",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.framing@1/delayed",
-    "topic": "java:framing",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java:filecommit",
-    "topic": "java:filecommit",
-    "module": "java/production",
-    "kind": "interview",
-    "category": "subjective",
-    "reason": "Spoken or written interview reasoning"
-   },
-   {
-    "id": "java.filecommit@1/repair",
-    "topic": "java:filecommit",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.filecommit@1/initial",
-    "topic": "java:filecommit",
-    "module": "java/production",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.filecommit@1/delayed",
-    "topic": "java:filecommit",
     "module": "java/production",
     "kind": "assessment",
     "category": "unsupported",
@@ -2010,38 +2010,6 @@
     "reason": "Independent knowledge assessment"
    },
    {
-    "id": "oop:records",
-    "topic": "oop:records",
-    "module": "oop/objects",
-    "kind": "interview",
-    "category": "subjective",
-    "reason": "Spoken or written interview reasoning"
-   },
-   {
-    "id": "java.snapshot@1/repair",
-    "topic": "oop:records",
-    "module": "oop/objects",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.snapshot@1/initial",
-    "topic": "oop:records",
-    "module": "oop/objects",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
-    "id": "java.snapshot@1/delayed",
-    "topic": "oop:records",
-    "module": "oop/objects",
-    "kind": "assessment",
-    "category": "unsupported",
-    "reason": "Independent knowledge assessment"
-   },
-   {
     "id": "oop:object-contracts",
     "topic": "oop:object-contracts",
     "module": "oop/contracts",
@@ -2068,6 +2036,38 @@
    {
     "id": "flow.identity@1/delayed",
     "topic": "oop:object-contracts",
+    "module": "oop/contracts",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "oop:records",
+    "topic": "oop:records",
+    "module": "oop/contracts",
+    "kind": "interview",
+    "category": "subjective",
+    "reason": "Spoken or written interview reasoning"
+   },
+   {
+    "id": "java.snapshot@1/repair",
+    "topic": "oop:records",
+    "module": "oop/contracts",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.snapshot@1/initial",
+    "topic": "oop:records",
+    "module": "oop/contracts",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.snapshot@1/delayed",
+    "topic": "oop:records",
     "module": "oop/contracts",
     "kind": "assessment",
     "category": "unsupported",
@@ -2392,6 +2392,276 @@
     "kind": "assessment",
     "category": "unsupported",
     "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java-foundations@1/first-program",
+    "topic": "java:types",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-start"
+   },
+   {
+    "id": "java-foundations@1/convert-time",
+    "topic": "java:types",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-minutes"
+   },
+   {
+    "id": "java-foundations@1/classify-marks",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-marks"
+   },
+   {
+    "id": "java-foundations@1/reverse-digits",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-digits"
+   },
+   {
+    "id": "java-foundations@1/check-prime",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-prime"
+   },
+   {
+    "id": "java-foundations@1/print-pattern",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-pattern"
+   },
+   {
+    "id": "java-foundations@1/numeric-utility",
+    "topic": "java:method-calls",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-gcd"
+   },
+   {
+    "id": "java-foundations@1/recursive-factorial",
+    "topic": "java:method-calls",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-factorial"
+   },
+   {
+    "id": "java-foundations@1/fibonacci",
+    "topic": "java:method-calls",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-fibonacci"
+   },
+   {
+    "id": "java-foundations@1/stock-summary",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-stock"
+   },
+   {
+    "id": "java-foundations@1/rotate-stock",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-rotate"
+   },
+   {
+    "id": "java-foundations@1/find-stock",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-find"
+   },
+   {
+    "id": "java-foundations@1/matrix-total",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-matrix"
+   },
+   {
+    "id": "java-foundations@1/text-analysis",
+    "topic": "java:strings",
+    "module": "java/strings",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-text"
+   },
+   {
+    "id": "java-foundations@1/reverse-text",
+    "topic": "java:string-building",
+    "module": "java/strings",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-reverse"
+   },
+   {
+    "id": "java-foundations@1/account",
+    "topic": "oop:encapsulation",
+    "module": "oop/objects",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "foundation-account"
+   },
+   {
+    "id": "java-advanced@1/top-k",
+    "topic": "java:comparators",
+    "module": "java/collections",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-top-k"
+   },
+   {
+    "id": "java-advanced@1/latest-scores",
+    "topic": "java:comparators",
+    "module": "java/collections",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-top-k-latest"
+   },
+   {
+    "id": "java-advanced@1/cutoff-ties",
+    "topic": "java:comparators",
+    "module": "java/collections",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-top-k-cutoff"
+   },
+   {
+    "id": "java-advanced@1/cache-eviction",
+    "topic": "java:collections",
+    "module": "java/collections",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-eviction"
+   },
+   {
+    "id": "java-advanced@1/order-state",
+    "topic": "oop:enum-models",
+    "module": "oop/design",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-order-state"
+   },
+   {
+    "id": "java-runtime@1/inventory-reservation",
+    "topic": "java:atomicity",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-inventory-race"
+   },
+   {
+    "id": "java-runtime@1/bounded-inbox",
+    "topic": "java:executors",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-inbox"
+   },
+   {
+    "id": "java-runtime@1/executor-saturation",
+    "topic": "java:executors",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-saturation"
+   },
+   {
+    "id": "java-runtime@1/parallel-aggregation",
+    "topic": "java:capacity",
+    "module": "java/production",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-aggregate"
+   },
+   {
+    "id": "java-runtime@1/concurrent-cache",
+    "topic": "java:memory-model",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-concurrent-cache"
+   },
+   {
+    "id": "java-runtime@1/stock-bundle",
+    "topic": "java:atomicity",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-stock-bundle"
+   },
+   {
+    "id": "java-runtime@1/stock-adjust",
+    "topic": "java:atomicity",
+    "module": "java/runtime",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-stock-adjust"
+   },
+   {
+    "id": "java-runtime@1/import-owned",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-import-owned"
+   },
+   {
+    "id": "java-runtime@1/import-failure",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "coding",
+    "category": "executable",
+    "reason": "Java 21 behavioral submission",
+    "adapter": "java-import-failure"
    },
    {
     "id": "java-collections@1/contract/0",
@@ -3615,7 +3885,7 @@
    {
     "id": "java-values-and-methods@1/nullable-unboxing/0",
     "topic": "java:null",
-    "module": "java/values",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -3758,7 +4028,7 @@
    {
     "id": "java-values-and-methods@1/implement-tier/0",
     "topic": "java:null",
-    "module": "java/values",
+    "module": "java/strings",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -3767,7 +4037,7 @@
    {
     "id": "java-values-and-methods@1/change-tier/0",
     "topic": "java:null",
-    "module": "java/values",
+    "module": "java/strings",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -3775,7 +4045,7 @@
    {
     "id": "java-values-and-methods@1/repair-tier/0",
     "topic": "java:null",
-    "module": "java/values",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -3791,7 +4061,7 @@
    {
     "id": "java-classes-and-records@1/policy-variant/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -3799,7 +4069,7 @@
    {
     "id": "java-classes-and-records@1/policy-variant/1",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -3807,7 +4077,7 @@
    {
     "id": "java-classes-and-records@1/policy-variant/2",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -3855,7 +4125,7 @@
    {
     "id": "java-classes-and-records@1/invariant-interview/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -3863,7 +4133,7 @@
    {
     "id": "java-classes-and-records@1/invariant-rubric/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "revision",
     "category": "unsupported",
     "reason": "Existing retrieval schedule"
@@ -3921,7 +4191,7 @@
    {
     "id": "java-classes-and-records@1/implement-digest/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -3930,7 +4200,7 @@
    {
     "id": "java-classes-and-records@1/change-digest/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -3938,7 +4208,7 @@
    {
     "id": "java-classes-and-records@1/repair-digest/0",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4545,7 +4815,7 @@
    {
     "id": "java-exceptions-and-resources@1/close-variant/0",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -4553,7 +4823,7 @@
    {
     "id": "java-exceptions-and-resources@1/close-variant/1",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -4561,7 +4831,7 @@
    {
     "id": "java-exceptions-and-resources@1/close-variant/2",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -4569,7 +4839,7 @@
    {
     "id": "java-exceptions-and-resources@1/catch-order/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4577,7 +4847,7 @@
    {
     "id": "java-exceptions-and-resources@1/owned-leak/0",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4585,7 +4855,7 @@
    {
     "id": "java-exceptions-and-resources@1/finally-mask/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4593,7 +4863,7 @@
    {
     "id": "java-exceptions-and-resources@1/cause-chain/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -4601,7 +4871,7 @@
    {
     "id": "java-exceptions-and-resources@1/failure-interview/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -4609,7 +4879,7 @@
    {
     "id": "java-exceptions-and-resources@1/failure-rubric/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "revision",
     "category": "unsupported",
     "reason": "Existing retrieval schedule"
@@ -4617,7 +4887,7 @@
    {
     "id": "java-exceptions-and-resources@1/implement-reader/0",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -4626,7 +4896,7 @@
    {
     "id": "java-exceptions-and-resources@1/change-reader/0",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -4634,7 +4904,7 @@
    {
     "id": "java-exceptions-and-resources@1/repair-reader/0",
     "topic": "java:resources",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4642,7 +4912,7 @@
    {
     "id": "java-exceptions-and-resources@1/implement-load/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -4651,7 +4921,7 @@
    {
     "id": "java-exceptions-and-resources@1/change-load/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -4659,7 +4929,7 @@
    {
     "id": "java-exceptions-and-resources@1/repair-load/0",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4667,7 +4937,7 @@
    {
     "id": "java-exceptions-and-resources@1/implement-framing/0",
     "topic": "java:framing",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -4676,7 +4946,7 @@
    {
     "id": "java-exceptions-and-resources@1/change-framing/0",
     "topic": "java:framing",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -4684,7 +4954,7 @@
    {
     "id": "java-exceptions-and-resources@1/repair-framing/0",
     "topic": "java:framing",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -4692,7 +4962,7 @@
    {
     "id": "java-exceptions-and-resources@1/implement-filecommit/0",
     "topic": "java:filecommit",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "coding",
     "category": "executable",
     "reason": "Java 21 behavioral submission",
@@ -4701,7 +4971,7 @@
    {
     "id": "java-exceptions-and-resources@1/change-filecommit/0",
     "topic": "java:filecommit",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -4709,7 +4979,7 @@
    {
     "id": "java-exceptions-and-resources@1/repair-filecommit/0",
     "topic": "java:filecommit",
-    "module": "java/production",
+    "module": "java/runtime",
     "kind": "debugging",
     "category": "diagnostic",
     "reason": "Existing diagnosis or repair decision, no source submission"
@@ -5587,7 +5857,7 @@
    {
     "id": "core-java-interview@1/q1p6a656",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5595,7 +5865,7 @@
    {
     "id": "core-java-interview@1/ql9usy1",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "application",
     "category": "subjective",
     "reason": "Scenario decision and rationale"
@@ -5603,7 +5873,7 @@
    {
     "id": "core-java-interview@1/qq6g9h8",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5611,7 +5881,7 @@
    {
     "id": "core-java-interview@1/qwr4hcr",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5619,7 +5889,7 @@
    {
     "id": "core-java-interview@1/qleavtf",
     "topic": "oop:records",
-    "module": "oop/objects",
+    "module": "oop/contracts",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5747,7 +6017,7 @@
    {
     "id": "core-java-interview@1/qz5s6wm",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5755,7 +6025,7 @@
    {
     "id": "core-java-interview@1/qfrekns",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
@@ -5763,7 +6033,7 @@
    {
     "id": "core-java-interview@1/qz3wqec",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5771,7 +6041,7 @@
    {
     "id": "core-java-interview@1/q11et4zd",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -5779,7 +6049,7 @@
    {
     "id": "core-java-interview@1/qooqdcn",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "interview",
     "category": "subjective",
     "reason": "Spoken or written interview reasoning"
@@ -6011,7 +6281,7 @@
    {
     "id": "engineering.decode@1/initial",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "engineering",
     "category": "unsupported",
     "reason": "Protected engineering judgment"
@@ -6019,7 +6289,7 @@
    {
     "id": "engineering.decode@1/return",
     "topic": "java:exceptions",
-    "module": "java/runtime",
+    "module": "java/strings",
     "kind": "engineering",
     "category": "unsupported",
     "reason": "Protected engineering judgment"
@@ -6257,6 +6527,774 @@
     "kind": "prediction",
     "category": "diagnostic",
     "reason": "Predict a trace before observing the result"
+   },
+   {
+    "id": "flow.copies@1/reassessment",
+    "topic": "java:types",
+    "module": "java/values",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.copies@1/retention",
+    "topic": "java:types",
+    "module": "java/values",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.block@1/reassessment",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.block@1/retention",
+    "topic": "java:scope",
+    "module": "java/values",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.calls@1/reassessment",
+    "topic": "java:method-calls",
+    "module": "java/values",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.calls@1/retention",
+    "topic": "java:method-calls",
+    "module": "java/values",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.alias@1/reassessment",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.alias@1/retention",
+    "topic": "java:reference-copy",
+    "module": "java/values",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.text@1/reassessment",
+    "topic": "java:strings",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.text@1/retention",
+    "topic": "java:strings",
+    "module": "java/strings",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.publishText@1/reassessment",
+    "topic": "java:string-building",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.publishText@1/retention",
+    "topic": "java:string-building",
+    "module": "java/strings",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.unbox@1/reassessment",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.unbox@1/retention",
+    "topic": "java:null",
+    "module": "java/strings",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.causes@1/reassessment",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.causes@1/retention",
+    "topic": "java:exceptions",
+    "module": "java/strings",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.cleanup@1/reassessment",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.cleanup@1/retention",
+    "topic": "java:resources",
+    "module": "java/strings",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.bounds@1/reassessment",
+    "topic": "java:generics",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.bounds@1/retention",
+    "topic": "java:generics",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.containers@1/reassessment",
+    "topic": "java:collections",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.containers@1/retention",
+    "topic": "java:collections",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.ordering@1/reassessment",
+    "topic": "java:comparators",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.ordering@1/retention",
+    "topic": "java:comparators",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.sharing@1/reassessment",
+    "topic": "java:views",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.sharing@1/retention",
+    "topic": "java:views",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.cursor@1/reassessment",
+    "topic": "java:iteration",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.cursor@1/retention",
+    "topic": "java:iteration",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.capture@1/reassessment",
+    "topic": "java:lambdas",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.capture@1/retention",
+    "topic": "java:lambdas",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.optional@1/reassessment",
+    "topic": "java:optional",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.optional@1/retention",
+    "topic": "java:optional",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.streams@1/reassessment",
+    "topic": "java:streams",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.streams@1/retention",
+    "topic": "java:streams",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.collect@1/reassessment",
+    "topic": "java:collectors",
+    "module": "java/collections",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.collect@1/retention",
+    "topic": "java:collectors",
+    "module": "java/collections",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.framing@1/reassessment",
+    "topic": "java:framing",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.framing@1/retention",
+    "topic": "java:framing",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.filecommit@1/reassessment",
+    "topic": "java:filecommit",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.filecommit@1/retention",
+    "topic": "java:filecommit",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.init@1/reassessment",
+    "topic": "java:class-loading",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.init@1/retention",
+    "topic": "java:class-loading",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.roots@1/reassessment",
+    "topic": "java:reachability",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.roots@1/retention",
+    "topic": "java:reachability",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.publish@1/reassessment",
+    "topic": "java:memory-model",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.publish@1/retention",
+    "topic": "java:memory-model",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.reserve@1/reassessment",
+    "topic": "java:atomicity",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.reserve@1/retention",
+    "topic": "java:atomicity",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.future@1/reassessment",
+    "topic": "java:executors",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.future@1/retention",
+    "topic": "java:executors",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.cancel@1/reassessment",
+    "topic": "java:cancellation",
+    "module": "java/runtime",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.cancel@1/retention",
+    "topic": "java:cancellation",
+    "module": "java/runtime",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.stores@1/reassessment",
+    "topic": "java:stores",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.stores@1/retention",
+    "topic": "java:stores",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.jupiter@1/reassessment",
+    "topic": "java:jupiter",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.jupiter@1/retention",
+    "topic": "java:jupiter",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.doubles@1/reassessment",
+    "topic": "java:doubles",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.doubles@1/retention",
+    "topic": "java:doubles",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.incident@1/reassessment",
+    "topic": "java:incident",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.incident@1/retention",
+    "topic": "java:incident",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.heaplab@1/reassessment",
+    "topic": "java:heaplab",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.heaplab@1/retention",
+    "topic": "java:heaplab",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.capacity@1/reassessment",
+    "topic": "java:capacity",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.capacity@1/retention",
+    "topic": "java:capacity",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.receiptbatch@1/reassessment",
+    "topic": "java:receiptbatch",
+    "module": "java/production",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.receiptbatch@1/retention",
+    "topic": "java:receiptbatch",
+    "module": "java/production",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.instances@1/reassessment",
+    "topic": "oop:classes",
+    "module": "oop/objects",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.instances@1/retention",
+    "topic": "oop:classes",
+    "module": "oop/objects",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.creation@1/reassessment",
+    "topic": "oop:constructors",
+    "module": "oop/objects",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.creation@1/retention",
+    "topic": "oop:constructors",
+    "module": "oop/objects",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.balance@1/reassessment",
+    "topic": "oop:encapsulation",
+    "module": "oop/objects",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.balance@1/retention",
+    "topic": "oop:encapsulation",
+    "module": "oop/objects",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.identity@1/reassessment",
+    "topic": "oop:object-contracts",
+    "module": "oop/contracts",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.identity@1/retention",
+    "topic": "oop:object-contracts",
+    "module": "oop/contracts",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "java.snapshot@1/reassessment",
+    "topic": "oop:records",
+    "module": "oop/contracts",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "java.snapshot@1/retention",
+    "topic": "oop:records",
+    "module": "oop/contracts",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.promise@1/reassessment",
+    "topic": "oop:interfaces",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.promise@1/retention",
+    "topic": "oop:interfaces",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.decorate@1/reassessment",
+    "topic": "oop:composition",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.decorate@1/retention",
+    "topic": "oop:composition",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.subtype@1/reassessment",
+    "topic": "oop:inheritance",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.subtype@1/retention",
+    "topic": "oop:inheritance",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.dispatch@1/reassessment",
+    "topic": "oop:dispatch",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.dispatch@1/retention",
+    "topic": "oop:dispatch",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.lifecycle@1/reassessment",
+    "topic": "oop:abstract-types",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.lifecycle@1/retention",
+    "topic": "oop:abstract-types",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.states@1/reassessment",
+    "topic": "oop:enum-models",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.states@1/retention",
+    "topic": "oop:enum-models",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.variants@1/reassessment",
+    "topic": "oop:sealed-models",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.variants@1/retention",
+    "topic": "oop:sealed-models",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.ports@1/reassessment",
+    "topic": "oop:dependency-direction",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.ports@1/retention",
+    "topic": "oop:dependency-direction",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.metrics@1/reassessment",
+    "topic": "oop:behavior-refactor",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.metrics@1/retention",
+    "topic": "oop:behavior-refactor",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
+   },
+   {
+    "id": "flow.duplicates@1/reassessment",
+    "topic": "oop:model-interview",
+    "module": "oop/design",
+    "kind": "assessment",
+    "category": "unsupported",
+    "reason": "Independent knowledge assessment"
+   },
+   {
+    "id": "flow.duplicates@1/retention",
+    "topic": "oop:model-interview",
+    "module": "oop/design",
+    "kind": "revision",
+    "category": "unsupported",
+    "reason": "Existing retrieval schedule"
    }
   ],
   "extensions": [
@@ -6297,7 +7335,7 @@
     "Nested invoice totals"
    ]
   ],
-  "distinctCoding": 51,
+  "distinctCoding": 81,
   "referenceOnly": 0,
   "scope": "Canonical Hub items only. Extension IDs attach to an existing prompt without replacing its original grading. Chapter demonstrations are outside this denominator."
  },
@@ -6305,20 +7343,20 @@
   "lld": 0,
   "dsa": 720
  },
- "practice": 2067,
- "questionIndex": 2035,
- "extraHubItems": 66,
+ "practice": 2208,
+ "questionIndex": 2065,
+ "extraHubItems": 177,
  "aliasCount": 34,
  "dsaAddresses": 721,
  "dsaPlacements": 938,
  "counts": {
-  "execution-ready": 93,
+  "execution-ready": 123,
   "contract-required": 720,
   "protected-tests-required": 0,
   "diagnostic": 200,
   "linked-repair": 23,
-  "subjective": 531,
-  "unsupported": 1221
+  "subjective": 534,
+  "unsupported": 1329
  },
  "criteria": {
   "linked-repair": "Same behavioral contract as the paired implementation, counted once.",
@@ -6422,7 +7460,37 @@
   "external/v1/lld:boundaries": "desk-boundaries",
   "external/v1/lld:refactoring": "desk-refactoring",
   "external/v1/lld:lld-interview": "desk-lld-interview",
-  "external/v1/lld:requirements": "desk-kit"
+  "external/v1/lld:requirements": "desk-kit",
+  "java-foundations@1/first-program": "foundation-start",
+  "java-foundations@1/convert-time": "foundation-minutes",
+  "java-foundations@1/classify-marks": "foundation-marks",
+  "java-foundations@1/reverse-digits": "foundation-digits",
+  "java-foundations@1/check-prime": "foundation-prime",
+  "java-foundations@1/print-pattern": "foundation-pattern",
+  "java-foundations@1/numeric-utility": "foundation-gcd",
+  "java-foundations@1/recursive-factorial": "foundation-factorial",
+  "java-foundations@1/fibonacci": "foundation-fibonacci",
+  "java-foundations@1/stock-summary": "foundation-stock",
+  "java-foundations@1/rotate-stock": "foundation-rotate",
+  "java-foundations@1/find-stock": "foundation-find",
+  "java-foundations@1/matrix-total": "foundation-matrix",
+  "java-foundations@1/text-analysis": "foundation-text",
+  "java-foundations@1/reverse-text": "foundation-reverse",
+  "java-foundations@1/account": "foundation-account",
+  "java-advanced@1/top-k": "java-top-k",
+  "java-advanced@1/latest-scores": "java-top-k-latest",
+  "java-advanced@1/cutoff-ties": "java-top-k-cutoff",
+  "java-advanced@1/cache-eviction": "java-eviction",
+  "java-advanced@1/order-state": "java-order-state",
+  "java-runtime@1/inventory-reservation": "java-inventory-race",
+  "java-runtime@1/bounded-inbox": "java-inbox",
+  "java-runtime@1/executor-saturation": "java-saturation",
+  "java-runtime@1/parallel-aggregation": "java-aggregate",
+  "java-runtime@1/concurrent-cache": "java-concurrent-cache",
+  "java-runtime@1/stock-bundle": "java-stock-bundle",
+  "java-runtime@1/stock-adjust": "java-stock-adjust",
+  "java-runtime@1/import-owned": "java-import-owned",
+  "java-runtime@1/import-failure": "java-import-failure"
  },
  "aliases": {
   "java-collections-interview@1/qtkaik8": "java-collections@1/contract/0",
@@ -6485,6 +7553,36 @@
    "pattern-chain-of-responsibility@1/write",
    "pattern-memento@1/write",
    "pattern-template-method@1/write",
+   "java-foundations@1/first-program",
+   "java-foundations@1/convert-time",
+   "java-foundations@1/classify-marks",
+   "java-foundations@1/reverse-digits",
+   "java-foundations@1/check-prime",
+   "java-foundations@1/print-pattern",
+   "java-foundations@1/numeric-utility",
+   "java-foundations@1/recursive-factorial",
+   "java-foundations@1/fibonacci",
+   "java-foundations@1/stock-summary",
+   "java-foundations@1/rotate-stock",
+   "java-foundations@1/find-stock",
+   "java-foundations@1/matrix-total",
+   "java-foundations@1/text-analysis",
+   "java-foundations@1/reverse-text",
+   "java-foundations@1/account",
+   "java-advanced@1/top-k",
+   "java-advanced@1/latest-scores",
+   "java-advanced@1/cutoff-ties",
+   "java-advanced@1/cache-eviction",
+   "java-advanced@1/order-state",
+   "java-runtime@1/inventory-reservation",
+   "java-runtime@1/bounded-inbox",
+   "java-runtime@1/executor-saturation",
+   "java-runtime@1/parallel-aggregation",
+   "java-runtime@1/concurrent-cache",
+   "java-runtime@1/stock-bundle",
+   "java-runtime@1/stock-adjust",
+   "java-runtime@1/import-owned",
+   "java-runtime@1/import-failure",
    "external/v1/lld:reservation",
    "external/v1/lld:requirements",
    "external/v1/lld:responsibilities",
@@ -7509,11 +8607,13 @@
   "subjective": [
    "java:types",
    "java:scope",
-   "java:reference-copy",
    "java:method-calls",
-   "java:null",
+   "java:reference-copy",
    "java:strings",
    "java:string-building",
+   "java:null",
+   "java:exceptions",
+   "java:resources",
    "java:generics",
    "java:collections",
    "java:equality",
@@ -7524,8 +8624,8 @@
    "java:optional",
    "java:streams",
    "java:collectors",
-   "java:exceptions",
-   "java:resources",
+   "java:framing",
+   "java:filecommit",
    "java:class-loading",
    "java:reachability",
    "java:memory-model",
@@ -7533,8 +8633,6 @@
    "java:executors",
    "java:cancellation",
    "java:stores",
-   "java:framing",
-   "java:filecommit",
    "java:jupiter",
    "java:doubles",
    "java:incident",
@@ -7544,8 +8642,8 @@
    "oop:classes",
    "oop:constructors",
    "oop:encapsulation",
-   "oop:records",
    "oop:object-contracts",
+   "oop:records",
    "oop:interfaces",
    "oop:composition",
    "oop:inheritance",
@@ -8025,6 +9123,9 @@
    "decision/v1/spring:transactions",
    "decision/v1/lld:reservation",
    "decision/v1/os:deadlock",
+   "decision/v1/frontend:focus",
+   "decision/v1/frontend:testing",
+   "decision/v1/frontend:performance",
    "decision/v1/frontend:races",
    "decision/v1/devops:build",
    "decision/v1/project:tradeoff",
@@ -8046,21 +9147,27 @@
    "flow.block@1/repair",
    "flow.block@1/initial",
    "flow.block@1/delayed",
-   "java.alias@1/repair",
-   "java.alias@1/initial",
-   "java.alias@1/delayed",
    "flow.calls@1/repair",
    "flow.calls@1/initial",
    "flow.calls@1/delayed",
-   "flow.unbox@1/repair",
-   "flow.unbox@1/initial",
-   "flow.unbox@1/delayed",
+   "java.alias@1/repair",
+   "java.alias@1/initial",
+   "java.alias@1/delayed",
    "flow.text@1/repair",
    "flow.text@1/initial",
    "flow.text@1/delayed",
    "flow.publishText@1/repair",
    "flow.publishText@1/initial",
    "flow.publishText@1/delayed",
+   "flow.unbox@1/repair",
+   "flow.unbox@1/initial",
+   "flow.unbox@1/delayed",
+   "flow.causes@1/repair",
+   "flow.causes@1/initial",
+   "flow.causes@1/delayed",
+   "flow.cleanup@1/repair",
+   "flow.cleanup@1/initial",
+   "flow.cleanup@1/delayed",
    "flow.bounds@1/repair",
    "flow.bounds@1/initial",
    "flow.bounds@1/delayed",
@@ -8090,12 +9197,12 @@
    "flow.collect@1/repair",
    "flow.collect@1/initial",
    "flow.collect@1/delayed",
-   "flow.causes@1/repair",
-   "flow.causes@1/initial",
-   "flow.causes@1/delayed",
-   "flow.cleanup@1/repair",
-   "flow.cleanup@1/initial",
-   "flow.cleanup@1/delayed",
+   "java.framing@1/repair",
+   "java.framing@1/initial",
+   "java.framing@1/delayed",
+   "java.filecommit@1/repair",
+   "java.filecommit@1/initial",
+   "java.filecommit@1/delayed",
    "flow.init@1/repair",
    "flow.init@1/initial",
    "flow.init@1/delayed",
@@ -8117,12 +9224,6 @@
    "java.stores@1/repair",
    "java.stores@1/initial",
    "java.stores@1/delayed",
-   "java.framing@1/repair",
-   "java.framing@1/initial",
-   "java.framing@1/delayed",
-   "java.filecommit@1/repair",
-   "java.filecommit@1/initial",
-   "java.filecommit@1/delayed",
    "java.jupiter@1/repair",
    "java.jupiter@1/initial",
    "java.jupiter@1/delayed",
@@ -8150,12 +9251,12 @@
    "flow.balance@1/repair",
    "flow.balance@1/initial",
    "flow.balance@1/delayed",
-   "java.snapshot@1/repair",
-   "java.snapshot@1/initial",
-   "java.snapshot@1/delayed",
    "flow.identity@1/repair",
    "flow.identity@1/initial",
    "flow.identity@1/delayed",
+   "java.snapshot@1/repair",
+   "java.snapshot@1/initial",
+   "java.snapshot@1/delayed",
    "flow.promise@1/repair",
    "flow.promise@1/initial",
    "flow.promise@1/delayed",
@@ -9260,7 +10361,115 @@
    "networks.journey-of-a-click@1/recall/roles",
    "networks.journey-of-a-click@1/recall/faster",
    "networks.journey-of-a-click@1/recall/diagnose",
-   "networks.journey-of-a-click@1/recall/interview"
+   "networks.journey-of-a-click@1/recall/interview",
+   "flow.copies@1/reassessment",
+   "flow.copies@1/retention",
+   "flow.block@1/reassessment",
+   "flow.block@1/retention",
+   "flow.calls@1/reassessment",
+   "flow.calls@1/retention",
+   "java.alias@1/reassessment",
+   "java.alias@1/retention",
+   "flow.text@1/reassessment",
+   "flow.text@1/retention",
+   "flow.publishText@1/reassessment",
+   "flow.publishText@1/retention",
+   "flow.unbox@1/reassessment",
+   "flow.unbox@1/retention",
+   "flow.causes@1/reassessment",
+   "flow.causes@1/retention",
+   "flow.cleanup@1/reassessment",
+   "flow.cleanup@1/retention",
+   "flow.bounds@1/reassessment",
+   "flow.bounds@1/retention",
+   "flow.containers@1/reassessment",
+   "flow.containers@1/retention",
+   "flow.ordering@1/reassessment",
+   "flow.ordering@1/retention",
+   "flow.sharing@1/reassessment",
+   "flow.sharing@1/retention",
+   "flow.cursor@1/reassessment",
+   "flow.cursor@1/retention",
+   "flow.capture@1/reassessment",
+   "flow.capture@1/retention",
+   "flow.optional@1/reassessment",
+   "flow.optional@1/retention",
+   "flow.streams@1/reassessment",
+   "flow.streams@1/retention",
+   "flow.collect@1/reassessment",
+   "flow.collect@1/retention",
+   "java.framing@1/reassessment",
+   "java.framing@1/retention",
+   "java.filecommit@1/reassessment",
+   "java.filecommit@1/retention",
+   "flow.init@1/reassessment",
+   "flow.init@1/retention",
+   "flow.roots@1/reassessment",
+   "flow.roots@1/retention",
+   "java.publish@1/reassessment",
+   "java.publish@1/retention",
+   "java.reserve@1/reassessment",
+   "java.reserve@1/retention",
+   "flow.future@1/reassessment",
+   "flow.future@1/retention",
+   "flow.cancel@1/reassessment",
+   "flow.cancel@1/retention",
+   "java.stores@1/reassessment",
+   "java.stores@1/retention",
+   "java.jupiter@1/reassessment",
+   "java.jupiter@1/retention",
+   "java.doubles@1/reassessment",
+   "java.doubles@1/retention",
+   "java.incident@1/reassessment",
+   "java.incident@1/retention",
+   "java.heaplab@1/reassessment",
+   "java.heaplab@1/retention",
+   "java.capacity@1/reassessment",
+   "java.capacity@1/retention",
+   "java.receiptbatch@1/reassessment",
+   "java.receiptbatch@1/retention",
+   "flow.instances@1/reassessment",
+   "flow.instances@1/retention",
+   "flow.creation@1/reassessment",
+   "flow.creation@1/retention",
+   "flow.balance@1/reassessment",
+   "flow.balance@1/retention",
+   "flow.identity@1/reassessment",
+   "flow.identity@1/retention",
+   "java.snapshot@1/reassessment",
+   "java.snapshot@1/retention",
+   "flow.promise@1/reassessment",
+   "flow.promise@1/retention",
+   "flow.decorate@1/reassessment",
+   "flow.decorate@1/retention",
+   "flow.subtype@1/reassessment",
+   "flow.subtype@1/retention",
+   "flow.dispatch@1/reassessment",
+   "flow.dispatch@1/retention",
+   "flow.lifecycle@1/reassessment",
+   "flow.lifecycle@1/retention",
+   "flow.states@1/reassessment",
+   "flow.states@1/retention",
+   "flow.variants@1/reassessment",
+   "flow.variants@1/retention",
+   "flow.ports@1/reassessment",
+   "flow.ports@1/retention",
+   "flow.metrics@1/reassessment",
+   "flow.metrics@1/retention",
+   "flow.duplicates@1/reassessment",
+   "flow.duplicates@1/retention",
+   "flow.redo@1/reassessment",
+   "flow.redo@1/retention",
+   "flow.generated@1/reassessment",
+   "flow.generated@1/retention",
+   "flow.lldErrors@1/reassessment",
+   "flow.lldErrors@1/retention",
+   "flow.frontendResponsive@1/reassessment",
+   "flow.frontendResponsive@1/retention",
+   "flow.frontendHttpCache@1/reassessment",
+   "flow.frontendHttpCache@1/retention",
+   "flow.frontendDebugging@1/reassessment",
+   "flow.frontendDebugging@1/retention"
   ]
  },
  "dsaOccurrences": {

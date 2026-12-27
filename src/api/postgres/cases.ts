@@ -28,7 +28,7 @@ for (const task of tasks.filter((t) => t.id.startsWith("pg17-"))) {
     g = sqlTeaching[id],
     key = id.slice(5, -2);
   const write =
-    /^(constraints|normalization|transactions|conditional-update|isolation|locks|mvcc|wal|b-tree|index-range|composite-index|query-plan|index-cost|pages-2|db-interview-1)/.test(
+    /^(first-write|constraints|normalization|transactions|conditional-update|isolation|locks|mvcc|wal|b-tree|index-range|composite-index|query-plan|index-cost|pages-2|db-interview-1)/.test(
       key,
     );
   lessons.set(id, {
@@ -42,6 +42,9 @@ for (const task of tasks.filter((t) => t.id.startsWith("pg17-"))) {
   });
 }
 // A cycle and a missing cursor can leave the visible output unchanged.
+lessons
+  .get("pg17-joins-1@1")!
+  .setup.push(schemas.shop + "\ndelete from orders; insert into orders values(21,1,'2026-01-01',80),(22,1,'2026-01-01',80),(23,2,'2026-01-02',NULL),(24,null,'2026-01-02',100);");
 lessons
   .get("pg17-cte-1@1")!
   .setup.push(schemas.team + "\ninsert into staff values(9,'N',4,'C',0);");
@@ -134,9 +137,9 @@ add(
 add(
   "churn",
   "create table plans(id int primary key,cohort date,ended date);insert into plans values(1,'2026-01-01','2026-01-30'),(2,'2026-01-01',null),(3,'2026-02-01','2026-03-03');",
-  "insert into plans values(4,'2026-02-01','2026-03-02')",
-  "Return cohort, total subscriptions and cancellations strictly within 30 days of cohort start, by cohort.",
-  "select cohort,count(*),count(*) filter(where ended<cohort+30) from plans group by cohort order by cohort",
+  "insert into plans values(4,'2026-02-01','2026-03-02'),(5,'2026-01-01','2025-12-31'),(6,'2026-01-01','2026-01-01')",
+  "Return cohort, total subscriptions and cancellations on or after cohort start and before day 30. Count subscriptions with an invalid early end date in the total but not as cancellations. Sort by cohort.",
+  "select cohort,count(*),count(*) filter(where ended>=cohort and ended<cohort+30) from plans group by cohort order by cohort",
   ["2026-01-01,2,1", "2026-02-01,1,0"],
   "Active plan ki end date NULL hai.",
   "Compare FILTER with SUM(CASE). Why does WHERE lose cohorts with no cancellations?",
@@ -156,9 +159,9 @@ add(
 add(
   "latest",
   logs,
-  eventEdge,
+  eventEdge + `,(8,2,'2026-01-03 00:00Z','{"error":404}'),(9,4,'2026-01-03 00:00Z','{"error":true}')`,
   "For each actor with an error string return actor and latest error by instant then greatest id. Preserve empty strings and literal NULL text. Ignore JSON null. Sort by actor.",
-  "select distinct on(actor) actor,data->>'error' from logs where data->>'error' is not null order by actor,at desc,id desc",
+  "select distinct on(actor) actor,data->>'error' from logs where jsonb_typeof(data->'error')='string' order by actor,at desc,id desc",
   ['2,""'],
   "Khali string aur SQL NULL alag hain.",
   "PostgreSQL DISTINCT ON needs matching leading order keys. Compare a portable row_number and a partial index.",
@@ -269,4 +272,45 @@ add(
   ["2026-01-01,3", "2026-01-02,-1"],
   "Same amount do baar mil sakta hai. UNION duplicate hata dega.",
   "Compare UNION ALL on signed movements to a full join of daily subtotals. Why does joining raw transactions multiply cash?",
+);
+
+add(
+  "inspection",
+  "create table parcels(id int primary key, received date not null, weighed int); insert into parcels values(1,'2026-02-01',5),(2,'2026-02-02',NULL),(3,'2026-02-03',4),(4,'2026-02-04',1),(5,'2026-02-02',5);",
+  "update parcels set weighed=null where id=4; insert into parcels values(6,'2026-02-03',NULL)",
+  "Return ID and received date for parcels with no recorded weight, received Feb 2 through Feb 3 inclusive. Sort latest day first, then highest ID.",
+  "select id,received from parcels where weighed is null and received>=date '2026-02-02' and received<date '2026-02-04' order by received desc,id desc",
+  ["2,2026-02-02"],
+  "Separate the date range from the missing weight condition.",
+  "Apply both conditions. One protected fixture has two qualifying days and a missing weight outside the window.",
+);
+add(
+  "inspection-return",
+  "create table readings(sensor text, stamp int, value int, primary key(sensor,stamp)); insert into readings values('a',1,NULL),('b',1,-1),('c',2,-1),('d',2,3),('a',3,-2);",
+  "delete from readings where sensor in ('a','b'); insert into readings values('e',2,NULL),('z',4,NULL)",
+  "Return stamp and sensor of up to two readings from stamps 1 through 2 inclusive that are missing or negative. Sort by stamp descending and sensor ascending.",
+  "select stamp,sensor from readings where stamp between 1 and 2 and (value is null or value<0) order by stamp desc,sensor limit 2",
+  ["2,c","1,a"],
+  "The time range applies to both types of bad readings.",
+  "Parenthesize the OR condition, and sort before selecting the first two rows.",
+);
+add(
+  "delivery-match",
+  "create table parcels(id int primary key);create table deliveries(id int primary key,parcel int references parcels,delivered boolean);insert into parcels values(1),(2),(3);insert into deliveries values(8,1,true),(9,1,true),(10,2,false),(11,null,true);",
+  "update deliveries set delivered=true where id=10; insert into deliveries values(12,3,null)",
+  "Return each parcel ID paired with every successful delivery ID. Parcels without a successful delivery must appear once with NULL. Sort by parcel ID then delivery ID.",
+  "select p.id,d.id from parcels p left join deliveries d on d.parcel=p.id and d.delivered is true order by p.id,d.id",
+  ["1,8","1,9","2,NULL","3,NULL"],
+  "Match successful deliveries before adding the missing right-side row.",
+  "The qualifying filter belongs in the match condition or a filtered right input. An unmatched parcel may have failed deliveries.",
+);
+add(
+  "delivery-match-return",
+  "create table desks(id int primary key);create table visits(id int primary key,desk int references desks,day date);insert into desks values(1),(2),(3);insert into visits values(1,1,'2026-03-01'),(2,1,'2026-03-02'),(3,1,'2026-03-02'),(4,2,'2026-03-03');",
+  "delete from visits where id in (2,3); insert into visits values(5,3,'2026-03-02'),(6,3,null)",
+  "Return desk ID and every visit ID for March 2 only, including one NULL visit for desks without a March 2 visit. Sort by desk and visit ID.",
+  "select d.id,v.id from desks d left join visits v on v.desk=d.id and v.day=date '2026-03-02' order by d.id,v.id",
+  ["1,2","1,3","2,NULL","3,NULL"],
+  "A visit on a different day does not qualify as a match.",
+  "Treat the day condition as part of matching. Keep every qualifying pair and preserve desks with no qualifying visits.",
 );

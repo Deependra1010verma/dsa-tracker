@@ -1,3 +1,4 @@
+import SystemsFoundations from "./SystemsFoundations";
 import {hinglish} from "./hinglish";
 import { TopicGuide } from "../TopicGuide";
 import { referenceClick, inCourse } from "../continuation";
@@ -175,6 +176,7 @@ export default function SystemsPath({
         <article className="java-study-overview">
           <StoryDiagram diagram={concept.diagram} />
           <p>{concept.lesson}</p>
+          <SystemsFoundations topic={concept.id}/>
           <details><summary>Hinglish explanation</summary><p lang="hi-Latn">{hinglish[concept.id]}</p></details>
           <details>
             <summary>Common misconception</summary>

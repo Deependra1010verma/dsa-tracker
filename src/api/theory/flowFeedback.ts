@@ -5348,7 +5348,7 @@ export const flowChecks = {
   },
   "flow.lldValueObjects@1": {
     initial: check(
-      "Two separately allocated records with equal primitive and String components, default equality. equals result?",
+      "Two instances of the same Java record type have equal int and String components and use generated equality. What does equals return?",
       ["False", "True", "Compilation error"],
       [
         "Records lack equals",
@@ -7860,7 +7860,7 @@ export const flowChecks = {
   },
   "flow.frontendUnions@1": {
     initial: check(
-      "A new conflict member reaches an exhaustive switch returning never for remaining types. Expected TypeScript result?",
+      "A new Conflict variant reaches the default branch of a TypeScript switch. The branch passes the remaining value to assertNever(value: never) without a cast. What happens?",
       ["Hidden runtime cast", "Silent default success", "Compile error"],
       [
         "Unhandled member is not never",

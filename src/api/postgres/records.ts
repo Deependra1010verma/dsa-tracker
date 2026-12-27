@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { validPreferenceVersion as uuid } from "../studyPreferences.js";
-import { modes, paths, tasks, type Book, type Attempt } from "./contract.js";
+import { gradingEdition, modes, paths, tasks, type Book, type Attempt } from "./contract.js";
 export const validText = (s: unknown): s is string =>
   typeof s === "string" && s.length <= 8000 && !s.includes("\0");
 export function books(raw?: string[]): Book[] {
@@ -32,7 +32,8 @@ export function validDb(raw?: string[]) {
           new Set(b.history.map((a) => a.op)).size === b.history.length &&
           b.history.every(
             (a) =>
-              Object.keys(a).length === 8 &&
+              Object.keys(a).length === (a.edition === undefined ? 8 : 9) &&
+              (a.edition === undefined || (a.edition === 2 && a.edition === gradingEdition(b.id))) &&
               uuid(a.op) &&
               typeof a.at === "string" &&
               new Date(a.at).toISOString() === a.at &&
@@ -69,6 +70,7 @@ export function sign(owner: string, id: string, a: Attempt) {
         a.source,
         a.result.status,
         a.result.ms,
+        ...(a.edition === undefined ? [] : [a.edition]),
       ]),
     )
     .digest("hex");

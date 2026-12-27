@@ -4,7 +4,7 @@ import { sql, PostgreSQL } from "@codemirror/lang-sql";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { api, ApiError } from "../../utils/storageUtils";
 import { draftSlot, readLocal, writeLocal } from "../../utils/drafts";
-import type { View, Mode, Outcome } from "../../api/postgres/contract";
+import { planExperiment, type View, type Mode, type Outcome } from "../../api/postgres/contract";
 import Results from "./Results";
 import "../code/lab.css";
 import "./workspace.css";
@@ -64,6 +64,7 @@ export default function Workspace({
   pick: (id: string) => void;
   close: () => void;
 }) {
+  const beginner = id.startsWith("pg17-first-");
   const endpoint = "/api/postgres/" + id,
     slot = draftSlot("pg:" + id);
   const ref = useRef<HTMLDialogElement>(null),
@@ -266,6 +267,11 @@ export default function Workspace({
               image. <button onClick={() => void refresh()}>Retry connection</button>
             </p>
           )}
+          <button type="button" className="jump-editor" onClick={event=>{
+            const editor=event.currentTarget.parentElement?.querySelector<HTMLElement>(".cm-content");
+            editor?.focus();
+            editor?.scrollIntoView({block:"center"});
+          }}>Jump to editor ↓</button>
           <div className="code-grid">
             <aside>
               <p>{view.prompt}</p>
@@ -318,7 +324,7 @@ export default function Workspace({
                   <p>Submit a working statement to unlock the reference.</p>
                 )}
               </details>
-              <details>
+              {!beginner && <details>
                 <summary>Two-session investigation</summary>
                 <p>
                   Predict what happens when two buyers need the last units. Replay a fresh
@@ -331,7 +337,7 @@ export default function Workspace({
                 >
                   Record A and B
                 </button>
-              </details>
+              </details>}
             </aside>
             <section>
               {conflict && (
@@ -413,7 +419,11 @@ export default function Workspace({
                 Ctrl/⌘ + Enter runs selected SQL or all statements. Add Shift to submit the full
                 draft. Every run uses fresh data. Last row set is graded.
               </small>
-              <details>
+              {beginner ? <label>
+                <input type="checkbox" checked={help || view.carriedHelp}
+                  disabled={blocked || view.carriedHelp} onChange={(e) => assist(e.target.checked)} />
+                {" "}Used help
+              </label> : <details>
                 <summary>Plans and controls</summary>
                 <div className="code-actions">
                   <button disabled={!canRun} onClick={() => void perform("execute", "plan")}>
@@ -422,12 +432,12 @@ export default function Workspace({
                   <button disabled={!canRun} onClick={() => void perform("execute", "analyze")}>
                     Explain analyze
                   </button>
-                  {id === "pg17-query-plan-1@1" && (
+                  {planExperiment(id) && (
                     <button
                       disabled={blocked || !view.ready}
                       onClick={() => void perform("execute", "compare")}
                     >
-                      Compare active product index
+                      {id === "pg17-b-tree-1@1" ? "Compare sequential scan and B-tree" : "Compare active product index"}
                     </button>
                   )}
                   <button
@@ -453,7 +463,7 @@ export default function Workspace({
                   Choose one statement for plans. ANALYZE runs it on disposable data. Reset loads a
                   fresh seed and keeps your query.
                 </p>
-              </details>
+              </details>}
               {out && lastSource !== draft.source && <small>Result from an earlier query</small>}
               {out && <Results key={out.ms + out.status} out={out} previous={previous} />}
               {view.next && (

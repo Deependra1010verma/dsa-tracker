@@ -493,10 +493,11 @@ const legacyFeature = "historical-mongo-records-v1";
 const planFeature = "device-practice-plans-v1";
 const positionFeature="learning-position-v1";
 const repairFeature="java-repair-v1";
+const reassessmentFeature="aligned-assessments-v2";
 const keyFeature="request-keys-v1";
 const sqlFeature="sql-practice-v1";
 const hubFeature="practice-hub-v1";
-const supportedFeatures = [sqlFeature,repairFeature,hubFeature,keyFeature,positionFeature,planFeature,integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
+const supportedFeatures = [reassessmentFeature,sqlFeature,repairFeature,hubFeature,keyFeature,positionFeature,planFeature,integratedFeature,mockFeature,investigationFeature,flowFeature,codingFeature,defenseFeature,growthFeature,centerFeature,paperFeature,studioFeature,labFeature,legacyFeature,journalFeature,"career-workspace-v1",tutorFeature,practiceEvidenceFeature, observationsFeature, challengeFeature, theoryFeature, visualFeature, pilotFeature,mixedFeature,expandedFeature,externalFeature];
 function featuresFor(rows: Rows) {
   const needsCenter = rows.career?.some(row => (row as Journal).events.some(({ command: { action, data } }) => {
     if (action === "center") return true;
@@ -508,6 +509,7 @@ function featuresFor(rows: Rows) {
   const attempts: Attempt[] = problems.flatMap((row) => row.attempts ?? []);
   return [
     ...(rows.theory.some(r=>validProgress(r) && r.pilot?.repair)?[repairFeature]:[]),
+    ...(rows.theory.some(r=>validProgress(r) && Object.values(r.pilot??{}).some(a=>a.caseVersion===2))?[reassessmentFeature]:[]),
     ...(rows.learning.some(r=>r.keyWork) ? [keyFeature] : []),
     ...(rows.practice?.some(row=>row.sql) ? [sqlFeature] : []),
     ...(rows.practice?.length ? [hubFeature] : []),
@@ -584,6 +586,7 @@ export function makeBackup(rows: Rows, store: Store, options: {
   if (version < 4 && (rows.learning.length || rows.notes.some((row) => row.learningItem !== undefined))) {
     throw new BackupError("Older versions cannot restore lesson evidence or notebook links. Export a version 4 backup.", 409);
   }
+  if(version<5 && features.includes(reassessmentFeature)) throw new BackupError("Versioned assessments require v5.",409);
   if(version<5 && features.includes(repairFeature)) throw new BackupError("Java repair history requires v5.",409);
   if (version<5 && features.includes(keyFeature)) throw new BackupError("Key lab history requires a version 5 backup.",409);
   if (version<5 && rows.positions?.length) throw new BackupError("Learning positions require a version 5 backup.",409);
@@ -688,6 +691,7 @@ export function decodeBackup(file: unknown, store: Store, limit = browserBackupB
   if(features.includes(mixedFeature)!==!!file.features?.includes(mixedFeature))reject("Mixed exercises require the matching v5 feature marker.");
   if(features.includes(investigationFeature)!==!!file.features?.includes(investigationFeature))reject("Investigations require their v5 marker.");
   if(features.includes(flowFeature)!==!!file.features?.includes(flowFeature))reject("Trace labs require the matching v5 feature marker.");
+  if(features.includes(reassessmentFeature)!==!!file.features?.includes(reassessmentFeature)) reject("Missing versioned assessment marker.");
   if(features.includes(repairFeature)!==!!file.features?.includes(repairFeature)) reject("Missing Java repair marker.");
   if (features.includes(keyFeature)!==!!file.features?.includes(keyFeature)) reject("Key lab history requires its v5 marker.");
   if (features.includes(pilotFeature) !== !!file.features?.includes(pilotFeature)) reject("Java transfer requires its version 5 feature marker.");

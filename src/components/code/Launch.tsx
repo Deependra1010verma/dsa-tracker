@@ -36,6 +36,7 @@ export function Coding({
     if(link.startsWith("fde/"))return false;
     if (specific && isBrowser(key) && pilots.some(([id, , q]) => id === specific && q === question))
       return key === specific;
+    if (question?.startsWith("jdbc@1/") || question?.startsWith("spring-receipt@1/")) return link === question;
     if ([...chains, ...bootChains, ...browserChains].some((c) => c[1] === key || c[2] === key))
       return false;
     if (key.startsWith("change-") || key.startsWith("review-")) return false;
@@ -43,6 +44,7 @@ export function Coding({
     if (question && isBrowser(key))
       return link === question.replace(/^(ui-.+)\/debug$/, "$1/write");
     if (question) return link === question.replace(/^(pattern-.+)\/debug$/, "$1/write");
+    if (/^(foundation|java)-/.test(key)) return false;
     return (
       subject === topic &&
       !["transfer", "recall", "testkit", "calendar", "dispatch", "rollup"].includes(key)
@@ -82,7 +84,9 @@ export function Coding({
               ? "Open browser lab"
               : isBoot(key)
                 ? "Run Spring Boot"
-                : isOrm(key)
+                : key.startsWith("orm-jdbc")
+                  ? "Open JDBC workspace"
+                  : isOrm(key)
                   ? "Run Hibernate"
                   : "Code in Java"}{" "}
             · {name}

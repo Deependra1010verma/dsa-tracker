@@ -10,7 +10,13 @@ export function DesignLibrary(){
    <p>Choose a time budget in Interview Lab. Lock your design and open the Java workspace to test it. Reports and discussions are ungraded.</p>
    <details><summary>How to finish a round</summary>
      <p>Clarify the refusal case and lock your plan. Implement it, run a normal and a failing example, then submit your observations. Adapt to the new requirement, rerun both examples and defend your trade-off before comparing solutions.</p>
-     <p>Topic completion uses the independent concept check. Written designs, traces and round reports do not prove coding correctness.</p>
+     <ul>
+       <li>Requirements. State the normal result, refusal and which fields must stay unchanged on failure.</li>
+       <li>Design. Name the owner of each invariant, draw one critical interaction and compare a simpler implementation.</li>
+       <li>Evidence. Demonstrate a boundary test and a changed-requirement test. For concurrency, report both outcomes and final durable state where applicable.</li>
+       <li>Defense. Explain where the design stops scaling, which constraint would justify a new abstraction and what your tests leave unverified.</li>
+     </ul>
+     <p>Topic completion uses independent concept checks. Java judges verify the observed behavior of their fixtures. Assess the design rationale and communication separately.</p>
    </details>
    {[45,60,90,120].map(minutes=><details key={minutes}><summary>{minutes} minute rounds</summary>
      <ul>{machineIndex.filter(m=>m.minutes===minutes).map(m=><li key={m.key}><a href={"#career/interviews/external/"+m.key}>{m.title}</a> · <a href={"#learn/topic/"+m.key+"/overview"}>Review concept</a></li>)}</ul></details>)}

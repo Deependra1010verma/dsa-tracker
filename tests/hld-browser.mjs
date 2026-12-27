@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { chromium } from "playwright-core";
 
-const shots = "docs/images/batch-49i3/";
+const shots = process.env.HLD_TEST_SHOTS ?? "docs/images/batch-49i3/";
 const password = randomUUID();
 const port = process.env.DSA_TEST_MONGO_PORT;
 if (port) assert.match(port, /^[1-9]\d{0,4}$/);

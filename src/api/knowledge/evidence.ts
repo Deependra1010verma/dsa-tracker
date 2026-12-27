@@ -1,3 +1,5 @@
+import { journey } from "../learning/catalog.js";
+import { topicProgress } from "../learning/progress.js";
 import { labQuestion, keyTask, labPath, labFamily } from "../learning/keyLab.js";
 import {exerciseTopic} from "../learning/javaScope.js";
 import { repairState } from "../learning/keyWork.js";
@@ -13,6 +15,7 @@ import { viewChallenge } from "../dsaChallenge/session.js";
 import { stageOf } from "../dsaChallenge/mixed.js";
 import { project } from "../dsaChallenge/deck.js";
 import { mistakeCategories } from "../attempt.js";
+import { stages, assessedSkill as transferSkill } from "../theory/assessmentPolicy.js";
 import { caseFile } from "../theory/javaFeedback.js";
 import { delay, isPilotRef } from "../theory/javaPilot.js";
 import { recallFeedback } from "../theory/recallFeedback.js";
@@ -347,18 +350,20 @@ export function indexEvidence(
     for (const [label, p] of Object.entries(row.predictions))
       log(id, "Practice", "Experiment prediction", ref + "/" + label, p.at);
     if (isPilotRef(ref) && row.pilot) {
-      for (const stage of ["initial", "repair", "delayed"] as const) {
+      for (const stage of stages) {
         const a = row.pilot[stage],
           grade = caseFile(ref, stage, row, +now)?.review;
         if (!a || !grade) continue;
         const ok = grade.outcome && grade.reason;
+        const aligned = !!transferSkill(ref,stage,a.caseVersion);
         log(
           id,
           a.first.assisted
             ? "Assisted"
+            : !aligned ? "Practice"
             : !ok
               ? "Mismatch"
-              : stage === "delayed"
+              : (stage === "delayed" || stage==="retention")
                 ? "Delayed match"
                 : "Independent match",
           (ref.startsWith("flow.")?"Trace lab ":"Java ") +
@@ -369,6 +374,14 @@ export function indexEvidence(
           a.at,
           ref, undefined, ref + "/" + stage,
         );
+      }
+      const topic = journey.topics.get(id);
+      const progress = topic && topicProgress(topic,row,e.java.find(r=>r._id==="java-equality@1")??null,+now);
+      if (progress && topic) {
+        for (const [stage,due] of [["reassessment",progress.nextRecoveryAt],["retention",progress.retentionAt]] as const) {
+          if (due) schedule(id,ref+"/"+stage,stage==="retention"?"Reassessment follow-up":"Fresh reassessment",due,
+            {kind:"theory",hash:"#learn/topic/"+topic.id+"/transfer/"+stage});
+        }
       }
       const changed=ref==="flow.keys@1" && repairState(e.java.find(r=>r._id==="java-equality@1")?.keyWork??[],+now).match;
       if (!row.pilot.delayed && !changed)

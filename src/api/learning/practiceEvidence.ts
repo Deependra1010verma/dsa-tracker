@@ -1,3 +1,5 @@
+import { receiptTransfers } from "../boot/catalog.js";
+import { jdbcPilot, jdbcTransfers } from "../persistence/catalog.js";
 import {describeBoard,readBoard} from "./board.js";
 import {inventory,studyKeys} from "./practiceCatalog.js";
 import {exerciseFor} from "./lessons.js";
@@ -10,8 +12,9 @@ import {lessonQuestion,canonicalInterviewQuestion} from "./questionIds.js";
 import {javaEqualityRef} from "./identity.js";
 import {keyTasks,keyTask,labQuestion} from "./keyLab.js";
 import {keyView,eligibleForRepair,repairState} from "./keyWork.js";
+import {stages, assessedSkill} from "../theory/assessmentPolicy.js";
 import {delay} from "../theory/javaPilot.js";
-import {caseFile} from "../theory/javaFeedback.js";
+import {canRepair,caseFile} from "../theory/javaFeedback.js";
 import {isPilotRef} from "../theory/javaPilot.js";
 import {labOf} from "../engineering/contract.js";
 import {questionFor} from "../interview/banks.js";
@@ -22,7 +25,7 @@ import type {Session} from "../tutor/contract.js";
 import type {Entry,Status} from "./hub.js";
 
 // Project source receipts. No score, reference answer, draft, or unseen assessment body is authored here.
-export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selected?:string,sql:import("./sql.js").SqlAttempt[]=[]) {
+export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selected?:string,sql:import("./sql.js").SqlAttempt[]=[], progressByTopic?: Map<string,ReturnType<typeof topicProgress>>) {
   const ledger=indexEvidence(input,now);
   const status:Record<string,Status>=Object.create(null);
   const history:Entry[]=[];
@@ -63,14 +66,38 @@ export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selecte
       if(Date.parse(due)>+now) info(id).lock="Available after the scheduled delay.";
     }
   }
+  if (!selected) {
+    const implementations = input.implementations ?? [];
+    for(const [base, transfer] of [[jdbcPilot[0],jdbcTransfers],["web-transactions",receiptTransfers]] as const) {
+      const original = implementations.find(row => row.id === base);
+      const changed = implementations.find(row => row.id === transfer[0][0]);
+      const retained = implementations.find(row => row.id === transfer[1][0]);
+      if (!original?.passed) info(transfer[0][2]).lock = "Pass the original implementation first.";
+      gate(transfer[1][2], changed?.designDue ? new Date(changed.designDue).toISOString() : undefined, !!retained?.designRetained);
+    }
+  }
   const keys=input.java.find(r=>r._id===javaEqualityRef);
   const work=keys?.keyWork??[];
   const repair=repairState(work,+now);
   const byRef=new Map(input.theory.map(row=>[row._id,row]));
   const complete:string[]=[];
+  const receipts=[...(input.implementations??[]),...(input.sqlWork??[])];
   if(!selected) for(const t of journey.topics.values()) {
     const row=byRef.get(t.edition);
-    const progress=topicProgress(t,row,keys??null,+now);
+    const progress=topicProgress(t,row,keys??null,+now,receipts);
+    progressByTopic?.set(t.id,progress);
+    gate(t.edition+"/reassessment",progress.nextRecoveryAt,!!row?.pilot?.reassessment);
+    gate(t.edition+"/retention",progress.retentionAt,!!row?.pilot?.retention);
+    if (progress.needsReassessment) {
+      const stage = stages.filter(s=>row?.pilot?.[s] && assessedSkill(t.edition,s,row.pilot[s]?.caseVersion))
+        .sort((a,b)=>row!.pilot![a]!.at.localeCompare(row!.pilot![b]!.at)).at(-1);
+      if (stage && inventory.has(t.edition+"/"+stage)) {
+        const state = info(t.edition+"/"+stage);
+        state.weak=true;
+        if (progress.nextCheck) state.fresh=t.edition+"/"+progress.nextCheck;
+        else state.review="#learn/topic/"+t.id+"/trace/reference";
+      }
+    }
     if(progress.complete) complete.push(t.id);
     const initial=row?.pilot?.initial;
     const id=t.edition+"/delayed";
@@ -83,7 +110,7 @@ export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selecte
         const source=t.edition+(row?.pilot?.delayed?"/delayed":"/initial");
         info(source).fresh=extra;
         info(source).weak=true;
-      } else info(extra).lock="Reserved for a missed or assisted check. Take any due follow-up first.";
+      } else if (!canRepair(t.edition,row,+now)) info(extra).lock="Reserved for a missed or assisted check. Take any due follow-up first.";
     }
     if(row?.pilot?.repair && progress.repairExhausted) {
       const latest=row.pilot.delayed && row.pilot.delayed.at>row.pilot.repair.at ? id : extra;
@@ -142,7 +169,7 @@ export function practiceEvidence(input:Evidence,tutor:Session[],now:Date,selecte
   }
   for(const r of input.theory) {
     const ref=r._id;
-    if(isPilotRef(ref) && r.pilot) for(const stage of ["initial","repair","delayed"] as const) {
+    if(isPilotRef(ref) && r.pilot) for(const stage of stages) {
       const first=r.pilot[stage]?.first;
       if(!first) continue;
       const file=selected===ref+"/"+stage?caseFile(ref,stage,r,+now):undefined;

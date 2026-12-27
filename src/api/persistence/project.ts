@@ -87,7 +87,7 @@ class Checks {
  }
 }`;
 // Public bootstrap only. No verdict, expected rows or private fixtures in the learner container.
-export function driver(extra: string[], cache: boolean, checks: boolean) {
+export function driver(extra: string[], cache: boolean, checks: boolean, checkLeases: boolean) {
   return (
     imports +
     `
@@ -137,7 +137,15 @@ class Judge {
      stats.printFailuresTo(new java.io.PrintWriter(System.err,true));
      if(stats.getTestsSucceededCount()==0||stats.getTotalFailureCount()!=0)System.exit(7);
      System.out.print(stats.getTestsSucceededCount()+" JUnit checks passed");`
-      : "System.out.print(Main.solve(f,ds,in.nextInt(),in.next(),in.nextInt()));") +
+      : `var result=Main.solve(f,ds,in.nextInt(),in.next(),in.nextInt());
+     ` + (checkLeases ? `if(ds.getHikariPoolMXBean().getActiveConnections()!=0){
+       System.out.print("Connection still checked out"); return;
+     }
+     try(var first=ds.getConnection();var second=ds.getConnection()){
+       if(!first.getAutoCommit()||!second.getAutoCommit()){
+         System.out.print("Pool lease did not reset");return;
+       }
+     }` : "") + "System.out.print(result);") +
     `
    }
   }

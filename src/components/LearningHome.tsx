@@ -77,6 +77,8 @@ export default function LearningHome({
   onProgressRecovered: () => void;
   onSessionState: (active: boolean) => void;
 }) {
+  const [full, showWeekly] = useState(false);
+  const [weeklyError,setWeeklyError]=useState(false);
   const [data, set] = useState<Daily>(),
     [error, fail] = useState(""),
     [retry, attempt] = useState(0);
@@ -84,8 +86,9 @@ export default function LearningHome({
     if (settings) return;
     const controller = new AbortController();
     fail("");
+    setWeeklyError(false);
     const generation=syncState()?.generation;
-    Promise.resolve(syncState()?.flush()).then(()=>api<Daily>("/api/career/home", { signal: controller.signal }))
+    Promise.resolve(syncState()?.flush()).then(()=>api<Daily>(full?"/api/career/home":"/api/career/home?view=today", { signal: controller.signal }))
       .then((daily) => {
         if (controller.signal.aborted) return;
         if (daily.continuation && generation===syncState()?.generation) syncState()?.receive(daily.continuation);
@@ -94,10 +97,13 @@ export default function LearningHome({
         writeLocal(localKey("session-return"), !!daily.session);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) fail(e.message);
+        if (!controller.signal.aborted) {
+          if(full && data?.decision.weeklyDeferred) setWeeklyError(true);
+          else fail(e.message);
+        }
       });
     return () => controller.abort();
-  }, [retry, settings, onSessionState]);
+  }, [retry, settings, onSessionState,full]);
   usePositionChanges();
   if (settings) return <>
     <Setup backup={backup} />
@@ -114,11 +120,11 @@ export default function LearningHome({
       ) : !data ? (
         <p role="status">Finding your next study activity…</p>
       ) : (
-        <Guide key={data.decision.day+data.decision.revision} mode="home" d={data.decision} open={open} refresh={()=>attempt(n=>n+1)}/>
+        <Guide weeklyError={weeklyError} loadWeekly={()=>full?attempt(n=>n+1):showWeekly(true)} key={data.decision.day+data.decision.revision} mode="home" d={data.decision} open={open} refresh={()=>attempt(n=>n+1)}/>
       )}
       {practice}
-      <div className="home-strip">
-        <section>
+      {(cursor || visits?.recent || data?.session || data?.recent || data?.blocks.length || data?.date) && <div className="home-strip">
+        {(data?.session || cursor || visits?.recent || data?.recent) && <section>
           <h2>Continue learning</h2>
           {data?.session && (
             <p>
@@ -161,12 +167,9 @@ export default function LearningHome({
                 ))}
             </details>
           )}
-          {!data?.session && !cursor && !visits?.recent && !data?.recent && (
-            <p>Start a visual lesson to keep your place here.</p>
-          )}
-        </section>
-        <section>
-          <h2>Preparation notes</h2>
+        </section>}
+        {(!!data?.blocks.length || data?.date) && <section>
+          <h2>On your calendar</h2>
           {data?.blocks.map(b=><p key={b.start}>{new Date(b.start).toLocaleTimeString([], {timeZone:data.zone,hour:"2-digit",minute:"2-digit"})} · {b.titles[0]} · {b.phase}</p>)}
           <a href="#career/mission">Career priorities</a>
           {data?.date && (
@@ -176,8 +179,8 @@ export default function LearningHome({
               </a>
             </p>
           )}
-        </section>
-      </div>
+        </section>}
+      </div>}
       <section>
         <h2>Explore a visual lesson</h2>
         <div className="home-editions">

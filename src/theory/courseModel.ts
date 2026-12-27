@@ -53,7 +53,9 @@ export function resumeTarget() {
 }
 
 export function statusLabel(row?: TopicProgress, opened = false) {
-  if (row?.masteryEvidence) return "Retained";
+  if (row?.needsReassessment || row?.latestRecallNeedsReview) return "Needs reassessment";
+  if (row?.masteryEvidence) return "Delayed concept match";
+  if (row?.conceptual) return "Concept matched";
   if (row?.independentlyAssessed) return row.initial === "missed" && !row.complete ? "Assessed · revisit" : "Independently assessed";
   if (row?.practiced) return row.initial === "assisted" ? "Practiced with help" : "Practiced";
   return opened ? "Opened" : "Not started";
@@ -68,13 +70,21 @@ export function standing(subject: Subject, rows: Record<string,TopicProgress>) {
 
 export function recommendation(t: Topic, row?: TopicProgress) {
   if(row?.freshCheck) return {href:stepLink(t,t.steps.find(s=>s.id==="repair")!),label:"Try a fresh case",why:"Check the same skill independently"};
+  if(row?.nextCheck) {
+    const step = t.steps.find(s=>s.id===row.nextCheck);
+    if(step) return {href:stepLink(t,step),label:step.title,why:"Check the skill in a new scenario"};
+  }
   const repair=t.steps.find(s=>s.id==="lab-"+row?.repairTask);
   if (repair) return {href:stepLink(t,repair),label:repair.title,why:"Try a changed constraint"};
   const step = t.steps.find(s => s.id === row?.reviewStep);
   if (step) return { href:stepLink(t,step), label:step.title, why:"Revision is due" };
-  if (row?.complete) {
+  if (row?.needsReassessment || row?.nextRecoveryAt) {
+    return {href:courseTopic(t.id)+"/trace",label:"Revisit the worked example",
+      why:row.nextRecoveryAt ? "A fresh check is scheduled" : "Review the gap before trying an unfamiliar case"};
+  }
+  if (row?.conceptual || row?.complete) {
     const next = t.next && journey.topics.get(t.next);
-    return next ? { href:startTopic(next.id), label:next.title, why:"Required work complete" }
+    return next ? { href:startTopic(next.id), label:next.title, why:row.complete?"Concept checks complete":"Concept matched · further evidence pending" }
       : { href:subjectLink(t.subject), label:"Review your syllabus", why:"End of the course" };
   }
   const work = t.steps.find(s => s.id === row?.remaining[0]);
@@ -86,6 +96,6 @@ export function recommendation(t: Topic, row?: TopicProgress) {
 
 export function sectionFor(step: Step) {
   if (step.id==="lab-recall" || step.kind === "revision" && !step.exercise) return "Revision";
-  if (/^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(step.id) || step.id.startsWith("lab-") || step.exercise || ["check","repair","question","bank","interview","apply"].includes(step.id)) return "Practice";
+  if (/^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(step.id) || /^(foundation|java)-/.test(step.id) || step.id.startsWith("lab-") || step.exercise || ["check","repair","reassessment","question","bank","interview","apply"].includes(step.id)) return "Practice";
   return "Learn";
 }

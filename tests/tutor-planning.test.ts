@@ -22,6 +22,7 @@ import {
 } from "../src/api/tutor/session";
 import { makeBackup, decodeBackup, type Rows } from "../src/api/backup";
 import { applyProgress } from "../src/api/theory/progress";
+import { caseVersion } from "../src/api/theory/assessmentPolicy";
 import { pilotRoutes, delay } from "../src/api/theory/javaPilot";
 import { advance } from "../src/api/dsaChallenge/deck";
 import { allCases, allGuides } from "../src/api/dsaChallenge/mixedFeedback";
@@ -602,10 +603,11 @@ test("four pilot checks unlock precisely at seven days without leaking the promp
       {
         expected: null,
         operation: randomUUID(),
-        change: { transfer: { stage: "initial", first } },
+        change: { transfer: { stage: "initial", caseVersion:caseVersion(ref,"initial"), first } },
       },
       new Date(+now - delay),
-    )!;
+    );
+    assert.ok(row,ref);
     const input = { ...empty, theory: [row] };
     const before = recommend(input, defaults, new Date(+now - 1), zone);
     const due = plan(input);

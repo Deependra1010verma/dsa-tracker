@@ -237,12 +237,6 @@ const links: [string, string, Relation, string][] = [
     "Count result rows for one parent and several children before comparing ORM fetch plans.",
   ],
   [
-    "hibernate:fetch-pagination",
-    "db:pagination",
-    "Shared pitfall",
-    "A row limit over joined children can split a parent. Compare paging parent keys first.",
-  ],
-  [
     "hibernate:locking",
     "db:conditional-update",
     "Application",

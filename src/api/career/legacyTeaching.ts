@@ -1,5 +1,8 @@
 // Original public wording for historical edition-one rounds when a teaching explanation changes.
 export const originalTeaching: Readonly<Record<string, string>> = {
+  "java:method-calls": "The call initializes parameters using argument values. To replace an order list, return the replacement and assign it in the caller. The conceptual method frame models active invocation state.",
+  "java:reference-copy": "Call adjust(order) and Java copies the reference value into copy. An add through copy mutates the shared list. Setting copy to a new list changes only that local variable.",
+  "net:proxies": "A forward proxy represents clients to destinations, often enforcing client egress policy. A reverse proxy fronts origin services, routing requests and optionally terminating TLS. With termination there can be a separate downstream connection and identity policy.",
   "os:syscalls": "A system call is a controlled entry to kernel services. For a read, the kernel checks the descriptor and caller's access, then may return bytes, block, or report an error. Libraries can wrap calls or implement work entirely in user space.",
   "os:scheduling": "FCFS serves ready work in arrival order. Non-preemptive SJF picks the shortest available burst. Round Robin rotates available tasks at quantum boundaries. A priority scheduler may prefer urgent work, with aging to reduce indefinite delay.",
   "os:vm": "Virtual memory gives a process a view independent of physical placement. Paging uses fixed-size chunks. Segmentation is a different model that can use variable-size regions with bounds and protection. Real address-space layouts depend on the ISA and OS.",

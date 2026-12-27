@@ -1,3 +1,4 @@
+import { hasRecovery } from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { journey } from "../src/api/learning/catalog";
@@ -12,10 +13,10 @@ const count = (q: typeof items) => ({
   questions: q.length,
   families: new Set(q.map((i) => i.family)).size,
 });
-const before = count(items.filter((i) => i.engine !== "delivery" && !i.id.endsWith("/repair")));
+const before = count(items.filter((i) => i.engine !== "delivery" && !/\/(repair|reassessment|retention)$/.test(i.id)));
 const after = count(items);
 assert.deepEqual(before, { questions: 75, families: 51 });
-assert.deepEqual(after, { questions: 135, families: 71 });
+assert.deepEqual(after, { questions: 175, families: 71 });
 const evidence: Record<string, string> = {
   git: "Git conflict and syntax regression executed in temporary repository",
   build: "Java 21 and Boot 3.5.8 thin and executable archive against temporary PostgreSQL 17.12",
@@ -43,7 +44,7 @@ const topics = [...journey.topics.values()]
   .map((t) => {
     const q = items.filter((i) => i.topic === t.id);
     const task = delivery.find((i) => i.topic === t.id)!;
-    const checks = ["initial", "repair", "delayed"].map((k) => t.edition + "/" + k);
+    const checks = ["initial", "repair", "delayed", ...(hasRecovery(t.edition)?["reassessment","retention"]:[])].map((k) => t.edition + "/" + k);
     const exercises = ["write", "debug"].map((k) => task.id + "/" + k);
     assert.ok(probes[t.id] && evidence[task.seed] && deliveryFeedback[task.id].repair);
     assert.ok([...checks, ...exercises].every((id) => q.some((i) => i.id === id)));

@@ -123,13 +123,9 @@ export const trials: Record<StudioRef, Setup> = {
       "One fresh job, one call. Separate name lookup from paths still reachable after return. No prediction of collection time.",
   },
   "flow.calls@1": {
-    ask: "Which orders will ship?",
-    controls: [
-      ["Caller", "Discard", "Assign"],
-      ["Minimum exclusive", "5", "9", "0"],
-    ],
-    boundary:
-      "The filter builds a result without updating its input. Would mutating the input change the answer?",
+    ask: "What amount will the caller store?",
+    controls: [["Caller", "Discard", "Assign"], ["Fee", "5", "9", "0"]],
+    boundary: "A call starts with its own parameter. Track the returned value and whether the caller stores it.",
   },
   "flow.unbox@1": {
     ask: "Does a missing quota mean the same as null?",
@@ -4038,13 +4034,9 @@ export function simulate(id: StudioRef, [a, b, c]: number[]): string[] {
           !b,
       ];
     case "flow.calls@1": {
-      const found = [4, 9].filter((n) => n > [5, 9, 0][b]);
-      return [
-        "Input [4, 9]",
-        "Return [" + found.join(", ") + "]",
-        a ? "Caller saves result" : "Caller discards result",
-        "ship=[" + (a ? found : [4, 9]).join(", ") + "]",
-      ];
+      const result = 100 + [5, 9, 0][b];
+      return ["Bind base = 100", "Return " + result,
+        a ? "Caller saves result" : "Caller discards result", "amount=" + (a ? result : 100)];
     }
     case "flow.unbox@1":
       return [
@@ -5356,13 +5348,10 @@ export function excerpt(id: StudioRef, choice: number[]) {
       ].join("\n");
     case "flow.calls@1":
       return [
-        "class Filter { List<Integer> pick(List<Integer> input){",
-        " return input.stream().filter(n -> n > " +
-          [5, 9, 0][b] +
-          ").toList(); }}",
-        "var orders=List.of(4,9);",
-        (a ? "orders = " : "") + "new Filter().pick(orders);",
-        'String result="ship="+orders;',
+        "static int addFee(int base) { return base + " + [5, 9, 0][b] + "; }",
+        "int amount = 100;",
+        (a ? "amount = " : "") + "addFee(amount);",
+        'String result = "amount=" + amount;',
       ].join("\n");
     case "flow.unbox@1":
       return [

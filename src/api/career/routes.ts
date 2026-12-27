@@ -332,7 +332,8 @@ export function careerRoutes(
     const item = active?.items.find((i) => i.state === "pending");
     const phaseByBlock = new Map(history.map(row => [row._id, row.phase]));
     const next = active ? cards.find(c=>c.key===item?.key) : undefined;
-    const decision=adaptive(s,input,history,now,position?.position??null,hub,cards,next);
+    const compact=_req.query.view==="today";
+    const decision=adaptive(s,input,history,now,position?.position??null,hub,cards,next,undefined,compact);
     const dates = s.items
       .filter((i) => !i.archived && (i.kind!=="application"||upcoming(i.values)))
       .flatMap((i) =>
@@ -362,9 +363,11 @@ export function careerRoutes(
       .filter((t) => t.position)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
     res.json({
-      decision:{...decision,revision:journal.events.length},
+      decision:{...decision,revision:journal.events.length,
+        ...(compact?{weeklyDeferred:true,summary:[],sqlWork:[],implementations:[],links:[],recovery:[],context:undefined,
+          subjectTitles:Object.fromEntries(decision.summary.map(row=>[row.id,row.title]))}:{})},
       continuation:position,
-      next:decision.plan[0]?.card,
+      next:compact?undefined:decision.plan[0]?.card,
       session: active
         ? {
             phase: active.phase,

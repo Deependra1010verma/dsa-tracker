@@ -148,6 +148,12 @@ export default function WorkspaceFinder({
         close();
       }}
       onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
         if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
         const buttons = Array.from(
           ref.current!.querySelectorAll<HTMLButtonElement>(
@@ -192,7 +198,7 @@ export default function WorkspaceFinder({
           ? "Search partially unavailable"
           : !index
             ? "Loading problem and interview index…"
-            : filtered.length + " matches"}
+            : filtered.length + (filtered.length === 1 ? " match" : " matches")}
         {filtered.length > 40 ? " · first 40 shown" : ""}
       </p>
       {error && (

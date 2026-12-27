@@ -47,7 +47,11 @@ export function tutorRoutes(
   r.get("/", async (req, res) => {
     const now = new Date(),
       zone = res.locals.studyTimeZone;
-    const { bookmark, preview, ...query } = req.query;
+    const { bookmark, preview, round, ...query } = req.query;
+    if (round !== undefined && (typeof round !== "string" || !/^[a-f0-9-]{36}$/.test(round))) {
+      res.status(400).json({message:"Invalid interview round."});
+      return;
+    }
     // The Vercel /api/:path* rewrite forwards its unused capture as a query
     // parameter. Strip only this endpoint's exact routing value on Vercel.
     if (config.vercel && query.path === "tutor") delete query.path;
@@ -104,6 +108,10 @@ export function tutorRoutes(
         ...defaults,
         minutes: input.preferences?.sessionSize === "short" ? 10 : 20,
       };
+    // A direct debrief may already have a scheduled block. Resolve only an owned round.
+    const rehearsal = !active && round && input.career?.rounds.some(r =>
+      r.id === round && r.defense && r.ids[0] === bookmark
+    ) ? "defense/" + round : undefined;
     const result = recommend(
       input,
       preview === "adjust" ? remaining(settings, active) : settings,
@@ -111,6 +119,7 @@ export function tutorRoutes(
       zone,
       history,
       [
+        ...(rehearsal ? [rehearsal] : []),
         ...(bookmark ? ["bookmark/" + bookmark] : []),
         ...(active?.items.map((i) => i.key) ?? []),
       ],
@@ -131,7 +140,7 @@ export function tutorRoutes(
       const group = c.domain + "/" + c.category;
       const count = byGroup.get(group) ?? 0;
       byGroup.set(group, count + 1);
-      return selected.has(c.key) || count < 5;
+      return c.key === rehearsal || selected.has(c.key) || count < 5;
     });
     const ended = history.filter(
       (s) =>

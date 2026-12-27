@@ -1,3 +1,7 @@
+import { receiptTransfers } from "../boot/catalog.js";
+import { jdbcPilot, jdbcTransfers } from "../persistence/catalog.js";
+import { advancedJavaPilots, practicalTrackFor } from "./advancedJavaPractice.js";
+import { foundationPilots } from "./javaFoundations.js";
 import {sqlSteps} from "./sql.js";
 import {exerciseTopic} from "./javaScope.js";
 import {workFor} from "./javaWork.js";
@@ -27,6 +31,14 @@ export function validateAttribution(source: CompanySource, now: number) {
     !(Date.parse(source.published) <= Date.parse(source.verifiedAt) && Date.parse(source.verifiedAt) <= now))
     throw Error("Invalid company attribution");
 }
+
+const laterSql: Record<string, string> = {
+  "pg17-relational-1@1":"db:joins",
+  "pg17-filtering-1@1":"db:joins",
+  "pg17-joins-1@1":"db:aggregation",
+  "pg17-constraints-1@1":"db:transactions",
+  "pg17-constraints-2@1":"db:windows",
+};
 
 export type Question = {
   id: string; family: string; variant: string; kind: StepKind;
@@ -72,6 +84,10 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
       if(write && item.id.startsWith("orm66-")) q.execution={runtime:"Hibernate ORM 6.6",fixtureEdition:item.id,tests:["ReceiptPersistenceTest"]};
       else if(write && item.id.startsWith("pg17-")) q.execution={runtime:"PostgreSQL 17",fixtureEdition:item.id,tests:["published seed","edge dataset"]};
       else if(!write) q.variation="changed case";
+      if (laterSql[item.id]) {
+        q.prerequisites=[...q.prerequisites,laterSql[item.id]];
+        if(q.level==="foundation")q.level="practical";
+      }
       if(item.id.startsWith("boot35-ops-") || item.id.endsWith("-2@1") || item.id.endsWith("-3@1") || item.id.endsWith("-4@1")) q.level="advanced";
     }
     if(t.steps.some(s=>s.id==="repair")) {
@@ -80,6 +96,33 @@ export function questionIndex(topics: Map<string, Topic>, attributions: Readonly
     }
     for (const stage of ["initial", "delayed"])
       add(t.id, t.edition, stage, "assessment", ["explanation", "revision"], true);
+  }
+  for (const [code, topic, id] of receiptTransfers) {
+    add(topic,"spring-receipt@1",id.split("/")[1],"coding",["hint","explanation","solution"],true);
+    items.get(id)!.variation = "changed case";
+    items.get(id)!.execution = {runtime:"Spring Boot 3.5 and PostgreSQL 17",fixtureEdition:code,tests:["HTTP response","tenant isolation","independently read committed state and rollback"]};
+  }
+  const [jdbc, jdbcTopic, jdbcQuestion] = jdbcPilot;
+  add(jdbcTopic,"jdbc@1","transaction","coding",["hint","explanation","solution"],true);
+  items.get(jdbcQuestion)!.prerequisites = ["db:transactions","java:resources"];
+  items.get(jdbcQuestion)!.execution = {runtime:"Java 21 and PostgreSQL 17", fixtureEdition:jdbc, tests:["commit","rollback","missing and duplicate receipts","quoted reference"]};
+  for (const [code, topic, id] of jdbcTransfers) {
+    add(topic,"jdbc@1",id.split("/")[1],"coding",["hint","explanation","solution"],true);
+    items.get(id)!.variation = "changed case";
+    items.get(id)!.prerequisites = ["db:transactions","java:resources"];
+    items.get(id)!.execution = {runtime:"Java 21 and PostgreSQL 17",fixtureEdition:code,tests:["constraint failure and committed state","pool lease return"]};
+  }
+  for (const [code,topic,id] of [...foundationPilots,...advancedJavaPilots]) {
+    const variant = id.split("/")[1];
+    add(topic,id,variant,"coding",["hint","solution","explanation"],true,[],id);
+    const item = items.get(id)!;
+    const track=practicalTrackFor(code);
+    if (track && (code===track.transfer || code===track.delayed)) {
+      item.family=track.family;
+      item.variation="changed case";
+    }
+    item.level = code.startsWith("foundation-") ? "foundation" : "practical";
+    item.execution = {runtime:"Java 21",fixtureEdition:code,tests:["example","boundary","protected"]};
   }
   for (const [id, topic] of Object.entries(extraPrompts)) {
     if (topics.has(topic)) add(topic, id, "case", "application", ["explanation"], true, [], id);

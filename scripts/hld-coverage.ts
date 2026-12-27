@@ -1,3 +1,4 @@
+import { hasRecovery } from "../src/api/theory/assessmentPolicy";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { journey } from "../src/api/learning/catalog";
@@ -14,16 +15,16 @@ const count = (q: typeof items) => ({
   families: new Set(q.map((i) => i.family)).size,
 });
 const before = count(
-  items.filter((i) => !["architecture", "external"].includes(i.engine) && !i.id.endsWith("/repair")),
+  items.filter((i) => !["architecture", "external"].includes(i.engine) && !/\/(repair|reassessment|retention)$/.test(i.id)),
 );
 const after = count(items);
 assert.deepEqual(before, { questions: 95, families: 67 });
-assert.deepEqual(after, { questions: 171, families: 101 });
+assert.deepEqual(after, { questions: 221, families: 101 });
 const objectives = [...journey.topics.values()]
   .filter((t) => t.subject === "hld")
   .map((t) => {
     const rows = items.filter((i) => i.topic === t.id);
-    const checks = ["initial", "repair", "delayed"].map((k) => t.edition + "/" + k);
+    const checks = ["initial", "repair", "delayed", ...(hasRecovery(t.edition)?["reassessment","retention"]:[])].map((k) => t.edition + "/" + k);
     assert.ok(probes[t.id] && checks.every((id) => rows.some((i) => i.id === id)));
     return {
       id: t.id,

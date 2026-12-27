@@ -76,3 +76,8 @@
     font-size: 0.85rem;
   }
 }
+
+.spring-receipt-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

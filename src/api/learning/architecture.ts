@@ -8,9 +8,9 @@ const workloads = {
     fault: "stampede",
   },
   "hld:rate-limit": {
-    stem: "Limit each merchant to 100 requests per minute with a burst of ten. May idle users carry credit? Only ten tokens.",
+    stem: "Set a sustained refill rate of 100 requests per minute per merchant and keep at most ten tokens. The contract allows a burst above 100 in some rolling minutes. If the customer instead requires a hard 100 in every rolling minute, how would admission change?",
     n: [50000, 60, 5, 80, 1],
-    incident: "A deploy doubles admitted requests while traffic is constant. Identify the scope error.",
+    incident: "Synthetic trace: gateway A admits 9 for merchant P at 12:00:01. Gateway B admits 8 for P in the same second. Both had 10 tokens. No time for material refill. Which scope violated the agreed burst?",
     fault: "partition",
   },
   "hld:ownership": {
@@ -64,7 +64,7 @@ const workloads = {
   "hld:outbox": {
     stem: "Transfer funds once per customer operation. Can a timeout mean success? Yes. Preserve balanced debit and credit records.",
     n: [80000, 12, 9, 50, 2],
-    incident: "A retry shows two notifications but one debit. Where is the duplication?",
+    incident: "Synthetic trace: ledger writes=1, outbox row E7=1, broker deliveries for E7=2, vendor accepted E7 twice. Identify the retry boundary and what evidence could establish one external effect.",
     fault: "duplicate",
   },
   "hld:cache": {
@@ -76,7 +76,7 @@ const workloads = {
   "hld:invalidation": {
     stem: "Cache catalog reads for many services. Is stock authoritative here? No. Keep prices no more than one minute old.",
     n: [450000, 90, 6, 96, 2],
-    incident: "An older read fills the cache after invalidation. Explain why simple deletion lost.",
+    incident: "Synthetic trace for product 34: read v7 +10 ms, commit v8 +20 ms, delete cache +25 ms, cache write v7 +37 ms. Identify which boundary must change.",
     fault: "stampede",
   },
   "hld:queues": {

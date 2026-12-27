@@ -1,3 +1,4 @@
+import {assessedSkill,caseVersion,type Stage} from "../../../api/theory/assessmentPolicy";
 import {productionRoutes} from "../../../api/theory/javaPilot";
 import { DraftAlternatives } from "../../../components/DraftAlternatives";
 import { continuation, remember } from "../../continuation";
@@ -45,10 +46,10 @@ function Options({
 type Props = { edition: TransferRef; explore: () => void };
 function currentStage() {
   const step=location.hash.split("/")[4];
-  return step==="repair" || step==="delayed"?step:"initial";
+  return step==="repair" || step==="delayed" || step==="reassessment" || step==="retention"?step:"initial";
 }
 export function Transfer(props: Props) {
-  const [stage, set] = useState<"initial"|"repair"|"delayed">(currentStage);
+  const [stage, set] = useState<Stage>(currentStage);
   useEffect(() => {
     const sync = () => set(currentStage());
     window.addEventListener("hashchange", sync);
@@ -77,10 +78,10 @@ function CaseForm({
   explore,
   stage,
   switchCase,
-}: Props & { stage: "initial" | "delayed" | "repair"; switchCase: () => void }) {
+}: Props & { stage: Stage; switchCase: () => void }) {
   const base = "/api/theory/" + edition;
   const url = base + "/transfer/" + stage;
-  const [slot] = useState(() => draftSlot(url));
+  const [slot] = useState(() => draftSlot(url+(caseVersion(edition,stage) ? "/v2" : "")));
   const [draft, edit] = useState<Prediction>(
     () =>
       readLocal<Prediction>(slot) ?? {
@@ -91,7 +92,7 @@ function CaseForm({
         explanation: "",
       },
   );
-  const [requestSlot] = useState(() => draftSlot(url + "/request"));
+  const [requestSlot] = useState(() => draftSlot(url + (caseVersion(edition,stage) ? "/v2" : "") + "/request"));
   const [file, load] = useState<CaseFile>();
   const [busy, lock] = useState(false);
   const [error, fail] = useState("");
@@ -123,7 +124,7 @@ function CaseForm({
     if (!file || busy) return;
     lock(true);
     fail("");
-    const change = { transfer };
+    const change = { transfer: transfer?.first && file.caseVersion ? {...transfer,caseVersion:file.caseVersion} : transfer };
     const pending = readLocal<{
       operation: string;
       expected: string | null;
@@ -202,9 +203,10 @@ function CaseForm({
   return (
     <section className="pilot-lab" aria-label="Transfer case">
       <h2>
-        {stage==="repair"?"Fresh independent case":stage === "initial" ? "New context" : "Seven-day follow-up"} ·{" "}
+        {stage==="repair"?(assessedSkill(edition,stage,file.caseVersion)?"Fresh independent case":"Related practice"):stage==="reassessment"?"Fresh reassessment":stage === "initial" ? "New context" : "Seven-day follow-up"} ·{" "}
         {saved ? "first response" : "predict before feedback"}
       </h2>
+      {!assessedSkill(edition,stage,file.caseVersion) && <p>Related practice. The original skill needs its own check.</p>}
       <pre>{prompt.question}</pre>
       {message}
       <DraftAlternatives slot={slot} field="explanation" current={draft.explanation}/>

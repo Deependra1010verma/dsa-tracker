@@ -18,7 +18,7 @@ const supplemental = pilots.filter((p) =>
 );
 const mainDesign = designPilots.slice(0, -4);
 const ready = new Map(
-  [...corePilots.filter((p) => !supplemental.includes(p)), ...mainDesign].map((p) => [p[2], p[0]]),
+  [...corePilots.filter((p) => !supplemental.includes(p)), ...mainDesign, ...pilots.filter(p=>/^(foundation|java)-/.test(p[0]))].map((p) => [p[2], p[0]]),
 );
 const pairings = Object.fromEntries(
   designPilots
@@ -110,7 +110,7 @@ const modules = [...new Set(items.map((i) => i.module))].map((module) => {
     extensions: rows.filter((i) => i.extension).length,
   };
 });
-assert.equal(items.length, 671);
+assert.equal(items.length, 797);
 assert.equal(new Set(items.map((i) => i.id)).size, items.length);
 assert.equal(new Set(pilots.map((p) => p[0])).size, pilots.length);
 const counts = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));

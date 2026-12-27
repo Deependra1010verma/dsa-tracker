@@ -4509,29 +4509,29 @@ function draw(id: StudioRef, i: number, t: number) {
       return (
         <>
           {label(110, 30, "caller")}
-          {tag(110, 85, assigned ? "orders [9]" : "orders [4, 9]", mint, 166)}
+          {tag(110, 85, assigned ? "amount 105" : "amount 100", mint, 166)}
           {i > 0 && (
             <>
-              {label(414, 30, "pick(input)", lilac)}
-              {tag(414, 85, "A · [4, 9]", lilac, 156)}
+              {label(414, 30, "addFee(base)", lilac)}
+              {tag(414, 85, "base = 100", lilac, 156)}
               {path("M193 85 H336")}
             </>
           )}
-          {i === 1 && dot(212 + 105 * u, 85, "A")}
+          {i === 1 && dot(212 + 105 * u, 85, 100)}
           {i >= 2 && (
             <>
               {path("M414 106 V161")}
-              {tag(414, 182, "result [9]", sun, 156)}
+              {tag(414, 182, "result 105", sun, 156)}
             </>
           )}
-          {i === 2 && dot(414, 112 + 40 * u, 9, sun)}
+          {i === 2 && dot(414, 112 + 40 * u, 105, sun)}
           {returning && (
             <>
               {path(i === 3 ? "M336 182 H195" : "M336 182 L110 109", sun)}
               {i === 3 &&
                 tag(110, 182, done ? "discarded" : "unused", lilac, 156)}
               {!done &&
-                dot(332 - 221 * u, 182 - (i === 4 ? 72 * u : 0), 9, sun)}
+                dot(332 - 221 * u, 182 - (i === 4 ? 72 * u : 0), 105, sun)}
             </>
           )}
         </>

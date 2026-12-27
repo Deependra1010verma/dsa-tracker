@@ -1,3 +1,4 @@
+import ReceiptGuide from "./ReceiptGuide";
 import {springTeaching} from "../../api/learning/springTeaching";
 import {sqlSteps} from "../../api/learning/sql";
 import { TopicGuide } from "../TopicGuide";
@@ -147,6 +148,7 @@ export default function SpringPath({
           <StoryDiagram diagram={item.diagram} />
           <p>{item.explanation}</p>
           <p lang="hi-Latn">{springTeaching[tasks[0].id].bridge}</p>
+          <ReceiptGuide topic={item.id}/>
           {tasks.map((task,i)=>{
             const guide=springTeaching[task.id];
             return <details key={task.id}>

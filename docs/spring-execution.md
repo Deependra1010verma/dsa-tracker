@@ -98,3 +98,10 @@ The [29 advanced families](spring-execution-coverage.json) originally reserved 5
 
 Carry forward full profile and invalid-configuration matrices, concurrent stale-write interleavings, richer domain-specific changes and assessments, arbitrary multi-request sessions, editable resource-file policies, stronger test mutation checks, lifecycle instrumentation and full tenant-scoped schema parity. The current client replays bounded public examples, and resources use fixed properties. The shared notebook quota and local Docker dependency remain. Prior Java, LLD, SQL and Hibernate depth gaps and postponed DSA execution stay open.
 
+
+
+## 49N.5.2 · Receipt and consumer verification
+
+The receipt debit rejects foreign or absent IDs and checks that the annotated service performed the intended write before it rolled back. The change and delayed correction reuse the same signed runner and Practice Hub. A second PostgreSQL connection checks the entire committed state after each request. A valid JDBC alternative can bind parameters in a different order while preserving the same behavior. The learner contract measures effects and business boundaries rather than requiring one implementation pattern.
+
+Standalone Kafka consumers now must advance the real group's offset to the next record after the expected durable effect or dead letter. The observer does not participate in consumption. The sandbox has one local broker and the checked partition is fixed. Hosted identity, multi-node cache coherence, Kafka failover and orchestrator rollout behavior have separate acceptance requirements. [Framework 6.2 transaction annotations](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html) · [Boot 3.5 configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html) · [Jakarta Persistence 3.1](https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1)

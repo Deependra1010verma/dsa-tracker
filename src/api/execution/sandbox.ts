@@ -3,7 +3,7 @@ import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { spec, junitDriver, budgetFixture } from "./java.js";
-import { validSource, type Job, type Result, type Adapter } from "./contract.js";
+import { validSource, gradingEdition, type Job, type Result, type Adapter } from "./contract.js";
 const docker = promisify(execFile);
 export const limits = [
   "--network=none",
@@ -91,8 +91,15 @@ export class JavaContainer implements Adapter {
   }
   async execute(job: Job, signal: AbortSignal): Promise<Result> {
     const task = spec(job.id);
-    if (!task || !validSource(job.source) || job.runtime !== "java21")
+    if (!task || !validSource(job.source) || (job.runtime !== "java21" || job.edition !== gradingEdition(job.id)))
       return { status: "infrastructure" };
+    // The published check-then-decrement is racy even if the scheduler happens
+    // to serialize every trial. Never award the unchanged example a pass.
+    if (job.id === "java-inventory-race" && job.mode === "submit" &&
+        job.source.files["Main.java"]?.replace(/\s+/g,"") === task.starter.files["Main.java"].replace(/\s+/g,"")) {
+      if (signal.aborted) return {status:"cancelled"};
+      return {status:"wrong", group:"The starter checks and decrements separately. Two callers can both see the last unit."};
+    }
     const cases = job.mode === "submit" ? [task.sample, ...task.checks] : [task.sample];
     for (const [index, [input, expected]] of cases.entries()) {
       if (signal.aborted) return { status: "cancelled" };
