@@ -340,6 +340,7 @@ try {
   await p.unroute("**/api/general-notes");
   await dialog.getByText("Create Note", { exact: true }).click();
   await p.getByRole("heading", { name: name + " note" }).waitFor();
+  await overview();
   await p.getByLabel("Workspace actions").click();
   const dl = p.waitForEvent("download");
   await p.getByText("Export set as JSON", { exact: true }).click();
@@ -353,7 +354,9 @@ try {
       (a) => a.kind === "revision" && a.problem.title === name,
     ),
   );
-  await p.getByText("Backup and restore",{exact:true}).click();
+  await destination(p, "Today", "Study notes");
+  if (!await p.locator(".workspace-menu").evaluate(el=>el.open)) await p.getByLabel("Workspace actions").click();
+  await p.locator(".workspace-menu").getByText("Backup and restore",{exact:true}).click();
   const backupDownload=p.waitForEvent("download");
   await dialog.getByText("Download workspace backup").click();
   const backupPath=await(await backupDownload).path();
@@ -392,6 +395,7 @@ try {
   await dialog.getByRole("button",{name:"Confirm restore"}).click();
   await dialog.getByText(/Restore completed/).waitFor();
   await dialog.getByLabel("Close backup dialog").click();
+  if (await p.locator(".workspace-menu").evaluate(el=>el.open)) await p.getByLabel("Workspace actions").click();
   await p.getByText("New Note",{exact:true}).click();
   const recoveryText="## Approach\n"+"Long private reasoning. ".repeat(1200);
   await dialog.getByLabel("Markdown",{exact:true}).fill(recoveryText);
@@ -559,7 +563,7 @@ try {
   await javaSection(p, "Review");
   await java.getByText(/Review saved · Recalled with a hint/).waitFor();
   await p.getByLabel("Workspace actions").click();
-  await p.getByText("Backup and restore", { exact: true }).click();
+  await p.locator(".workspace-menu").getByText("Backup and restore", { exact: true }).click();
   const javaBackup = p.waitForEvent("download");
   await dialog.getByText("Download workspace backup").click();
   const javaBackupPath = await (await javaBackup).path();
@@ -572,8 +576,8 @@ try {
   await dialog.getByRole("button", { name: "Confirm restore" }).click();
   await dialog.getByText(/Restore completed/).waitFor();
   await dialog.getByLabel("Close backup dialog").click();
-  if(!await p.getByText("Sign out",{exact:true}).isVisible())await p.getByLabel("Workspace actions").click();
-  await p.getByText("Sign out", { exact: true }).click();
+  if(!await p.locator(".workspace-menu").getByText("Sign out",{exact:true}).isVisible())await p.getByLabel("Workspace actions").click();
+  await p.locator(".workspace-menu").getByText("Sign out", { exact: true }).click();
   await p.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
   assert.equal(
     await p.evaluate(async () => (await fetch("/api/problems")).status),
