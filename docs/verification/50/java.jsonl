@@ -1,0 +1,2 @@
+{"engine":"java","id":"foundation-start","kind":"reference","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"2ea0b0ef2f7ca25b7b12fa131cf9857efde0c93c3834008523969a97c5728593","status":"accepted","outcome":"pass","failure":null,"ms":2072}
+{"engine":"java","id":"foundation-start","kind":"defect","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"0ec0e6daefe371021ebf767ef51429ef2791a5ddd3a5502982580f973902645b","status":"wrong","outcome":"pass","failure":null,"ms":647}

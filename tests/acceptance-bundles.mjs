@@ -1,6 +1,14 @@
 // Compare complete inventories locally. Emit only identities and counts, never keys.
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import {brotliDecompressSync} from "node:zlib";
+
+// Compare delivered bytes with exactly the assets inspected below.
+const assets="dist/web/assets/";
+const encoded=readdirSync(assets).filter(file=>file.endsWith(".br"));
+assert.ok(encoded.length>0);
+for(const file of encoded)assert.deepEqual(brotliDecompressSync(readFileSync(assets+file)),readFileSync(assets+file.slice(0,-3)),file);
+console.log("Verified compressed assets",encoded.length);
 import { visibleItems, canonical } from "../src/api/learning/practiceCatalog.ts";
 import { contracts, material, questions } from "../docs/question-audit-inventory.mts";
 import { practiceRubrics } from "../src/api/career/rubrics.ts";

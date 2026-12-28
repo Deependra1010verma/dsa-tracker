@@ -1,3 +1,4 @@
+import { useRuntimeCheck } from "../../hooks/useRuntimeCheck";
 import { practicalTrackFor } from "../../api/learning/advancedJavaPractice";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -84,10 +85,11 @@ export default function Lab({
   const conflict =
     view && local && local.expected !== view.version && !same(view.source, local.source);
   const dirty = view && local && !same(view.source, local.source);
-  async function refresh() {
+  useRuntimeCheck(url, view?.checking, set);
+  async function refresh(opening = false) {
     const turn = ++reading.current;
     try {
-      const v = await api<View>(url);
+      const v = await api<View>(url + (opening ? "?view=editor" : ""));
       if (turn !== reading.current) return;
       const draft = live.current;
       if (draft?.pending && v.history.some((a) => a.op === draft.pending)) {
@@ -105,6 +107,7 @@ export default function Lab({
       } else if (draft.pending && !v.pending) keep({ ...draft, pending: undefined });
       set(v);
     } catch (error) {
+      if (turn !== reading.current) return;
       notify(
         error instanceof ApiError
           ? error.message
@@ -116,7 +119,7 @@ export default function Lab({
     const el = dialog.current!;
     const before = document.activeElement;
     el.showModal();
-    void refresh();
+    void refresh(true);
     const online = () => {
         off(false);
         void refresh();
@@ -125,6 +128,7 @@ export default function Lab({
     window.addEventListener("online", online);
     window.addEventListener("offline", lost);
     return () => {
+      reading.current++;
       el.close();
       if (browser && before instanceof HTMLElement && before.isConnected) before.focus();
       window.removeEventListener("online", online);
@@ -285,7 +289,8 @@ export default function Lab({
           </button>
         </p>
       )}
-      {view && !view.ready && (
+      {view?.checking && <p data-checking="" role="status">Checking execution… You can edit now.</p>}
+      {view && !view.checking && !view.ready && (
         <p role="status">
           {advancedTask(id) && "Check the extended Spring image. "}Execution unavailable. Start
           Docker Desktop and check the local setup in{" "}
@@ -670,7 +675,7 @@ export default function Lab({
                   disabled={offline}
                   onClick={() =>
                     void post({ action: "stop", op: pending })
-                      .then(refresh)
+                      .then(() => refresh())
                       .catch(() => notify("Check run status."))
                   }
                 >

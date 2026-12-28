@@ -58,12 +58,16 @@ export function postgres(
       log.some((a) => a.assisted) ||
       !!(id.startsWith("pg17-") && hub?.sql?.some((a) => a.id === meta.question));
     if (req.method === "GET") {
+      const checking = req.query.view === "editor" && enabled && !!process.env.CAREER_RECEIPT_KEY;
+      const ready = !checking && !!(await provider.available(enabled));
+      if (req.query.view === "readiness") return void res.json({ready});
       const view: View = {
         ...book,
         history: log,
         title: meta.title,
         question: meta.question,
-        ready: !!(await provider.available(enabled)),
+        ready,
+        ...(checking ? {checking} : {}),
         busy: current?.id === id ? current.op : undefined,
         expected: lesson.expected,
         schema: lesson.setup[0],

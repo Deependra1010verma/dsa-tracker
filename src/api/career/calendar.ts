@@ -1,3 +1,4 @@
+import { zoneFormatter } from "../studyCalendar.js";
 import type { Availability, Rule } from "./contract.js";
 export const validDay = (s: unknown): s is string =>
   typeof s === "string" &&
@@ -5,9 +6,7 @@ export const validDay = (s: unknown): s is string =>
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().startsWith(s + "T");
 const clock = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
-const formatter = (zone: string) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
+const formatter = zoneFormatter({
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

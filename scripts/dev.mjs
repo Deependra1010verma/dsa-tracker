@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
-import { readFileSync, unlinkSync, watch, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import dotenv from "dotenv";
 
+const built = process.argv.includes("--built");
 const demo = process.argv.includes("--demo");
 const workspace = process.argv.includes("--workspace");
 const local = process.argv.includes("--local");
@@ -38,7 +39,7 @@ if (demo) {
     console.error("Cannot read DOTENV_CONFIG_PATH. Restore the private configuration file and check its permissions.");
     process.exit(1);
   }
-  if (workspace) process.env.PORT ||= "0";
+  if (workspace) process.env.PORT = built ? (process.env.CAREEROS_WEB_PORT || "5173") : (process.env.PORT || "0");
   process.env.NODE_ENV ||= "development";
 }
 
@@ -57,6 +58,10 @@ if (local) {
   Object.assign(process.env, {MONGODB_URI:"mongodb://127.0.0.1:" + port + "/careeros?replicaSet=careeros-local", DSA_DEMO:"0"});
 }
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+if (built && !["dist/web/index.html","dist/api/index.js"].every(file => existsSync(path.join(rootDir,file)))) {
+  console.error("Run npm run build before starting the built workspace.");
+  process.exit(1);
+}
 const tsxCli = path.join(rootDir, "node_modules", "tsx", "dist", "cli.mjs");
 const viteCli = path.join(rootDir, "node_modules", "vite", "bin", "vite.js");
 const nodeBin = process.execPath;
@@ -114,12 +119,12 @@ process.on("SIGINT", () => stop("SIGINT"));
 process.on("SIGTERM", () => stop());
 
 // The demo requests an OS-assigned port. Only proxy to this child's confirmed listener.
-const apiArgs = demo || workspace ? ["--import", "tsx", "src/api/index.ts", ...(workspace ? ["--workspace"] : [])]
+const apiArgs = built && workspace ? ["dist/api/index.js", "--workspace"] : demo || workspace ? ["--import", "tsx", "src/api/index.ts", ...(workspace ? ["--workspace"] : [])]
   : [tsxCli, "watch", "src/api/index.ts"];
 // The private launcher has already selected and loaded the file. Pass that configuration
 // as a snapshot so a second read cannot fill in different credentials or aliases.
 const apiEnv = workspace
-  ? { ...process.env, DOTENV_CONFIG_PATH: "/dev/null", CAREEROS_WORKSPACE_DEV: "1" }
+  ? { ...process.env, DOTENV_CONFIG_PATH: "/dev/null", CAREEROS_WORKSPACE_DEV: built ? "" : "1" }
   : process.env;
 let api, apiPort, restartRequested = false;
 function startApi() {
@@ -129,6 +134,7 @@ function startApi() {
     env: apiPort ? { ...apiEnv, PORT: apiPort } : apiEnv,
   }, workspace ? (code) => {
     api = undefined;
+    if (built) { process.exitCode = code ?? 1; stop(); return; }
     if (restartRequested) startApi();
     else if (!apiPort) { process.exitCode = code ?? 1; stop(); }
     else console.error("Workspace API stopped. Save a backend correction or restart npm run dev:workspace.");
@@ -138,13 +144,17 @@ function startApi() {
     const match = /^API running on port (\d+)$/.exec(line);
     if (!match || apiPort || stopping) return;
     apiPort = match[1];
+    if (built) {
+      console.log("Local: http://localhost:" + apiPort);
+      return;
+    }
     const webEnv = { ...process.env, PORT: apiPort, CAREEROS_WORKSPACE_DEV: workspace ? "1" : "" };
     for (const key of privateKeys) delete webEnv[key];
     start([viteCli], { stdio: "inherit", env: webEnv });
   });
 }
 
-if (workspace) {
+if (workspace && !built) {
   watcher = watch(path.join(rootDir, "src/api"), { recursive: true }, (_event, filename) => {
     if (filename && !/\.(?:[cm]?[jt]s|json)$/.test(filename)) return;
     clearTimeout(restartTimer);

@@ -188,7 +188,8 @@ export function endReadSession() {
 }
 
 export function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const ttl = path === "/api/discovery" ? 60_000 :
+  // Only public, static question metadata is reusable. Status and attempts stay live.
+  const ttl = path === "/api/practice/catalog" ? 300_000 : path === "/api/discovery" ? 60_000 :
     path === "/api/learning" || path === "/api/interviews/recommendation" ? 10_000 : 0;
   if (ttl && !init?.method && !init?.headers) {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -221,7 +222,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   try {
-    const response = await fetch(path, {
+    const startup = typeof window !== "undefined" && path === "/api/auth/status" && !init
+      ? window as Window & { __careerStatus?: Promise<Response> } : undefined;
+    const early = startup?.__careerStatus;
+    if (startup) delete startup.__careerStatus;
+    const response = await (early ?? fetch(path, {
       ...init,
       headers: {
         "Content-Type": "application/json",
@@ -230,7 +235,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         ...init?.headers,
       },
       signal,
-    });
+    }));
 
     if (session !== reads) throw new DOMException("Signed-in workspace changed", "AbortError");
     if (response.status === 401 && path !== "/api/auth/login") {

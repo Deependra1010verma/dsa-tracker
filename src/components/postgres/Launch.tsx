@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState } from "react";
+import { splitView } from "../../utils/splitView";
+import {  Suspense, useState } from "react";
 import { tasks, paths } from "../../api/postgres/contract";
-const Workspace = lazy(() => import("./Workspace"));
+const Workspace = splitView(() => import("./Workspace"));
 export function SqlLaunch({
   topic,
   question,

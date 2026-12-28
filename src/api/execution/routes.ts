@@ -87,8 +87,9 @@ export function execution(
             ? programs.get(id)!
             : spec(id);
     if (!task) return void res.sendStatus(404);
+    const checking = req.method === "GET" && req.query.view === "editor" && enabled && !!process.env.CAREER_RECEIPT_KEY;
     let image =
-      req.method === "GET" || req.body?.action === "start"
+      !checking && (req.method === "GET" || req.body?.action === "start")
         ? await (boot ? bootRunner.available(enabled, advancedTask(id)) : runner.available(enabled))
         : "";
     if (browser && image && connected(id) && !(await bootRunner.available(enabled))) image = "";
@@ -167,6 +168,8 @@ export function execution(
         .json({ message: "Pass the changed project independently and return seven days later." });
       return;
     }
+    if (req.method === "GET" && req.query.view === "readiness")
+      return void res.json({ready: !!image});
     const continuation=browser&&parent?designPasses(notebooks,parent,owner).find(a=>!a.assisted&&a.source.files["Api.java"]&&a.previous):undefined;
     const isDesign = !!desk || (!!parent && !orm) || designPilots.some((p) => p[0] === id);
     const changed = desk ? (("change-" + desk) as Code) : undefined;
@@ -222,6 +225,7 @@ export function execution(
         version,
         source: book.source,
         ready: !!image,
+        ...(checking ? {checking} : {}),
         phase: current?.phase,
         pending: current?.op,
         history: attempts,

@@ -453,6 +453,7 @@ export type View = {
   version: string | null;
   source: Source;
   ready: boolean;
+  checking?: boolean;
   pending?: string;
   phase?: "queued" | "running";
   archive?: string[];

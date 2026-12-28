@@ -1,3 +1,4 @@
+import { architectures } from "../../src/api/learning/architecture.ts";
 import {briefs} from "../../src/api/career/external.ts";
 import {cases as decisions} from "../../src/api/career/defenses.ts";
 import {paths as incidentPaths} from "../../src/api/engineering/production.ts";
@@ -12,10 +13,14 @@ import { privateModules } from "../../scripts/private-assessments.ts";
 import { caseFile } from "../../src/api/theory/javaFeedback.ts";
 import { pilotRoutes, studioRoutes } from "../../src/api/theory/javaPilot.ts";
 const entries = [...bank.values()];
-assert.equal(entries.length,247);
-assert.equal(new Set(entries.map(q=>q.referenceText)).size,247);
-assert.equal(entries.filter(q=>q.kind==="public-practice").length,239);
+assert.equal(entries.length,257);
+assert.equal(new Set(entries.map(q=>q.referenceText)).size,257);
+assert.equal(entries.filter(q=>q.kind==="public-practice").length,249);
 assert.equal(entries.filter(q=>q.kind==="protected-case").length,8);
+// The system design board presents these problem statements before an attempt.
+// Only an exact topic and prompt match may appear in the main web bundle.
+const publicPrompts = new Map(architectures.map(row => [row.topic,row.stem]));
+assert.equal(publicPrompts.size,17);
 async function files(dir) {
   const paths = await readdir(dir,{withFileTypes:true});
   return (await Promise.all(paths.map(p=>p.isDirectory()?files(join(dir,p.name)):join(dir,p.name)))).flat();
@@ -34,9 +39,14 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
   }
   const includes = value => contents.includes(value) || contents.includes(JSON.stringify(value).slice(1,-1));
   assert.ok(contents.includes("CareerOS") || contents.includes("Theory Studio"), "empty or wrong target");
-  for(const [id,b] of Object.entries(briefs))
-    for(const value of [b.stem,b.hint,b.change,b.changeHint,b.comparison,b.repair,...b.acceptance,...b.options.flat()])
+  for(const [id,b] of Object.entries(briefs)) {
+    if (dir === "dist/web" && publicPrompts.has(id)) {
+      assert.equal(b.stem,publicPrompts.get(id));
+      assert.ok(includes(b.stem),"Missing public design prompt "+id);
+    } else assert.equal(includes(b.stem),false,"External prompt "+id+" in "+dir);
+    for(const value of [b.hint,...[b.runHint,b.reference].filter(Boolean),b.change,b.changeHint,b.comparison,b.repair,...b.acceptance,...b.options.flat()])
       assert.equal(includes(value),false,"External rehearsal "+id+" in "+dir);
+  }
   for(const [id,c] of Object.entries(decisions))
     for(const value of [c.stem,c.hint,c.repair,...c.branches.flat()])
       assert.equal(includes(value),false,"Private interview decision "+id+" in "+dir);
@@ -77,8 +87,8 @@ for (const dir of ["dist/web","dist/theory-lab"]) {
     assert.equal(includes(compare(id,second).name),false,"Engineering comparison in "+dir);
   console.log(dir,Object.keys(incidents).length*2,"engineering cases and reviews withheld");
   const publicCount=entries.filter(q=>q.teaching && includes(q.teaching)).length;
-  console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 247 protected rubric values or long sentences.");
-  if(dir === "dist/web") assert.equal(publicCount,239);
+  console.log(dir,paths.length,"files checked;",publicCount,"public teaching explanations; 0 of 257 protected rubric values or long sentences.");
+  if(dir === "dist/web") assert.equal(publicCount,249);
 }
 
 // Positive control exercises the actual Vite graph hook on a browser entry with a private dependency.

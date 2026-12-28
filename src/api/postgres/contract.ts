@@ -98,6 +98,7 @@ export type View = Book & {
   title: string;
   question: string;
   ready: boolean;
+  checking?: boolean;
   busy?: string;
   expected: string[];
   schema: string;

@@ -1,0 +1,2 @@
+{"engine":"hibernate","id":"orm-context","kind":"reference","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"4cf823b6824cadb246cdb24566971a646d2bf0e94a20024d2fc79f0206e0fea9","status":"accepted","outcome":"pass","failure":null,"ms":9406}
+{"engine":"hibernate","id":"orm-context","kind":"defect","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"cfa0330ea772529b42fd4ec597f88a54cfa8fe44c3144caabc0757be3489928c","status":"wrong","outcome":"pass","failure":null,"ms":2475}

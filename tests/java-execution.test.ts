@@ -387,3 +387,37 @@ test("Two Sum edition 2 compares mathematical sums and preserves signed edition 
     else delete process.env.CAREER_RECEIPT_KEY;
   }
 });
+
+test("editor projection skips worker startup and readiness cannot unlock a gated exercise", async () => {
+  const {default: express} = await import("express");
+  const {execution} = await import("../src/api/execution/routes");
+  const {once} = await import("node:events");
+  const saved = process.env.CAREER_RECEIPT_KEY;
+  process.env.CAREER_RECEIPT_KEY = randomBytes(32).toString("hex");
+  let probes = 0;
+  const app = express();
+  app.use(execution(() => true, "speed-fixture", true, async () => false, {
+    available: async () => { probes++; return "local"; },
+    submit: async () => { throw Error("opening the editor must not submit"); },
+  }));
+  const server = app.listen(0, "127.0.0.1");
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    assert.ok(address && typeof address === "object");
+    const url = "http://127.0.0.1:" + address.port;
+    const editor = await (await fetch(url+"/window?view=editor")).json();
+    assert.equal(editor.ready, false);
+    assert.equal(editor.checking, true);
+    assert.ok(editor.source.files["Main.java"]);
+    assert.equal(probes, 0);
+    assert.deepEqual(await (await fetch(url+"/window?view=readiness")).json(), {ready:true});
+    assert.equal(probes, 1);
+    for(const mode of ["editor","readiness"])
+      assert.equal((await fetch(url+"/recall?view="+mode)).status,403);
+  } finally {
+    server.close();
+    if (saved === undefined) delete process.env.CAREER_RECEIPT_KEY;
+    else process.env.CAREER_RECEIPT_KEY = saved;
+  }
+});

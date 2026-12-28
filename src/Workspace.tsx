@@ -1,3 +1,4 @@
+import { splitView, allowPreload } from "./utils/splitView";
 import { beginPositionSync, usePositionReady } from "./theory/positionSync";
 import { PositionNotice } from "./theory/PositionNotice";
 import { continueConcept, lessonPosition, interviewPosition } from "./theory/continuation";
@@ -14,11 +15,11 @@ import type { StudyEvidence } from "./api/studyEvidence";
 import {draftSlot,readLocal,writeLocal,localKey} from "./utils/drafts";
 import { recoveryScopeHeader } from "./api/legacyProgress";
 import { hasUnclaimedDeviceRecovery, scopedRecoveryExport } from "./utils/legacyRecovery";
-const BackupDialog = lazy(()=>import("./components/BackupDialog").then(m=>({default:m.BackupDialog})));
+const BackupDialog = splitView(()=>import("./components/BackupDialog").then(m=>({default:m.BackupDialog})));
 import { interviewFocus } from "./utils/interviewFocus";
 import { readDraft, rebaseDraft, draftBase, rememberChanges, acknowledgeDraft } from "./utils/workspaceDraft";
 import { safeWebUrl } from "./api/webUrl";
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {  Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { GeneralNote, RecallConfidence } from "./api/types";
 import type { ReviewOutcomeSubmission } from "./api/reviewOutcome";
 import { GeneralNotesView } from "./components/GeneralNotesView";
@@ -26,7 +27,7 @@ import type { Section as JavaSection } from "./components/JavaLearningView";
 import { capstoneRef, coreCapstoneRef, dsaInterviewRef, interviewCurricula, type InterviewSuggestion } from "./api/interview/contract";
 import { coreLessonCatalog, coreLessonEntries, type CoreLessonReference } from "./api/learning/coreCatalog";
 import { javaCollectionsRef, javaEqualityRef, javaOrderingRef, javaGenericsRef, javaViewsRef, javaIterationRef, javaStreamsRef, javaCollectorsRef, javaParallelRef, javaCustomCollectorsRef, javaInternalsRef, javaConcurrentCollectionsRef, type LearningReference } from "./api/learning/identity";
-const GeneralNoteModal = lazy(()=>import("./components/GeneralNoteModal").then(m=>({default:m.GeneralNoteModal})));
+const GeneralNoteModal = splitView(()=>import("./components/GeneralNoteModal").then(m=>({default:m.GeneralNoteModal})));
 import { deriveRevisionState, type RevisionScheduleShape, SRS_PRESETS, type SrsPresetKey } from "./revision";
 
 import type {
@@ -69,8 +70,8 @@ import {
   api,
 } from "./utils/storageUtils";
 
-const NotesPreviewModal = lazy(()=>import("./components/NotesPreviewModal").then(m=>({default:m.NotesPreviewModal})));
-const ActivityInsightsPanel = lazy(()=>import("./components/ActivityInsightsPanel").then(m=>({default:m.ActivityInsightsPanel})));
+const NotesPreviewModal = splitView(()=>import("./components/NotesPreviewModal").then(m=>({default:m.NotesPreviewModal})));
+const ActivityInsightsPanel = splitView(()=>import("./components/ActivityInsightsPanel").then(m=>({default:m.ActivityInsightsPanel})));
 import { AnalyticsDashboard } from "./components/AnalyticsDashboard";
 import { ProblemWorkspaceView } from "./components/ProblemWorkspaceView";
 import { ProblemDrawer } from "./components/ProblemDrawer";
@@ -80,7 +81,7 @@ import { AppSidebar } from "./components/AppSidebar";
 import { navigationAliases, workspaceCommands, workspaceLocation } from "./workspaceNavigation";
 import { AppHero } from "./components/AppHero";
 import { ProblemListView, type ProblemTopicGroup } from "./components/ProblemListView";
-const RevisionDashboard = lazy(()=>import("./components/RevisionDashboard").then(m=>({default:m.RevisionDashboard})));
+const RevisionDashboard = splitView(()=>import("./components/RevisionDashboard").then(m=>({default:m.RevisionDashboard})));
 import { useProblemKeyboardNavigation } from "./hooks/useProblemKeyboardNavigation";
 
 const coreViews = Object.fromEntries(coreLessonEntries.map(({ ref, title }) => [ref, {
@@ -105,8 +106,8 @@ const javaReferences = Object.keys(javaViews) as LearningReference[];
 
 type CalendarData = { schedules: (RevisionScheduleShape & Pick<Problem, "_id" | "status" | "solvedAt">)[]; revised: string[] };
 
-const Finder=lazy(()=>import("./components/WorkspaceFinder"));
-const CareerHub=lazy(()=>import("./components/career/CareerHub"));
+const Finder=splitView(()=>import("./components/WorkspaceFinder"));
+const CareerHub=splitView(()=>import("./components/career/CareerHub"));
 function topicFromHash(hash: string) {
   const lesson = lessonPosition(hash);
   if (lesson) return javaViews[lesson.ref].topic;
@@ -134,19 +135,30 @@ function topicFromHash(hash: string) {
   return career ? "career_" + career : undefined;
 }
 
-const PracticeHub=lazy(()=>import("./components/PracticeHub"));
-const EngineeringLab=lazy(()=>import("./components/EngineeringLab"));
-const KnowledgeMap=lazy(()=>import("./components/KnowledgeMap"));
-const StudyTutor = lazy(() => import("./components/StudyTutor"));
-const MixedPractice=lazy(()=>import("./components/MixedPractice"));
-const TutorChallenge = lazy(() => import("./components/DsaChallengeLab").then(m => ({default:m.DsaChallengeLab})));
-const Course = lazy(() => import("./theory/Course"));
-const TheoryStudio = lazy(() => import("./theory/WorkspaceStudio"));
-const JavaLearningView = lazy(() => import("./components/JavaLearningView").then(({ JavaLearningView }) => ({ default: JavaLearningView })));
-const InterviewLab = lazy(() => import("./components/InterviewLab").then(({ InterviewLab }) => ({ default: InterviewLab })));
+const PracticeHub=splitView(()=>import("./components/PracticeHub"));
+const EngineeringLab=splitView(()=>import("./components/EngineeringLab"));
+const KnowledgeMap=splitView(()=>import("./components/KnowledgeMap"));
+const StudyTutor = splitView(() => import("./components/StudyTutor"));
+const MixedPractice=splitView(()=>import("./components/MixedPractice"));
+const TutorChallenge = splitView(() => import("./components/DsaChallengeLab").then(m => ({default:m.DsaChallengeLab})));
+const Course = splitView(() => import("./theory/Course"));
+const TheoryStudio = splitView(() => import("./theory/WorkspaceStudio"));
+const JavaLearningView = splitView(() => import("./components/JavaLearningView").then(({ JavaLearningView }) => ({ default: JavaLearningView })));
+const InterviewLab = splitView(() => import("./components/InterviewLab").then(({ InterviewLab }) => ({ default: InterviewLab })));
+// Intent only loads public UI chunks. No learner data or exercise requests.
+const destinations = new Map([
+  ["#learn", Course.preload], ["#practice", PracticeHub.preload],
+  ["#tutor", StudyTutor.preload], ["#knowledge", KnowledgeMap.preload],
+  ["#revision", RevisionDashboard.preload], ["#dsa/revision",RevisionDashboard.preload],
+  ["#career/planner",CareerHub.preload], ["#career/interviews",CareerHub.preload],
+]);
+function prepareDestination(href: string) {
+  if (!allowPreload()) return;
+  void destinations.get(href)?.().catch(()=>{ /* Retry on demand. */ });
+}
 const interviewTopic = "java_interview";
 const coreInterviewTopic = "core_java_interview";
-const PilotEvidenceOverview = lazy(() => import("./components/PilotEvidenceOverview").then(({ PilotEvidenceOverview }) => ({ default: PilotEvidenceOverview })));
+const PilotEvidenceOverview = splitView(() => import("./components/PilotEvidenceOverview").then(({ PilotEvidenceOverview }) => ({ default: PilotEvidenceOverview })));
 function PilotEvidencePanel({ mode, onOpen, onInterview }: { mode?: "patterns" | "mistakes"; onInterview:()=>void; onOpen: (id: string, attempt?: string) => void }) {
   const [open, setOpen] = useState(location.hash === "#dsa");
   useEffect(()=>{
@@ -241,7 +253,14 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
   const [interviewPreset,setInterviewPreset]=useState<{content:string;minutes:number}>();
   const [returnToSession,setReturnToSession]=useState(()=>readLocal<boolean>(localKey("session-return"))??false);
   useEffect(()=>{const keys=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setFinding(v=>!v);}};window.addEventListener("keydown",keys);return()=>window.removeEventListener("keydown",keys);},[]);
+  // Start reusable metadata alongside its route chunk, only on actual entry.
+  useEffect(() => {
+    if (finding) void api("/api/discovery").catch(() => {});
+  }, [finding]);
   const [selectedTopic, setSelectedTopic] = useState(() => topicFromHash(location.hash) ?? persistedViewState.selectedTopic ?? "home");
+  useEffect(() => {
+    if (selectedTopic === "practice") void api("/api/practice/catalog").catch(() => {});
+  }, [selectedTopic]);
   useState(()=>{beginPositionSync(draftScope);return null;});
   const positionReady=usePositionReady();
   const [navigationHash, setNavigationHash] = useState(location.hash);
@@ -1830,7 +1849,7 @@ export default function Workspace({ onLogout, temporary, demo, draftScope }: { o
         event.preventDefault();
         document.getElementById("workspace-content")?.focus();
       }}>Skip to workspace</a>
-      <AppSidebar hasLegacySet={hasLegacySet}
+      <AppSidebar onIntent={prepareDestination} hasLegacySet={hasLegacySet}
         workspace={workspace}
         page={page}
         collapsed={collapsed}

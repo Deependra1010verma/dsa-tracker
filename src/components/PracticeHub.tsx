@@ -18,6 +18,15 @@ const engines:Query={frontend:"Machine coding",delivery:"Delivery labs",architec
 const subjects=journey.subjects;
 const modules=subjects.flatMap(s=>s.modules);
 const pageSize=20;
+const searchable = new WeakMap<Item,string>();
+function searchText(item:Item) {
+  const previous=searchable.get(item);
+  if(previous!==undefined)return previous;
+  const t=journey.topics.get(item.topic);
+  const text=[item.title,item.id,item.family,item.variation,types[item.kind],engines[item.engine],t?.title,t?.module,t?.subject,item.aliases?.join(" ")].join(" ").toLowerCase();
+  searchable.set(item,text);
+  return text;
+}
 const day=(at?:string)=>at?new Date(at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
 const topicName=(q:Item)=>journey.topics.get(q.topic)?.title??(q.topic.startsWith("project:")?"Project":"Behavioral");
 function query():Query {
@@ -180,7 +189,7 @@ export default function PracticeHub() {
         f.proof==="independent" && !s?.independent || f.proof==="delayed"&&!s?.held ||
         f.proof==="assisted" && s?.outcome!=="Assisted") return false;
       if(!terms.length) return true;
-      const text=[item.title,item.id,item.family,item.variation,types[kind],engines[item.engine],t?.title,t?.module,t?.subject,item.aliases?.join(" ")].join(" ").toLowerCase();
+      const text=searchText(item);
       return terms.every(term=>text.includes(term));
     });
     if(tab==="history" || tab==="weak") matches.sort((a,b)=>(status[b.id]?.last??"").localeCompare(status[a.id]?.last??""));
