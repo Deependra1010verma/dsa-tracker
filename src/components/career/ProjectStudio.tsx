@@ -1,5 +1,6 @@
-import { lazy,Suspense } from "react";
-const Fieldwork=lazy(()=>import("./Fieldwork"));
+import { splitView } from "../../utils/splitView";
+import { Suspense } from "react";
+const Fieldwork=splitView(()=>import("./Fieldwork"));
 import {SqlLaunch} from "../postgres/Launch";
 import {Coding} from "../code/Launch";
 import { useState, useEffect } from "react";

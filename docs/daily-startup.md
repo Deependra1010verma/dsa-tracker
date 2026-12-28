@@ -1,15 +1,19 @@
-# CareerOS on the study Mac
+# CareerOS daily use
 
-## Daily use
+Open [CareerOS on Vercel](https://dsa-deependra.vercel.app/) for daily study. Use the same browser profile and origin for unsynced drafts. Hosted study and editing work without a local launcher. Execution workers are separate. See [hosted measurements and release checks](performance-51.md).
 
-**Resume the existing durable workspace** from a terminal in the checkout.
+## Separate local workspace
+
+**Resume the existing durable workspace** with the built app. Run `npm run build` once after installing dependencies or changing code.
 
 ```sh
 cd /Users/deepu/Projects/dsa-tracker
-npm run dev:workspace
+npm run start:workspace
 ```
 
 Open the printed Local URL, usually http://localhost:5173. Sign in and check Today for the expected subject and activity. This command requires the original private configuration and recognizable transaction-capable database. Do not enter real study work in a temporary workspace. An Atlas connection requires connectivity. An already loaded activity may keep a device draft during an interruption. Wait for confirmation after reconnecting.
+
+Keep the same browser profile and origin for local drafts. The built launcher uses the existing workspace preflight, lock and login settings, serves the compiled API and web assets together on loopback and skips the development watcher. It defaults to `http://localhost:5173`. If that port is busy, stop the other launcher before retrying. If you already study on another localhost port, use `CAREEROS_WEB_PORT=5174 npm run start:workspace` with the original number. Changing the origin hides device-only drafts. Use `npm run dev:workspace` for live code editing. See [Batch 50 measurements](performance-50.md).
 
 **For local execution** start the existing loopback Mongo replica and Docker Desktop yourself. Wait for `docker info` to report a server, then run **`npm run start:java`** from the built checkout and open http://127.0.0.1:4000. This launcher uses `~/.careeros-java-local`. Worker support is restricted to eligible local databases. The original remote workspace and a local learning database are separate. Changing launchers does not synchronize them. Keep one launcher running at a time.
 

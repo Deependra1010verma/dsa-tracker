@@ -1,10 +1,11 @@
+import { splitView } from "../../utils/splitView";
 import { localKey } from "../../utils/drafts";
-import { lazy, Suspense, useState } from "react";
+import {  Suspense, useState } from "react";
 import { browserChains, isBrowser } from "../../api/browser/catalog";
 import { bootChains, isBoot } from "../../api/boot/catalog";
 import { chains, isOrm } from "../../api/persistence/catalog";
 import { allPilots as pilots, type Code } from "../../api/execution/contract";
-const Lab = lazy(() => import("./Lab"));
+const Lab = splitView(() => import("./Lab"));
 export function Coding({
   only,
   topic,

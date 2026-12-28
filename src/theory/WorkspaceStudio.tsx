@@ -1,3 +1,4 @@
+import { splitView } from "../utils/splitView";
 import { usePositionChanges } from "./positionSync";
 import { continuation, continueConcept, inCourse } from "./continuation";
 import {isLab} from "../api/engineering/contract";
@@ -5,7 +6,6 @@ import {mixedRef} from "../api/dsaChallenge/mixed";
 import { isPilotRef } from "../api/theory/javaPilot";
 import {SubjectShelf} from "./CasePreview";
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -40,26 +40,26 @@ import {
 } from "../api/learning/coreCatalog";
 import type { LearningReference } from "../api/learning/identity";
 import { CoverArt } from "./film/CoverArt";
-const Curriculum = lazy(() => import("./Curriculum"));
-const FrontendPath = lazy(() => import("./frontend/FrontendPath"));
-const DevopsPath = lazy(() => import("./devops/DevopsPath"));
-const DesignPath = lazy(() => import("./design/DesignPath"));
-const SpringPath = lazy(() => import("./spring/SpringPath"));
-const SystemsPath = lazy(() => import("./systems/SystemsPath"));
-const DatabasePath = lazy(() => import("./database/DatabasePath"));
-const JavaStudyPath = lazy(() => import("./java/JavaStudyPath"));
-const IndexFilm = lazy(() => import("./film/IndexFilm"));
-const IsolationExplore = lazy(() =>
+const Curriculum = splitView(() => import("./Curriculum"));
+const FrontendPath = splitView(() => import("./frontend/FrontendPath"));
+const DevopsPath = splitView(() => import("./devops/DevopsPath"));
+const DesignPath = splitView(() => import("./design/DesignPath"));
+const SpringPath = splitView(() => import("./spring/SpringPath"));
+const SystemsPath = splitView(() => import("./systems/SystemsPath"));
+const DatabasePath = splitView(() => import("./database/DatabasePath"));
+const JavaStudyPath = splitView(() => import("./java/JavaStudyPath"));
+const IndexFilm = splitView(() => import("./film/IndexFilm"));
+const IsolationExplore = splitView(() =>
   import("./database/IsolationPlayer").then((module) => ({
     default: module.IsolationExplore,
   })),
 );
-const IsolationFilm = lazy(() =>
+const IsolationFilm = splitView(() =>
   import("./database/IsolationPlayer").then((module) => ({
     default: module.IsolationFilm,
   })),
 );
-const EpisodeFilm = lazy(() => import("./film/EpisodeFilm"));
+const EpisodeFilm = splitView(() => import("./film/EpisodeFilm"));
 type Mode = "watch" | "explore" | "quick";
 function modeFromHash(): Mode {
   const [, slug, mode] = location.hash.split("/");
@@ -70,18 +70,18 @@ function modeFromHash(): Mode {
 }
 
 import type { Suggestion } from "../api/theory/recommend";
-const IndexEpisode = lazy(() => import("./indexes/IndexEpisode"));
-const HeapEpisode = lazy(() => import("./jvm/HeapEpisode"));
-const Revision = lazy(() => import("./recall/Revision"));
+const IndexEpisode = splitView(() => import("./indexes/IndexEpisode"));
+const HeapEpisode = splitView(() => import("./jvm/HeapEpisode"));
+const Revision = splitView(() => import("./recall/Revision"));
 import {
   activities,
   isActivity,
   type Activity,
 } from "../api/theory/visualRecall";
-const Ticket = lazy(() =>
+const Ticket = splitView(() =>
   import("./LastTicket").then((module) => ({ default: module.Studio })),
 );
-const Network = lazy(() => import("./network/Journey"));
+const Network = splitView(() => import("./network/Journey"));
 const route = "/api/theory";
 const collection = [
   {

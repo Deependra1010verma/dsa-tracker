@@ -1,3 +1,6 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliCompressSync, constants } from "node:zlib";
 import {publicLessons,publicWork} from "./scripts/public-lessons";
 import { assessmentBoundary, privateFiles } from "./scripts/private-assessments";
 import { writtenRoutes } from "./src/theory/writtenRoutes";
@@ -56,7 +59,33 @@ export default defineConfig({
   publicDir: false,
   envDir: false,
   envPrefix: [],
-  plugins: [packedRoutes(),react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
+  plugins: [{
+    name: "hosted-session",
+    apply: (_, env) => env.command === "build" && env.mode === "vercel",
+    transformIndexHtml() {
+      // Keep the one-shot response in memory only. Attach a rejection handler
+      // immediately as the entry module can arrive after the request settles.
+      return [{ tag: "script", injectTo: "head-prepend" as const,
+        children: `if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) {
+          window.__careerStatus = fetch("/api/auth/status", {cache:"no-store",signal:AbortSignal.timeout(30000)});
+          window.__careerStatus.catch(function(){});
+        }` }];
+    }
+  }, {
+    name: "compressed-local-assets",
+    apply: (_, env) => env.command === "build" && env.mode !== "vercel",
+    // Vite finalizes preload links and CSS after generateBundle.
+    writeBundle(options, bundle) {
+      if (!options.dir) return;
+      for (const file of Object.keys(bundle)) {
+        if (!/^assets\/[\w.-]+-[\w-]{8,}\.(js|css)$/.test(file)) continue;
+        const path = join(options.dir, file);
+        const body = readFileSync(path);
+        if (body.length >= 2048) writeFileSync(path + ".br",
+          brotliCompressSync(body, {params: {[constants.BROTLI_PARAM_QUALITY]: 5}}));
+      }
+    }
+  }, packedRoutes(),react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
   define: { "import.meta.env.CAREEROS_WORKSPACE_DEV": JSON.stringify(workspaceDev) },
   build: {
     outDir: "dist/web",

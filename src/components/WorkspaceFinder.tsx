@@ -1,5 +1,5 @@
 import { courseTopic, previewResult } from "../theory/continuation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../utils/storageUtils";
 import data from "../theory/curriculum-index.json";
 import { conceptRoute, learningPaths } from "../theory/curriculumRoutes";
@@ -77,8 +77,10 @@ export default function WorkspaceFinder({
       });
     return () => c.abort();
   }, [family, retry]);
-  const sources: Result[] = [
-    ...workspaceCommands.filter(destination => q.trim() || ["Home", "Problems & roadmap", "Study Tutor"].includes(destination.label))
+  const searching = !!q.trim();
+  const sources = useMemo(() => {
+    const items: Result[] = [
+    ...workspaceCommands.filter(destination => searching || ["Home", "Problems & roadmap", "Study Tutor"].includes(destination.label))
       .map(destination => ({
         label: destination.label, kind: "Go to " + destination.workspace, terms: "workspace", url: destination.href,
       })),
@@ -121,12 +123,14 @@ export default function WorkspaceFinder({
         : [{...round, kind: "Interview prompt · Protected case"}];
     }),
   ];
+    return items.map(item => ({...item, text: [item.label,item.kind,item.terms].join(" ").toLowerCase()}));
+  }, [index, searching]);
   const words = q.trim().toLowerCase().split(/\s+/);
   const filtered = family
     ? members
     : sources.filter((r) =>
         words.every((w) =>
-          (r.label + " " + r.kind + " " + r.terms).toLowerCase().includes(w),
+          r.text.includes(w),
         ),
       );
   function open(r: Result) {

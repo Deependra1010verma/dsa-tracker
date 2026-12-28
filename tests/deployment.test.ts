@@ -99,7 +99,13 @@ test("Vercel Production and Preview deny demo and empty credential sign-ins", as
   for (const VERCEL_ENV of ["production", "preview"]) {
     const host = await startFunction({ VERCEL_ENV });
     try {
-      const status = await (await fetch(host.base + "/auth/status")).json();
+      const guest = await fetch(host.base + "/auth/status?path=auth/status");
+      assert.match(guest.headers.get("cache-control") ?? "", /no-store/);
+      assert.equal(guest.headers.get("set-cookie"), null);
+      const status = await guest.json();
+      assert.deepEqual(status, { isConfigured: true, authenticated: false, demo: false, temporary: false });
+      const rejected = await fetch(host.base + "/auth/status", { headers: { cookie: "__Host-dsa_session=invalid" } });
+      assert.deepEqual(await rejected.json(), status);
       assert.equal(status.demo, false);
       assert.equal(status.temporary, false);
       const demo = await fetch(host.base + "/auth/demo", { method: "POST" });

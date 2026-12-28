@@ -49,7 +49,7 @@ function defectiveSQL(sql) {
 }
 for (const engine of chosen) {
   env.CAREER_ORM_IMAGE=engine==="spring"?env.CAREER_BOOT_IMAGE:images[2];
-  const path="docs/verification/49p/"+engine+".jsonl";
+  const path=(env.ONLY && env.TRIAL_DIR ? env.TRIAL_DIR + "/" : "docs/verification/49p/")+engine+".jsonl";
   const prior = new Map((existsSync(path)?readFileSync(path,"utf8").trim().split("\n").filter(Boolean):[]).map(line=>{
     const row=JSON.parse(line);
     return [row.fingerprint,row];

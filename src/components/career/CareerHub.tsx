@@ -1,17 +1,18 @@
+import { splitView } from "../../utils/splitView";
 import {Assessments, SessionClock} from "./Assessments";
 
 import {CareerStorage} from "./CareerStorage";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {  Suspense, useEffect, useRef, useState } from "react";
 import { draftSlot, localKey, readLocal, writeLocal } from "../../utils/drafts";
 import { api, ApiError } from "../../utils/storageUtils";
 import type { Card } from "../../api/tutor/contract";
 import type { Command } from "../../api/career/contract";
 import type { View, Save } from "./shared";
 import "./career.css";
-const Mission = lazy(() => import("./Mission").then(m => ({ default: m.Mission })));
-const ProjectStudio = lazy(() => import("./ProjectStudio").then(m => ({ default: m.ProjectStudio })));
-const Rounds = lazy(() => import("./Rounds").then(m => ({ default: m.Rounds })));
-const Planner = lazy(() => import("./Planner").then(m => ({ default: m.Planner })));
+const Mission = splitView(() => import("./Mission").then(m => ({ default: m.Mission })));
+const ProjectStudio = splitView(() => import("./ProjectStudio").then(m => ({ default: m.ProjectStudio })));
+const Rounds = splitView(() => import("./Rounds").then(m => ({ default: m.Rounds })));
+const Planner = splitView(() => import("./Planner").then(m => ({ default: m.Planner })));
 export default function CareerHub({
   section,
   native,
@@ -30,18 +31,23 @@ export default function CareerHub({
   const slot = draftSlot("career-operation"),
     [pending, retain] = useState(() => readLocal<Command>(slot));
   const lock = useRef(false);
+  const reading = useRef<AbortController | null>(null);
   async function load() {
+    reading.current?.abort();
+    const request = reading.current = new AbortController();
     try {
-      const data = await api<View>("/api/career");
+      const data = await api<View>("/api/career", {signal:request.signal});
+      if(request.signal.aborted)return;
       data.receivedAt=Date.now();
       set((prev) => (prev && prev.revision > data.revision ? prev : data));
     } catch (e) {
-      err((e as Error).message);
+      if(!request.signal.aborted)err((e as Error).message);
     }
   }
   useEffect(() => {
     if (section !== "interviews") select("");
     void load();
+    return () => reading.current?.abort();
   }, [section]);
   async function submit(c: Command) {
     if (lock.current) return false;

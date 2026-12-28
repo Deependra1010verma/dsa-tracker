@@ -75,7 +75,18 @@ export function classifyV1(url: string) {
   };
 }
 export const edition = "address-v2";
+// Memoize only immutable curriculum metadata for known external destinations.
+// Custom links and user records never enter this process-wide lookup.
+const reviewed = new Map<string, ReturnType<typeof describe>>();
 export function classify(url: string) {
+  const address = problemAddress(url ?? "");
+  const hit = address && reviewed.get(address);
+  if (hit) return hit;
+  const result = describe(url);
+  if (result.address && decisions[result.address] && reviewed.size < 1024) reviewed.set(result.address, result);
+  return result;
+}
+function describe(url: string) {
   const base = classifyV1(url);
   const key = base.address ?? "";
   const change = decisions[key];

@@ -1,0 +1,2 @@
+{"engine":"sql","id":"sql/pg17-joins-1@1","kind":"reference","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"c9bf3041e631e903681d97cd46eefb153a45323a152baded47f171b85a96ca9f","status":"passed","outcome":"pass","failure":null,"ms":4449}
+{"engine":"sql","id":"sql/pg17-joins-1@1","kind":"defect","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"3f5adf2f228d3d23253fd375ace3c6aaf05cb587250f398ea65d5bd46a7c66d0","status":"wrong","outcome":"pass","failure":null,"ms":1588}

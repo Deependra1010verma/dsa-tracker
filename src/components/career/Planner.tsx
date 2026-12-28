@@ -223,6 +223,7 @@ function AvailabilityEditor({
   );
 }
 export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: () => Promise<void> }) {
+  const [planOpened, showPlan] = useState(false);
   const [subject, setSubject] = useState(() => {
     const value = readLocal<string>(localKey("career-planner-subject")) ?? "";
     return Object.hasOwn(subjects, value) ? value : "";
@@ -302,8 +303,8 @@ export function Planner({ v, save, refresh }: { v: View; save: Save; refresh: ()
         </p>
         <button onClick={() => setEdit(!edit)}>Edit availability</button>
       </section>
-      <details><summary>Daily recommendation and roadmap</summary>
-        <SharedPlan mode="planner" version={v.revision} onSaved={refresh}/>
+      <details onToggle={event => { if (event.currentTarget.open) showPlan(true); }}><summary>Daily recommendation and roadmap</summary>
+        {planOpened && <SharedPlan mode="planner" version={v.revision} onSaved={refresh}/>}
       </details>
       {edit && (
         <AvailabilityEditor

@@ -1,0 +1,2 @@
+{"engine":"spring","id":"web-mvc","kind":"reference","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"20e31320241c05aa57fb2a043a85a501c0187290e609e3b865716cc635fadec2","status":"accepted","outcome":"pass","failure":null,"ms":6203}
+{"engine":"spring","id":"web-mvc","kind":"defect","build":"4360572e1338b39aa27b00b978ce0a4df7b4aae12bbf83aa90fa44dae292213a","fingerprint":"c97d5119b4e6829c5019e4045c9d1bdaf2d37470ef04c40494b847fb484e1f31","status":"wrong","outcome":"pass","failure":null,"ms":3002}

@@ -1,3 +1,4 @@
+import { useRuntimeCheck } from "../../hooks/useRuntimeCheck";
 import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { sql, PostgreSQL } from "@codemirror/lang-sql";
@@ -94,9 +95,13 @@ export default function Workspace({
     selection.current = "";
     reset((n) => n + 1);
   }
-  async function refresh() {
+  const reading = useRef(0);
+  useRuntimeCheck(endpoint, view?.checking, setView);
+  async function refresh(opening = false) {
+    const turn = ++reading.current;
     try {
-      const v = await api<View>(endpoint);
+      const v = await api<View>(endpoint + (opening ? "?view=editor" : ""));
+      if (turn !== reading.current) return;
       setView(v);
       const local = live.current ?? readLocal<Draft>(slot);
       const d =
@@ -114,13 +119,14 @@ export default function Workspace({
         keep({ ...d, expected: v.version, pending: v.busy, clean: d.source === v.source });
       else keep({ ...d, pending: v.busy });
     } catch (e) {
+      if (turn !== reading.current) return;
       message(e instanceof ApiError ? e.message : "Reconnect to load this workspace.");
     }
   }
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
-    void refresh();
+    void refresh(true);
     const online = () => {
         network(true);
         if (!lock.current) void refresh();
@@ -129,6 +135,7 @@ export default function Workspace({
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
     return () => {
+      reading.current++;
       node.close();
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
@@ -138,6 +145,7 @@ export default function Workspace({
     api<T>(endpoint, { method: "POST", body: JSON.stringify(body) });
   async function perform(action: string, mode?: Mode) {
     if (lock.current || !draft || !view || conflict || !online) return;
+    reading.current++;
     lock.current = true;
     wait(action);
     message("");
@@ -160,7 +168,7 @@ export default function Workspace({
           expected: saved.version,
           clean: live.current!.source === d.source,
         });
-        setView({ ...view, source: d.source, version: saved.version });
+        setView(current => current && ({ ...current, source: d.source, version: saved.version }));
         d = { ...d, expected: saved.version };
       }
       if (action === "save") return;
@@ -261,7 +269,8 @@ export default function Workspace({
       )}
       {view && draft && (
         <>
-          {!view.ready && (
+          {view.checking && <p data-checking="" role="status">Checking execution… You can edit now.</p>}
+          {!view.checking && !view.ready && (
             <p>
               Execution unavailable. Editing still works. Start Docker and check the PostgreSQL
               image. <button onClick={() => void refresh()}>Retry connection</button>

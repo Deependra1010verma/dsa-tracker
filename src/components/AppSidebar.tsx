@@ -40,6 +40,7 @@ type Props = {
   onOpen: () => void;
   onClose: () => void;
   onCollapse: () => void;
+  onIntent?: (href:string) => void;
   onNavigate: (href: string) => void;
   onProblemSetChange: (set: string) => void;
   onFocusTopic: (topic: string) => void;
@@ -48,7 +49,7 @@ type Props = {
 export function AppSidebar({
   workspace, page, isOpen, collapsed, pins, hasLegacySet, selectedTopic, onBrowse,
   selectedProblemSet, topics, dueRevisionCount, topicStatsMap, onOpen, onClose,
-  onCollapse, onNavigate, onProblemSetChange, onFocusTopic,
+  onCollapse, onIntent, onNavigate, onProblemSetChange, onFocusTopic,
 }: Props) {
   const [drawerWorkspace, browse] = useState(workspace);
   useEffect(() => { onBrowse(isOpen ? drawerWorkspace : ""); }, [isOpen, drawerWorkspace, onBrowse]);
@@ -78,7 +79,8 @@ export function AppSidebar({
     <nav className="context-rail" aria-label="Workspaces">
       <img className="context-mark" src={favicon} alt="CareerOS" />
       {workspaces.map(item => <button className="context-workspace" type="button"
-        key={item.id} aria-current={workspace === item.id || undefined}
+        key={item.id} onPointerEnter={e=>{if(e.pointerType==="mouse")onIntent?.(item.destinations[0].href);}}
+        onFocus={()=>onIntent?.(item.destinations[0].href)} aria-current={workspace === item.id || undefined}
         onClick={() => {
           if (workspace !== item.id || item.id === "theory") onNavigate(item.destinations[0].href);
           else if (collapsed) onCollapse();
@@ -115,6 +117,8 @@ export function AppSidebar({
         {menu.id !== "theory" && menu.destinations.map(destination => (
           <button key={destination.href} className="context-link" type="button"
             aria-current={page === destination.href && !(chosenTopic && destination.href === "#dsa/problems") ? "page" : undefined}
+            onPointerEnter={e=>{if(e.pointerType==="mouse")onIntent?.(destination.href);}}
+            onFocus={()=>onIntent?.(destination.href)}
             onClick={() => onNavigate(destination.href)}>
             {destination.label}
             {destination.href.endsWith("revision") && dueRevisionCount > 0 &&

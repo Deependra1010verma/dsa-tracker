@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start:workspace": "node scripts/dev.mjs --workspace --built",
     "dev:workspace": "node scripts/dev.mjs --workspace",
     "dev:local": "node scripts/dev.mjs --local",
     "local:db": "node scripts/local-db.mjs",
@@ -13,7 +14,7 @@
     "build": "npm run build:api && npm run build:web",
     "build:api": "tsc -p tsconfig.api.json",
     "build:web": "vite build",
-    "vercel-build": "npm run build",
+    "vercel-build": "npm run build:api && vite build --mode vercel",
     "start": "node dist/api/index.js",
     "start:java": "env -i HOME=\"$HOME\" PATH=\"$PATH\" node --env-file=\"$HOME/.careeros-java-local\" dist/api/index.js",
     "test": "node --import ./tests/fixtures/test-environment.mjs --import tsx --test tests/*.test.ts",

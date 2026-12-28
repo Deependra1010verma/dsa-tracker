@@ -1,3 +1,4 @@
+import { splitView, allowPreload } from "../utils/splitView";
 import { foundationCheckpoints, foundationPractice, foundationSteps, type FoundationTopic } from "../api/learning/javaFoundations";
 import {advancedJavaCheckpoints, advancedJavaPilots} from "../api/learning/advancedJavaPractice";
 import {Coding} from "../components/code/Launch";
@@ -7,7 +8,7 @@ import {courseOrder} from "../api/learning/courseOrder";
 import { keyTask, labPath } from "../api/learning/keyLab";
 import { followSideActivity } from "./PositionNotice";
 import { usePositionChanges } from "./positionSync";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import {  Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { journey } from "../api/learning/catalog";
 import { applicationLabels, deviceState, hashMap, type Step, type Subject, type Topic } from "../api/learning/journey";
 import type { TopicProgress } from "../api/learning/progress";
@@ -21,20 +22,34 @@ import { currentStep, outcomes, recommendation, resolveTopic, resumeTarget, sect
 import "./course.css";
 
 const { subjects, topics } = journey;
-const AdvancedLesson=lazy(()=>import("./java/AdvancedLesson"));
-const FoundationLesson=lazy(()=>import("./java/FoundationLesson"));
-const BrowserLab=lazy(()=>import("./frontend/Simulation"));
-const FrontendLibrary=lazy(()=>import("./frontend/Guide").then(m=>({default:m.Library})));
-const DeliveryLibrary=lazy(()=>import("./devops/Guide").then(m=>({default:m.Library})));
-const HldLibrary=lazy(()=>import("./architecture/Library"));
-const DesignLibrary=lazy(()=>import("./design/DesignPractice").then(m=>({default:m.DesignLibrary})));
-const Walkthrough=lazy(()=>import("./design/Walkthrough"));
-const Simulation=lazy(()=>import("./systems/Simulation"));
-const IncidentTrace=lazy(()=>import("./spring/Incident"));
-const RequestTrace=lazy(()=>import("./spring/RequestTrace"));
-const SqlLab=lazy(()=>import("./database/SqlLab"));
-const KeyLab=lazy(()=>import("./java/KeyLab"));
-const HashGuide=lazy(()=>import("./java/HashGuide"));
+const AdvancedLesson=splitView(()=>import("./java/AdvancedLesson"));
+const FoundationLesson=splitView(()=>import("./java/FoundationLesson"));
+const BrowserLab=splitView(()=>import("./frontend/Simulation"));
+const FrontendLibrary=splitView(()=>import("./frontend/Guide").then(m=>({default:m.Library})));
+const DeliveryLibrary=splitView(()=>import("./devops/Guide").then(m=>({default:m.Library})));
+const HldLibrary=splitView(()=>import("./architecture/Library"));
+const DesignLibrary=splitView(()=>import("./design/DesignPractice").then(m=>({default:m.DesignLibrary})));
+const Walkthrough=splitView(()=>import("./design/Walkthrough"));
+const Simulation=splitView(()=>import("./systems/Simulation"));
+const IncidentTrace=splitView(()=>import("./spring/Incident"));
+const RequestTrace=splitView(()=>import("./spring/RequestTrace"));
+const SqlLab=splitView(()=>import("./database/SqlLab"));
+const KeyLab=splitView(()=>import("./java/KeyLab"));
+const HashGuide=splitView(()=>import("./java/HashGuide"));
+// Warm the public renderer, never the exercise, answer, or learner record.
+function prepareLesson(event: React.SyntheticEvent) {
+  const href = event.target instanceof Element ? event.target.closest("a")?.getAttribute("href") : null;
+  if (!href?.startsWith("#learn/topic/") || !allowPreload()) return;
+  const [, , id, view] = href.split("/");
+  const topic = topics.get(id);
+  if (!topic) return;
+  const renderer = view === "simulate" ? (topic.subject === "frontend" ? BrowserLab : Simulation)
+    : view === "request" ? RequestTrace : view === "incident" ? IncidentTrace
+    : view === "design" ? Walkthrough
+    : foundationSteps[id as FoundationTopic] && (!view || view === "concept" || view.startsWith("begin-"))
+      ? FoundationLesson : undefined;
+  void renderer?.preload().catch(() => {});
+}
 const number = (n:number) => String(n).padStart(2,"0");
 const subjectOf = (id?:string) => subjects.find(s => s.id === id);
 type Rows = Summary["summaries"];
@@ -89,7 +104,7 @@ function Library({rows,focus,diagnostic}: {rows?:Rows;focus?:string;diagnostic?:
     if (location.hash==="#learn") history.replaceState({...history.state,learnQuery:query},"");
   },[query]);
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = [...topics.values()].filter(t => {
+  const results = !query.trim() ? [] : [...topics.values()].filter(t => {
     const s = subjectOf(t.subject)!;
     const text = [t.title,t.id,s.title,...t.steps.filter(step=>/^(begin|foundation|sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(step.id) || step.id==="concept").map(step=>step.title),moduleOf(s,t).title,t.id === hashMap ? "hash keys" : ""].join(" ").toLowerCase();
     return words.every(w => text.includes(w));
@@ -458,7 +473,7 @@ export default function Course({hash,refresh,children}: {hash:string;refresh:num
     if (topic && !unsupported) remember(hash,topic.title);
   },[hash,topic,unsupported]);
   if (unsupported) return <p role="alert">This learning step is unavailable. <a href="#learn">Return to Learn</a></p>;
-  return <div className="course" ref={root} onClick={followSideActivity} onClickCapture={event=>{
+  return <div className="course" ref={root} onMouseOver={prepareLesson} onFocus={prepareLesson} onClick={followSideActivity} onClickCapture={event=>{
     if (!topic && (event.target as Element).closest("a")) history.replaceState({...history.state,learnScroll:window.scrollY},"");
   }}>
     {state === "unavailable" && <p role="status">Progress unavailable. You can still study. Use Refresh data to retry.</p>}

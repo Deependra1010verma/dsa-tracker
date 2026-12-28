@@ -12,7 +12,7 @@ import { eligibleForRepair, keyView, recordKeyWork } from "./learning/keyWork.js
 import { topicProgress } from "./learning/progress.js";
 import { loadPosition, memoryPositions, positionFor, savePosition, snapshot as positionSnapshot, type SavedPosition } from "./learning/position.js";
 import { latestDayRun, packActivityPage, streakFromDays, studyActivityWindowMs, type ActivityPage } from "./activityView.js";
-import { privateJson } from "./privateJson.js";
+import { privateJson, staticCatalog } from "./privateJson.js";
 import { packProblemList } from "./problemList.js";
 import {engineeringRoutes} from "./engineering/routes.js";
 import {mapView} from "./knowledge/map.js";
@@ -63,7 +63,7 @@ import { studyDayKey, studyDaySearchWindow, validStudyTimeZone } from "./studyCa
 import { demoNotes, demoPractice } from "./demo.js";
 import { validateWrite, literalSearch } from "./validation.js";
 import crypto from "crypto";
-import { existsSync } from "fs";
+import { existsSync, readdirSync } from "fs";
 import { connectDb } from "./db.js";
 import { checkExistingWorkspace, WorkspaceStartError } from "./localWorkspace.js";
 import mongoose from "mongoose";
@@ -411,9 +411,10 @@ async function initializeStorage() {
     // Reference notes are starter content. Editing a title or deleting a note should survive a restart.
     const recoveryTarget = !config.hosted || config.mongoVariable === "PREVIEW_MONGODB_URI";
     if (!process.argv.includes("--workspace") && !(recoveryTarget && process.env.DSA_RESTORE_EMPTY === "1")) {
-      if (!(await Topic.exists({})) && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
-      await ensureSeedTopics();
-      await ensureSeedProblems();
+      const topics = await Topic.find({}, { slug: 1 }).lean();
+      if (!topics.length && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
+      const inserted = await ensureSeedTopics(new Set(topics.map(t => t.slug)));
+      await ensureSeedProblems(inserted ? await Topic.find({}, { slug: 1 }).lean() : topics);
     }
     await replayActivity();
     databaseReady = true;
@@ -947,9 +948,9 @@ function sortMemoryProblems(left: MemoryProblem, right: MemoryProblem) {
   return right.updatedAt.getTime() - left.updatedAt.getTime() || left._id.localeCompare(right._id);
 }
 
-async function ensureSeedTopics() {
+async function ensureSeedTopics(existing: Set<string>) {
   const now = new Date();
-  const operations = allTopicSeeds.map((seed) => ({
+  const operations = allTopicSeeds.filter(seed => !existing.has(seed.slug)).map((seed) => ({
     updateOne: {
       filter: { slug: seed.slug },
       update: {
@@ -963,10 +964,16 @@ async function ensureSeedTopics() {
   if (operations.length > 0) {
     await Topic.bulkWrite(operations);
   }
+  return operations.length > 0;
 }
 
-async function ensureSeedProblems() {
-  const topics = await Topic.find({}, { slug: 1 }).lean();
+async function ensureSeedProblems(topics: { slug: string; _id: mongoose.Types.ObjectId }[]) {
+  // A bounded indexed projection suffices on intact hosted workspaces.
+  // Missing keys still require the original archived and legacy title checks.
+  if (config.vercel) {
+    const keys = new Set(await Problem.distinct("problemKey", { problemKey: { $in: [...seedsByKey.keys()] } }));
+    if ([...seedsByKey.keys()].every(key => keys.has(key))) return;
+  }
   const bySlug = new Map(topics.map(topic => [topic.slug, topic._id]));
   const slugById = new Map(topics.map(topic => [String(topic._id), topic.slug]));
   const [existing, archives] = await Promise.all([
@@ -1837,15 +1844,15 @@ app.patch("/api/problems/:id/attempts/:attemptId/mistakes", asyncHandler(async (
 
 // Keep complete evidence, with a bounded first batch sized for the catalog.
 const evidenceBatchSize = 1000;
-async function loadDsaEvidence(){
+async function loadDsaEvidence(withNotes = false){
   return storageMode === "memory" ? memoryProblems : await Problem.find({}).batchSize(evidenceBatchSize)
-    .select("title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes challengeSessions.id challengeSessions.attemptId challengeSessions.content challengeSessions.seed challengeSessions.startedAt challengeSessions.practiceOnly challengeSessions.events.at challengeSessions.events.action challengeSessions.events.choice challengeSessions.events.output challengeSessions.events.preAnswerConfidence")
+    .select((withNotes ? "shortNote longNote " : "") + "title platformUrl problemKey isSeeded topic status isPinned pattern tags roadmapSection nextRevisionAt revisionCompletedAt attempts.id attempts.outcome attempts.finishedAt attempts.report.source attempts.report.verdict attempts.report.confidence attempts.mistakeEdits.categories attempts.mistakeEdits.at attempts.mistakeEdits.source attempts.evidence.source attempts.evidence.kind attempts.evidence.result attempts.evidence.assurance attempts.evidence.recordedAt reviewOutcomes challengeSessions.id challengeSessions.attemptId challengeSessions.content challengeSessions.seed challengeSessions.startedAt challengeSessions.practiceOnly challengeSessions.events.at challengeSessions.events.action challengeSessions.events.choice challengeSessions.events.output challengeSessions.events.preAnswerConfidence")
     .populate("topic", "slug name problemSet").lean<InsightSource[]>();
 }
 // Deliberately project only discovery fields. Interview reference material stays in its assessor.
-app.get("/api/discovery",asyncHandler(async(_req,res)=>{
+app.get("/api/discovery",asyncHandler(async(req,res)=>{
  const rows=storageMode==="memory"?memoryProblems.filter(p=>p.isSeeded):await Problem.find({isSeeded:true}).select("title problemKey topic").populate("topic","problemSet").lean<InsightSource[]>();
- res.set("Cache-Control","private, no-store").json({
+ await privateJson(req,res,{
   problems:rows.map(p=>({id:String(p._id),title:p.title,key:p.problemKey,set:p.topic?.problemSet??"set1"})),
   patterns:patternNames,prompts:[...careerQuestions.values()].map(q=>({title:q.prompt,route:q.route.endsWith("/"+q.id)?q.route+"/interview":"#career/interviews/practice/"+q.id,id:q.id}))
  });
@@ -2558,7 +2565,7 @@ app.get(
         );
       }
       filtered.sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
-      res.json({ notes: filtered });
+      await privateJson(req,res,{ notes: filtered });
       return;
     }
 
@@ -2574,7 +2581,7 @@ app.get(
     }
 
     const notes = await GeneralNoteModelExport.find({ ...filter, deletedAt: null }).select("-history").sort({ isPinned: -1, updatedAt: -1 });
-    res.json({ notes });
+    await privateJson(req,res,{ notes });
   })
 );
 
@@ -2866,12 +2873,13 @@ app.get("/api/learning/journey/:area", asyncHandler(async (req, res) => {
   for(const activity of databaseEvidence)if(activity.runs)sqlTopics.add(activity.topic);
   const now = Date.now();
   const byEdition = new Map(records.map(r => [r._id, r]));
+  const practical = [...databaseEvidence,...implementationEvidence];
   const summaries = Object.fromEntries(summarized.flatMap(t => {
-    const status = topicProgress(t, byEdition.get(t.edition), written, now,[...databaseEvidence,...implementationEvidence]);
+    const status = topicProgress(t, byEdition.get(t.edition), written, now,practical);
     if(sqlTopics.has(t.id)) status.practiced=true;
     return subject || status.practiced || status.revisionDue ? [[t.id, status]] : [];
   }));
-  res.set("Cache-Control", "private, no-store").json({ summaries,...(goals?{focus:goals.focus,diagnostic:goals.diagnostic}:{}) });
+  await privateJson(req,res,{ summaries,...(goals?{focus:goals.focus,diagnostic:goals.diagnostic}:{}) });
 }));
 
 app.get("/api/learning", asyncHandler(async (_req, res) => {
@@ -2934,10 +2942,10 @@ app.use("/api/dsa-evidence/mixed",mixedRoutes(()=>storageMode==="memory"));
 app.use("/api/engineering",engineeringRoutes(()=>storageMode==="memory"));
 app.use("/api/theory", theoryRoutes(() => storageMode === "memory"));
 
-async function workspaceEvidence(){
+async function workspaceEvidence(withNotes = false){
  const mem=storageMode==="memory";
  const [problems,java,theory,interviews,preferences]=await Promise.all([
-   loadDsaEvidence(), mem?[...memoryLearning.values()]:LearningModel.find().select("-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
+   loadDsaEvidence(withNotes), mem?[...memoryLearning.values()]:LearningModel.find().select("-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
    mem?[...memoryTheory.values()]:TheoryProgress.find().lean().then(rows=>rows.map(withTheoryMaps)),
    mem?[...memoryInterviews.values()]:InterviewModel.find().select("-writes.answer").lean<InterviewRecord[]>(),loadStudyPreferences(),
  ]);
@@ -2949,11 +2957,11 @@ async function loadCareerState() {
   return journal ? replayCareer(journal) : undefined;
 }
 
-async function tutorEvidence(loadedCareer?: Promise<CareerState>) {
+async function tutorEvidence(loadedCareer?: Promise<CareerState>, withNotes = false) {
   const since=new Date(Date.now()-8*86400000);
   const mem=storageMode==="memory";
  const [position,hub,input, career, recent, events] = await Promise.all([loadPosition(mem),
-    mem?memoryHub.get("bank")??null:HubModel.findById("bank").select("sql.id sql.at sql.operation marks.id marks.mistake run code postgres").lean<Hub>(),workspaceEvidence(),
+    mem?memoryHub.get("bank")??null:HubModel.findById("bank").select("sql.id sql.at sql.operation marks.id marks.mistake run code postgres").lean<Hub>(),workspaceEvidence(withNotes),
     loadedCareer ?? loadCareerState(),
     storageMode==="memory"?memoryActivities.filter(a=>a.occurredAt>=since).map(a=>({problem:a.problemId,kind:a.kind,occurredAt:a.occurredAt})):
     Activity.find({ occurredAt: { $gte: since } })
@@ -2991,9 +2999,7 @@ app.get("/api/practice/sql",asyncHandler(async(req,res)=>{
   if(!card){res.status(404).json({message:"Unknown practice exercise."});return;}
   res.set("Cache-Control","private, no-store").json(card);
 }));
-app.get("/api/practice/catalog",asyncHandler(async(_req,res)=>{
-  res.set("Cache-Control","private, no-store").json({items:visibleItems,extra:standaloneTopics});
-}));
+app.get("/api/practice/catalog", staticCatalog(() => ({items:visibleItems,extra:standaloneTopics})));
 app.get("/api/practice",asyncHandler(async(req,res)=>{
   res.set("Cache-Control","private, no-store");
   const id=req.query.question;
@@ -3078,7 +3084,8 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     }
     history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
   }
-  res.json(selected?{history}:{...summary,state:publicHub(state)});
+  if(selected) res.json({history});
+  else await privateJson(req,res,{...summary,state:publicHub(state)});
 }));
 app.post("/api/practice",asyncHandler(async(req,res)=>{
   const mem=storageMode==="memory";
@@ -3107,10 +3114,10 @@ app.get("/api/knowledge",asyncHandler(async(req,res)=>{
    res.status(400).json({message:"Invalid map selection."});return;
  }
  const mem=storageMode==="memory";
- const [evidence,history,notes]=await Promise.all([tutorEvidence(),
- mem?[...memoryTutor.values()].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,50):TutorSession.find().sort({updatedAt:-1}).limit(50).select("items").lean<TutorRecord[]>(),
- mem ? memoryProblems : Problem.find({$or:[{shortNote:/\S/},{longNote:/\S/}]})
-   .select("problemKey title topic shortNote longNote").populate("topic","slug").lean<(NoteSource & {_id:unknown})[]>()]);
+ const [evidence,history]=await Promise.all([tutorEvidence(undefined,true),
+ mem?[...memoryTutor.values()].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,50):TutorSession.find().sort({updatedAt:-1}).limit(50).select("items").lean<TutorRecord[]>()]);
+ // One shared problem projection avoids a second full scan and topic population.
+ const notes = evidence.problems as (NoteSource & {_id:unknown})[];
  // Seed explanations are supplied by the curriculum. Compare locally and pass only edited note IDs.
  const noteIds = new Set(notes.filter(({problemKey,title,topic,shortNote,longNote}) =>
    hasUserProblemNotes({problemKey,title,topic,shortNote,longNote})).map(n=>String(n._id)));
@@ -3200,6 +3207,18 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found." }));
 
 if (existsSync(clientDist)) {
+  // Fingerprinted assets only. HTML, account data and API responses keep
+  // their own revalidation policy. Older builds can still serve plain assets.
+  const assets = path.join(clientDist, "assets");
+  const compressed = new Set(existsSync(assets) ? readdirSync(assets).filter(f => f.endsWith(".br")) : []);
+  app.get("/assets/:file", (req, res, next) => {
+    const file = req.params.file;
+    if (!/^[\w.-]+-[\w-]{8,}\.(js|css)$/.test(file)) return next();
+    res.vary("Accept-Encoding");
+    if (!compressed.has(file + ".br") || req.headers.range || !req.acceptsEncodings("br")) return next();
+    res.type(file.endsWith(".css") ? "css" : "js").set("Content-Encoding", "br");
+    res.sendFile(file + ".br", {root: assets, immutable: true, maxAge: "1y"});
+  });
   app.use(express.static(clientDist));
   app.get(/^(?!\/api).*/, (_req, res) => {
     res.sendFile(path.join(clientDist, "index.html"));
