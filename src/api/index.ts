@@ -65,6 +65,7 @@ import { validateWrite, literalSearch } from "./validation.js";
 import crypto from "crypto";
 import { existsSync, readdirSync } from "fs";
 import { connectDb } from "./db.js";
+import { logStorageFailure } from "./storageDiagnostics.js";
 import { checkExistingWorkspace, WorkspaceStartError } from "./localWorkspace.js";
 import mongoose from "mongoose";
 import { LearningModel } from "./learning/model.js";
@@ -376,10 +377,7 @@ if (process.env.CAREEROS_WORKSPACE_DEV === "1") {
     else res.status(412).json({ message: workspaceVersionMismatch });
   });
 }
-registerAuth(app, async () => {
-  await ensureStorage();
-  return databaseReady;
-});
+registerAuth(app);
 
 app.use("/api/backup", express.json({ limit: "4mb" }));
 app.use(express.json({ limit: "2mb" }));
@@ -404,6 +402,7 @@ async function initializeStorage() {
     return;
   }
 
+  let stage: Parameters<typeof logStorageFailure>[0] = "connection";
   try {
     await connectDb(currentMongoUri);
     storageMode = "mongo";
@@ -411,18 +410,21 @@ async function initializeStorage() {
     // Reference notes are starter content. Editing a title or deleting a note should survive a restart.
     const recoveryTarget = !config.hosted || config.mongoVariable === "PREVIEW_MONGODB_URI";
     if (!process.argv.includes("--workspace") && !(recoveryTarget && process.env.DSA_RESTORE_EMPTY === "1")) {
+      stage = "initialize-topics";
       const topics = await Topic.find({}, { slug: 1 }).lean();
       if (!topics.length && !(await GeneralNoteModelExport.exists({}))) await ensureSeedGeneralNotes();
       const inserted = await ensureSeedTopics(new Set(topics.map(t => t.slug)));
+      stage = "initialize-problems";
       await ensureSeedProblems(inserted ? await Topic.find({}, { slug: 1 }).lean() : topics);
     }
+    stage = "replay-activity";
     await replayActivity();
     databaseReady = true;
     console.log("Database ready (mongo)");
-  } catch {
+  } catch (error) {
     databaseReady = false;
     storageMode = "mongo";
-    console.error("Configured storage is unavailable.");
+    if (stage !== "connection") logStorageFailure(stage, error);
   }
 }
 

@@ -171,6 +171,77 @@ const localPort = process.env.DSA_TEST_MONGO_PORT;
 if (localPort && (!/^\d+$/.test(localPort) || +localPort < 1 || +localPort > 65535))
   throw new Error("Expected a disposable local MongoDB port");
 
+test("simultaneous requests replace one stale Mongo client and reuse its replacement", { skip: !localPort }, async () => {
+  const { connectDb } = await import("../src/api/db");
+  const uri = "mongodb://127.0.0.1:" + localPort + "/connection_" + randomUUID().replaceAll("-", "");
+  const initial = await connectDb(uri);
+  const oldClient = initial.connection.getClient();
+  const closed = once(oldClient, "topologyClosed", { signal: AbortSignal.timeout(10000) });
+  void closed.catch(() => {});
+  try {
+    // Simulate the heartbeat gap reported after a suspended serverless process resumes.
+    const connection = initial.connection as typeof initial.connection & { _lastHeartbeatAt: number };
+    connection._lastHeartbeatAt = Date.now() - 120_000;
+    assert.equal(connection.readyState, 0);
+    const clients = await Promise.all(Array.from({ length: 6 }, async () =>
+      (await connectDb(uri)).connection.getClient()));
+    await closed;
+    assert.notEqual(clients[0], oldClient);
+    assert.ok(clients.every(client => client === clients[0]));
+    assert.equal((await mongoose.connection.db!.command({ ping: 1 })).ok, 1);
+    assert.equal((await connectDb(uri)).connection.getClient(), clients[0]);
+  } finally {
+    await mongoose.disconnect();
+  }
+});
+
+test("hosted login isolates curriculum errors and fails closed on auth writes", { skip: !localPort }, async () => {
+  const name = "login_recovery_" + randomUUID().replaceAll("-", "");
+  const uri = "mongodb://127.0.0.1:" + localPort + "/" + name;
+  const conn = await mongoose.createConnection(uri).asPromise();
+  const db = conn.db!;
+  const host = await startFunction({ VERCEL_ENV: "production", MONGODB_URI: uri });
+  try {
+    // A read-only namespace injects a deterministic write failure without
+    // altering privileges or reaching another database.
+    await db.createCollection("topics", { viewOn: "empty_topics" });
+    const cookie = await signIn(host.base);
+    const headers = { cookie };
+    const status = () => fetch(host.base + "/auth/status", { headers });
+    assert.equal((await (await status()).json()).authenticated, true);
+    assert.equal((await fetch(host.base + "/health")).status, 503);
+    assert.equal((await fetch(host.base + "/problems", { headers })).status, 503);
+
+    await db.collection("topics").drop();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ready = await fetch(host.base + "/health");
+      assert.equal(ready.status, 200);
+      assert.equal((await ready.json()).databaseReady, true);
+    }
+    assert.equal((await (await status()).json()).authenticated, true);
+    assert.equal((await fetch(host.base + "/auth/logout", { method: "POST", headers })).status, 200);
+    assert.equal((await (await status()).json()).authenticated, false);
+    assert.equal((await fetch(host.base + "/problems", { headers })).status, 401);
+
+    await db.collection("workspaceloginwindows").drop();
+    await db.createCollection("workspaceloginwindows", { viewOn: "empty_windows" });
+    const throttleError = await loginRequest(host.base);
+    assert.equal(throttleError.status, 503);
+    assert.equal(throttleError.headers.get("set-cookie"), null);
+    await db.collection("workspaceloginwindows").drop();
+
+    await db.collection("workspaceloginsessions").drop();
+    await db.createCollection("workspaceloginsessions", { viewOn: "empty_sessions" });
+    const sessionError = await loginRequest(host.base);
+    assert.equal(sessionError.status, 503);
+    assert.equal(sessionError.headers.get("set-cookie"), null);
+  } finally {
+    await host.close();
+    await conn.dropDatabase();
+    await conn.close();
+  }
+});
+
 test("production cold starts preserve legacy records and Preview uses a separate database", { skip: !localPort }, async () => {
   const root = "mongodb://127.0.0.1:" + localPort + "/qa_" + randomUUID().replaceAll("-", "");
   const settings = { MONGODB_URI: root + "_production_fixture", PREVIEW_MONGODB_URI: root + "_preview_fixture" };

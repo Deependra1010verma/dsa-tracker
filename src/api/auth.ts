@@ -6,6 +6,7 @@ import { json } from "express";
 import { connectDb } from "./db.js";
 import { recoveryScopeHeader } from "./legacyProgress.js";
 import { config } from "./config.js";
+import { logStorageFailure } from "./storageDiagnostics.js";
 
 const { hosted, username, password, configured, temporary, demo } = config;
 const lifetime = 12 * 60 * 60 * 1000;
@@ -66,7 +67,7 @@ async function startSession(res: Response) {
     for (const [key, end] of localSessions) if (end <= Date.now()) localSessions.delete(key);
     localSessions.set(id, expires);
   } else {
-    await LoginSession.create({ _id: id, expiresAt: new Date(expires) });
+    await new LoginSession({ _id: id, expiresAt: new Date(expires) }).save({ w: "majority" });
   }
   res
     .cookie(cookieName, token, {
@@ -106,14 +107,19 @@ async function sharedRetryAfter(valid: boolean, now: number) {
     ? Math.max(0, previous.until.getTime() - now) : 0;
 }
 
-export function registerAuth(app: Express, storageReady: () => Promise<boolean>) {
+export function registerAuth(app: Express) {
   async function authenticated(req: Request) {
     const token = signedToken(req);
     if (!token) return false;
     const id = tokenId(token);
     if (temporary) return localSessions.has(id);
-    if (!await storageReady()) throw Object.assign(new Error("Session storage unavailable"), {name: "MongoNetworkError"});
-    return Boolean(await LoginSession.exists({ _id: id, expiresAt: { $gt: new Date() } }));
+    await connectDb(config.mongoUri);
+    try {
+      return Boolean(await LoginSession.exists({ _id: id, expiresAt: { $gt: new Date() } }));
+    } catch (error) {
+      logStorageFailure("session-read", error);
+      throw Object.assign(new Error("Session storage unavailable"), { name: "MongoNetworkError" });
+    }
   }
   const failures = new Map<string, { count: number; until: number }>();
   app.use("/api", (req, res, next) => {
@@ -151,10 +157,6 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       res.status(404).json({ message: "Demo login is unavailable." });
       return;
     }
-    if (!(await storageReady())) {
-      res.status(503).json({ message: "Could not start the demo workspace." });
-      return;
-    }
     await startSession(res);
   });
   app.post("/api/auth/login", json({ limit: "16kb" }), async (req, res) => {
@@ -173,7 +175,8 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
     if (hosted && config.mongoUri) {
       try {
         retry = await sharedRetryAfter(valid, now);
-      } catch {
+      } catch (error) {
+        logStorageFailure("login-throttle", error);
         res.status(503).json({ message: "Workspace storage is unavailable." });
         return;
       }
@@ -198,11 +201,15 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       res.status(401).json({ message: "Invalid username or password." });
       return;
     }
-    if (!temporary && !(await storageReady())) {
+    // Session operations depend on Mongo, while curriculum initialization
+    // remains guarded by the storage middleware on workspace routes.
+    try {
+      if (!temporary) await connectDb(config.mongoUri);
+      await startSession(res);
+    } catch (error) {
+      logStorageFailure("session-create", error);
       res.status(503).json({ message: "Workspace storage is unavailable." });
-      return;
     }
-    await startSession(res);
   });
   app.post("/api/auth/logout", async (req, res) => {
     const token = signedToken(req);
@@ -210,11 +217,14 @@ export function registerAuth(app: Express, storageReady: () => Promise<boolean>)
       const id = tokenId(token);
       if (temporary) localSessions.delete(id);
       else {
-        if (!await storageReady()) {
+        try {
+          await connectDb(config.mongoUri);
+          await LoginSession.deleteOne({ _id: id }, { writeConcern: { w: "majority" } });
+        } catch (error) {
+          logStorageFailure("session-revoke", error);
           res.status(503).json({ message: "Cannot confirm sign-out. Retry when storage is available." });
           return;
         }
-        await LoginSession.deleteOne({ _id: id }, { writeConcern: { w: "majority" } });
       }
     }
     res.clearCookie(cookieName, cookieOptions).json({ success: true });
