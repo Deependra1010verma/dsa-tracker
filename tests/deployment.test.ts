@@ -216,6 +216,7 @@ test("hosted login isolates curriculum errors and fails closed on auth writes", 
     for (let attempt = 0; attempt < 3; attempt++) {
       const ready = await fetch(host.base + "/health");
       assert.equal(ready.status, 200);
+      assert.match(ready.headers.get("server-timing") ?? "", /^storage;dur=\d+\.\d$/);
       assert.equal((await ready.json()).databaseReady, true);
     }
     assert.equal((await (await status()).json()).authenticated, true);

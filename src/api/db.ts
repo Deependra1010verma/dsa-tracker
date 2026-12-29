@@ -40,7 +40,10 @@ export async function connectDb(mongoUri: string) {
       socketTimeoutMS: hosted ? 15000 : 45000,
       heartbeatFrequencyMS: hosted ? 30000 : 10000,
       family: 4,
-      maxPoolSize: hosted ? 1 : 5,
+      // A single socket serializes cold model initialization with live reads.
+      // Keep one client per function and release idle capacity between bursts.
+      maxPoolSize: hosted ? 3 : 5,
+      maxIdleTimeMS: hosted ? 60_000 : 0,
       minPoolSize: 0,
       serverMonitoringMode: "auto",
     });
