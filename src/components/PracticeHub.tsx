@@ -104,7 +104,7 @@ function Notes({id,mark,save,busy}:{id:string;mark:Mark;save:Save;busy:boolean})
     <DraftAlternatives slot={slot} field="mistake" current={value.mistake}/>
   </details>;
 }
-function Question({item,status,mark,save,busy,select,active,reload,refresh}:{reload:number;refresh:()=>void;item:Item;status?:Status;mark:Mark;save:Save;busy:boolean;select:(id:string)=>void;active:boolean}) {
+function Question({ready,item,status,mark,save,busy,select,active,reload,refresh}:{ready:boolean;reload:number;refresh:()=>void;item:Item;status?:Status;mark:Mark;save:Save;busy:boolean;select:(id:string)=>void;active:boolean}) {
   const topic=journey.topics.get(item.topic);
   const requires=item.prerequisites??topic?.prereqs??[];
   const timed=item.engine==="interview";
@@ -124,7 +124,7 @@ function Question({item,status,mark,save,busy,select,active,reload,refresh}:{rel
     {status?.lock && <p>{status.lock}</p>}
     {status?.due && <p>Review scheduled for {new Date(status.due).toLocaleString()}</p>}
     <div className="hub-actions">
-      {!status?.lock && <button className="hub-primary" disabled={busy} onClick={()=>void launch(status?.resume??item.route)}>
+      {ready && !status?.lock && <button className="hub-primary" disabled={busy} onClick={()=>void launch(status?.resume??item.route)}>
         {status?.resume?"Resume round":timed?"Open interview bank":item.engine==="episode"?"Open episode":status?.count?"Revisit question":"Open question"}</button>}
       {status?.review && <button disabled={busy} onClick={()=>void launch(status.review!)}>Review saved work</button>}
       {status?.fresh && <button onClick={()=>select(status.fresh!)}>Try a fresh case</button>}
@@ -137,8 +137,8 @@ function Question({item,status,mark,save,busy,select,active,reload,refresh}:{rel
       <div className="hub-actions">{[["quick","Quick revision"],["interview","Interview rehearsal"]].map(([mode,name])=>
         <a key={mode} href={"#learn/topic/"+topic.id+"/"+mode+"/reference"} onClick={e=>{e.preventDefault();openSource(e.currentTarget.hash);}}>{name}</a>)}</div>
     </details>}
-    <SqlLaunch question={item.id} onReturn={refresh}/>{(!status?.lock || !/^(jdbc|spring-receipt)@1\//.test(item.id)) && <Coding question={item.id} onReturn={refresh}/>}<History key={reload} id={item.id}/>
-    <Notes id={item.id} mark={mark} save={save} busy={busy}/>
+    {ready && <><SqlLaunch question={item.id} onReturn={refresh}/>{(!status?.lock || !/^(jdbc|spring-receipt)@1\//.test(item.id)) && <Coding question={item.id} onReturn={refresh}/>}<History key={reload} id={item.id}/>
+    <Notes id={item.id} mark={mark} save={save} busy={busy}/></>}
     <details><summary>Question identity</summary><p>{item.id}</p><p>Family · {item.family}</p>{item.aliases?.map(a=><p key={a}>Exact reuse · {a}</p>)}</details>
   </div>;
 }
@@ -149,6 +149,7 @@ export default function PracticeHub() {
   const [catalog,load]=useState<Catalog>();
   const [data,sync]=useState<Summary>();
   const [error,fail]=useState("");
+  const [pendingStar,previewStar]=useState<Pick<Mark,"id"|"star">>();
   const [busy,lock]=useState(false);
   const [reload,refresh]=useState(0);
   const restored=useRef(false);
@@ -161,6 +162,7 @@ export default function PracticeHub() {
   },[reload]);
   const f=filters;
   const tab=views.some(([k])=>k===f.view)?f.view:"all";
+  const personal=tab!=="all" || !!(f.confidence||f.done||f.attempt||f.proof);
   const status=data?.status??{};
   const state=data?.state;
   const run=state?.run;
@@ -171,19 +173,19 @@ export default function PracticeHub() {
   const byId=useMemo(()=>new Map(items.map(item=>[item.id,item])),[items]);
   const from=/^#learn\/topic\/[a-z]+:[\w-]+\/[\w@/-]+$/.test(f.from)?f.from:"";
   const list=useMemo(()=>{
-    if(!catalog || !data) return [];
+    if(!catalog || (personal && !data)) return [];
     const terms=(f.q??"").toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches=items.filter(item=>{
       const {id,topic,level,kind}=item;
       const t=journey.topics.get(topic);
       const s=status[id], mark=marks.get(id);
-      const due=!!s?.due && Date.parse(s.due)<=data.now;
+      const due=!!s?.due && Date.parse(s.due)<=data!.now;
       const weak=!!(s?.weak||mark?.mistake);
       if(tab==="due"&&!due || tab==="weak"&&!weak || tab==="stars"&&!mark?.star || tab==="history"&&!s?.seen) return false;
       if(f.subject && f.subject!==(t?.subject??"career") || f.module && t?.module!==f.module || f.topic && topic!==f.topic ||
         f.kind && !(f.kind==="hands" ? kind==="coding"||kind==="debugging" : f.kind===kind) ||
         f.level && level!==f.level || f.time && item.minutes>Number(f.time) || f.role && !item.roles.includes(f.role) ||
-        f.company && item.company?.company!==f.company || f.confidence && s?.confidence!==f.confidence || f.done && !data.complete.includes(topic)) return false;
+        f.company && item.company?.company!==f.company || f.confidence && s?.confidence!==f.confidence || f.done && !data!.complete.includes(topic)) return false;
       if(f.attempt==="new" && s?.count || f.attempt==="tried" && !s?.count || f.attempt==="weak"&&!weak ||
         f.attempt==="incorrect"&&!s?.incorrect || f.attempt==="due"&&!due || f.attempt==="star"&&!mark?.star ||
         f.proof==="independent" && !s?.independent || f.proof==="delayed"&&!s?.held ||
@@ -222,7 +224,7 @@ export default function PracticeHub() {
     requestAnimationFrame(()=>document.querySelector<HTMLElement>(".hub-current .hub-title")?.focus());
   }
   useEffect(()=>{
-    if(!data||!catalog||restored.current) return;
+    if((personal && !data)||!catalog||restored.current) return;
     restored.current=true;
     let top=0;
     try {top=Number(sessionStorage.getItem(scrollKey()));} catch { /* No persistent scroll on this device. */ }
@@ -231,19 +233,19 @@ export default function PracticeHub() {
       else if(f.id) document.querySelector(".hub-current")?.scrollIntoView({block:"start"});
       else scrollTo(0,0);
     });
-  },[data,catalog]);
+  },[data,catalog,personal]);
   async function save(command:Command) {
-    if(busy) return false;
+    if(busy || !data) return false;
     lock(true);fail("");
     try {
       const next=await api<Hub>("/api/practice",{method:"POST",body:JSON.stringify({expected:state?.version??null,command})});
       sync(old=>old && {...old,state:next});
       return true;
     } catch(e) {fail((e as Error).message+" Local note drafts are preserved.");return false;}
-    finally {lock(false);}
+    finally {previewStar(undefined);lock(false);}
   }
   const notice=error && <p role="alert">{error} <button onClick={()=>{fail("");refresh(n=>n+1);}}>Reload saved work</button></p>;
-  if(!catalog || !data) return <section className="hub">{notice||<p role="status">Opening your question bank…</p>}</section>;
+  if(!catalog || (personal && !data)) return <section className="hub">{notice||<p role="status">Opening your question bank…</p>}</section>;
   const outside=f.id && !list.some(q=>q.id===f.id) && byId.get(f.id);
   const subjectOptions=[...subjects.map(s=>[s.id,s.title]),["career","Project and behavioral"]];
   const moduleOptions=modules.filter(m=>!f.subject || m.topics[0].subject===f.subject).map(m=>[m.id,m.title]);
@@ -255,6 +257,7 @@ export default function PracticeHub() {
     const {id,title,kind,minutes,level}=item;
     const mark=marks.get(id)??{id,note:"",mistake:"",star:false};
     const s=status[id];
+    const starred=pendingStar?.id===id?pendingStar.star:mark.star;
     const open=expanded || id===f.id;
     const nextDue=tab==="due" && selectedIndex>=0 ? list[selectedIndex+1] : undefined;
     return <li key={id} className={open?"hub-current":""}>
@@ -274,10 +277,13 @@ export default function PracticeHub() {
           {s?.due && <small>{Date.parse(s.due)<=data!.now?"Due":"Review"} · {day(s.due)}</small>}
           {mark.mistake && <small>Reported · {mark.mistake}</small>}
         </button>
-        <button className="hub-star" disabled={busy} aria-pressed={mark.star} aria-label={"Bookmark "+title+(item.engine==="transfer"?" · "+topicName(item):"")}
-          onClick={()=>void save({action:"mark",mark:{...mark,star:!mark.star}})}>{mark.star?"★":"☆"}</button>
+        <button className="hub-star" disabled={busy||!data} aria-busy={pendingStar?.id===id} aria-pressed={data?starred:undefined} aria-label={"Bookmark "+title+(item.engine==="transfer"?" · "+topicName(item):"")}
+          onClick={()=>{
+            previewStar({id,star:!mark.star});
+            void save({action:"mark",mark:{...mark,star:!mark.star}});
+          }}>{!data?"…":starred?"★":"☆"}</button>
       </div>
-      {open && <Question reload={reload} refresh={()=>refresh(x=>x+1)} item={item} active={state?.focus===id} status={s} mark={mark} save={save} busy={busy} select={select}/>}
+      {open && <Question ready={!!data} reload={reload} refresh={()=>refresh(x=>x+1)} item={item} active={state?.focus===id} status={s} mark={mark} save={save} busy={busy} select={select}/>}
       {open && nextDue && <button onClick={()=>select(nextDue.id)}>Next due question →</button>}
     </li>;
   }
@@ -297,6 +303,7 @@ export default function PracticeHub() {
     <nav aria-label="Question lists">{views.map(([id,title])=><button key={id} aria-current={tab===id?"page":undefined}
       onClick={()=>change({view:id})}>{title}</button>)}</nav>
     {notice}
+    {!data && !error && <p role="status">Checking saved work and eligibility…</p>}
     {current && !custom ? <p className="hub-recent"><button onClick={()=>change({view:"custom"})}>Continue session · {run!.index+1} of {run!.ids.length}</button></p> :
       !custom && focus && !f.id && tab==="all" && <p className="hub-recent"><button onClick={()=>select(focus.id)}>Resume · {focus.title}</button></p>}
     {custom && current && run ? <div className="hub-session">
@@ -362,7 +369,7 @@ export default function PracticeHub() {
     <details className="hub-more"><summary>Coverage and evidence</summary>
       <p>Interviews share exact lesson items. Each submission stays with its source. A visit, review or reported code run cannot prove mastery. Times are estimates.{!companies.length && " No verified company attribution is available."}</p>
       <p>DSA exercises · <a href="#dsa/mixed">Mixed practice</a> · <a href="#career/interviews/external/dsa:prefix">Prefix assessment</a> · <a href="#career/interviews/external/dsa:intervals">Intervals assessment</a> · <a href="#career/interviews/decision/dsa:paths">Paths decision</a></p>
-      <p>{data.unmapped} unmatched question IDs in indexed records. Broader Tutor and legacy activity stays at its source. DSA has its own queue.</p>
+      {data && <p>{data.unmapped} unmatched question IDs in indexed records. Broader Tutor and legacy activity stays at its source. DSA has its own queue.</p>}
     </details>
   </section>;
 }

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { visibleItems, standaloneTopics } from "./src/api/learning/practiceCatalog";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
@@ -55,7 +57,7 @@ function checkWorkspaceVersion() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
   publicDir: false,
   envDir: false,
   envPrefix: [],
@@ -86,7 +88,11 @@ export default defineConfig({
       }
     }
   }, packedRoutes(),react(), assessmentBoundary(), ...(workspaceDev ? [checkWorkspaceVersion()] : [])],
-  define: { "import.meta.env.CAREEROS_WORKSPACE_DEV": JSON.stringify(workspaceDev) },
+  define: {
+    "import.meta.env.CAREEROS_CATALOG_HASH": JSON.stringify(command === "build"
+      ? createHash("sha256").update(JSON.stringify({items:visibleItems, extra:standaloneTopics})).digest("hex")
+      : ""),
+    "import.meta.env.CAREEROS_WORKSPACE_DEV": JSON.stringify(workspaceDev) },
   build: {
     outDir: "dist/web",
     // Cache the public bilingual scripts separately from player and experiment code.
@@ -114,4 +120,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

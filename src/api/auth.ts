@@ -108,14 +108,19 @@ async function sharedRetryAfter(valid: boolean, now: number) {
 }
 
 export function registerAuth(app: Express) {
-  async function authenticated(req: Request) {
+  async function authenticated(req: Request, res: Response) {
     const token = signedToken(req);
     if (!token) return false;
     const id = tokenId(token);
     if (temporary) return localSessions.has(id);
+    const start = performance.now();
     await connectDb(config.mongoUri);
+    const connected = performance.now();
+    res.append("Server-Timing", "connect;dur=" + (connected-start).toFixed(1));
     try {
-      return Boolean(await LoginSession.exists({ _id: id, expiresAt: { $gt: new Date() } }));
+      const valid = Boolean(await LoginSession.exists({ _id: id, expiresAt: { $gt: new Date() } }));
+      res.append("Server-Timing", "session;dur=" + (performance.now()-connected).toFixed(1));
+      return valid;
     } catch (error) {
       logStorageFailure("session-read", error);
       throw Object.assign(new Error("Session storage unavailable"), { name: "MongoNetworkError" });
@@ -143,7 +148,7 @@ export function registerAuth(app: Express) {
     next();
   });
   app.get("/api/auth/status", async (req, res) => {
-    const valid = await authenticated(req);
+    const valid = await authenticated(req, res);
     res.json({
       isConfigured: configured,
       demo,
@@ -231,7 +236,7 @@ export function registerAuth(app: Express) {
   });
   app.use("/api", async (req, res, next) => {
     if (req.path === "/health") return next();
-    if (await authenticated(req)) {
+    if (await authenticated(req, res)) {
       const requestedScope = req.get(recoveryScopeHeader);
       if (requestedScope !== undefined && (demo || !equal(requestedScope, draftScope))) {
         res.status(403).json({ message: "Sign in to the workspace that owns this device recovery." });
