@@ -3203,7 +3203,9 @@ app.post("/api/backup/:action", asyncHandler(async (req, res) => {
   res.json({ report: plan.report, token: plan.token });
 }));
 app.get("/api/health", async (_req, res) => {
+  const started = performance.now();
   await ensureStorage();
+  res.set("Server-Timing", "storage;dur=" + (performance.now()-started).toFixed(1));
   const ready = databaseReady && (storageMode === "memory" || mongoose.connection.readyState === 1);
   res.status(ready ? 200 : 503).json({
     ok: ready,
