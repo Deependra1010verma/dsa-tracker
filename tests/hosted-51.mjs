@@ -109,6 +109,15 @@ try{
     await step(prefix+"Java","#learn/subject/java",".course-syllabus summary");
     await step(prefix+"Lesson","#learn/topic/java:types/begin-values",".foundation-lesson");
     await step(prefix+"Practice","#practice",".hub-title");
+    if(root===web && prefix==="repeat") {
+      // Distinguish public browsing from the server-confirmed state.
+      const start=performance.now();
+      await p.waitForSelector(".hub-star:enabled");
+      row.personalWait=Math.round(performance.now()-start);
+      row.server=await p.evaluate(()=>Object.fromEntries(performance.getEntriesByName(location.origin+"/api/practice")
+        .at(-1).serverTiming.map(t=>[t.name,t.duration])));
+      for(const name of ["connect","session","storage","queries","evidence","json"])assert.ok(row.server[name]>=0,name);
+    }
     const count=await p.locator(".hub-count").textContent();
     const start=performance.now();
     await p.locator(".hub-search input").fill("HashMap");
@@ -122,6 +131,42 @@ try{
    row.authMs=await p.evaluate(()=>Math.round(performance.getEntriesByName(location.origin+"/api/auth/status")[0].duration));
    for(const path of ["/api/practice/catalog","/api/discovery"])row[path]=calls.filter(x=>x===path).length;
    if(!i&&root===web){
+    // A full document restart must restore only the exact public projection.
+    await step("reopen","#practice",".hub-title");
+    await p.waitForSelector(".hub-star:enabled");
+    row.publicBytes=await p.evaluate(async()=>{
+      const db=await new Promise(resolve=>{
+        const request=indexedDB.open("careeros-public");
+        request.onsuccess=()=>resolve(request.result);
+      });
+      const read=db.transaction("catalog").objectStore("catalog").get("current");
+      const value=await new Promise(resolve=>{read.onsuccess=()=>resolve(read.result);});
+      db.close();
+      if(Object.keys(JSON.parse(value.body)).sort().join()!=="extra,items")throw Error("Unexpected projection");
+      return new TextEncoder().encode(value.body).length;
+    });
+    assert.ok(row.publicBytes>0 && row.publicBytes<=2*1024*1024);
+    const restart=()=>p.reload({waitUntil:"commit"});
+    await step("persisted",restart,".hub-title");
+    await p.waitForSelector(".hub-star:enabled");
+    assert.equal(calls.filter(x=>x==="/api/practice/catalog").length,1);
+    await p.evaluate(async()=>{
+      const db=await new Promise(resolve=>{
+        const request=indexedDB.open("careeros-public");
+        request.onsuccess=()=>resolve(request.result);
+      });
+      const tx=db.transaction("catalog","readwrite");
+      tx.objectStore("catalog").put({digest:"obsolete",body:"{}"},"current");
+      await new Promise(resolve=>{tx.oncomplete=resolve;});
+      db.close();
+    });
+    await step("obsolete",restart,".hub-title");
+    await p.waitForSelector(".hub-star:enabled");
+    assert.equal(calls.filter(x=>x==="/api/practice/catalog").length,2);
+    await p.addInitScript(()=>Object.defineProperty(window,"indexedDB",{get(){throw Error("Disabled");}}));
+    await step("disabled",restart,".hub-title");
+    await p.waitForSelector(".hub-star:enabled");
+    assert.equal(calls.filter(x=>x==="/api/practice/catalog").length,3);
     await step("task","#learn/topic/java:types/foundation-start",".coding-link button");
     await step("editor",click(".coding-link button"),".java-work .cm-content[contenteditable=true]");
     await p.waitForFunction(()=>!document.querySelector(".java-work [data-checking]"));

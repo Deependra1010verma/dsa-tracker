@@ -6,7 +6,9 @@ const compress = promisify(gzip);
 
 // These authenticated read models contain no credentials or reflected query text.
 export async function privateJson(req: Request, res: Response, value: unknown) {
+  const started = performance.now();
   const body = Buffer.from(JSON.stringify(value));
+  res.append("Server-Timing", "json;dur=" + (performance.now()-started).toFixed(1));
   res.set("Cache-Control", "private, no-store").type("json").vary("Accept-Encoding");
   const encoded = body.length >= 2048 && req.acceptsEncodings("gzip") === "gzip"
     ? await compress(body, { level: 4 })

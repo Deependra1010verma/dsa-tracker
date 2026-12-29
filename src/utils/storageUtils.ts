@@ -1,3 +1,4 @@
+import { publicCatalog } from "./publicCatalog";
 import { WorkspaceReads } from "./workspaceReads";
 import type {
   ActivityRecord,
@@ -193,7 +194,9 @@ export function api<T>(path: string, init?: RequestInit): Promise<T> {
     path === "/api/learning" || path === "/api/interviews/recommendation" ? 10_000 : 0;
   if (ttl && !init?.method && !init?.headers) {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return reads.read(path + "|" + zone, ttl, signal => request<T>(path, { signal }), init?.signal ?? undefined);
+    return reads.read(path + "|" + zone, ttl, signal => path === "/api/practice/catalog"
+      ? publicCatalog(() => request<T>(path, { signal }), signal)
+      : request<T>(path, { signal }), init?.signal ?? undefined);
   }
   return request<T>(path, init);
 }

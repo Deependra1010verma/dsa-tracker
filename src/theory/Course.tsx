@@ -46,6 +46,9 @@ function prepareLesson(event: React.SyntheticEvent) {
   const renderer = view === "simulate" ? (topic.subject === "frontend" ? BrowserLab : Simulation)
     : view === "request" ? RequestTrace : view === "incident" ? IncidentTrace
     : view === "design" ? Walkthrough
+    : view && /^(sql|orm|spring|systems|pattern|arch|ops|ui)-/.test(view) ? SqlLab
+    : view?.startsWith("lab-") && keyTask(view.slice(4)) ? KeyLab
+    : topic.id === hashMap && (!view || view === "concept") ? HashGuide
     : foundationSteps[id as FoundationTopic] && (!view || view === "concept" || view.startsWith("begin-"))
       ? FoundationLesson : undefined;
   void renderer?.preload().catch(() => {});
@@ -473,7 +476,7 @@ export default function Course({hash,refresh,children}: {hash:string;refresh:num
     if (topic && !unsupported) remember(hash,topic.title);
   },[hash,topic,unsupported]);
   if (unsupported) return <p role="alert">This learning step is unavailable. <a href="#learn">Return to Learn</a></p>;
-  return <div className="course" ref={root} onMouseOver={prepareLesson} onFocus={prepareLesson} onClick={followSideActivity} onClickCapture={event=>{
+  return <div className="course" ref={root} onMouseOver={prepareLesson} onPointerDown={prepareLesson} onFocus={prepareLesson} onClick={followSideActivity} onClickCapture={event=>{
     if (!topic && (event.target as Element).closest("a")) history.replaceState({...history.state,learnScroll:window.scrollY},"");
   }}>
     {state === "unavailable" && <p role="status">Progress unavailable. You can still study. Use Refresh data to retry.</p>}

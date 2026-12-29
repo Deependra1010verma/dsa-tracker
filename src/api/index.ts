@@ -378,6 +378,8 @@ if (process.env.CAREEROS_WORKSPACE_DEV === "1") {
   });
 }
 registerAuth(app);
+// Session validation still runs. Public metadata needs no workspace reconciliation.
+app.get("/api/practice/catalog", staticCatalog(() => ({items:visibleItems,extra:standaloneTopics})));
 
 app.use("/api/backup", express.json({ limit: "4mb" }));
 app.use(express.json({ limit: "2mb" }));
@@ -445,7 +447,9 @@ app.use(
       return;
     }
 
+    const started = performance.now();
     await ensureStorage();
+    res.append("Server-Timing", "storage;dur=" + (performance.now()-started).toFixed(1));
 
     if (!databaseReady) {
       res.status(503).json({
@@ -3001,7 +3005,6 @@ app.get("/api/practice/sql",asyncHandler(async(req,res)=>{
   if(!card){res.status(404).json({message:"Unknown practice exercise."});return;}
   res.set("Cache-Control","private, no-store").json(card);
 }));
-app.get("/api/practice/catalog", staticCatalog(() => ({items:visibleItems,extra:standaloneTopics})));
 app.get("/api/practice",asyncHandler(async(req,res)=>{
   res.set("Cache-Control","private, no-store");
   const id=req.query.question;
@@ -3014,6 +3017,7 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
   const theoryRef=engine==="transfer" || engine==="engineering"?selected?.family:
     engine==="episode"?selected?.id.split("/")[0]:undefined;
   const interviewIds=selected?[selected.id,...(selected.aliases??[])].map(s=>s.split("/")[1]):[];
+  const queryStart=performance.now();
   const [java,theory,interviews,career,tutor,state]=await Promise.all([
     !want("lesson","key")?[]:mem?[...memoryLearning.values()]:
       LearningModel.find(selected?{_id:javaRef as LearningReference}:{}).select(selected?"":"-attempts.answer -keyWork.text -keyWork.log").lean<LearningRecord[]>(),
@@ -3029,6 +3033,8 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
       .select("items").lean<TutorRecord[]>(),
     selected && !javaPilots.some(p=>p[2]===selected.id.replace(/^((?:pattern|ui)-.+)\/debug$/,"$1/write")) && engine!=="sql" && engine!=="orm" && engine!=="spring" && engine!=="systems" && engine!=="frontend" && engine!=="delivery" && engine!=="architecture" && engine!=="pattern"?null:loadHub(mem),
   ]);
+  const loaded=performance.now();
+  res.append("Server-Timing","queries;dur="+(loaded-queryStart).toFixed(1));
   const {history,...summary}=practiceEvidence({java,theory,career,interviews,preferences:null,problems:[]},tutor,new Date(),selected?.id,state?.sql);
   for(const b of dbBooks(state?.postgres)){
     const task=dbTasks.find(t=>t.id===b.id)!;
@@ -3086,6 +3092,7 @@ app.get("/api/practice",asyncHandler(async(req,res)=>{
     }
     history.sort((a,b)=>(b.at??"").localeCompare(a.at??""));
   }
+  res.append("Server-Timing","evidence;dur="+(performance.now()-loaded).toFixed(1));
   if(selected) res.json({history});
   else await privateJson(req,res,{...summary,state:publicHub(state)});
 }));
